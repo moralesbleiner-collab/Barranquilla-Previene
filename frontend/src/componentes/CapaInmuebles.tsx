@@ -36,9 +36,10 @@ export default function CapaInmuebles({ puntos, vista, zonaSel, inmuebleSel, onI
       const m = L.circleMarker([p.lat, p.lon], {
         renderer: lienzo.current,
         radius: reubicado ? 4 : RADIO_NIVEL[n] + (sel ? 3 : 0),
-        color: sel ? "#0b0b0b" : reubicado ? "#55606b" : "#ffffff",
+        // Sobre el atlas oscuro: contorno oscuro; el inmueble activo lleva halo claro.
+        color: sel ? "#eaf5fd" : reubicado ? "#8fa5b6" : "#0b1f30",
         weight: sel ? 3 : 1.5,
-        fillColor: reubicado ? "#ffffff" : COLOR_NIVEL[n],
+        fillColor: reubicado ? "#1a3348" : COLOR_NIVEL[n],
         fillOpacity: atenuado ? 0.18 : reubicado ? 0.6 : 0.95,
         opacity: atenuado ? 0.25 : 1,
       });

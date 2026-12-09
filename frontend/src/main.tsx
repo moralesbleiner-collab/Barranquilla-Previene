@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "leaflet/dist/leaflet.css";
+import "./tokens.css";
 import "./estilos.css";
 import Panel from "./funcionario/Panel";
 import Ciudadano from "./Ciudadano";

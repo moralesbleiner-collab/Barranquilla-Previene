@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleMarker, Tooltip } from "react-leaflet";
 import { api, num } from "../api";
-import Mapa from "../componentes/Mapa";
+import Mapa, { CreditosMapa } from "../componentes/Mapa";
+import { LeyendaMapa } from "./comunes";
 import type { EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, Notificacion } from "../tipos";
 
 const COLOR_ESTADO: Record<EstadoLluvia, string> = {
-  alerta: "#c62828", preaviso: "#ef8f00", normal: "#2e7d32", sin_umbral: "#78909c", sin_dato: "#b0bec5",
+  alerta: "#ff8984", preaviso: "#ffb368", normal: "#7ddac9", sin_umbral: "#a9bccb", sin_dato: "#6b8191",
 };
 const NOMBRE_ESTADO: Record<EstadoLluvia, string> = {
   alerta: "Alerta", preaviso: "Preaviso", normal: "Normal", sin_umbral: "Sin umbral (incendio)", sin_dato: "Sin dato",
@@ -42,7 +43,7 @@ function Serie({ estacion, umbral, actual }: { estacion: string; umbral: number 
         <text x={mI - 4} y={y(0)} textAnchor="end" className="eje">0</text>
         {datos.map((d, i) => d.mm > 0 && (
           <rect key={d.hora} x={mI + i * ancho} y={y(d.mm)} width={Math.max(1, ancho - 0.3)} height={y(0) - y(d.mm)}
-            fill={umbral && d.mm >= umbral ? COLOR_ESTADO.alerta : "#1565c0"} />
+            fill={umbral && d.mm >= umbral ? COLOR_ESTADO.alerta : "#97cbe3"} />
         ))}
         {umbral && <line x1={mI} x2={W} y1={y(umbral)} y2={y(umbral)} className="umbral" />}
         {idx >= 0 && idx < datos.length && <line x1={mI + idx * ancho} x2={mI + idx * ancho} y1={4} y2={y(0)} className="cursor" />}
@@ -180,7 +181,7 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
               const z = zonas.find((x) => x.estacion === e.id);
               return (
                 <CircleMarker key={e.id} center={[e.lat, e.lon]} radius={9}
-                  pathOptions={{ color: "#fff", weight: 2, fillColor: "#0d47a1", fillOpacity: 1 }}>
+                  pathOptions={{ color: "#eaf5fd", weight: 2, fillColor: "#539ff0", fillOpacity: 1 }}>
                   <Tooltip permanent direction="top" offset={[0, -8]}>
                     {e.id}: {z?.mm !== null && z?.mm !== undefined ? `${num(z.mm, 1)} mm/h` : "—"}
                   </Tooltip>
@@ -188,15 +189,16 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
               );
             })}
           </Mapa>
-          <div className="leyenda-mapa">
+          <LeyendaMapa>
             <strong>Estado por zona · {etiqueta(t)}</strong>
             <div className="leyenda-niveles">
               {(Object.keys(COLOR_ESTADO) as EstadoLluvia[]).filter((k) => k !== "sin_dato").map((k) => (
                 <span key={k} className="leyenda-item"><i className="cuadro" style={{ background: COLOR_ESTADO[k] }} />{NOMBRE_ESTADO[k]}</span>
               ))}
             </div>
-          </div>
+          </LeyendaMapa>
         </div>
+        <CreditosMapa />
         {sel?.estacion && <Serie estacion={sel.estacion} umbral={sel.umbral_mm_h} actual={t} />}
       </div>
     </div>

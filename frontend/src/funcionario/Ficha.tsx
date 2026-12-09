@@ -10,26 +10,35 @@ import { Chip, ChipMedida, siNo } from "./comunes";
 
 const f2 = (x: number) => num(x, 2);
 
-function Aportes({ factores }: { factores: Factor[] }) {
-  const max = Math.max(1, ...factores.map((f) => f.aporte));
-  const grupos: [string, string][] = [["fisica", "Vulnerabilidad física"], ["social", "Vulnerabilidad social"]];
+/** Barras de un grupo de vulnerabilidad: cuánto suma cada factor al puntaje. */
+function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
   return (
     <div className="aportes">
-      {grupos.map(([g, titulo]) => (
-        <div key={g}>
-          <h4>{titulo}</h4>
-          {factores.filter((f) => f.grupo === g).sort((a, b) => b.aporte - a.aporte).map((f) => (
-            <div key={f.clave} className="aporte-fila" title={`Valor ${f2(f.puntaje)} × peso ${f2(f.peso)}`}>
-              <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && " · sin dato (0,5)"}</small></span>
-              <span className="aporte-pista">
-                <span className={`aporte-barra${f.faltante ? " faltante" : ""}`} style={{ width: `${(f.aporte / max) * 100}%` }} />
-              </span>
-              <span className="aporte-valor">+{num(f.aporte, 1)}</span>
-            </div>
-          ))}
+      {[...factores].sort((a, b) => b.aporte - a.aporte).map((f) => (
+        <div key={f.clave} className="aporte-fila" title={`Valor ${f2(f.puntaje)} × peso ${f2(f.peso)}`}>
+          <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && " · sin dato (0,5)"}</small></span>
+          <span className="aporte-pista">
+            <span className={`aporte-barra${f.faltante ? " faltante" : ""}`} style={{ width: `${(f.aporte / max) * 100}%` }} />
+          </span>
+          <span className="aporte-valor">+{num(f.aporte, 1)}</span>
         </div>
       ))}
     </div>
+  );
+}
+
+/** Tarjeta desplegable estilo iOS: título, resumen corto y flecha; cerrada por defecto. */
+function Acordeon({ titulo, resumen, children }: { titulo: string; resumen?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <details className="acordeon">
+      <summary>
+        <span className="ac-titulo">{titulo}</span>
+        {resumen !== undefined && <span className="ac-resumen">{resumen}</span>}
+        <svg className="ac-flecha" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <div className="ac-cuerpo">{children}</div>
+    </details>
   );
 }
 
@@ -187,6 +196,10 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
   if (error) return <div className="ficha"><p className="error-suave">{error}</p></div>;
   if (!d) return <div className="ficha"><p className="cargando">Cargando ficha…</p></div>;
   const a = d.antes;
+  const fisica = a.factores.filter((f) => f.grupo === "fisica");
+  const social = a.factores.filter((f) => f.grupo === "social");
+  const suma = (fs: Factor[]) => fs.reduce((t, f) => t + f.aporte, 0);
+  const maxAporte = Math.max(1, ...a.factores.map((f) => f.aporte));
   const abrirImpresion = () => {
     api.consulta(d.lat, d.lon).then(setConsejos).catch(() => setConsejos(null)).finally(() => setImprimir(true));
   };
@@ -195,102 +208,118 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
     <div className="ficha">
       <div className="ficha-cab">
         <div>
-          <h2>{d.id} <small>{d.codigo_predial}</small></h2>
+          <h2>{d.id}</h2>
           <p>{d.direccion_aprox} · {d.barrio} · {d.id_zona}</p>
         </div>
         <button className="cerrar" onClick={onCerrar} aria-label="Cerrar ficha">×</button>
       </div>
 
       <div className="ficha-puntaje">
-        <div className={`gran-puntaje n-${a.nivel}`}>{num(a.puntaje)}<small>/100</small></div>
+        <div className={`gran-puntaje n-${a.nivel}`} style={{ "--p": Math.min(100, Math.max(0, a.puntaje)) } as React.CSSProperties}
+          role="img" aria-label={`Puntaje ${num(a.puntaje)} de 100`}>
+          <span>{num(a.puntaje)}<small>/100</small></span>
+        </div>
         <div>
           <Chip nivel={a.nivel} />
-          <p className="posicion">Puesto <b>{a.posicion}</b> de {num(d.total)} en la priorización</p>
-          <p className="formula-inm">100 × A {f2(a.a)} × E {f2(a.e)} × (0,5·Vf {f2(a.vf)} + 0,5·Vs {f2(a.vs)})</p>
+          <p className="posicion">Puesto <b>{a.posicion}</b> de {num(d.total)}</p>
         </div>
       </div>
-      <p className="explicacion">{a.explicacion}</p>
-
       <div className="multiplicadores">
         <div>
-          <h4>Amenaza A = {f2(a.a)}</h4>
-          {a.amenaza.map((f) => (
-            <p key={f.clave}>{f.nombre}: <b>{f.valor}</b> <small>({f2(f.puntaje)} × {f2(f.peso)})</small></p>
-          ))}
+          <h4>Amenaza</h4>
+          {a.amenaza.map((f) => <p key={f.clave}><span>{f.nombre}</span><b>{f.valor}</b></p>)}
         </div>
         <div>
-          <h4>Exposición E = {f2(a.e)}</h4>
-          <p>{a.exposicion.valor} personas viven aquí</p>
-          <p><small>{d.menores_5} menores de 5 · {d.adultos_mayores} adultos mayores · {d.personas_discapacidad} con
-            discapacidad</small></p>
+          <h4>Exposición</h4>
+          <p className="mult-valor">{a.exposicion.valor} <small>personas</small></p>
+          <p><span>{d.menores_5 + d.adultos_mayores + d.personas_discapacidad} vulnerables</span></p>
         </div>
       </div>
-      <Aportes factores={a.factores} />
+      <section className="tarjeta-plan">
+        <div className="tp-cab">
+          <h3>Qué propone el plan</h3>
+          <ChipMedida medida={d.zona.medida} />
+        </div>
+        <p className="tp-zona">Zona {d.zona.id} · prioridad {d.zona.orden}</p>
+        <ul className="lista-acciones">
+          {d.acciones_plan.map((x) => <li key={x.accion}><b>{x.medida_nombre}:</b> {x.accion}</li>)}
+        </ul>
+        <p className="tp-despues">Con el plan: {d.despues.reubicado ? <Chip nivel="reubicado" /> : <Chip nivel={d.despues.nivel} puntaje={d.despues.puntaje} />}</p>
+        <div className="fila-botones">
+          <button className="btn-principal" onClick={abrirImpresion}>Imprimir ficha para la familia</button>
+          <button className="btn-secundario" onClick={() => setVerVisita(!verVisita)}>
+            {verVisita ? "Cancelar visita" : "Registrar visita"}
+          </button>
+        </div>
+        {verVisita && <FormVisita d={d} onHecho={() => { setVersion((v) => v + 1); onCambio(); }} />}
+        <Narracion clave={`inm:${d.id}:${a.puntaje}`} pedir={() => api.narrarInmueble(d.id)}
+          etiqueta="Explicar para la familia (QVAC)" titulo="Explicación para la familia" />
+      </section>
 
-      <h3>Qué propone el plan</h3>
-      <p>Zona {d.zona.id} (prioridad {d.zona.orden}): <ChipMedida medida={d.zona.medida} /></p>
-      <ul className="lista-acciones">
-        {d.acciones_plan.map((x) => <li key={x.accion}><b>{x.medida_nombre}:</b> {x.accion}</li>)}
-      </ul>
-      <p>Con el plan: {d.despues.reubicado ? <Chip nivel="reubicado" /> : <Chip nivel={d.despues.nivel} puntaje={d.despues.puntaje} />}</p>
-
-      <div className="fila-botones">
-        <button className="btn-principal" onClick={abrirImpresion}>Imprimir ficha para la familia</button>
-        <button className="btn-secundario" onClick={() => setVerVisita(!verVisita)}>
-          {verVisita ? "Cancelar visita" : "Registrar visita de campo"}
-        </button>
-      </div>
-      {verVisita && <FormVisita d={d} onHecho={() => { setVersion((v) => v + 1); onCambio(); }} />}
-
-      <Narracion clave={`inm:${d.id}:${a.puntaje}`} pedir={() => api.narrarInmueble(d.id)}
-        etiqueta="Explicar para la familia (QVAC)" titulo="Explicación para la familia" />
-
-      <h3>Datos del inmueble</h3>
-      <dl className="datos">
-        <dt>Uso · estrato</dt><dd>{d.uso} · {d.estrato ?? "sin dato"}</dd>
-        <dt>Ocupación</dt><dd>{d.tipo_ocupacion ?? "sin dato"}</dd>
-        <dt>Material</dt><dd>{d.material ?? <em>sin dato</em>}</dd>
-        <dt>Estado estructural</dt><dd>{d.estado_estructural ?? <em>sin dato</em>}</dd>
-        <dt>Pisos · año</dt><dd>{d.num_pisos ?? "?"} · {d.anio_construccion ?? "?"}</dd>
-        <dt>Alcantarillado</dt><dd>{siNo(d.alcantarillado)}</dd>
-        {d.tipo === "deslizamiento" && <><dt>Muro de contención</dt><dd>{siNo(d.muro_contencion)}</dd></>}
-        <dt>Eventos previos</dt><dd>{d.eventos_previos}{d.fecha_ultimo_evento && ` (último ${d.fecha_ultimo_evento})`}</dd>
-        <dt>Última visita técnica</dt><dd>{d.fecha_ultima_visita ?? <em>nunca</em>}</dd>
-      </dl>
-      {d.marcas.length > 0 && (
-        <p className="marcas">{d.marcas.map((m) => <span key={m} className="marca-dato">{m.replace(/_/g, " ")}</span>)}</p>
-      )}
-
-      <h3>Hogares ({d.hogares.length}) <small className="nota">datos minimizados · acceso registrado en la bitácora</small></h3>
-      {d.hogares.length === 0 ? <p className="nota">Sin hogares (uso sin residentes).</p> : (
-        <table className="tabla">
-          <thead><tr><th>Personas</th><th>Vulnerables</th><th>SISBÉN</th><th>Tenencia</th><th>Contacto</th></tr></thead>
-          <tbody>
-            {d.hogares.map((h) => (
-              <tr key={h.id}>
-                <td>{h.num_personas}</td>
-                <td>{h.menores_5 + h.adultos_mayores + h.personas_discapacidad}</td>
-                <td>{h.grupo_sisben ?? "—"}</td>
-                <td>{h.tenencia ?? "—"}</td>
-                <td>{h.acepta_notificaciones ? `${h.canal ?? ""}${h.telefono ? ` · ${h.telefono}` : ""}` : <em>no acepta mensajes</em>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {d.visitas.length > 0 && (
-        <>
-          <h3>Visitas registradas</h3>
-          <ul className="lista-visitas">
-            {d.visitas.map((v) => (
-              <li key={v.id}>{v.fecha}: {v.estado_estructural ?? "—"} · {v.material ?? "—"}
-                {v.senales.length > 0 && ` · ${v.senales.map((s) => SENALES[s] ?? s).join(", ")}`}
-                {v.notas && <em> «{v.notas}»</em>} <small>(antes {num(v.puntaje_antes, 1)})</small></li>
-            ))}
+      <div className="acordeones">
+        <Acordeon titulo="Vulnerabilidad física" resumen={`+${num(suma(fisica), 1)} pts`}>
+          <Aportes factores={fisica} max={maxAporte} />
+        </Acordeon>
+        <Acordeon titulo="Vulnerabilidad social" resumen={`+${num(suma(social), 1)} pts`}>
+          <Aportes factores={social} max={maxAporte} />
+        </Acordeon>
+        <Acordeon titulo="Datos del inmueble" resumen={`${d.uso}${d.estrato ? ` · estrato ${d.estrato}` : ""}`}>
+          <dl className="datos">
+            <dt>Uso · estrato</dt><dd>{d.uso} · {d.estrato ?? "sin dato"}</dd>
+            <dt>Ocupación</dt><dd>{d.tipo_ocupacion ?? "sin dato"}</dd>
+            <dt>Material</dt><dd>{d.material ?? <em>sin dato</em>}</dd>
+            <dt>Estado estructural</dt><dd>{d.estado_estructural ?? <em>sin dato</em>}</dd>
+            <dt>Pisos · año</dt><dd>{d.num_pisos ?? "?"} · {d.anio_construccion ?? "?"}</dd>
+            <dt>Alcantarillado</dt><dd>{siNo(d.alcantarillado)}</dd>
+            {d.tipo === "deslizamiento" && <><dt>Muro de contención</dt><dd>{siNo(d.muro_contencion)}</dd></>}
+            <dt>Eventos previos</dt><dd>{d.eventos_previos}{d.fecha_ultimo_evento && ` (último ${d.fecha_ultimo_evento})`}</dd>
+            <dt>Última visita técnica</dt><dd>{d.fecha_ultima_visita ?? <em>nunca</em>}</dd>
+          </dl>
+          {d.marcas.length > 0 && (
+            <p className="marcas">{d.marcas.map((m) => <span key={m} className="marca-dato">{m.replace(/_/g, " ")}</span>)}</p>
+          )}
+        </Acordeon>
+        <Acordeon titulo="Hogares registrados" resumen={`${d.hogares.length} ${d.hogares.length === 1 ? "hogar" : "hogares"}`}>
+          <p className="nota">Datos minimizados.</p>
+          {d.hogares.length === 0 ? <p className="nota">Sin hogares (uso sin residentes).</p> : (
+            <table className="tabla">
+              <thead><tr><th>Personas</th><th>Vulnerables</th><th>SISBÉN</th><th>Tenencia</th><th>Contacto</th></tr></thead>
+              <tbody>
+                {d.hogares.map((h) => (
+                  <tr key={h.id}>
+                    <td>{h.num_personas}</td>
+                    <td>{h.menores_5 + h.adultos_mayores + h.personas_discapacidad}</td>
+                    <td>{h.grupo_sisben ?? "—"}</td>
+                    <td>{h.tenencia ?? "—"}</td>
+                    <td>{h.acepta_notificaciones ? `${h.canal ?? ""}${h.telefono ? ` · ${h.telefono}` : ""}` : <em>no acepta mensajes</em>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Acordeon>
+        {d.visitas.length > 0 && (
+          <Acordeon titulo="Visitas registradas" resumen={`${d.visitas.length}`}>
+            <ul className="lista-visitas">
+              {d.visitas.map((v) => (
+                <li key={v.id}>{v.fecha}: {v.estado_estructural ?? "—"} · {v.material ?? "—"}
+                  {v.senales.length > 0 && ` · ${v.senales.map((s) => SENALES[s] ?? s).join(", ")}`}
+                  {v.notas && <em> «{v.notas}»</em>} <small>(antes {num(v.puntaje_antes, 1)})</small></li>
+              ))}
+            </ul>
+          </Acordeon>
+        )}
+        <Acordeon titulo="Cálculo del puntaje" resumen={`${num(a.puntaje)}/100`}>
+          <p className="explicacion">{a.explicacion}</p>
+          <p className="formula-inm">100 × A {f2(a.a)} × E {f2(a.e)} × (0,5·Vf {f2(a.vf)} + 0,5·Vs {f2(a.vs)})</p>
+          <ul className="lista-calculo">
+            {a.amenaza.map((f) => <li key={f.clave}>{f.nombre}: {f2(f.puntaje)} × peso {f2(f.peso)}</li>)}
+            <li>Exposición: {a.exposicion.valor} personas → E {f2(a.e)}</li>
+            <li>{d.menores_5} menores de 5 · {d.adultos_mayores} adultos mayores · {d.personas_discapacidad} con discapacidad</li>
           </ul>
-        </>
-      )}
+          <p className="nota">Código predial: {d.codigo_predial}</p>
+        </Acordeon>
+      </div>
       {imprimir && <FichaFamilia d={d} consejos={consejos} onCerrar={() => setImprimir(false)} />}
     </div>
   );

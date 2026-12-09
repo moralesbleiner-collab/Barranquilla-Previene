@@ -1,10 +1,10 @@
 /** Lista priorizada de inmuebles con filtros (localidad, barrio, zona, tipo, nivel), mapa y ficha. */
 import { useMemo, useState } from "react";
 import { api, num } from "../api";
-import Mapa, { type Vista } from "../componentes/Mapa";
+import Mapa, { CreditosMapa, type Vista } from "../componentes/Mapa";
 import type { GeoJSONAmenazas, Nivel, PuntoInmueble, TipoAmenaza } from "../tipos";
 import { NIVELES, NOMBRE_NIVEL, NOMBRE_TIPO, TIPOS } from "../tipos";
-import { Chip, Leyenda } from "./comunes";
+import { Chip, Leyenda, LeyendaAmenazas, LeyendaMapa } from "./comunes";
 import Ficha from "./Ficha";
 
 type Filtros = { localidad: string; barrio: string; zona: string; tipo: string; nivel: string; especial: string };
@@ -24,6 +24,8 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
   const [vista, setVista] = useState<Vista>("hoy");
   const [mostrar, setMostrar] = useState(PASO);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [verFiltros, setVerFiltros] = useState(false);
 
   const localidades = useMemo(() => unicos(puntos.map((p) => p.l)), [puntos]);
   const barrios = useMemo(() => unicos(puntos.filter((p) => !f.localidad || p.l === f.localidad).map((p) => p.b)),
@@ -37,11 +39,16 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
     && (f.especial === "" || (f.especial === "nuevas" && p.nueva) || (f.especial === "faltantes" && p.f)
       || (f.especial === "sin_visita" && p.sv) || (f.especial === "vulnerables" && p.vul > 0))), [puntos, f]);
 
+  const visibles = useMemo(() => {
+    const t = q.trim().toLocaleLowerCase("es");
+    return t ? filtrados.filter((p) => p.id.toLocaleLowerCase("es").includes(t) || p.b.toLocaleLowerCase("es").includes(t))
+      : filtrados;
+  }, [filtrados, q]);
+
   const totales = useMemo(() => ({
-    personas: filtrados.reduce((s, p) => s + p.per, 0),
-    vulnerables: filtrados.reduce((s, p) => s + p.vul, 0),
-    criticos: filtrados.filter((p) => p.n === "critico").length,
-  }), [filtrados]);
+    personas: visibles.reduce((s, p) => s + p.per, 0),
+    criticos: visibles.filter((p) => p.n === "critico").length,
+  }), [visibles]);
 
   const poner = (k: keyof Filtros, v: string) => {
     setMostrar(PASO);
@@ -53,7 +60,8 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
     api.descargarPriorizacion(Object.fromEntries(Object.entries(resto).filter(([, v]) => v)))
       .catch((e) => setError(String(e.message ?? e)));
   };
-  const hayFiltro = Object.values(f).some(Boolean);
+  const nFiltros = Object.values(f).filter(Boolean).length;
+  const hayFiltro = nFiltros > 0;
 
   return (
     <div className="cuerpo">
@@ -62,7 +70,20 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
           <Ficha id={sel} onCerrar={() => onSel(null)} onCambio={onCambio} />
         ) : (
           <>
-            <h2>Lista priorizada de inmuebles</h2>
+            <h2>Priorización</h2>
+            <div className="barra-busqueda">
+              <label className="buscador">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
+                  strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+                <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setMostrar(PASO); }}
+                  placeholder="Buscar código o barrio" aria-label="Buscar inmueble por código o barrio" />
+              </label>
+              <button className={`btn-filtros${verFiltros ? " activo" : ""}`} aria-expanded={verFiltros}
+                onClick={() => setVerFiltros(!verFiltros)}>
+                Filtros{nFiltros > 0 && <span className="contador-filtros">{nFiltros}</span>}
+              </button>
+            </div>
+            {verFiltros && (
             <div className="filtros-grid">
               <select value={f.localidad} onChange={(e) => poner("localidad", e.target.value)} aria-label="Localidad">
                 <option value="">Todas las localidades</option>
@@ -91,38 +112,36 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
                 <option value="sin_visita">Nunca visitados</option>
                 <option value="faltantes">Con datos vacíos</option>
               </select>
+              {hayFiltro && <button className="btn-mini" onClick={() => setF(VACIOS)}>Quitar filtros</button>}
             </div>
+            )}
             <div className="resumen-filtro">
-              <span><b>{num(filtrados.length)}</b> inmuebles</span>
+              <span><b>{num(visibles.length)}</b> inmuebles</span>
               <span><b>{num(totales.criticos)}</b> críticos</span>
               <span><b>{num(totales.personas)}</b> personas</span>
-              <span><b>{num(totales.vulnerables)}</b> vulnerables</span>
-            </div>
-            <div className="fila-botones">
-              <button className="btn-principal" onClick={descargar}>Descargar CSV de resultados</button>
-              {hayFiltro && <button className="btn-secundario" onClick={() => setF(VACIOS)}>Quitar filtros</button>}
+              <button className="btn-csv" onClick={descargar} title={"Descarga id_inmueble, puntaje, nivel y posición con los "
+                + "filtros aplicados (sin el filtro adicional ni la búsqueda). Orden: mayor puntaje; a igualdad, más personas vulnerables."}>
+                CSV
+              </button>
             </div>
             {error && <p className="error-suave">{error}</p>}
-            <p className="nota">Orden: mayor puntaje; a igualdad, más personas vulnerables. El CSV trae id_inmueble, puntaje,
-              nivel y posición, con los filtros aplicados (el filtro adicional no se exporta).</p>
             <ol className="lista-prioridad">
-              {filtrados.slice(0, mostrar).map((p) => (
+              {visibles.slice(0, mostrar).map((p) => (
                 <li key={p.id}>
                   <button onClick={() => onSel(p.id)}>
                     <span className="pos">{p.pos}</span>
                     <span className="lp-cuerpo">
-                      <b>{p.id}</b> <span className="lp-donde">{p.b} · {p.z}</span>
-                      <span className="lp-detalle">{NOMBRE_TIPO[p.t as TipoAmenaza]} · amenaza {p.na} · {p.per} pers.
-                        {p.vul > 0 && ` · ${p.vul} vulnerables`}{p.nueva && " · nueva"}{p.f && " · datos vacíos"}</span>
+                      <b>{p.id}</b>
+                      <span className="lp-detalle">{p.b} · {NOMBRE_TIPO[p.t as TipoAmenaza]} · {p.per} pers.</span>
                     </span>
                     <Chip nivel={p.n as Nivel} puntaje={p.p} />
                   </button>
                 </li>
               ))}
             </ol>
-            {filtrados.length > mostrar && (
+            {visibles.length > mostrar && (
               <button className="btn-secundario ancho" onClick={() => setMostrar((m) => m + PASO * 3)}>
-                Mostrar más ({num(filtrados.length - mostrar)} restantes)
+                Mostrar más ({num(visibles.length - mostrar)} restantes)
               </button>
             )}
           </>
@@ -135,15 +154,16 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
             <button className={vista === "plan" ? "activo" : ""} onClick={() => setVista("plan")}>Con el plan</button>
           </div>
         </div>
-        <Mapa amenazas={amenazas} puntos={filtrados} vista={vista} zonaSel={f.zona || null} inmuebleSel={sel}
+        <Mapa amenazas={amenazas} puntos={visibles} vista={vista} zonaSel={f.zona || null} inmuebleSel={sel}
           onInmueble={(id) => onSel(id)} />
-        <div className="leyenda-mapa">
+        <LeyendaMapa>
           <strong>{vista === "hoy" ? "Riesgo hoy" : "Riesgo con el plan"}</strong>
           <Leyenda />
-          <small>Polígono oscuro: amenaza alta; claro: media. Línea azul: cauce. Trazo continuo: inundación; rayas:
-            deslizamiento; puntos: incendio forestal.</small>
-        </div>
+          <LeyendaAmenazas />
+          <small>Pin: nivel de riesgo del inmueble. Polígono: tipo de amenaza; más relleno, amenaza alta.</small>
+        </LeyendaMapa>
       </div>
+      <CreditosMapa />
     </div>
   );
 }

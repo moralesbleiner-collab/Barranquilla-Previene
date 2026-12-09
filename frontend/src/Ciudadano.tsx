@@ -3,15 +3,16 @@ import { useEffect, useMemo, useState } from "react";
 import "./ciudadano/clima.css";
 import { api, fechaHora } from "./api";
 import { EstadoQVAC } from "./componentes/Narrador";
-import { MiReporte, MiRiesgo, Preguntas, Reportar, type Punto } from "./ciudadano/Comunidad";
-import { Bienvenida, Explicacion, Heroe, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
+import { HojaReportar, MiRiesgo, Preguntas, type Punto } from "./ciudadano/Comunidad";
+import { Bienvenida, Heroe, horaMin, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
 import { MAX_LUGARES, notificacionesPosibles, notificar, registrarServiceWorker, useAvisos, useLugares } from "./ciudadano/lugares";
 import MapaLugares from "./ciudadano/MapaLugares";
 import type {
   Consulta, EscenarioInfo, EstadoDatos, GeoJSONAmenazas, GeoJSONArroyos, PreguntaFrecuente, Sector,
 } from "./tipos";
 
-type Pestana = "inicio" | "mapa" | "reportar" | "mas";
+type Pestana = "inicio" | "mapa" | "reportar";
+type HojaInfo = "lugares" | "avisos" | "preguntas" | "fuentes";
 type ModoMapa = "ver" | "agregar" | "reportar";
 const SUGERENCIAS = ["Mi casa", "Mi trabajo", "Colegio", "Casa de mis padres"];
 
@@ -173,7 +174,7 @@ export default function Ciudadano() {
   const [centro, setCentro] = useState<Punto | null>(null);
   const [puntoReporte, setPuntoReporte] = useState<{ p: Punto; texto: string } | null>(null);
   const [riesgo, setRiesgo] = useState<{ consulta: Consulta | null; cargando: boolean; error: string | null } | null>(null);
-  const [codigo, setCodigo] = useState("");
+  const [hoja, setHoja] = useState<HojaInfo | null>(null);
   const [errorUbicacion, setErrorUbicacion] = useState<string | null>(null);
 
   useEffect(() => {
@@ -193,9 +194,11 @@ export default function Ciudadano() {
   const lugar = lugares.find((l) => l.id === sel) ?? null;
   const aviso = avisos.find((a) => a.id === sel) ?? null;
   const tema = pestana === "inicio" && aviso ? aviso.estado : "vacio";
+  const actualizado = aviso?.fuentes.map((f) => f.actualizado_en).filter((x): x is string => !!x).sort().at(-1);
 
   useEffect(() => {
-    const colores = { verde: "#0f5132", amarillo: "#5c4300", naranja: "#7a2e00", rojo: "#6b0f0f", gris: "#2b3440", vacio: "#0f1e2e" };
+    // Color de la barra del navegador: tono superior de la atmósfera (día o tormenta).
+    const colores = { verde: "#1d3f5f", amarillo: "#26384a", naranja: "#26384a", rojo: "#26384a", gris: "#152434", vacio: "#1d3f5f" };
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colores[tema]);
   }, [tema]);
 
@@ -211,7 +214,7 @@ export default function Ciudadano() {
       setAgregando({ punto: p });
     } else if (modoMapa === "reportar") {
       setModoMapa("ver");
-      setPuntoReporte({ p, texto: "Punto elegido en el mapa" });
+      setPuntoReporte({ p, texto: "el punto elegido" });
       setPestana("reportar");
     } else setPuntoMapa(p);
   };
@@ -226,32 +229,58 @@ export default function Ciudadano() {
 
   const ubicacionReporte = useMemo(() => (
     <div className="ubicacion-reporte">
-      <p className={puntoReporte ? "nota" : "nota error-suave"}>
-        {puntoReporte ? `Ubicación del problema: ${puntoReporte.texto}.` : "¿Dónde está el problema?"}
-      </p>
-      <div className="fila-botones envolver">
-        <button type="button" className="btn-secundario" onClick={() => miUbicacion()
-          .then((p) => {
-            setPuntoReporte({ p, texto: "tu ubicación actual" });
-            setErrorUbicacion(null);
-          })
-          .catch((e) => setErrorUbicacion(e.message))}>Aquí donde estoy</button>
-        {lugar && <button type="button" className="btn-secundario" onClick={() =>
-          setPuntoReporte({ p: { lat: lugar.lat, lon: lugar.lon }, texto: lugar.nombre })}>En {lugar.nombre}</button>}
-        <button type="button" className="btn-secundario" onClick={() => {
-          setModoMapa("reportar");
-          setPestana("mapa");
-        }}>Elegir en el mapa</button>
-      </div>
+      <span className={`pin-ubicacion${puntoReporte ? "" : " falta"}`}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+        <span>{puntoReporte ? <>En <b>{puntoReporte.texto}</b> · toca el mapa para moverlo</> : "Toca el mapa para marcar el lugar"}</span>
+      </span>
+      <button type="button" className="chip" onClick={() => miUbicacion()
+        .then((p) => {
+          setPuntoReporte({ p, texto: "tu ubicación actual" });
+          setCentro(p);
+          setErrorUbicacion(null);
+        })
+        .catch((e) => setErrorUbicacion(e.message))}>Mi ubicación</button>
       {errorUbicacion && <p className="nota error-suave">{errorUbicacion}</p>}
     </div>
-  ), [puntoReporte, lugar, errorUbicacion]);
+  ), [puntoReporte, errorUbicacion]);
+
+  const abrirReportar = () => {
+    setModoMapa("ver");
+    if (!puntoReporte && lugar) {
+      setPuntoReporte({ p: { lat: lugar.lat, lon: lugar.lon }, texto: lugar.nombre });
+      setCentro({ lat: lugar.lat, lon: lugar.lon });
+    }
+    setPestana("reportar");
+  };
+
+  const enMapa = pestana === "mapa" || pestana === "reportar";
 
   return (
     <div className={`ciu tema-${tema} pestana-${pestana}`}>
       <header className="ciu-cab">
-        <div className="marca"><Icono estado="vacio" tam={26} /><span>Barranquilla <b>Previene</b></span></div>
-        {estadoDatos?.sintetico && <span className="marca-demo pequeña" title={estadoDatos.nota}>Datos sintéticos del reto</span>}
+        <div className="marca"><Icono estado="vacio" tam={24} /><span>Barranquilla <b>Previene</b></span></div>
+        {pestana === "inicio" && (
+          <div className="cab-lugares">
+            {lugares.length > 0 && (
+              <SelectorLugares lugares={lugares} sel={sel} avisos={avisos} onSel={setSel}
+                onAgregar={() => setAgregando({ punto: null })} />
+            )}
+            <div className="cab-pildoras">
+              {evaluacion?.escenario && <span className="badge-sim" title={`Simulación: ${evaluacion.escenario.nombre}`}>Simulación</span>}
+            <button className="pildora-cab" onClick={() => setHoja("lugares")} aria-label="Mis lugares">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+              <span>Mis lugares</span>
+            </button>
+            <button className="pildora-cab" onClick={() => setHoja("avisos")} aria-label="Notificaciones">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+              <span>Notificaciones</span>
+            </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {cartel && (
@@ -270,128 +299,95 @@ export default function Ciudadano() {
       <main className="ciu-cuerpo">
         {pestana === "inicio" && (
           <div className="columna">
-            {lugares.length > 0 && (
-              <SelectorLugares lugares={lugares} sel={sel} avisos={avisos} onSel={setSel}
-                onAgregar={() => setAgregando({ punto: null })} />
-            )}
             {lugares.length === 0 && <Bienvenida onAgregar={() => setAgregando({ punto: null })} />}
             {lugar && !aviso && <p className="cargando-clima">{error ? `No se pudo evaluar: ${error}` : "Revisando la lluvia y los arroyos…"}</p>}
             {lugar && aviso && evaluacion && (
               <>
-                <Heroe a={aviso} evaluacion={evaluacion} />
-                <QueHacer a={aviso} />
-                <TarjetaLluvia key={aviso.id} a={aviso} />
-                <Widgets a={aviso} />
-                <Explicacion l={lugar} a={aviso} clave={`${lugar.id}:${evaluacion.escenario?.clave ?? "real"}`} />
-                <section className="tarjeta-clima">
-                  <h3>Riesgo permanente de la vivienda</h3>
-                  <p className="tc-nota">Lo que no cambia con la lluvia: amenaza del terreno y estado de la construcción más cercana.</p>
-                  <button className="btn-vidrio" onClick={() => verRiesgo(lugar)}>Ver riesgo de {lugar.nombre}</button>
-                </section>
+                <Heroe a={aviso} />
+                <div className="rejilla-widgets">
+                  <QueHacer a={aviso} l={lugar} clave={`${lugar.id}:${evaluacion.escenario?.clave ?? "real"}`} />
+                  <TarjetaLluvia key={aviso.id} a={aviso} />
+                  <Widgets a={aviso} onRiesgo={() => verRiesgo(lugar)} />
+                </div>
                 <p className="pie-clima">
-                  Avisos preventivos de esta app, no alertas oficiales. Reglas {evaluacion.reglas.version}: {evaluacion.reglas.nota} En una emergencia llama al 123.
-                  {evaluacion.error_pronostico && ` Último error del pronóstico: ${evaluacion.error_pronostico}.`}
+                  Avisos preventivos, no oficiales · Emergencias <b>123</b>
+                  {actualizado && <> · Actualizado {horaMin(actualizado)}</>}
+                  {evaluacion.error_pronostico && <><br />Error del pronóstico: {evaluacion.error_pronostico}.</>}
                 </p>
               </>
             )}
-          </div>
-        )}
-
-        {pestana === "mapa" && (
-          <div className="mapa-completo">
-            <MapaLugares amenazas={amenazas} arroyos={arroyos} lugares={lugares} avisos={avisos} punto={puntoMapa}
-              centro={centro} onPunto={tocarMapa} onLugar={(id) => {
-                setSel(id);
-                setPestana("inicio");
-              }} />
-            <div className="mapa-indicacion">
-              {modoMapa === "agregar" ? "Toca el mapa donde está el lugar que quieres guardar."
-                : modoMapa === "reportar" ? "Toca el mapa donde está el problema."
-                  : "Toca el mapa para guardar un lugar, ver su riesgo o reportar."}
-              {modoMapa !== "ver" && <button onClick={() => setModoMapa("ver")}>Cancelar</button>}
-            </div>
-            <div className="mapa-leyenda">
-              <span><i className="l-agua" />Arroyo</span><span><i className="l-agua punteada" />Subterráneo (OSM)</span>
-              <span><i className="l-zona" />Zona de amenaza (datos del reto)</span>
-            </div>
-            {puntoMapa && modoMapa === "ver" && (
-              <div className="acciones-punto">
-                <button className="btn-principal" disabled={lugares.length >= MAX_LUGARES} onClick={() => setAgregando({ punto: puntoMapa })}>Guardar como lugar</button>
-                <button className="btn-secundario" onClick={() => verRiesgo(puntoMapa)}>Ver riesgo aquí</button>
-                <button className="btn-secundario" onClick={() => {
-                  setPuntoReporte({ p: puntoMapa, texto: "punto elegido en el mapa" });
-                  setPestana("reportar");
-                }}>Reportar aquí</button>
-              </div>
+            {(lugares.length === 0 || (lugar && aviso)) && (
+              <p className="pie-enlaces">
+                {estadoDatos?.sintetico && <span title={estadoDatos.nota}>Datos sintéticos del reto</span>}
+                <button onClick={() => setHoja("preguntas")}>Preguntas frecuentes</button>
+                <button onClick={() => setHoja("fuentes")}>Datos y fuentes</button>
+              </p>
             )}
           </div>
         )}
 
-        {pestana === "reportar" && (
-          <div className="columna"><div className="hoja">
-            <Reportar punto={puntoReporte?.p ?? null} ubicacion={ubicacionReporte} onCreado={(c) => {
-              setCodigo(c);
-              setPestana("mas");
-            }} />
-          </div></div>
-        )}
-
-        {pestana === "mas" && (
-          <div className="columna">
-            <div className="hoja secciones">
-              <details open={!!codigo}><summary>Mi reporte</summary><MiReporte codigoInicial={codigo} /></details>
-              <details><summary>Preguntas frecuentes</summary><Preguntas preguntas={preguntas} /></details>
-              <details><summary>Mis lugares ({lugares.length}/{MAX_LUGARES})</summary>
-                {lugares.length === 0 && <p className="nota">Todavía no tienes lugares.</p>}
-                <ul className="lista-lugares">
-                  {lugares.map((l) => (
-                    <li key={l.id}>
-                      <input defaultValue={l.nombre} maxLength={40} aria-label="Nombre del lugar"
-                        onBlur={(e) => e.target.value.trim() && renombrar(l.id, e.target.value.trim())} />
-                      <button className="btn-mini" onClick={() => {
-                        setCentro({ lat: l.lat, lon: l.lon });
-                        setPestana("mapa");
-                      }}>Ver</button>
-                      <button className="btn-mini" onClick={() => quitar(l.id)}>Borrar</button>
-                    </li>
-                  ))}
-                </ul>
-                <button className="btn-secundario" onClick={() => setAgregando({ punto: null })} disabled={lugares.length >= MAX_LUGARES}>Agregar lugar</button>
-              </details>
-              <details><summary>Notificaciones</summary><SeccionNotificaciones /></details>
-              <details><summary>Modo demostración</summary><SeccionEscenarios onCambio={evaluar} /></details>
-              <details><summary>Datos y fuentes</summary>
-                <ul className="fuentes">
-                  <li><b>Lluvia:</b> pronóstico de Open-Meteo (CC BY 4.0), consultado cada 15 min por celdas de ~2 km.</li>
-                  <li><b>Arroyos:</b> {arroyos?.metadatos.atribucion ?? "OpenStreetMap"}, {arroyos?.metadatos.licencia ?? "ODbL"}
-                    {arroyos?.metadatos.fecha_datos_osm && `, datos del ${fechaHora(arroyos.metadatos.fecha_datos_osm)}`}. {arroyos?.metadatos.nota}</li>
-                  <li><b>Zonas de amenaza y viviendas:</b> {estadoDatos?.sintetico ? "datos sintéticos de muestra del reto Territorios Inteligentes (no son personas ni predios reales)." : "datos cargados por la alcaldía."}</li>
-                  <li><b>Reglas de los avisos:</b> {evaluacion?.reglas.version ?? "—"}. {evaluacion?.reglas.nota ?? ""} El rojo solo se usa ante una alerta oficial.</li>
-                  <li><b>QVAC:</b> IA que corre en el servidor de la app; solo redacta la explicación, nunca decide el color.</li>
-                </ul>
-                <div className="fila-botones"><EstadoQVAC /><a className="btn-secundario enlace-boton" href="/alcaldia">Vista de la alcaldía</a></div>
-              </details>
-            </div>
-            <p className="pie-clima">¿Emergencia ahora? Llama al <b>123</b>. Esta app no reemplaza la línea de emergencias.</p>
+        {enMapa && (
+          <div className="mapa-completo">
+            <MapaLugares amenazas={amenazas} arroyos={arroyos} lugares={lugares} avisos={avisos}
+              punto={pestana === "reportar" ? puntoReporte?.p ?? null : puntoMapa} centro={centro}
+              onPunto={pestana === "reportar" ? (p) => setPuntoReporte({ p, texto: "el punto elegido" }) : tocarMapa}
+              onLugar={(id) => {
+                setSel(id);
+                setPestana("inicio");
+              }} />
+            {pestana === "mapa" && (
+              <>
+                <div className="mapa-indicacion">
+                  {modoMapa === "agregar" ? "Toca donde está tu lugar"
+                    : modoMapa === "reportar" ? "Toca donde está el problema"
+                      : "Toca el mapa para guardar, consultar o reportar"}
+                  {modoMapa !== "ver" && <button onClick={() => setModoMapa("ver")}>Cancelar</button>}
+                </div>
+                <div className="mapa-leyenda">
+                  <span><i className="l-agua" />Arroyo</span><span><i className="l-agua punteada" />Subterráneo</span>
+                  <span><i className="l-zona" />Zona de amenaza</span>
+                </div>
+                {puntoMapa && modoMapa === "ver" && (
+                  <div className="acciones-punto">
+                    <button className="btn-principal" disabled={lugares.length >= MAX_LUGARES} onClick={() => setAgregando({ punto: puntoMapa })}>Guardar como lugar</button>
+                    <div className="fila-botones">
+                      <button className="btn-secundario" onClick={() => verRiesgo(puntoMapa)}>Ver riesgo</button>
+                      <button className="btn-secundario" onClick={() => {
+                        setPuntoReporte({ p: puntoMapa, texto: "el punto elegido" });
+                        setPestana("reportar");
+                      }}>Reportar aquí</button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+            {pestana === "reportar" && (
+              <section className="hoja-reporte" aria-label="Reportar un problema">
+                <HojaReportar punto={puntoReporte?.p ?? null} ubicacion={ubicacionReporte} />
+              </section>
+            )}
           </div>
         )}
       </main>
 
-      <nav className="barra-inferior" aria-label="Secciones">
-        {([["inicio", "Inicio"], ["mapa", "Mapa"], ["reportar", "Reportar"], ["mas", "Más"]] as [Pestana, string][]).map(([k, v]) => (
+      <nav className="barra-pildora" aria-label="Secciones">
+        {([["inicio", "Inicio"], ["mapa", "Mapa"]] as [Pestana, string][]).map(([k, v]) => (
           <button key={k} className={pestana === k ? "activo" : ""} aria-current={pestana === k} onClick={() => {
             setPestana(k);
             if (k !== "mapa") setModoMapa("ver");
           }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               {k === "inicio" && <path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" />}
-              {k === "mapa" && <><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></>}
-              {k === "reportar" && <><path d="M12 3 2 20h20z" /><path d="M12 10v4M12 17v.5" /></>}
-              {k === "mas" && <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>}
+              {k === "mapa" && <><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" /><path d="M9 4v13.5M15 6.5V20" /></>}
             </svg>
             {v}
           </button>
         ))}
+        <button className={`btn-reportar${pestana === "reportar" ? " activo" : ""}`} aria-current={pestana === "reportar"} onClick={abrirReportar}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 3.5 2.5 20h19z" /><path d="M12 10v4.5M12 17.2v.3" /></svg>
+          Reportar
+        </button>
       </nav>
 
       {agregando && (
@@ -409,6 +405,54 @@ export default function Ciudadano() {
             setRiesgo(null);
             setPestana("reportar");
           }} />
+        </Hoja>
+      )}
+      {hoja === "lugares" && (
+        <Hoja titulo={`Mis lugares (${lugares.length}/${MAX_LUGARES})`} onCerrar={() => setHoja(null)}>
+          {lugares.length === 0 && <p className="nota">Todavía no tienes lugares.</p>}
+          <ul className="lista-lugares">
+            {lugares.map((l) => (
+              <li key={l.id}>
+                <input defaultValue={l.nombre} maxLength={40} aria-label="Nombre del lugar"
+                  onBlur={(e) => e.target.value.trim() && renombrar(l.id, e.target.value.trim())} />
+                <button className="btn-mini" onClick={() => {
+                  setHoja(null);
+                  setCentro({ lat: l.lat, lon: l.lon });
+                  setPestana("mapa");
+                }}>Ver</button>
+                <button className="btn-mini" onClick={() => quitar(l.id)}>Borrar</button>
+              </li>
+            ))}
+          </ul>
+          <p className="nota">Se guardan solo en este celular.</p>
+          <button className="btn-principal ancho" disabled={lugares.length >= MAX_LUGARES} onClick={() => {
+            setHoja(null);
+            setAgregando({ punto: null });
+          }}>Agregar lugar</button>
+        </Hoja>
+      )}
+      {hoja === "avisos" && (
+        <Hoja titulo="Notificaciones" onCerrar={() => setHoja(null)}>
+          <SeccionNotificaciones />
+          <h3 className="sub-hoja">Probar con lluvia simulada</h3>
+          <SeccionEscenarios onCambio={evaluar} />
+        </Hoja>
+      )}
+      {hoja === "preguntas" && (
+        <Hoja titulo="Preguntas frecuentes" onCerrar={() => setHoja(null)}><Preguntas preguntas={preguntas} /></Hoja>
+      )}
+      {hoja === "fuentes" && (
+        <Hoja titulo="Datos y fuentes" onCerrar={() => setHoja(null)}>
+          <ul className="fuentes">
+            <li><b>Lluvia:</b> pronóstico de Open-Meteo (CC BY 4.0), consultado cada 15 min por celdas de ~2 km.</li>
+            <li><b>Arroyos:</b> {arroyos?.metadatos.atribucion ?? "OpenStreetMap"}, {arroyos?.metadatos.licencia ?? "ODbL"}
+              {arroyos?.metadatos.fecha_datos_osm && `, datos del ${fechaHora(arroyos.metadatos.fecha_datos_osm)}`}. {arroyos?.metadatos.nota}</li>
+            <li><b>Zonas de amenaza y viviendas:</b> {estadoDatos?.sintetico ? "datos sintéticos de muestra del reto Territorios Inteligentes (no son personas ni predios reales)." : "datos cargados por la alcaldía."}</li>
+            <li><b>Reglas de los avisos:</b> {evaluacion?.reglas.version ?? "—"}. {evaluacion?.reglas.nota ?? ""} El rojo solo se usa ante una alerta oficial.</li>
+            <li><b>QVAC:</b> IA que corre en el servidor de la app; solo redacta la explicación, nunca decide el color.</li>
+          </ul>
+          <div className="fila-botones"><EstadoQVAC /><a className="btn-secundario enlace-boton" href="/alcaldia">Vista de la alcaldía</a></div>
+          <p className="nota">¿Emergencia ahora? Llama al <b>123</b>. Esta app no reemplaza la línea de emergencias.</p>
         </Hoja>
       )}
     </div>

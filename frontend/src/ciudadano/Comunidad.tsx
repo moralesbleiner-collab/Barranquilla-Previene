@@ -1,10 +1,10 @@
 /** Piezas de la vista ciudadana: riesgo permanente del lugar, preguntas, reportes y seguimiento. */
 import { useEffect, useState } from "react";
 import { api, conteo as conteoTxt, fechaHora, num } from "../api";
-import { COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
+import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
 import type { Consulta, ConteoPublico, PreguntaFrecuente, ReporteCreado, Respuesta, Seguimiento } from "../tipos";
-import { NIVELES, NOMBRE_NIVEL, TIPOS_REPORTE } from "../tipos";
+import { NIVELES, NOMBRE_NIVEL } from "../tipos";
 
 export type Punto = { lat: number; lon: number };
 
@@ -74,7 +74,7 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
           {consulta.amenazas.map((a) => (
             <li key={a.tipo}>
               <svg width="22" height="10" aria-hidden>
-                <line x1="1" y1="5" x2="21" y2="5" stroke="#1d3349" strokeWidth="2.4"
+                <line x1="1" y1="5" x2="21" y2="5" stroke={COLOR_AMENAZA[a.tipo]} strokeWidth="2.4"
                   strokeDasharray={TRAZO_TIPO[a.tipo]?.replace(" ", ",") ?? undefined} />
               </svg>
               Amenaza <b>{a.nivel}</b> de {a.nombre_tipo.toLowerCase()}
@@ -186,135 +186,203 @@ export function Preguntas({ preguntas }: { preguntas: PreguntaFrecuente[] }) {
   );
 }
 
-// --- Reportar --------------------------------------------------------------------------------------------------
+// --- Reportar (rápido, tipo Waze) y Mis reportes -------------------------------------------------------------
 
-/** `ubicacion` es el selector de dónde está el problema (lo pone la vista que contiene el formulario). */
-export function Reportar({ punto, ubicacion, onCreado }: {
-  punto: Punto | null;
-  ubicacion: React.ReactNode;
-  onCreado: (codigo: string) => void;
-}) {
-  const [tipo, setTipo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
+const ICONO_GRANDE = { width: 30, height: 30, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8,
+  strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+
+/** Seis botones grandes. Varios van al mismo tipo del servidor; el nombre del botón queda en la descripción. */
+const RAPIDOS = [
+  { k: "arroyo", tipo: "encharcamiento", nombre: "Arroyo peligroso", color: "#3b82f6",
+    icono: <svg {...ICONO_GRANDE}><path d="M3 9c3-2 6-2 9 0s6 2 9 0M3 15c3-2 6-2 9 0s6 2 9 0" /><path d="M12 3v3M12 18v3" /></svg> },
+  { k: "calle", tipo: "encharcamiento", nombre: "Calle inundada", color: "#06b6d4",
+    icono: <svg {...ICONO_GRANDE}><path d="M5 4 3 13M19 4l2 9M12 4v2M12 9v2" /><path d="M2 17c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0 3.5-1 5-1" /><path d="M2 21c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0 3.5-1 5-1" /></svg> },
+  { k: "cano", tipo: "canal", nombre: "Caño obstruido", color: "#14b8a6",
+    icono: <svg {...ICONO_GRANDE}><path d="M2 8h20M2 16h20" /><circle cx="9" cy="12" r="2.2" /><path d="M13 13.5l2-3 2 3z" /></svg> },
+  { k: "grieta", tipo: "grieta", nombre: "Grieta / Deslizamiento", color: "#d97706",
+    icono: <svg {...ICONO_GRANDE}><path d="M3 20h18L14 6l-3 5-2-2z" /><path d="M13 11l-1.5 3 2 1.5-1 3" /></svg> },
+  { k: "arbol", tipo: "arbol", nombre: "Árbol o poste", color: "#22c55e",
+    icono: <svg {...ICONO_GRANDE}><path d="M12 21v-7" /><path d="M12 14c-4 0-6.5-2.5-6.5-5.5S8.5 3 12 3s6.5 2.5 6.5 5.5S16 14 12 14z" /><path d="M8 21h8" /></svg> },
+  { k: "humo", tipo: "humo", nombre: "Quema / Humo", color: "#ef4444",
+    icono: <svg {...ICONO_GRANDE}><path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.2 2.2-5 3.5-7.5.6 1.8 1.6 2.8 2.8 3.3C11.5 7.5 13 5 15.5 3c-.3 3 3 5.3 3 10 0 4.6-2.6 8-6.5 8z" /></svg> },
+];
+
+type ReporteGuardado = { codigo: string; nombre: string; creado_en: string };
+const CLAVE_REPORTES = "bp-mis-reportes";
+
+function leerReportes(): ReporteGuardado[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAVE_REPORTES) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Códigos de los reportes enviados desde este celular (solo el código, el tipo y la fecha). */
+export function useMisReportes() {
+  const [lista, setLista] = useState<ReporteGuardado[]>(leerReportes);
+  const agregar = (r: ReporteGuardado) => setLista((l) => {
+    const nueva = [r, ...l.filter((x) => x.codigo !== r.codigo)].slice(0, 30);
+    localStorage.setItem(CLAVE_REPORTES, JSON.stringify(nueva));
+    return nueva;
+  });
+  return { lista, agregar };
+}
+
+const PASOS = ["recibido", "en_revision", "atendido"] as const;
+const NOMBRE_ESTADO: Record<string, string> = {
+  recibido: "Recibido", en_revision: "En revisión", atendido: "Atendido", descartado: "Descartado",
+};
+
+function MisReportes({ lista, onAgregar }: { lista: ReporteGuardado[]; onAgregar: (r: ReporteGuardado) => void }) {
+  const [estados, setEstados] = useState<Record<string, Seguimiento | "error">>({});
+  const [abierto, setAbierto] = useState<string | null>(null);
+  const [codigo, setCodigo] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    lista.forEach((r) => api.seguimiento(r.codigo)
+      .then((s) => setEstados((e) => ({ ...e, [r.codigo]: s })))
+      .catch(() => setEstados((e) => ({ ...e, [r.codigo]: "error" }))));
+  }, [lista]);
+  const buscar = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    api.seguimiento(codigo).then((s) => {
+      onAgregar({ codigo: s.codigo, nombre: s.nombre_tipo, creado_en: s.creado_en });
+      setCodigo("");
+      setAbierto(s.codigo);
+    }).catch((x) => setError(String(x.message ?? x)));
+  };
+  return (
+    <div className="mis-reportes">
+      {lista.length === 0 && <p className="vacio-reportes">Aún no has enviado reportes desde este celular.</p>}
+      {lista.length > 0 && (
+        <ul className="lista-reportes">
+          {lista.map((r) => {
+            const s = estados[r.codigo];
+            const estado = s && s !== "error" ? s.estado : null;
+            const paso = estado ? PASOS.indexOf(estado as (typeof PASOS)[number]) : -1;
+            return (
+              <li key={r.codigo}>
+                <button className="fila-reporte" onClick={() => setAbierto(abierto === r.codigo ? null : r.codigo)}
+                  aria-expanded={abierto === r.codigo}>
+                  <span className="fr-texto"><b>{r.nombre}</b>
+                    <small>{r.codigo} · {fechaHora(r.creado_en)}</small></span>
+                  <span className={`estado-reporte er-${estado ?? "nd"}`}>
+                    {s === "error" ? "Sin conexión" : estado ? NOMBRE_ESTADO[estado] ?? estado : "…"}</span>
+                </button>
+                {abierto === r.codigo && s && s !== "error" && (
+                  s.estado === "descartado" ? <p className="nota">La oficina revisó el reporte y lo marcó como descartado.</p> : (
+                    <ol className="pasos">
+                      {PASOS.map((p, i) => <li key={p} className={i <= paso ? "hecho" : ""}>{NOMBRE_ESTADO[p]}</li>)}
+                    </ol>
+                  )
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <form className="buscar-codigo" onSubmit={buscar}>
+        <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} placeholder="¿Tienes un código? R-XXXXXX"
+          aria-label="Código del reporte" maxLength={10} />
+        <button className="btn-vidrio" disabled={codigo.trim().length < 4}>Buscar</button>
+      </form>
+      {error && <p className="nota error-suave">{error}</p>}
+    </div>
+  );
+}
+
+/** Hoja de reportar sobre el mapa: «Nuevo reporte» en dos toques o «Mis reportes». */
+export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicacion: React.ReactNode }) {
+  const { lista, agregar } = useMisReportes();
+  const [vista, setVista] = useState<"nuevo" | "mios">("nuevo");
+  const [elegido, setElegido] = useState<(typeof RAPIDOS)[number] | null>(null);
+  const [verNota, setVerNota] = useState(false);
+  const [nota, setNota] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [creado, setCreado] = useState<ReporteCreado | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (creado) {
-    return (
-      <div className="tarjeta reporte-creado">
-        {creado.aviso_urgente && <p className="alerta-urgente">{creado.aviso_urgente}</p>}
-        <span className="nota">Tu código de reporte</span>
-        <div className="codigo">{creado.codigo}</div>
-        <p>Guárdalo para ver en qué va tu reporte en «Más → Mi reporte».</p>
-        <ul className="datos-construccion">
-          <li><span>Tipo</span><b>{creado.nombre_tipo}</b></li>
-          <li><span>Clasificado por</span><b>{creado.tipo_elegido_por === "persona" ? "Ti"
-            : creado.tipo_elegido_por === "qvac" ? "QVAC (local)" : "Palabras clave"}</b></li>
-          {creado.sector && <li><span>Sector</span><b>{creado.sector}</b></li>}
-          <li><span>Recibido</span><b>{fechaHora(creado.creado_en)}</b></li>
-        </ul>
-        {creado.datos_retirados > 0 && (
-          <p className="nota">
-            Se retiraron {creado.datos_retirados} dato(s) personal(es) de la descripción (teléfonos, correos o
-            documentos) antes de guardarla.
-          </p>
-        )}
-        <div className="fila-botones">
-          <button className="btn-secundario" onClick={() => onCreado(creado.codigo)}>Ver estado</button>
-          <button className="btn-secundario" onClick={() => {
-            setCreado(null);
-            setDescripcion("");
-            setTipo("");
-          }}>Hacer otro reporte</button>
-        </div>
-      </div>
-    );
-  }
-
-  const enviar = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!punto) return;
+  const reiniciar = () => {
+    setCreado(null);
+    setElegido(null);
+    setNota("");
+    setVerNota(false);
+    setError(null);
+  };
+  const enviar = () => {
+    if (!punto || !elegido) return;
     setEnviando(true);
     setError(null);
-    api.reportar({ lat: punto.lat, lon: punto.lon, tipo: tipo || null, descripcion })
-      .then(setCreado).catch((x) => setError(String(x.message ?? x))).finally(() => setEnviando(false));
+    const descripcion = nota.trim() ? `${elegido.nombre}. ${nota.trim()}` : `${elegido.nombre} (reporte rápido desde el mapa)`;
+    api.reportar({ lat: punto.lat, lon: punto.lon, tipo: elegido.tipo, descripcion })
+      .then((c) => {
+        setCreado(c);
+        agregar({ codigo: c.codigo, nombre: elegido.nombre, creado_en: c.creado_en });
+      })
+      .catch((x) => setError(String(x.message ?? x))).finally(() => setEnviando(false));
   };
 
   return (
-    <form className="form-reporte" onSubmit={enviar}>
-      <h2>Reportar un problema</h2>
-      {ubicacion}
-      <label>
-        ¿Qué pasa?
-        <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-          <option value="">No sé: que la app lo clasifique (QVAC)</option>
-          {Object.entries(TIPOS_REPORTE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-      </label>
-      <label>
-        Cuéntalo con tus palabras
-        <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={600} rows={4}
-          placeholder="Ej.: el caño de la esquina está lleno de basura y cuando llueve se rebosa." />
-        <span className="contador">{descripcion.length}/600</span>
-      </label>
-      <p className="nota">
-        No pedimos tu nombre ni tu teléfono. Si escribes alguno, se borra antes de guardar. Esto no es una línea de
-        emergencias: si hay personas en peligro, llama al 123.
-      </p>
-      {error && <p className="nota error-suave">{error}</p>}
-      <button className="btn-principal" disabled={!punto || enviando || descripcion.trim().length < 5}>
-        {enviando ? "Enviando…" : "Enviar reporte"}
-      </button>
-    </form>
-  );
-}
+    <div className="reporte-rapido">
+      <div className="seg-ios" role="tablist" aria-label="Reportes">
+        <button role="tab" aria-selected={vista === "nuevo"} className={vista === "nuevo" ? "activo" : ""} onClick={() => setVista("nuevo")}>
+          Nuevo reporte</button>
+        <button role="tab" aria-selected={vista === "mios"} className={vista === "mios" ? "activo" : ""} onClick={() => setVista("mios")}>
+          Mis reportes{lista.length > 0 && ` (${lista.length})`}</button>
+      </div>
 
-// --- Seguimiento -----------------------------------------------------------------------------------------------
+      {vista === "mios" && <MisReportes lista={lista} onAgregar={agregar} />}
 
-const PASOS = ["recibido", "en_revision", "atendido"] as const;
-
-export function MiReporte({ codigoInicial }: { codigoInicial: string }) {
-  const [codigo, setCodigo] = useState(codigoInicial);
-  const [s, setS] = useState<Seguimiento | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const buscar = (c: string) => {
-    setError(null);
-    setS(null);
-    api.seguimiento(c).then(setS).catch((x) => setError(String(x.message ?? x)));
-  };
-  useEffect(() => {
-    if (codigoInicial) buscar(codigoInicial);
-  }, [codigoInicial]);
-  const paso = s ? PASOS.indexOf(s.estado as (typeof PASOS)[number]) : -1;
-  return (
-    <div>
-      <h2>¿En qué va mi reporte?</h2>
-      <form className="form-pregunta" onSubmit={(e) => {
-        e.preventDefault();
-        buscar(codigo);
-      }}>
-        <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} placeholder="R-XXXXXX"
-          aria-label="Código del reporte" maxLength={10} />
-        <button className="btn-principal" disabled={codigo.trim().length < 4}>Buscar</button>
-      </form>
-      {error && <p className="nota error-suave">{error}</p>}
-      {s && (
-        <div className="tarjeta">
-          <div className="tarjeta-cab"><b>{s.codigo}</b><span>{s.nombre_tipo}</span></div>
-          {s.estado === "descartado" ? (
-            <p>La oficina revisó el reporte y lo marcó como descartado.</p>
-          ) : (
-            <ol className="pasos">
-              {PASOS.map((p, i) => (
-                <li key={p} className={i <= paso ? "hecho" : ""}>
-                  {p === "recibido" ? "Recibido" : p === "en_revision" ? "En revisión" : "Atendido"}
-                </li>
-              ))}
-            </ol>
-          )}
-          <p className="nota">Enviado: {fechaHora(s.creado_en)} · Última actualización: {fechaHora(s.actualizado_en)}</p>
+      {vista === "nuevo" && creado && (
+        <div className="reporte-enviado">
+          <span className="check-grande" aria-hidden>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+              strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </span>
+          <h2>Reporte enviado</h2>
+          {creado.aviso_urgente && <p className="alerta-urgente">{creado.aviso_urgente}</p>}
+          <p className="nota">Código <b className="codigo-corto">{creado.codigo}</b> · {creado.nombre_tipo}
+            {creado.sector && ` · zona ${creado.sector}`}</p>
+          {creado.datos_retirados > 0 && <p className="nota">Se borraron {creado.datos_retirados} dato(s) personal(es) de la nota.</p>}
+          <div className="fila-botones">
+            <button className="btn-secundario" onClick={() => { reiniciar(); setVista("mios"); }}>Ver mis reportes</button>
+            <button className="btn-secundario" onClick={reiniciar}>Otro reporte</button>
+          </div>
         </div>
+      )}
+
+      {vista === "nuevo" && !creado && (
+        <>
+          {ubicacion}
+          <div className="rejilla-rapida" role="radiogroup" aria-label="Qué pasa">
+            {RAPIDOS.map((r) => (
+              <button key={r.k} role="radio" aria-checked={elegido?.k === r.k}
+                className={`boton-rapido${elegido?.k === r.k ? " activo" : ""}`}
+                style={{ "--c": r.color } as React.CSSProperties} onClick={() => setElegido(r)}>
+                <span className="br-icono">{r.icono}</span>
+                <span className="br-nombre">{r.nombre}</span>
+              </button>
+            ))}
+          </div>
+          {elegido && (
+            <div className="envio-rapido">
+              {verNota ? (
+                <textarea value={nota} onChange={(e) => setNota(e.target.value)} maxLength={500} rows={2} autoFocus
+                  placeholder="Detalle opcional. Sin nombres ni teléfonos." aria-label="Detalle opcional" />
+              ) : (
+                <button className="enlace-nota" onClick={() => setVerNota(true)}>＋ Agregar detalle</button>
+              )}
+              {error && <p className="nota error-suave">{error}</p>}
+              <button className="btn-enviar" disabled={!punto || enviando} onClick={enviar}>
+                {enviando ? "Enviando…" : punto ? "Enviar reporte" : "Toca el mapa para marcar el lugar"}
+              </button>
+            </div>
+          )}
+          <p className="nota nota-123">Si hay personas en peligro, llama al <b>123</b>.</p>
+        </>
       )}
     </div>
   );

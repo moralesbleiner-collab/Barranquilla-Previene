@@ -1,12 +1,9 @@
 import { useEffect } from "react";
 import { CircleMarker, GeoJSON, MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
-import { TRAZO_TIPO } from "../componentes/Mapa";
+import { AGUA, MAPA_BASE, estiloAmenaza } from "../componentes/Mapa";
 import type { Aviso, GeoJSONAmenazas, GeoJSONArroyos, LugarGuardado } from "../tipos";
 import type { Punto } from "./Comunidad";
-
-const RELLENO = { baja: 0.05, media: 0.1, alta: 0.16 };
-const AGUA = "#1565c0";
 
 function AlTocar({ onPunto }: { onPunto: (p: Punto) => void }) {
   useMapEvents({ click: (e) => onPunto({ lat: e.latlng.lat, lon: e.latlng.lng }) });
@@ -41,17 +38,13 @@ export default function MapaLugares({ amenazas, arroyos, lugares, avisos, punto,
 }) {
   return (
     <MapContainer center={[10.97, -74.81]} zoom={12} className="mapa" zoomControl={false}>
-      <TileLayer
-        attribution='&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL)'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <TileLayer {...MAPA_BASE} />
       <ZoomControl position="topright" />
       {amenazas && (
         <GeoJSON data={amenazas} style={(f) => {
           const p = f!.properties as GeoJSONAmenazas["features"][number]["properties"];
-          if (p.elemento === "cauce") return { color: "#1e6fd9", weight: 3, opacity: 0.85 };
-          return { color: "#1d3349", weight: 1.2, dashArray: TRAZO_TIPO[p.tipo], fillColor: "#1d3349",
-            fillOpacity: RELLENO[p.nivel ?? "media"] };
+          if (p.elemento === "cauce") return { color: AGUA, weight: 2, opacity: 0.93 };
+          return estiloAmenaza(p.tipo, p.nivel ?? "media");
         }} onEachFeature={(f, capa) => {
           const p = f.properties as GeoJSONAmenazas["features"][number]["properties"];
           capa.bindTooltip(p.elemento === "cauce" ? `Cauce · ${p.nombre}` : `${p.id_zona} · ${p.nombre_tipo} · amenaza ${p.nivel} (datos del reto)`, { sticky: true });
@@ -62,9 +55,9 @@ export default function MapaLugares({ amenazas, arroyos, lugares, avisos, punto,
           const p = f!.properties as GeoJSONArroyos["features"][number]["properties"];
           return {
             color: AGUA,
-            weight: p.canalizacion_osm === "canal_abierto" ? 4 : 3,
-            dashArray: p.canalizacion_osm === "subterraneo" ? "2 6" : undefined,
-            opacity: 0.9,
+            weight: p.canalizacion_osm === "canal_abierto" ? 2.2 : 1.5,
+            dashArray: p.canalizacion_osm === "subterraneo" ? "2 5" : undefined,
+            opacity: 0.8,
           };
         }} onEachFeature={(f, capa) => {
           const p = f.properties as GeoJSONArroyos["features"][number]["properties"];
@@ -81,7 +74,7 @@ export default function MapaLugares({ amenazas, arroyos, lugares, avisos, punto,
       ))}
       {punto && (
         <CircleMarker center={[punto.lat, punto.lon]} radius={8} interactive={false}
-          pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#0b0b0b", fillOpacity: 1 }} />
+          pathOptions={{ color: "#eaf5fd", weight: 3, fillColor: "#539ff0", fillOpacity: 1 }} />
       )}
     </MapContainer>
   );

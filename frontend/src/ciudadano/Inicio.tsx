@@ -1,8 +1,9 @@
 /** Pantalla principal al estilo de una app del tiempo: el aviso del lugar elegido en grande y, debajo, tarjetas. */
 import { useState } from "react";
-import { api, fechaHora, hora } from "../api";
+import { createPortal } from "react-dom";
+import { api, hora } from "../api";
 import { Narracion } from "../componentes/Narrador";
-import type { Aviso, EstadoAviso, Evaluacion, HoraLluvia, LugarGuardado } from "../tipos";
+import type { Aviso, EstadoAviso, HoraLluvia, LugarGuardado } from "../tipos";
 import { NOMBRE_TIPO } from "../tipos";
 
 export function Icono({ estado, tam = 56 }: { estado: EstadoAviso | "vacio"; tam?: number }) {
@@ -47,26 +48,105 @@ export function SelectorLugares({ lugares, sel, avisos, onSel, onAgregar }: {
           </button>
         );
       })}
-      <button className="agregar" onClick={onAgregar} aria-label="Agregar un lugar">＋ Lugar</button>
+      <button className="agregar" onClick={onAgregar} aria-label="Agregar un lugar"><span aria-hidden>＋</span><span className="agregar-txt">Lugar</span></button>
     </nav>
   );
 }
 
-export function Heroe({ a, evaluacion }: { a: Aviso; evaluacion: Evaluacion }) {
+const mm = (x: number) => x.toLocaleString("es-CO", { maximumFractionDigits: 1 });
+
+/** Barrio de la zona sin el tipo de amenaza delante («Inundación San Isidro» → «San Isidro»). */
+const sinTipo = (nombre: string) => nombre.replace(new RegExp(`^(${Object.values(NOMBRE_TIPO).join("|")})\\s+`, "i"), "");
+
+/** Hora con minutos, para el pie («12:00 p. m.»). */
+export const horaMin = (iso: string) =>
+  new Date(iso).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" });
+
+/** Encabezado al estilo de Apple Weather: tres datos y nada más (ubicación, estado, dato de lluvia). */
+export function Heroe({ a }: { a: Aviso }) {
+  const proximas = (a.lluvia?.lugar ?? []).slice(0, 12);
+  const pico = proximas.reduce<HoraLluvia | null>((m, h) => (!m || h.mm > m.mm ? h : m), null);
+  const dato = !pico ? null
+    : pico.mm < 0.1 ? "Sin lluvia en las próximas 12 h"
+      : `Lluvia pico: ${mm(pico.mm)} mm/h (${a.ventana ? `${hora(a.ventana.desde)} – ${hora(a.ventana.hasta)}` : hora(pico.hora)})`;
+  const e = a.exposicion;
+  const ubicacion = e?.zona ? [e.nombre_zona && sinTipo(e.nombre_zona), `Zona ${e.zona}`].filter(Boolean).join(" · ")
+    : a.arroyo ? `Cerca del ${a.arroyo.nombre}` : null;
   return (
-    <section className="heroe" aria-live="polite">
-      <div className="heroe-lugar">{a.nombre}</div>
-      {a.arroyo && <div className="heroe-sub">Cerca del {a.arroyo.nombre}</div>}
-      <div className="heroe-icono"><Icono estado={a.estado} tam={64} /></div>
-      <div className="heroe-color">{a.color}</div>
-      <div className="heroe-titulo">{a.titulo}</div>
-      <p className="heroe-motivo">{a.motivo}</p>
-      {a.ventana && <p className="heroe-ventana">Según el pronóstico, {a.ventana.texto}</p>}
-      <div className="heroe-marcas">
-        {evaluacion.escenario
-          ? <span className="marca-sim">SIMULACIÓN · {evaluacion.escenario.nombre}</span>
-          : <span className="marca-demo">Pronóstico real · reglas de demostración sin validar</span>}
+    <section className={`heroe e-${a.estado}`} aria-live="polite">
+      {ubicacion && (
+        <p className="heroe-zona">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+          <span>{ubicacion}</span>
+        </p>
+      )}
+      <h1 className="heroe-estado" aria-label={`${a.nombre}. ${a.color}: ${a.titulo}`}>
+        <span className="heroe-icono"><Icono estado={a.estado} tam={48} /></span>{a.titulo}
+      </h1>
+      {dato && <p className="heroe-linea">{dato}</p>}
+    </section>
+  );
+}
+
+/** Hoja de detalle: aquí van las notas largas para que los widgets queden de una línea. */
+export function Detalle({ titulo, onCerrar, children }: { titulo: string; onCerrar: () => void; children: React.ReactNode }) {
+  // Portal a la raíz de la vista: dentro de un widget (con backdrop-filter) un elemento fijo quedaría encerrado en él.
+  return createPortal(
+    <div className="hoja-fondo" onClick={(e) => { e.stopPropagation(); onCerrar(); }}>
+      <div className="hoja-modal" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
+        <div className="hoja-cab"><h2>{titulo}</h2><button className="cerrar" onClick={onCerrar} aria-label="Cerrar">×</button></div>
+        <div className="detalle-texto">{children}</div>
       </div>
+    </div>,
+    document.querySelector(".ciu") ?? document.body,
+  );
+}
+
+const TRAZO = { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2,
+  strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+export const ICONOS_WIDGET = {
+  hacer: <svg {...TRAZO}><path d="M9 11l3 3 8-8" /><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg>,
+  lluvia: <svg {...TRAZO}><path d="M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 8a3.5 3.5 0 0 1-.5 7" /><path d="M8 19l1-2M12 21l1-2M16 19l1-2" /></svg>,
+  arroyo: <svg {...TRAZO}><path d="M3 8c3-2 6-2 9 0s6 2 9 0M3 14c3-2 6-2 9 0s6 2 9 0M3 20c3-2 6-2 9 0s6 2 9 0" /></svg>,
+  canal: <svg {...TRAZO}><rect x="3" y="7" width="18" height="10" rx="5" /><path d="M8 7v10M16 7v10" /></svg>,
+  exposicion: <svg {...TRAZO}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /></svg>,
+  reloj: <svg {...TRAZO}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>,
+  casa: <svg {...TRAZO}><path d="M4 11l8-6.5 8 6.5V20H4z" /><path d="M10 20v-5h4v5" /></svg>,
+  chispa: <svg {...TRAZO}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" /></svg>,
+};
+
+type Info = React.ReactNode | ((cerrar: () => void) => React.ReactNode);
+
+/** Widget de cristal: etiqueta pequeña con icono, un dato y como máximo una línea. Si trae `info`, al tocarlo se abre el detalle. */
+export function Widget({ titulo, icono, valor, detalle, info, ancho, medio, pie, children }: {
+  titulo: string;
+  icono: keyof typeof ICONOS_WIDGET;
+  valor?: React.ReactNode;
+  detalle?: string;
+  info?: Info;
+  ancho?: boolean;
+  medio?: boolean;
+  pie?: string;
+  children?: React.ReactNode;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const tocable = !!info && !children;
+  const cerrar = () => setAbierto(false);
+  return (
+    <section className={`widget${ancho ? " w-ancho" : ""}${medio ? " w-medio" : ""}${tocable ? " tocable" : ""}`}
+      {...(tocable ? { role: "button", tabIndex: 0, "aria-label": `${titulo}: ver detalle`, onClick: () => setAbierto(true),
+        onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAbierto(true); } } } : {})}>
+      <h3 className="w-titulo">
+        {ICONOS_WIDGET[icono]}<span>{titulo}</span>
+        {info && children && <button className="w-info" onClick={() => setAbierto(true)} aria-label={`Más sobre ${titulo}`}>i</button>}
+        {tocable && !pie && <span className="w-info" aria-hidden>i</span>}
+      </h3>
+      {valor !== undefined && <div className="widget-valor">{valor}</div>}
+      {detalle && <p className="widget-detalle">{detalle}</p>}
+      {children}
+      {pie && <span className="widget-pie">{pie} ›</span>}
+      {abierto && <Detalle titulo={titulo} onCerrar={cerrar}>{typeof info === "function" ? info(cerrar) : info}</Detalle>}
     </section>
   );
 }
@@ -93,84 +173,82 @@ export function TarjetaLluvia({ a }: { a: Aviso }) {
   const [ver, setVer] = useState<"lugar" | "aguas_arriba">("lugar");
   const serie = (ver === "aguas_arriba" ? a.lluvia?.aguas_arriba : a.lluvia?.lugar) ?? null;
   return (
-    <section className="tarjeta-clima">
-      <header className="tc-cab">
-        <h3>Lluvia prevista · próximas 24 h</h3>
-        {hayArriba && (
-          <div className="mini-seg" role="group" aria-label="Dónde">
-            <button className={ver === "lugar" ? "activo" : ""} onClick={() => setVer("lugar")}>En tu sector</button>
-            <button className={ver === "aguas_arriba" ? "activo" : ""} onClick={() => setVer("aguas_arriba")}>Aguas arriba</button>
-          </div>
-        )}
-      </header>
-      {serie && serie.length ? <Barras horas={serie} /> : <p className="tc-nota">Sin pronóstico disponible.</p>}
-      <p className="tc-nota">
-        Milímetros por hora y probabilidad. {ver === "aguas_arriba" && a.arroyo
-          ? `Cabecera del ${a.arroyo.nombre}: el agua que cae allí baja por el cauce.`
-          : "Pronóstico en una cuadrícula de unos 2 km: puede no captar aguaceros muy locales."}
-      </p>
-    </section>
-  );
-}
-
-function Widget({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
-  return (
-    <section className="widget">
-      <h3>{titulo}</h3>
-      <div className="widget-valor">{valor}</div>
-      {detalle && <p className="widget-detalle">{detalle}</p>}
-    </section>
-  );
-}
-
-export function Widgets({ a }: { a: Aviso }) {
-  const e = a.exposicion;
-  const tipo = e?.amenaza_tipo ? NOMBRE_TIPO[e.amenaza_tipo].toLowerCase() : null;
-  const exposicion = !e ? "Sin dato"
-    : e.zona && tipo ? `Zona ${e.zona}: amenaza ${e.amenaza_nivel ?? ""} de ${tipo}`
-      : e.amenaza_inundacion ? `Amenaza ${e.amenaza_inundacion} de inundación`
-        : e.cerca_de_arroyo ? "Cerca de un arroyo" : "Sin exposición registrada";
-  const detalleExp = !e ? undefined
-    : `${e.umbral_mm_h ? `Alerta de la zona desde ${e.umbral_mm_h} mm en una hora. ` : ""}Zonas de amenaza: ${e.fuente_amenaza}.`;
-  const ultima = a.fuentes.map((f) => f.actualizado_en).filter(Boolean).sort().at(-1);
-  return (
-    <div className="widgets">
-      <Widget titulo="Arroyo cercano" valor={a.arroyo ? a.arroyo.nombre : "Ninguno a menos de 500 m"}
-        detalle={a.arroyo ? `A ${a.arroyo.distancia_m.toLocaleString("es-CO")} m del cauce` : undefined} />
-      <Widget titulo="Canalización" valor={a.arroyo ? "Desconocida" : "—"}
-        detalle={a.arroyo ? `Sin verificar. OpenStreetMap lo marca como ${a.arroyo.canalizacion_osm_nombre}.` : undefined} />
-      <Widget titulo="Exposición" valor={exposicion} detalle={detalleExp} />
-      <Widget titulo="Actualizado" valor={ultima ? fechaHora(ultima) : "—"}
-        detalle={a.fuentes.map((f) => f.nombre).join(" · ")} />
-    </div>
-  );
-}
-
-export function QueHacer({ a }: { a: Aviso }) {
-  const [abierto, setAbierto] = useState(a.estado === "naranja" || a.estado === "rojo");
-  return (
-    <section className="tarjeta-clima">
-      <h3>Qué hacer</h3>
-      <p className="accion">{a.accion}</p>
-      {a.alerta_oficial && (
-        <p className="alerta-oficial">
-          <b>{a.alerta_oficial.emisor}</b> · {a.alerta_oficial.texto} Alcance: {a.alerta_oficial.alcance}.
-        </p>
+    <Widget titulo="Lluvia prevista" icono="lluvia" ancho info={
+      <>
+        <p>Milímetros de lluvia por hora y probabilidad, para las próximas 24 horas.</p>
+        <p>Pronóstico de Open-Meteo en una cuadrícula de unos 2 km: puede no captar aguaceros muy locales.</p>
+        {a.arroyo && <p>«Aguas arriba» es la cabecera del {a.arroyo.nombre}: el agua que cae allí baja por el cauce.</p>}
+      </>
+    }>
+      {hayArriba && (
+        <div className="mini-seg" role="group" aria-label="Dónde">
+          <button className={ver === "lugar" ? "activo" : ""} onClick={() => setVer("lugar")}>En tu sector</button>
+          <button className={ver === "aguas_arriba" ? "activo" : ""} onClick={() => setVer("aguas_arriba")}>Aguas arriba</button>
+        </div>
       )}
-      <button className="btn-vidrio" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
-        {abierto ? "Ocultar recomendaciones" : "Ver recomendaciones"}
-      </button>
-      {abierto && <ul className="recomendaciones">{a.recomendaciones.map((r) => <li key={r}>{r}</li>)}</ul>}
-    </section>
+      {serie && serie.length ? <Barras horas={serie} /> : <p className="widget-detalle">Sin pronóstico disponible.</p>}
+    </Widget>
   );
 }
 
-export function Explicacion({ l, a, clave }: { l: LugarGuardado; a: Aviso; clave: string }) {
+const primeraFrase = (x: string) => x.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? x;
+
+/** Dos datos del lugar: el arroyo más cercano y la exposición de la vivienda. Cada uno abre su detalle. */
+export function Widgets({ a, onRiesgo }: { a: Aviso; onRiesgo: () => void }) {
+  const e = a.exposicion;
+  const nivel = e?.amenaza_nivel ?? e?.amenaza_inundacion ?? null;
+  const tipo = e?.amenaza_tipo ? NOMBRE_TIPO[e.amenaza_tipo] : e?.amenaza_inundacion ? "Inundación" : null;
   return (
-    <section className="tarjeta-clima narrador-clima">
-      <Narracion clave={`${clave}:${a.estado}:${a.motivo}`} pedir={() => api.explicarAviso(l)}
-        etiqueta="Explícamelo fácil (QVAC)" titulo="En palabras sencillas" />
-    </section>
+    <>
+      <Widget titulo="Arroyo cercano" icono="arroyo" medio pie="Ver detalle"
+        valor={a.arroyo ? `A ${a.arroyo.distancia_m.toLocaleString("es-CO")} m` : "A más de 500 m"}
+        detalle={a.arroyo ? a.arroyo.nombre : "Sin cauce inmediato"}
+        info={a.arroyo ? <>
+          <p>{a.arroyo.nombre}, a {a.arroyo.distancia_m.toLocaleString("es-CO")} m.</p>
+          <p>Canalización: sin verificar en campo. OpenStreetMap marca este tramo como {a.arroyo.canalizacion_osm_nombre}.</p>
+          <p>Fuente: OpenStreetMap.</p>
+        </> : <p>No hay arroyos mapeados a menos de 500 m. Fuente: OpenStreetMap.</p>} />
+      <Widget titulo="Exposición" icono="exposicion" medio pie="Ver detalle"
+        valor={nivel ? `Amenaza ${nivel}` : e?.cerca_de_arroyo ? "Cerca de arroyo" : "Sin zona mapeada"}
+        detalle={tipo ?? (e ? "Fuera de zonas de amenaza" : "Sin dato")}
+        info={(cerrar) => <>
+          {e?.zona && <p>Zona {e.zona}{e.nombre_zona && ` · ${e.nombre_zona}`}.</p>}
+          {e?.umbral_mm_h && <p>Alerta desde {e.umbral_mm_h} mm de lluvia en una hora.</p>}
+          {e && <p>Fuente: {e.fuente_amenaza}.</p>}
+          <button className="btn-vidrio" onClick={() => { cerrar(); onRiesgo(); }}>Ver riesgo de la vivienda</button>
+        </>} />
+    </>
+  );
+}
+
+/** Qué hacer: una frase y dos acciones (guía completa y explicación sencilla con QVAC). */
+export function QueHacer({ a, l, clave }: { a: Aviso; l: LugarGuardado; clave: string }) {
+  const [ver, setVer] = useState<"guia" | "facil" | null>(null);
+  return (
+    <Widget titulo="Qué hacer" icono="hacer" ancho>
+      <p className="accion">{primeraFrase(a.accion)}</p>
+      {a.alerta_oficial && <p className="alerta-oficial"><b>{a.alerta_oficial.emisor}</b> · {primeraFrase(a.alerta_oficial.texto)}</p>}
+      <div className="botones-hacer">
+        <button className="btn-vidrio" onClick={() => setVer("guia")}>Ver guía</button>
+        <button className="btn-vidrio btn-qvac" onClick={() => setVer("facil")}>Explícamelo fácil</button>
+      </div>
+      {ver === "guia" && (
+        <Detalle titulo="Qué hacer" onCerrar={() => setVer(null)}>
+          <p className="accion">{a.accion}</p>
+          {a.estado !== "verde" && <p>{a.motivo}{a.ventana && ` Según el pronóstico, ${a.ventana.texto}.`}</p>}
+          {a.alerta_oficial && <p><b>{a.alerta_oficial.emisor}:</b> {a.alerta_oficial.texto} Alcance: {a.alerta_oficial.alcance}.</p>}
+          <ul className="recomendaciones">{a.recomendaciones.map((r) => <li key={r}>{r}</li>)}</ul>
+        </Detalle>
+      )}
+      {ver === "facil" && (
+        <Detalle titulo="En palabras sencillas" onCerrar={() => setVer(null)}>
+          <div className="narrador-clima">
+            <Narracion auto clave={`${clave}:${a.estado}:${a.motivo}`} pedir={() => api.explicarAviso(l)}
+              etiqueta="Explícamelo fácil (QVAC)" titulo="En palabras sencillas" />
+          </div>
+        </Detalle>
+      )}
+    </Widget>
   );
 }
 

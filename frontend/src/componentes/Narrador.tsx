@@ -43,7 +43,8 @@ function Copiar({ texto }: { texto: string }) {
 }
 
 /** Botón que pide una narración y la muestra con su origen. Se reinicia cuando cambia `clave`. */
-export function Narracion({ clave, pedir, etiqueta, titulo }: {
+export function Narracion({ clave, pedir, etiqueta, titulo, auto }: {
+  auto?: boolean;
   clave: string;
   pedir: () => Promise<TNarracion>;
   etiqueta: string;
@@ -61,6 +62,11 @@ export function Narracion({ clave, pedir, etiqueta, titulo }: {
     setError(null);
     pedir().then(setN).catch((e) => setError(String(e))).finally(() => setCargando(false));
   };
+  // `auto`: pide la explicación al abrir (cuando ya se tocó un botón para verla).
+  useEffect(() => {
+    if (auto) leer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, clave]);
   return (
     <div className="narracion">
       {!n && (
@@ -83,10 +89,17 @@ export function Narracion({ clave, pedir, etiqueta, titulo }: {
   );
 }
 
-export function MensajesComunidad({ zona }: { zona: string }) {
+export function MensajesComunidad({ zona, auto }: { zona: string; auto?: boolean }) {
   const [m, setM] = useState<Mensajes | null>(null);
   const [cargando, setCargando] = useState(false);
-  useEffect(() => setM(null), [zona]);
+  useEffect(() => {
+    setM(null);
+    // `auto`: redacta al mostrarse (ya se tocó un botón para pedirlo).
+    if (auto) {
+      setCargando(true);
+      api.mensajes(zona).then(setM).finally(() => setCargando(false));
+    }
+  }, [zona, auto]);
   if (!m) {
     return (
       <button className="btn-narrar secundario" disabled={cargando}

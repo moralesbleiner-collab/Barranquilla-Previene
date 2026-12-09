@@ -5,23 +5,55 @@ import type { GeoJSONAmenazas, Nivel, PuntoInmueble, Reporte, TipoAmenaza } from
 import CapaInmuebles from "./CapaInmuebles";
 import { CapaReportes } from "./Reportes";
 
+// Sistema de diseño Territorio Previene: el color del pin es el nivel de riesgo (matices GIS) y el color del
+// polígono es el tipo de amenaza. Su intensidad separa amenaza media y alta.
 export const COLOR_NIVEL: Record<Nivel, string> = {
-  bajo: "#0aac23",
-  medio: "#fbb315",
-  alto: "#f18a59",
-  critico: "#dc3c3d",
+  bajo: "#75e0c4",
+  medio: "#f6d678",
+  alto: "#ffb264",
+  critico: "#ff807e",
 };
 // Codificación secundaria: el tamaño crece con el nivel, para no depender solo del color.
 export const RADIO_NIVEL: Record<Nivel, number> = { bajo: 3, medio: 4, alto: 5.5, critico: 7.5 };
-// Las zonas de amenaza no usan color (el color es del riesgo): se distinguen por el trazo.
+export const COLOR_AMENAZA: Record<TipoAmenaza, string> = {
+  inundacion: "#64c9e5",
+  deslizamiento: "#efb875",
+  incendio_forestal: "#dda0a5",
+};
+// Además del color, el trazo distingue el tipo de amenaza.
 export const TRAZO_TIPO: Record<TipoAmenaza, string | undefined> = {
   inundacion: undefined,
   deslizamiento: "8 5",
   incendio_forestal: "2 5",
 };
-const RELLENO_NIVEL_AMENAZA = { baja: 0.04, media: 0.07, alta: 0.14 };
-const GROSOR_NIVEL_AMENAZA = { baja: 1.2, media: 1.4, alta: 2.4 };
-export const AGUA = "#1565c0";
+const RELLENO_NIVEL_AMENAZA = { baja: 0.1, media: 0.17, alta: 0.2 };
+const GROSOR_NIVEL_AMENAZA = { baja: 1.2, media: 1.45, alta: 0.75 };
+export const AGUA = "#81cfe4";
+// Mosaicos estándar de OpenStreetMap; estilos.css los oscurece (clase .leaflet-tile-pane) hacia el tono del atlas.
+export const MAPA_BASE = {
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+};
+
+/** Créditos del mapa base en una línea fuera del mapa (en celular reemplazan al control de Leaflet). */
+export function CreditosMapa() {
+  return (
+    <p className="creditos-mapa">© colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></p>
+  );
+}
+
+/** Estilo de un polígono de amenaza: color por tipo, intensidad por nivel, refuerzo si está seleccionado. */
+export function estiloAmenaza(tipo: TipoAmenaza, nivel: "baja" | "media" | "alta", sel = false, atenuada = false) {
+  const color = COLOR_AMENAZA[tipo];
+  return {
+    color,
+    weight: sel ? 2.1 : GROSOR_NIVEL_AMENAZA[nivel],
+    dashArray: TRAZO_TIPO[tipo],
+    fillColor: color,
+    fillOpacity: sel ? 0.28 : RELLENO_NIVEL_AMENAZA[nivel] * (atenuada ? 0.4 : 1),
+    opacity: atenuada ? 0.4 : 1,
+  };
+}
 
 export type Vista = "hoy" | "plan";
 
@@ -60,10 +92,7 @@ export default function Mapa({
   const llave = useMemo(() => JSON.stringify(colorZona ?? {}) + (zonaSel ?? ""), [colorZona, zonaSel]);
   return (
     <MapContainer center={[10.97, -74.81]} zoom={12} preferCanvas className="mapa" zoomControl={false}>
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <TileLayer {...MAPA_BASE} />
       <ZoomControl position="topright" />
       <Encuadre amenazas={amenazas} zonaSel={zonaSel} />
       {amenazas && (
@@ -72,18 +101,15 @@ export default function Mapa({
           data={amenazas}
           style={(f) => {
             const p = f!.properties as GeoJSONAmenazas["features"][number]["properties"];
-            if (p.elemento === "cauce") return { color: AGUA, weight: 3.5, opacity: 0.9 };
+            if (p.elemento === "cauce") return { color: AGUA, weight: 2, opacity: 0.93 };
             const nivel = p.nivel ?? "media";
             const color = colorZona?.[p.id_zona];
             const atenuada = zonaSel !== null && p.id_zona !== zonaSel;
-            return {
-              color: color ?? "#1d3349",
-              weight: GROSOR_NIVEL_AMENAZA[nivel] + (p.id_zona === zonaSel ? 1 : 0),
-              dashArray: TRAZO_TIPO[p.tipo],
-              fillColor: color ?? "#1d3349",
-              fillOpacity: color ? (nivel === "alta" ? 0.45 : 0.25) : RELLENO_NIVEL_AMENAZA[nivel] * (atenuada ? 0.4 : 1),
-              opacity: atenuada ? 0.4 : 1,
-            };
+            const base = estiloAmenaza(p.tipo, nivel, p.id_zona === zonaSel, atenuada);
+            // En la vista de lluvia el relleno pasa a ser el estado de la zona.
+            return color
+              ? { ...base, color, fillColor: color, fillOpacity: nivel === "alta" ? 0.42 : 0.28, weight: base.weight + 0.6 }
+              : base;
           }}
           onEachFeature={(f, capa) => {
             const p = f.properties as GeoJSONAmenazas["features"][number]["properties"];

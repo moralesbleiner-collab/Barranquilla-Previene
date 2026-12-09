@@ -1,26 +1,24 @@
-/** Panel de la oficina de gestión del riesgo (rol funcionario): ingreso con clave y seis pestañas. */
+/** Panel de la oficina de gestión del riesgo (rol funcionario): ingreso con clave, barra flotante y tres secciones.
+ * Los reportes ciudadanos se abren desde el botón de bandeja de la barra. */
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { alExpirarSesion, api, sesion } from "../api";
 import Mapa from "../componentes/Mapa";
-import { EstadoQVAC } from "../componentes/Narrador";
 import { BandejaReportes, CapaReportes } from "../componentes/Reportes";
 import type { Bandeja, EstadoDatos, GeoJSONAmenazas, Plan, PuntoInmueble } from "../tipos";
-import Calidad from "./Calidad";
 import Lluvia from "./Lluvia";
 import PlanZonas from "./PlanZonas";
 import Priorizacion from "./Priorizacion";
-import Privacidad from "./Privacidad";
 import "./panel.css";
 
-type Pestana = "mapa" | "plan" | "lluvia" | "calidad" | "reportes" | "privacidad";
-const PESTANAS: { id: Pestana; nombre: string }[] = [
-  { id: "mapa", nombre: "Mapa y priorización" },
-  { id: "plan", nombre: "Plan por zona" },
-  { id: "lluvia", nombre: "Alertas por lluvia" },
-  { id: "calidad", nombre: "Calidad de datos" },
-  { id: "reportes", nombre: "Reportes ciudadanos" },
-  { id: "privacidad", nombre: "Privacidad y bitácora" },
+type Pestana = "mapa" | "plan" | "lluvia" | "reportes";
+const PESTANAS: { id: Pestana; nombre: string; corto: string }[] = [
+  { id: "mapa", nombre: "Mapa y priorización", corto: "Mapa" },
+  { id: "plan", nombre: "Plan por zona", corto: "Plan" },
+  { id: "lluvia", nombre: "Alertas por lluvia", corto: "Alertas" },
 ];
+
+const ICONO = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8,
+  strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
 function Ingreso({ estado, onListo }: { estado: EstadoDatos | null; onListo: () => void }) {
   const [clave, setClave] = useState("");
@@ -124,38 +122,43 @@ export default function Panel() {
   if (!dentro) return <Ingreso estado={estado} onListo={() => setDentro(true)} />;
 
   return (
-    <div className="app">
+    <div className={`app app-${pestana}`}>
       <header className="cabecera">
-        <div>
+        <div className="cab-titulo">
           <h1>Barranquilla <span>Previene</span></h1>
-          <p>Panel de gestión del riesgo · priorización, plan por zona y alertas</p>
+          {estado?.sintetico && <p title={estado.nota}>Datos sintéticos del reto</p>}
         </div>
-        {estado?.sintetico && (
-          <div className="aviso-demo" title={estado.nota}>
-            <b>DATOS SINTÉTICOS DEL RETO</b>
-            <span>{estado.inmuebles} inmuebles · {estado.personas} personas · corte {estado.fecha_corte}</span>
-          </div>
-        )}
-        <EstadoQVAC />
-        <a className="btn-claro" href="/">Vista ciudadana</a>
-        <button className="btn-claro" onClick={salir}>Salir</button>
+        <nav className="pestanas-panel" role="tablist" aria-label="Secciones del panel">
+          {PESTANAS.map((p) => (
+            <button key={p.id} role="tab" aria-selected={pestana === p.id} className={pestana === p.id ? "activo" : ""}
+              onClick={() => setPestana(p.id)} aria-label={p.nombre}>
+              <span className="pt-largo">{p.nombre}</span><span className="pt-corto" aria-hidden>{p.corto}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="cab-acciones">
+          <button className={`btn-icono${pestana === "reportes" ? " activo" : ""}`} aria-pressed={pestana === "reportes"}
+            onClick={() => setPestana(pestana === "reportes" ? "mapa" : "reportes")} aria-label="Reportes ciudadanos"
+            title="Reportes ciudadanos">
+            <svg {...ICONO}><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z" /></svg>
+          </button>
+          <a className="btn-claro btn-vista" href="/" aria-label="Vista ciudadana" title="Vista ciudadana">
+            <svg {...ICONO}><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+            <span>Vista ciudadana</span>
+          </a>
+          <button className="btn-icono" onClick={salir} aria-label="Salir" title="Salir">
+            <svg {...ICONO}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 16l-4-4 4-4M6 12h10" /></svg>
+          </button>
+        </div>
       </header>
-      <nav className="pestanas-panel" role="tablist" aria-label="Secciones del panel">
-        {PESTANAS.map((p) => (
-          <button key={p.id} role="tab" aria-selected={pestana === p.id} className={pestana === p.id ? "activo" : ""}
-            onClick={() => setPestana(p.id)}>{p.nombre}</button>
-        ))}
-      </nav>
       {error && <p className="error">{error}</p>}
-      <main className="contenido-panel">
+      <main className={`contenido-panel vista-${pestana}`}>
         {pestana === "mapa" && (
           <Priorizacion puntos={puntos} amenazas={amenazas} sel={sel} onSel={setSel} onCambio={cargar} />
         )}
         {pestana === "plan" && (plan ? <PlanZonas plan={plan} /> : <p className="cargando pagina">Calculando el plan…</p>)}
         {pestana === "lluvia" && <Lluvia amenazas={amenazas} />}
-        {pestana === "calidad" && <Calidad onAbrir={(id) => { setSel(id); setPestana("mapa"); }} />}
         {pestana === "reportes" && <Reportes amenazas={amenazas} />}
-        {pestana === "privacidad" && <Privacidad />}
       </main>
     </div>
   );

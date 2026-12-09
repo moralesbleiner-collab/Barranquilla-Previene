@@ -1,0 +1,117 @@
+/* Territorio Previene · sistema de diseño v1.0 (9 dic 2026): tokens, materiales y controles base.
+   Los cielos son una recreación con CSS de sky-day.webp y sky-rain.webp: no se cargan imágenes. */
+
+:root {
+  color-scheme: dark;
+  --tp-canvas: #0b1f30;
+  --tp-bg: #103047;
+  --tp-nav: #102338;
+  --tp-atlas-bg: #18394a;
+
+  --tp-ink: #f8fcff;
+  --tp-sub: rgba(229, 240, 252, .78);
+  --tp-meta: rgba(236, 245, 255, .72);
+  --tp-white-100: #fff;
+  --tp-white-70: rgba(255, 255, 255, .70);
+  --tp-white-50: rgba(255, 255, 255, .50);
+  --tp-ice: #b4e5ff;
+  --tp-mint: #83e2c6;
+
+  /* Ultra Thin Material: un solo cristal translúcido para tarjetas, widgets y paneles. */
+  --tp-ultra: rgba(15, 35, 65, .38);
+  --tp-glass: var(--tp-ultra);
+  --tp-kpi: var(--tp-ultra);
+  --tp-content: var(--tp-ultra);
+  --tp-priority: var(--tp-ultra);
+  --tp-simulator: var(--tp-ultra);
+  --tp-drawer: rgba(15, 35, 65, .5);
+  --tp-sheet: rgba(15, 35, 65, .58);
+  --tp-line: rgba(209, 234, 255, .14);
+  --tp-edge: rgba(255, 255, 255, .14);
+  --tp-edge-top: rgba(255, 255, 255, .28);
+  --tp-glass-filter: blur(28px) saturate(160%);
+  --tp-bar-filter: blur(24px) saturate(160%);
+  --tp-focus: #96dfff;
+  --tp-field: rgba(183, 220, 242, .08);
+  --tp-hover: rgba(175, 221, 255, .09);
+  --tp-selected: #afddff17;
+
+  --tp-critical: #ff8984;
+  --tp-high: #ffb368;
+  --tp-medium: #f2d775;
+  --tp-low: #7ddac9;
+  --tp-unknown: #a9bccb;
+
+  --tp-flood: #64c9e5;
+  --tp-landslide: #efb875;
+  --tp-fire: #dda0a5;
+  --tp-stream: #81cfe4;
+
+  --tp-glass-blur: 28px;
+  --tp-card-radius: 24px;
+  --tp-sheet-radius: 25px;
+  --tp-pill-radius: 999px;
+  --tp-card-shadow: 0 8px 30px #0715221a;
+  --tp-sheet-shadow: 0 20px 100px #030d1dc2;
+
+  --tp-font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Arial, sans-serif;
+  --tp-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif;
+
+  /* Cielos a pantalla completa (src/cielos, generados para el proyecto) y velos suaves encima para la lectura. */
+  --tp-sky-day: url("./cielos/sky-day.webp") center / cover no-repeat, linear-gradient(180deg, #1f5a97, #86b8e2);
+  --tp-sky-rain: url("./cielos/sky-rain.webp") center / cover no-repeat, linear-gradient(180deg, #1f2a36, #516273);
+  --tp-veil-normal: linear-gradient(180deg, rgba(6, 22, 42, .30) 0%, rgba(6, 22, 42, .12) 38%, rgba(6, 22, 42, .42) 100%);
+  --tp-veil-storm: linear-gradient(180deg, rgba(8, 16, 26, .28) 0%, rgba(8, 16, 26, .18) 45%, rgba(8, 16, 26, .45) 100%);
+  --tp-veil-plan: linear-gradient(180deg, #102e45ef 0px, #183448ba 145px, transparent 300px),
+    linear-gradient(90deg, #0a1b2c28 0%, transparent 55%);
+}
+
+html, body, #root { background: var(--tp-canvas); }
+body {
+  font-family: var(--tp-font-text); color: var(--tp-ink); -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3 { font-family: var(--tp-font-display); }
+
+/* Material de cristal */
+.tp-glass {
+  background: var(--tp-ultra);
+  border: 1px solid var(--tp-edge);
+  border-top: .5px solid var(--tp-edge-top);
+  border-radius: var(--tp-card-radius);
+  -webkit-backdrop-filter: var(--tp-glass-filter);
+  backdrop-filter: var(--tp-glass-filter);
+  box-shadow: var(--tp-card-shadow);
+}
+
+/* Etiqueta de widget: mayúsculas discretas con icono opcional */
+.tp-etiqueta {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 .5rem; font-family: var(--tp-font-text);
+  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--tp-meta);
+}
+
+/* Foco visible y microinteracciones */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--tp-focus); outline-offset: 2px;
+}
+button:not(:disabled):hover { filter: brightness(1.12); }
+button:not(:disabled):active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Transparencia reducida (p. ej. Windows con «Efectos de transparencia» apagados): el cristal sigue siendo
+   cristal, solo más denso. Solo el modo de alto contraste lo vuelve sólido. */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --tp-ultra: rgba(15, 35, 65, .66); --tp-drawer: rgba(15, 35, 65, .78); --tp-sheet: rgba(15, 35, 65, .85); }
+}
+@media (prefers-contrast: more) {
+  .tp-glass, .panel, .tarjeta-panel, .kpi, .detalle-zona, .curva, .cabecera, .serie-lluvia,
+  .ciu .tarjeta-clima, .ciu .widget, .ciu .hoja, .ciu .hoja-modal, .ciu .barra-pildora, .ciu .hoja-reporte, .ciu .selector-lugares,
+  .leyenda-mapa, .ciu .mapa-leyenda, .ciu .mapa-indicacion, .caja-ingreso, .leaflet-tooltip {
+    background: #17364d !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
