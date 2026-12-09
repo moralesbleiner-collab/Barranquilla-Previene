@@ -6,9 +6,9 @@ Responde las dos preguntas del reto con los datos oficiales de muestra:
 1. **¿Qué inmuebles y zonas atiendo primero, con qué medida y por qué?**
 2. **¿Cuántos inmuebles críticos, y cuántas personas, bajarían de nivel si se ejecuta el plan?**
 
-Con los datos de muestra, el plan saca de riesgo crítico a los 60 inmuebles críticos. En ellos viven 475 personas: 92 menores de 5 años, 63 adultos mayores y 13 personas con discapacidad. Cuesta unos 10.217 millones de pesos, más unos 1.685 millones al año de mantenimiento de cauces.
+Con los datos limpios del equipo de datos, el plan de la regla saca de riesgo crítico a los 72 inmuebles críticos. En ellos viven 595 personas: 124 menores de 5 años, 84 adultos mayores y 12 personas con discapacidad. Cuesta unos 9.796 millones de pesos, más unos 1.685 millones al año de mantenimiento de cauces.
 
-> **Datos sintéticos.** Los archivos de `backend/data/reto/` son los datos de muestra del reto: 100 % inventados, no corresponden a personas ni predios reales. Las notificaciones son **simuladas**: no se envía ningún mensaje.
+> **Datos sintéticos.** Los datos de muestra del reto (`backend/data/reto/`) y su versión limpia (`backend/data/entrega/`) son 100 % inventados: no corresponden a personas ni predios reales. Las notificaciones son **simuladas**: no se envía ningún mensaje.
 
 ## Tres vistas
 
@@ -62,9 +62,9 @@ Se ingresa con clave. Pestañas:
 
 | Exigencia | Dónde está |
 |---|---|
-| Cargar y limpiar la muestra: duplicados, coordenadas invertidas, vacíos, barrios en MAYÚSCULAS | `backend/app/carga.py`. Encuentra y corrige los 5 duplicados, las 3 coordenadas invertidas y los 6 barrios en mayúsculas. Marca, sin rellenar, los 15 materiales y 22 estados vacíos. Marca las 41 construcciones de 2026, 7 inmuebles cuyo nivel no coincide con el polígono y 1 evento con fecha futura. Reporte: `entregables/reporte_limpieza.md` |
+| Cargar y limpiar la muestra: duplicados, coordenadas invertidas, vacíos, barrios en MAYÚSCULAS | Limpieza del equipo de datos en `backend/data/entrega/` (contrato v1.4.0, decisiones D1–D14 en `01_entradas_limpias/log_limpieza.csv`): 5 duplicados, 3 coordenadas invertidas y 6 barrios en mayúsculas corregidos; 15 materiales y 22 estados vacíos marcados como «Sin dato»; 41 construcciones de 2026, 7 niveles distintos al polígono (2 corregidos), 144 hogares con adulto mayor corregido y 1 evento con fecha futura. `backend/app/carga.py` la carga y conserva su propia limpieza para datos crudos nuevos. Reporte: `entregables/reporte_limpieza.md` |
 | Mapa interactivo con zonas de amenaza (polígonos y cauces) e inmuebles por nivel | Panel, pestaña «Mapa y priorización» |
-| Puntaje explicable 0–100 y nivel por inmueble (amenaza, vulnerabilidad física y social) | `backend/app/modelo.py`: `Riesgo = 100 × A × E × (0,5·Vf + 0,5·Vs)`. Los aportes suman exactamente el puntaje |
+| Puntaje explicable 0–100 y nivel por inmueble (amenaza, vulnerabilidad física y social) | `backend/app/modelo.py`, el motor del equipo de datos: `Riesgo = A × (0,45·VF + 0,55·VS) × E`, escalado a 0–100 con el percentil 99, y multiamenaza con capas externas. Reproduce exactamente `data/entrega/02_resultados_internos/resultados_riesgo.csv` (`tests/test_entrega.py`). Los aportes suman exactamente el puntaje |
 | Lista priorizada con filtros por localidad, barrio, zona y tipo | Panel y `GET /api/funcionario/priorizacion.csv` |
 | Plan por zona: medida (mitigar, reubicar, vigilar y controlar la ocupación, comunicar), inmuebles y personas cubiertos, orden; la medida la elige QVAC entre opciones simuladas y verificadas | `backend/app/plan.py` · `backend/app/planificador.py` · `entregables/plan_por_zona.csv` |
 | Indicadores: inmuebles y personas por nivel; menores de 5, adultos mayores y personas con discapacidad en crítico; meta de reducción | Pestaña «Plan por zona» · `entregables/indicadores.json` |
@@ -117,7 +117,7 @@ npm run dev      # o desarrollo en http://127.0.0.1:5180 (reenvía /api al 8010)
 
 | Variable | Para qué | Valor por defecto |
 |---|---|---|
-| `PREVIENE_DATOS` | Carpeta con los archivos del reto | `backend/data/reto` |
+| `PREVIENE_DATOS` | Carpeta de datos: la entrega del equipo de datos (con `01_entradas_limpias/`) o una carpeta con el formato crudo del reto, que se limpia al cargar | `backend/data/entrega` |
 | `PREVIENE_CLAVE_FUNCIONARIO` | Clave del rol funcionario | `previene-demo-2026` (solo demo) |
 | `PREVIENE_OPERACION` | SQLite de visitas, bitácora y notificaciones simuladas | `backend/reportes/operacion.sqlite` |
 | `PREVIENE_REPORTES` | SQLite de reportes ciudadanos | `backend/reportes/reportes.sqlite` |
@@ -168,7 +168,7 @@ Para cada zona hay un reparto claro del trabajo:
 
 Si solo una opción cumple las reglas, no se consulta al modelo. La creación corre en segundo plano al arrancar (unos segundos); mientras tanto se sirve el plan de la regla. Las decisiones se guardan con una llave que depende del texto exacto que vio el modelo: una visita de campo que cambie los datos de una zona hace que QVAC la vuelva a decidir.
 
-Con los datos de muestra, QVAC decide 9 de las 14 zonas (en las otras 5 solo hay una opción segura). En 3 zonas de inundación elige reubicar a pocos hogares porque mitigar cuesta más del doble en 10 años por el mantenimiento del cauce. El plan saca de riesgo crítico a las mismas 475 personas que el de la regla, con menor costo a 10 años y más hogares trasladados; la comparación está en «Opciones evaluadas».
+Las decisiones de QVAC se guardan en `backend/reportes/plan_qvac.json` (local, fuera de git) con una llave que depende de los datos: al cambiar a los datos limpios del equipo de datos, QVAC vuelve a decidir cada zona la primera vez que arranca el servidor. Las cifras de este README y de `entregables/` son las del plan de la regla; la comparación con lo que elige QVAC está en «Opciones evaluadas».
 
 ### QVAC también redacta
 
@@ -188,8 +188,8 @@ Cada texto pasa por un validador: se rechaza si trae números que no están en l
 
 ```
 backend/
-  app/carga.py        carga y limpieza del formato oficial, con reporte de correcciones
-  app/modelo.py       puntaje explicable: A × E × (Vf, Vs); priorización
+  app/carga.py        carga la entrega del equipo de datos (o limpia el formato crudo), con reporte de correcciones
+  app/modelo.py       motor de riesgo del equipo de datos: A × (VF, VS) × E, multiamenaza; priorización
   app/plan.py         plan por zona: opciones simuladas, reglas de seguridad, costos, alternativas, meta
   app/planificador.py QVAC elige la opción de cada zona; verificación y caché de decisiones
   app/consultas.py    preguntar al plan: QVAC traduce la pregunta a una consulta validada
@@ -201,7 +201,8 @@ backend/
   app/ciudadano.py    consulta pública agregada, consejos, preguntas, reportes
   app/narrador.py     QVAC local con validador y respaldo determinista; voz con Whisper
   app/main.py         API (FastAPI); sirve también el frontend compilado
-  data/reto/          datos de muestra del reto (sin modificar)
+  data/entrega/       entrega del equipo de datos: entradas limpias, resultados de referencia, contrato y documentos
+  data/reto/          datos de muestra del reto (sin modificar; de aquí salen lluvia, estaciones y costos)
   data/arroyos/       arroyos de OpenStreetMap
   scripts/            generar_entregables.py, importar_arroyos_osm.py
   tests/              pruebas (pytest)
@@ -212,7 +213,8 @@ docs/                modelo, integración, pitch, vista ciudadana
 
 ## Fuentes y licencias
 
-- **Datos del reto:** sintéticos, entregados por los organizadores (`backend/data/reto/README.md`).
+- **Datos del reto:** sintéticos, entregados por los organizadores (`backend/data/reto/README.md`). Limpieza, capas externas y motor de riesgo: equipo de datos del proyecto (`backend/data/entrega/LEEME_ENTREGA.md`).
+- **Calles y carreras para ubicar las direcciones** (`backend/data/osm/calles_carreras.json`): © colaboradores de OpenStreetMap, licencia ODbL 1.0 (extraídas de la capa de vías de la entrega del equipo de datos).
 - **Arroyos:** © colaboradores de OpenStreetMap, licencia ODbL 1.0. La canalización se marca «sin verificar».
 - **Pronóstico de lluvia:** Open-Meteo, licencia CC BY 4.0.
 - **Mapa base:** teselas de OpenStreetMap.

@@ -271,7 +271,7 @@ export class AtlasController {
     const linea = p.r ? "Reubicado con el plan"
       : `Riesgo ${NOMBRE_NIVEL[p.n as Nivel].toLowerCase()} · ${p.punt}/100${p.pos ? ` · puesto ${p.pos}` : ""}`;
     this.popup.setLngLat((e.features![0].geometry as GeoJSON.Point).coordinates as [number, number])
-      .setHTML(`<b>${escapar(p.id)}</b> · ${escapar(p.b)} · ${escapar(p.z)}<br>${linea}`).addTo(this.mapa);
+      .setHTML(`<b>${escapar(p.d)}</b><br>${escapar(p.b)} · ${escapar(p.id)} · ${escapar(p.z)}<br>${linea}`).addTo(this.mapa);
   }
 
   // --- Zonas de amenaza y cauces --------------------------------------------------------------------------------------
@@ -327,7 +327,7 @@ export class AtlasController {
       return {
         type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
         properties: {
-          id: p.id, n, b: p.b, z: p.z, r: reubicado, punt: Math.round(vista === "hoy" ? p.p : p.pd), pos: vista === "hoy" ? p.pos : 0,
+          id: p.id, n, d: p.d, b: p.b, z: p.z, r: reubicado, punt: Math.round(vista === "hoy" ? p.p : p.pd), pos: vista === "hoy" ? p.pos : 0,
           _color: reubicado ? "#1a3348" : COLOR_NIVEL[n], _rad: reubicado ? 3 : radio[n],
           _op: zonaSel !== null && p.z !== zonaSel ? 0.25 : 1,
         },

@@ -1,0 +1,1557 @@
+{
+  "contrato_version": "1.4.0",
+  "archivos": {
+    "resultados_riesgo.csv": {
+      "acceso": "interno",
+      "clave": "id_inmueble",
+      "filas": 910,
+      "descripcion": "Entregable del reto: puntaje, nivel y posicion de priorizacion por inmueble, con componentes y explicacion.",
+      "columnas": {
+        "id_inmueble": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Identificador del inmueble (INM-#####). Llave para unir con catastro y con los demas archivos"
+        },
+        "puntaje": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Puntaje de riesgo 0-100 de la amenaza dominante del inmueble"
+        },
+        "puntaje_sin_tope": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Puntaje antes del tope de 100 (>= puntaje). Ordena el ranking entre los inmuebles que llegan a 100"
+        },
+        "nivel": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "bajo",
+              "medio",
+              "alto",
+              "crítico"
+            ]
+          ],
+          "descripcion": "Nivel de riesgo: bajo <25, medio 25-50, alto 50-75, critico >=75"
+        },
+        "posicion": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            910
+          ],
+          "descripcion": "Posicion en la priorizacion (1 = mas riesgo); se ordena por puntaje_sin_tope; desempate: vulnerables, luego personas"
+        },
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona de amenaza del inmueble (ZI inundacion, ZD deslizamiento, ZF incendio forestal)"
+        },
+        "tipo_amenaza": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza propia de la zona del inmueble"
+        },
+        "amenaza": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Componente de amenaza propia (0-1): nivel, variable fisica, eventos previos e historial de la zona"
+        },
+        "vuln_fisica": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Vulnerabilidad fisica (0-1): material, estado, informalidad y variable especifica"
+        },
+        "vuln_social": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Vulnerabilidad social (0-1): composicion del hogar, SISBEN, tenencia, hacinamiento (m2 por persona) y acceso a salud y via de salida"
+        },
+        "exposicion": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Exposicion (0-1): log(1+personas) normalizado con tope fijo de 14 personas, minimo 0,10"
+        },
+        "explicacion_top3": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Las 3 variables que mas puntos bajarian el puntaje si tomaran su mejor valor; indica si domina una amenaza secundaria"
+        },
+        "efecto_exposicion_pts": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Puntos que bajaria el riesgo si se reubicara (exposicion al minimo)"
+        }
+      }
+    },
+    "plan_inmuebles.csv": {
+      "acceso": "interno",
+      "clave": "id_inmueble",
+      "filas": 910,
+      "descripcion": "Medida recomendada por inmueble y efecto estimado de ejecutarla.",
+      "columnas": {
+        "id_inmueble": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Identificador del inmueble"
+        },
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona de amenaza"
+        },
+        "orden_zona": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            14
+          ],
+          "descripcion": "Orden de intervencion de la zona (1 = primero)"
+        },
+        "tipo_amenaza": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza propia de la zona"
+        },
+        "puntaje_riesgo": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Puntaje de riesgo antes del plan (amenaza dominante)"
+        },
+        "nivel_riesgo": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "bajo",
+              "medio",
+              "alto",
+              "crítico"
+            ]
+          ],
+          "descripcion": "Nivel antes del plan"
+        },
+        "posicion_priorizacion": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            910
+          ],
+          "descripcion": "Posicion en la priorizacion general"
+        },
+        "medida": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "REUBICAR",
+              "MITIGAR",
+              "VIGILAR",
+              "COMUNICAR"
+            ]
+          ],
+          "descripcion": "Medida principal recomendada"
+        },
+        "acciones": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Acciones concretas (obra, mejoramiento, visita tecnica, comunicacion)"
+        },
+        "regla": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Regla que justifica la medida (trazabilidad)"
+        },
+        "puntaje_despues": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Puntaje estimado si se ejecuta el plan"
+        },
+        "nivel_despues": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "bajo",
+              "medio",
+              "alto",
+              "crítico"
+            ]
+          ],
+          "descripcion": "Nivel estimado si se ejecuta el plan"
+        },
+        "baja_de_nivel": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "True si el nivel baja al ejecutar el plan"
+        },
+        "costo_vivienda_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Costo estimado de las medidas del inmueble, COP (costos_referencia.csv)"
+        },
+        "num_personas": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas en el inmueble"
+        },
+        "vulnerables": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Menores de 5, adultos mayores y personas con discapacidad (suma)"
+        },
+        "requiere_visita": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Requiere visita tecnica de evaluacion o verificacion"
+        },
+        "construccion_nueva": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Construccion posterior al ultimo evento/visita: solo marcada, no excluida"
+        },
+        "bien_expuesto_sin_personas": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Comercio sin personas registradas con amenaza alta o 3+ eventos: verificar ocupacion y valor expuesto"
+        },
+        "amenaza_dominante": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza que determina el puntaje (la propia, salvo que una secundaria la supere)"
+        },
+        "es_secundaria_dominante": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "True si domina una amenaza secundaria (capa externa, confianza baja): sin obra ni reubicacion automatica"
+        }
+      }
+    },
+    "plan_zonas.csv": {
+      "acceso": "publico_agregado",
+      "clave": "id_zona",
+      "filas": 14,
+      "descripcion": "Plan de prevencion por zona: orden de intervencion, medidas, meta de reduccion del riesgo y costos.",
+      "columnas": {
+        "orden_intervencion": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            14
+          ],
+          "descripcion": "Orden de atencion (1 = primero); prioridad = suma de puntaje x (1 + vulnerables/personas) en critico y alto"
+        },
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona de amenaza"
+        },
+        "tipo_amenaza": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza de la zona"
+        },
+        "inmuebles": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles de la zona"
+        },
+        "personas": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas en la zona"
+        },
+        "criticos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles en nivel critico"
+        },
+        "altos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles en nivel alto"
+        },
+        "vulnerables_en_critico_alto": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas vulnerables en inmuebles critico o alto"
+        },
+        "prioridad": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Indice de prioridad usado para ordenar zonas"
+        },
+        "n_reubicar": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles con medida REUBICAR"
+        },
+        "n_mitigar": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles con medida MITIGAR"
+        },
+        "n_vigilar": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles con medida VIGILAR"
+        },
+        "n_comunicar": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles con medida COMUNICAR"
+        },
+        "medida_principal": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "REUBICAR",
+              "MITIGAR",
+              "VIGILAR",
+              "COMUNICAR"
+            ]
+          ],
+          "descripcion": "Medida que cubre mas personas en critico/alto"
+        },
+        "personas_reubicar": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas a reubicar"
+        },
+        "personas_mitigar": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas protegidas con mitigacion"
+        },
+        "criticos_despues": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Criticos tras ejecutar el plan"
+        },
+        "altos_despues": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Altos tras ejecutar el plan"
+        },
+        "criticos_que_bajan": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Criticos que bajan de nivel con el plan"
+        },
+        "personas_criticas_que_bajan": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas en criticos que bajan de nivel"
+        },
+        "vulnerables_criticos_que_bajan": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Vulnerables en criticos que bajan de nivel"
+        },
+        "puntos_riesgo_antes": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Suma de puntajes de critico y alto antes del plan"
+        },
+        "puntos_riesgo_despues": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Suma de puntajes de critico y alto despues del plan"
+        },
+        "costo_viviendas_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Costo de medidas por vivienda, COP"
+        },
+        "costo_obra_zona_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Costo de obras de zona (p. ej. cortafuego), COP"
+        },
+        "obra_zona": {
+          "tipo": "str",
+          "admite_nulo": true,
+          "restriccion": null,
+          "descripcion": "Descripcion de la obra de zona (nulo si no hay)"
+        },
+        "costo_total_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inversion total de la zona, COP"
+        },
+        "costo_anual_mantenimiento_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Costo recurrente anual de mantenimiento de cauce, COP"
+        },
+        "costo_comparativo_canalizacion_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Comparativo: canalizacion completa del cauce (no incluida en el plan), COP"
+        },
+        "costo_reubicar_mismos_mitigar_cop": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Comparativo: costo de reubicar a quienes se mitigan, COP"
+        },
+        "plan": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Resumen textual del plan de la zona"
+        }
+      }
+    },
+    "plan_indicadores.csv": {
+      "acceso": "publico_agregado",
+      "clave": "indicador",
+      "filas": null,
+      "descripcion": "Indicadores globales del plan (formato largo: un indicador por fila).",
+      "columnas": {
+        "indicador": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Nombre del indicador (inmuebles, criticos_antes, criticos_que_bajan_de_nivel, costo_total_cop, ...)"
+        },
+        "valor": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Valor del indicador (conteos, puntos o COP segun el nombre)"
+        }
+      }
+    },
+    "indicadores_nivel.csv": {
+      "acceso": "publico_agregado",
+      "clave": "nivel",
+      "filas": 4,
+      "descripcion": "Indicadores del reto por nivel de riesgo: inmuebles, personas y poblacion vulnerable (menores de 5, adultos mayores, discapacidad). Agregado, sin datos personales.",
+      "columnas": {
+        "nivel": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "bajo",
+              "medio",
+              "alto",
+              "crítico"
+            ]
+          ],
+          "descripcion": "Nivel de riesgo"
+        },
+        "inmuebles": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles en ese nivel"
+        },
+        "personas": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas en esos inmuebles"
+        },
+        "menores_5": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Menores de 5 anos"
+        },
+        "adultos_mayores": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Adultos mayores"
+        },
+        "personas_discapacidad": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas con discapacidad"
+        },
+        "pct_inmuebles": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "% de los inmuebles"
+        },
+        "pct_personas": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "% de las personas"
+        }
+      }
+    },
+    "perfil_zonas_amenaza.csv": {
+      "acceso": "publico_agregado",
+      "clave": "id_zona",
+      "filas": 14,
+      "descripcion": "Perfil multi-amenaza por zona: riesgo medio por amenaza, participacion, eventos historicos y peso historico.",
+      "columnas": {
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona"
+        },
+        "tipo_principal": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza propia de la zona"
+        },
+        "inmuebles": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles de la zona"
+        },
+        "riesgo_medio_inundacion": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Riesgo medio por inundacion (secundarias: capa externa, confianza baja)"
+        },
+        "riesgo_medio_deslizamiento": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Riesgo medio por deslizamiento (secundarias: capa externa, confianza baja)"
+        },
+        "riesgo_medio_incendio_forestal": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Riesgo medio por incendio_forestal (secundarias: capa externa, confianza baja)"
+        },
+        "expuestos_multiple": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles con una amenaza secundaria de riesgo medio o mayor"
+        },
+        "participacion_inundacion_pct": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Participacion de inundacion en el riesgo total de la zona, %"
+        },
+        "participacion_deslizamiento_pct": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Participacion de deslizamiento en el riesgo total de la zona, %"
+        },
+        "participacion_incendio_forestal_pct": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Participacion de incendio_forestal en el riesgo total de la zona, %"
+        },
+        "eventos_inundacion": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Eventos historicos de inundacion en la zona (2015-2026, sin fecha futura)"
+        },
+        "eventos_deslizamiento": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Eventos historicos de deslizamiento en la zona (2015-2026, sin fecha futura)"
+        },
+        "eventos_incendio_forestal": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Eventos historicos de incendio_forestal en la zona (2015-2026, sin fecha futura)"
+        },
+        "peso_historial_inundacion": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Peso de inundacion en la zona segun el historial (1 = amenaza propia)"
+        },
+        "peso_historial_deslizamiento": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Peso de deslizamiento en la zona segun el historial (1 = amenaza propia)"
+        },
+        "peso_historial_incendio_forestal": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Peso de incendio_forestal en la zona segun el historial (1 = amenaza propia)"
+        }
+      }
+    },
+    "sensibilidad_inmuebles.csv": {
+      "acceso": "interno",
+      "clave": "id_inmueble",
+      "filas": 910,
+      "descripcion": "Robustez del resultado por inmueble (Monte Carlo, 2000 simulaciones variando todos los parametros).",
+      "columnas": {
+        "id_inmueble": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Identificador del inmueble"
+        },
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona"
+        },
+        "puntaje_base": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Puntaje del modelo base"
+        },
+        "nivel_base": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "bajo",
+              "medio",
+              "alto",
+              "crítico"
+            ]
+          ],
+          "descripcion": "Nivel del modelo base"
+        },
+        "puntaje_p5": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Percentil 5 del puntaje en las simulaciones"
+        },
+        "puntaje_p95": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Percentil 95 del puntaje"
+        },
+        "rango_base": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            910
+          ],
+          "descripcion": "Posicion base"
+        },
+        "rango_p5": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            910
+          ],
+          "descripcion": "Mejor posicion (percentil 5)"
+        },
+        "rango_p95": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            1,
+            910
+          ],
+          "descripcion": "Peor posicion (percentil 95)"
+        },
+        "prob_bajo": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Probabilidad de nivel bajo"
+        },
+        "prob_medio": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Probabilidad de nivel medio"
+        },
+        "prob_alto": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Probabilidad de nivel alto"
+        },
+        "prob_critico": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Probabilidad de nivel critico"
+        },
+        "nivel_modal": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "bajo",
+              "medio",
+              "alto",
+              "crítico"
+            ]
+          ],
+          "descripcion": "Nivel mas probable"
+        },
+        "estabilidad_nivel": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Probabilidad del nivel mas probable"
+        },
+        "prob_top50": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            1
+          ],
+          "descripcion": "Probabilidad de estar en el top 50"
+        },
+        "confianza_nivel": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "alta",
+              "media",
+              "baja"
+            ]
+          ],
+          "descripcion": "alta >=0,9; media >=0,7; baja <0,7 (estabilidad del nivel)"
+        },
+        "nivel_base_es_modal": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "True si el nivel base es el mas probable"
+        }
+      }
+    },
+    "alerta_lluvia_horas.csv": {
+      "acceso": "publico_agregado",
+      "clave": [
+        "id_zona",
+        "fecha_hora"
+      ],
+      "filas": null,
+      "descripcion": "Horas en pre-alerta o alerta por lluvia por zona (lluvia observada de la estacion que cubre la zona frente al umbral de la zona). No cambia el puntaje estructural.",
+      "columnas": {
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona de amenaza"
+        },
+        "estacion": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Estacion pluviometrica que cubre la zona"
+        },
+        "fecha_hora": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Hora observada (YYYY-MM-DD HH:MM)"
+        },
+        "lluvia_mm_h": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Lluvia de la hora, mm"
+        },
+        "acum24_mm": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Lluvia acumulada en las ultimas 24 h, mm"
+        },
+        "umbral_mm_h": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Umbral de lluvia horario oficial de la zona (zonas_amenaza.geojson), mm/h"
+        },
+        "acum24_ref_mm": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Referencia acumulada: percentil 10 de la lluvia 24 h de los eventos historicos de la zona, mm"
+        },
+        "estado": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "PREALERTA",
+              "ALERTA"
+            ]
+          ],
+          "descripcion": "ALERTA: lluvia de la hora >= umbral. PREALERTA: >= 70 % del umbral o acumulado 24 h >= referencia"
+        },
+        "motivo": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Que disparo el estado"
+        }
+      }
+    },
+    "alerta_lluvia_zonas.csv": {
+      "acceso": "interno",
+      "clave": "id_zona",
+      "filas": 14,
+      "descripcion": "Resumen de alertas por zona del periodo de lluvia observado y audiencia a avisar (conteos; sin datos personales). Incendio forestal no aplica (sin umbral).",
+      "columnas": {
+        "id_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Zona"
+        },
+        "tipo_amenaza": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza propia de la zona"
+        },
+        "estacion": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Estacion que cubre la zona"
+        },
+        "aplica": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "False si la zona no tiene umbral de lluvia (incendio)"
+        },
+        "umbral_mm_h": {
+          "tipo": "float",
+          "admite_nulo": true,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Umbral horario de la zona, mm/h"
+        },
+        "acum24_ref_mm": {
+          "tipo": "float",
+          "admite_nulo": true,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Referencia acumulada 24 h, mm"
+        },
+        "horas_alerta": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Horas en ALERTA"
+        },
+        "horas_prealerta": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Horas en PREALERTA"
+        },
+        "episodios": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Episodios (horas en alerta o pre-alerta separadas por mas de 3 h)"
+        },
+        "primera_alerta": {
+          "tipo": "str",
+          "admite_nulo": true,
+          "restriccion": null,
+          "descripcion": "Primera hora en ALERTA del periodo (vacio si no hubo)"
+        },
+        "lluvia_max_mm_h": {
+          "tipo": "float",
+          "admite_nulo": true,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Lluvia maxima horaria, mm/h"
+        },
+        "acum24_max_mm": {
+          "tipo": "float",
+          "admite_nulo": true,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Lluvia acumulada 24 h maxima, mm"
+        },
+        "estado_ultima_hora": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "NORMAL",
+              "PREALERTA",
+              "ALERTA",
+              "NO_APLICA"
+            ]
+          ],
+          "descripcion": "Estado en la ultima hora observada"
+        },
+        "inmuebles_criticos_altos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles criticos o altos de la zona (a quienes avisar primero)"
+        },
+        "personas_criticos_altos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas en esos inmuebles"
+        },
+        "hogares_notificables_prioritarios": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Hogares de esos inmuebles con acepta_notificaciones = True (Ley 1581)"
+        },
+        "hogares_notificables_zona": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Hogares de toda la zona con acepta_notificaciones = True"
+        },
+        "estado_via": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "abierta",
+              "restringida",
+              "cerrada",
+              "sin_reporte"
+            ]
+          ],
+          "descripcion": "Estado de la via de salida de la zona (entrada operativa; sin_reporte si nadie la actualizo)"
+        },
+        "via_agrava_alerta": {
+          "tipo": "bool",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "True si hubo ALERTA y la via esta restringida o cerrada"
+        },
+        "mensaje_zona": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Mensaje general de zona (sin datos personales; no requiere consentimiento)"
+        }
+      }
+    },
+    "riesgo_barrio_publico.csv": {
+      "acceso": "publico_agregado",
+      "clave": "barrio",
+      "filas": null,
+      "descripcion": "Capa publica agregada por barrio (sin datos de hogares ni de inmuebles individuales). Se omiten barrios con menos de 5 inmuebles.",
+      "columnas": {
+        "localidad": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Localidad"
+        },
+        "barrio": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": null,
+          "descripcion": "Barrio"
+        },
+        "inmuebles": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            5,
+            null
+          ],
+          "descripcion": "Inmuebles del barrio en zonas de amenaza"
+        },
+        "personas": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Personas en el barrio"
+        },
+        "criticos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles criticos"
+        },
+        "altos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles altos"
+        },
+        "medios": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles medios"
+        },
+        "bajos": {
+          "tipo": "int",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            null
+          ],
+          "descripcion": "Inmuebles bajos"
+        },
+        "puntaje_medio": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "Puntaje medio de riesgo"
+        },
+        "pct_critico_alto": {
+          "tipo": "float",
+          "admite_nulo": false,
+          "restriccion": [
+            "rango",
+            0,
+            100
+          ],
+          "descripcion": "% de inmuebles en critico o alto"
+        },
+        "amenaza_predominante": {
+          "tipo": "str",
+          "admite_nulo": false,
+          "restriccion": [
+            "enum",
+            [
+              "inundacion",
+              "deslizamiento",
+              "incendio_forestal"
+            ]
+          ],
+          "descripcion": "Amenaza mas frecuente en el barrio"
+        }
+      }
+    }
+  },
+  "geojson": {
+    "zonas_riesgo.geojson": {
+      "acceso": "publico_agregado",
+      "geometria": "Polygon",
+      "descripcion": "Poligonos de amenaza por zona (nivel media y alta) con el plan agregado de la zona. Une con plan_zonas.csv por id_zona.",
+      "propiedades": [
+        "id_zona",
+        "nombre_zona",
+        "tipo_amenaza",
+        "nivel_amenaza",
+        "localidad",
+        "orden_intervencion",
+        "medida_principal",
+        "inmuebles",
+        "personas",
+        "criticos",
+        "altos",
+        "criticos_que_bajan",
+        "costo_total_cop",
+        "plan"
+      ]
+    },
+    "inmuebles_riesgo.geojson": {
+      "acceso": "interno",
+      "geometria": "Point",
+      "descripcion": "Inmuebles con riesgo, medida y robustez. Une con resultados_riesgo.csv por id_inmueble. codigo_predial permite cruzar con catastro (nulo en informales).",
+      "propiedades": [
+        "id_inmueble",
+        "codigo_predial",
+        "id_zona",
+        "barrio",
+        "tipo_amenaza",
+        "amenaza_dominante",
+        "puntaje",
+        "nivel",
+        "posicion",
+        "medida",
+        "acciones",
+        "explicacion_top3",
+        "confianza_nivel",
+        "num_personas",
+        "vulnerables"
+      ]
+    }
+  }
+}

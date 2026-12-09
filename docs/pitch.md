@@ -26,11 +26,11 @@ Todas las cifras salen de los datos de muestra del reto, que son sintéticos. Di
 - Descargar el CSV: «Es el archivo de resultados que pide el reto, con los filtros aplicados.»
 
 **1:50 – 2:50 · Plan y meta** (pestaña «Plan por zona»)
-- «Hoy hay 60 inmuebles críticos con 475 personas: 92 menores de 5 años, 63 adultos mayores y 13 personas con discapacidad. Con el plan, los 60 salen de crítico. Además, 275 inmuebles, con 1.614 personas, bajan al menos un nivel.»
-- «El orden no es por puntaje promedio: primero va la zona con más niños, adultos mayores y personas con discapacidad en riesgo crítico. Por eso la primera es la ladera ZD-01, con 33 personas vulnerables en 11 inmuebles críticos.»
+- «Hoy hay 72 inmuebles críticos con 595 personas: 124 menores de 5 años, 84 adultos mayores y 12 personas con discapacidad. Con el plan, los 72 salen de crítico. Además, 299 inmuebles, con 1.926 personas, bajan al menos un nivel.»
+- «El orden no es por puntaje promedio: primero va la zona con más niños, adultos mayores y personas con discapacidad en riesgo crítico. Por eso la primera es ZI-01, San Isidro – La Esperanza, con 43 personas vulnerables en 12 inmuebles críticos.»
 - Abrir ZI-01 y mostrar las alternativas:
-  > «Canalizar 1,2 km del cauce cuesta 23.374 millones; reubicar a los 10 críticos, 2.565 millones; nuestra propuesta, 1.450 millones. Las tres sacan de crítico a las mismas 85 personas. Primero mitigamos y solo reubicamos lo que no baja: aquí, un inmueble.»
-- «Todo el plan cuesta unos 10.200 millones, más 1.700 millones al año de mantenimiento de cauces. La alternativa de solo obras grandes pasaría de 109.000 millones.»
+  > «Canalizar el tramo crítico del cauce cuesta 27.668 millones; reubicar a los 12 críticos, 3.240 millones; nuestra propuesta, 849 millones. Las tres sacan de crítico a las mismas 114 personas. Primero mitigamos y solo reubicamos lo que no baja: aquí, con limpieza del cauce y mejoramiento de 30 viviendas, no hace falta trasladar a nadie.»
+- «Todo el plan cuesta unos 9.800 millones, más 1.700 millones al año de mantenimiento de cauces. La alternativa de solo obras grandes pasaría de 119.000 millones.»
 
 **2:50 – 3:40 · Alerta por lluvia** (pestaña «Alertas por lluvia»)
 - Mover el deslizador al **16 de septiembre de 2026, 13:00–14:00**: ZI-01 se pone roja con 32,5 y 38 mm/h, sobre un umbral de 25. «Ese día hubo una inundación en La Esperanza con 20 personas afectadas: la regla avisó a tiempo.»
@@ -53,23 +53,20 @@ Todas las cifras salen de los datos de muestra del reto, que son sintéticos. Di
 ## Preguntas probables del jurado
 
 **¿Por qué esos pesos?**
-Son criterio técnico declarado, no estadística: con 140 eventos sintéticos no se puede ajustar un modelo sin sobreajustarlo.
-- La casa y la familia pesan igual (0,5 y 0,5).
-- En la amenaza manda el nivel oficial del mapa (0,55).
-- Lo que pesa en Vf cambia según la amenaza: pisos ante inundación, muro en ladera, material ante fuego.
+Son criterio técnico declarado por el equipo de datos, no estadística: con 140 eventos sintéticos no se puede ajustar un modelo sin sobreajustarlo.
+- La casa y la familia tienen la misma influencia efectiva (0,45 y 0,55).
+- En la amenaza manda el nivel oficial del mapa (0,45), seguido de la variable física (cauce, pendiente o vegetación).
+- La vulnerabilidad física incluye lo específico de cada amenaza: alcantarillado ante inundación, muro en ladera.
+- Un análisis de sensibilidad dice en qué inmuebles el nivel depende de los pesos: la ficha muestra la confianza del nivel.
 
-Todo está en `modelo.py` y en `GET /api/modelo`; cambiar un peso recalcula todo.
+Todo está en `modelo.py` y en `GET /api/modelo`; cambiar un peso recalcula todo. El backend reproduce exactamente los resultados del equipo de datos (hay una prueba que lo verifica).
 
-**¿Por qué crítico desde 50 y no desde 75?**
-Porque el puntaje multiplica amenaza, exposición y vulnerabilidad, y llegar a 100 exige todo al máximo. Cada umbral es una combinación que se describe en palabras:
-- **crítico (≥ 50):** amenaza alta (0,9), unas 6 personas (0,9) y vulnerabilidad combinada de 0,62;
-- **alto (≥ 35)** y **medio (≥ 20):** se anclan igual.
-
-No son cuartiles de los datos.
+**¿Por qué crítico desde 75?**
+El puntaje se escala con el percentil 99 de la ciudad: 100 es el 1 % más alto. Los niveles son cuartos de esa escala: crítico es estar a tres cuartas partes o más de los inmuebles más expuestos. Los que superan el tope no empatan: se ordenan por su puntaje sin tope.
 
 **¿Qué pasa con los datos faltantes?**
 No se inventan:
-1. el factor vale 0,5;
+1. el factor toma el valor declarado para «Sin dato» (0,65 en material, 0,7 en estado);
 2. la explicación lo dice;
 3. el inmueble va a visita técnica.
 

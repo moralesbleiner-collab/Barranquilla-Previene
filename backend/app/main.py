@@ -193,6 +193,8 @@ def _ev(e: Evaluacion, i: K.Inmueble) -> dict:
         "explicacion": explicar(e, i),
         "amenaza": [_factor(f) for f in e.amenaza], "exposicion": _factor(e.exposicion),
         "factores": [_factor(f) for f in e.factores], "faltantes": e.faltantes,
+        "sin_tope": round(e.sin_tope, 1), "amenaza_dominante": e.amenaza_dominante,
+        "secundaria_dominante": e.secundaria_dominante, "riesgos": e.riesgos, "confianza": e.confianza,
     }
 
 
@@ -470,7 +472,7 @@ def api_inmuebles(rol: str = Depends(solo_funcionario)) -> list[dict]:
     for e in s.orden:
         i = s.por_id[e.id]
         dsp = s.plan.despues[e.id]
-        out.append({"id": i.id, "lat": i.lat, "lon": i.lon, "b": i.barrio, "l": i.localidad, "z": i.id_zona,
+        out.append({"id": i.id, "lat": i.lat_mapa, "lon": i.lon_mapa, "d": i.direccion_aprox, "b": i.barrio, "l": i.localidad, "z": i.id_zona,
                     "t": i.tipo_amenaza, "na": i.nivel_amenaza, "p": e.puntaje, "n": e.nivel, "pos": e.posicion,
                     "per": i.num_personas, "vul": i.vulnerables, "pd": dsp.puntaje, "nd": dsp.nivel,
                     "r": dsp.reubicado, "nueva": i.construccion_nueva, "sv": i.fecha_ultima_visita is None,
@@ -500,6 +502,9 @@ def detalle_inmueble(inmueble_id: str) -> dict:
         "fecha_ultima_visita": i.fecha_ultima_visita.isoformat() if i.fecha_ultima_visita else None,
         "personas": i.num_personas, "menores_5": i.menores_5, "adultos_mayores": i.adultos_mayores,
         "personas_discapacidad": i.personas_discapacidad, "marcas": i.marcas,
+        "direccion_original": i.direccion_original, "lat_mapa": i.lat_mapa, "lon_mapa": i.lon_mapa,
+        "ubicacion_direccion": i.ubicacion_direccion, "dist_salud_m": i.dist_salud_m,
+        "dist_via_salida_m": i.dist_via_salida_m,
         "hogares": [{"id": h.id, "num_personas": h.num_personas, "menores_5": h.menores_5,
                      "adultos_mayores": h.adultos_mayores, "personas_discapacidad": h.personas_discapacidad,
                      "grupo_sisben": h.grupo_sisben, "tenencia": h.tenencia, "canal": h.canal_contacto,
@@ -590,7 +595,7 @@ def api_nuevas(rol: str = Depends(solo_funcionario)) -> list[dict]:
              "nivel_amenaza": i.nivel_amenaza, "tipo_ocupacion": i.tipo_ocupacion, "anio": i.anio_construccion,
              "puntaje": s.antes[i.id].puntaje, "nivel": s.antes[i.id].nivel, "personas": i.num_personas,
              "fecha_ultima_visita": i.fecha_ultima_visita.isoformat() if i.fecha_ultima_visita else None,
-             "lat": i.lat, "lon": i.lon} for i in nuevas]
+             "lat": i.lat_mapa, "lon": i.lon_mapa} for i in nuevas]
 
 
 class NuevaVisita(BaseModel):

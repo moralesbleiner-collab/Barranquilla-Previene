@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del proceso · Motor de riesgo (Territorio Previene)</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f1f1c;--mu:#6b6a63;--bd:#d9d7cf;--ac:#534ab7;--acbg:#eeedfe;--ok:#0f6e56;--okbg:#e1f5ee;--wa:#854f0b;--wabg:#faeeda;--rd:#a32d2d;--rdbg:#fcebeb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:24px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 24px}
+.formula{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 18px;margin:0 0 24px;font-size:14px}
+.formula code{font-size:14px;background:var(--acbg);color:var(--ac);padding:2px 8px;border-radius:6px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 20px}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.n{min-width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--acbg);color:var(--ac)}
+.t{font-size:17px;font-weight:500}
+.tag{font-size:12px;padding:1px 10px;border-radius:10px}
+.ok{background:var(--okbg);color:var(--ok)}.wa{background:var(--wabg);color:var(--wa)}.rd{background:var(--rdbg);color:var(--rd)}
+.g{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:18px;font-size:14px;color:#3d3c37}
+.g h4{margin:0 0 4px;font-size:11px;letter-spacing:.06em;color:var(--mu);font-weight:500}
+.g ul{margin:0;padding-left:18px}.g li{margin-bottom:3px}
+.ar{text-align:center;color:var(--mu);font-size:20px;line-height:1.6}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:28px}
+.leg div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;font-size:14px}
+.leg b{display:block;font-weight:500;margin-bottom:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+@media(max-width:700px){.g{grid-template-columns:1fr}}
+@media print{body{background:#fff}.step,.leg div,.formula{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mapa del proceso del motor de riesgo</h1>
+<p class="sub">Territorio Previene · qué entra, qué se tiene en cuenta y qué sale en cada etapa (versión de pesos V2, contrato de datos v1.4.0)</p>
+
+<div class="formula"><b>Fórmula:</b> <code>Puntaje = 100 · A · (0,45·VF + 0,55·VS) · E / REF</code>, limitado a 0–100. Amenaza A, vulnerabilidad física VF, vulnerabilidad social VS, exposición E. REF = 45,5 (percentil 99). Donde la zona tiene umbral de lluvia, A = 0,95·A_base + 0,05·sensibilidad a la lluvia. Niveles: bajo &lt; 25, medio 25–50, alto 50–75, crítico ≥ 75.</div>
+
+<div class="step"><div class="hd"><span class="n">1</span><span class="t">Limpieza de datos (D1–D14)</span><span class="tag ok">limpieza.py</span></div><div class="g">
+<div><h4>ENTRA</h4>inmuebles, hogares, eventos, estaciones</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li>Ids únicos y sin códigos prediales duplicados</li><li>Coordenadas dentro del área (lat 10–12, lon −75 a −74)</li><li>Una sola amenaza por zona</li><li>La coordenada manda sobre la dirección: la dirección se reconstruye como cruce de calle y carrera de OpenStreetMap (la original se conserva)</li><li>Personas del inmueble = suma de hogares (salvo conflictos conocidos)</li><li>Evento con fecha futura (EVT-0133) excluido</li><li>"Sin dato" en material y estado se conserva como categoría</li></ul></div>
+<div><h4>SALE</h4>inmuebles_limpio, hogares_restringido, eventos</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">2</span><span class="t">Capas externas</span><span class="tag ok">datos abiertos</span><span class="tag wa">confianza baja</span></div><div class="g">
+<div><h4>ENTRA</h4>coordenadas de cada inmueble</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li>Copernicus DEM 30 m: pendiente, altura sobre el drenaje (HAND) y distancia al drenaje, derivado del DEM</li><li>ESA WorldCover 2021: arbolado y arbusto denso, distancia y fracción en 250 m</li><li>Sirven solo para las amenazas secundarias de cada inmueble</li><li>OpenStreetMap: distancia a la vía de salida y al centro de salud más cercano (alimenta el acceso de la vulnerabilidad social)</li></ul></div>
+<div><h4>SALE</h4>capas_externas_inmuebles.csv</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">3</span><span class="t">Amenaza A por inmueble</span></div><div class="g">
+<div><h4>ENTRA</h4>tipo de amenaza, nivel, variable física, eventos, historial, umbral de lluvia de la zona</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li>Nivel de amenaza (alta 1, media 0,6, baja 0,2): 45 %</li><li>Variable física propia del tipo: 31,5 %</li><li>Eventos previos del inmueble (sobre 6): 13,5 %</li><li>Tasa histórica de eventos de la zona por 100 inmuebles, encogida hacia el promedio del tipo (K = 20); cada evento pierde la mitad de su peso cada 5 años: 10 %</li><li>Sensibilidad a la lluvia: 1 con umbral de 20 mm/h o menos, 0 con 40 mm/h o más; pesa 5 % de A (incendio no tiene umbral)</li></ul></div>
+<div><h4>SALE</h4>amenaza entre 0 y 1</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">4</span><span class="t">Vulnerabilidad V = 0,45·VF + 0,55·VS</span></div><div class="g">
+<div><h4>ENTRA</h4>estructura, ocupación, hogares</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li><b>VF:</b> material 30, estado estructural 35, informal 10, específica 25 (sin alcantarillado en inundación, sin muro en deslizamiento). Si un factor no aplica, se renormaliza</li><li><b>VS:</b> composición del hogar 48,6 (menores de 5, mayores, discapacidad), SISBÉN 20,25, tenencia 12,15, hacinamiento 9 (m² por persona: 1 con 6 o menos, 0 con 12 o más), acceso a salud 5 y a vía de salida 5 (distancia OSM; confianza baja); SISBÉN y tenencia ponderados por personas</li><li>Inmuebles sin hogares: mediana de VS</li></ul></div>
+<div><h4>SALE</h4>vuln_fisica, vuln_social</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">5</span><span class="t">Exposición y puntaje</span></div><div class="g">
+<div><h4>ENTRA</h4>A, V, personas</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li>E = log(1 + personas) / log(15), tope 1 (14 personas = percentil 99), piso 0,10</li><li>Un riesgo por cada amenaza; las secundarias usan las capas externas × un peso por zona (0,18–0,45) según el historial</li><li>Puntaje final = máximo de las tres amenazas; se marca si la dominante es secundaria. El ranking ordena por el puntaje antes del tope de 100; empate: más vulnerables, luego más personas</li></ul></div>
+<div><h4>SALE</h4>resultados_riesgo, ranking de priorización</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">6</span><span class="t">Explicación, plan y sensibilidad</span></div><div class="g">
+<div><h4>ENTRA</h4>puntajes y componentes</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li><b>Explicación:</b> cuánto bajaría el puntaje al neutralizar cada factor; la exposición se informa aparte</li><li><b>Plan:</b> reubicar, mitigar, vigilar o comunicar, con costos de referencia; si la amenaza dominante es secundaria no hay obra ni reubicación, solo visita técnica</li><li>Comercios sin personas se marcan como bien expuesto</li><li><b>Sensibilidad:</b> 2000 simulaciones variando todos los pesos; da la confianza del nivel de cada inmueble</li></ul></div>
+<div><h4>SALE</h4>explicación top 3, plan por inmueble y por zona, estabilidad</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">7</span><span class="t">Alerta por lluvia</span><span class="tag ok">no cambia el puntaje</span><span class="tag wa">solo lluvia observada</span></div><div class="g">
+<div><h4>ENTRA</h4>lluvia horaria de 4 estaciones, umbral de cada zona, eventos históricos</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li><b>ALERTA:</b> la lluvia de la hora supera el umbral de la zona (mm/h)</li><li><b>PREALERTA:</b> llega al 70 % del umbral, o la lluvia de 24 h alcanza el percentil 10 de la lluvia de los eventos históricos de la zona; es vigilancia interna, no se avisa a las familias</li><li>Estado de las vías (abierta, restringida, cerrada): dato operativo por zona; si la vía de salida está restringida o cerrada, el mensaje de alerta lo advierte. No cambia el puntaje</li><li>Cada zona usa la estación que la cubre; incendio no aplica (sin umbral)</li><li>Audiencia: inmuebles críticos y altos de la zona y hogares con <code>acepta_notificaciones = True</code> (Ley 1581)</li></ul></div>
+<div><h4>SALE</h4>alerta_lluvia_horas.csv, alerta_lluvia_zonas.csv (septiembre 2026: 24 h de alerta, 646 de pre-alerta)</div></div></div>
+<div class="ar">↓</div>
+
+<div class="step"><div class="hd"><span class="n">8</span><span class="t">Pruebas y contrato de datos v1.4.0</span></div><div class="g">
+<div><h4>ENTRA</h4>todas las salidas</div>
+<div><h4>TIENE EN CUENTA</h4><ul><li>60 pruebas: pesos suman 1, rangos, niveles coherentes con umbrales, el plan no empeora el puntaje, la alerta no cambia el puntaje, privacidad</li><li>Contrato: columnas, tipos, nulos, rangos, claves únicas; si algo falla, el flujo se detiene</li><li>Privacidad (Ley 1581): capa pública agregada por barrio con k ≥ 5; hogares restringidos</li></ul></div>
+<div><h4>SALE</h4>CSV, GeoJSON, mapa, manifiesto con huellas</div></div></div>
+
+<div class="leg">
+<div><b>Con respaldo en datos</b>variables físicas de la amenaza, eventos, historial por zona, umbral de lluvia de la zona, composición del hogar, SISBÉN, tenencia.</div>
+<div><b>Criterio experto</b>pesos internos, reparto 45/55, pesos y topes del hacinamiento y del acceso, 5 % de sensibilidad a la lluvia, vida media de 5 años, cortes de la alerta (70 %, percentil 10); no hay datos de daños para calibrarlos.</div>
+<div><b>Baja confianza</b>amenazas secundarias: salen de capas globales, sin validación en campo.</div>
+<div><b>Del sample sintético</b>REF y la zonificación; las coordenadas no coinciden con el terreno real.</div>
+</div>
+<p class="sub" style="margin-top:20px">Todos los parámetros viven en <code>modelo_config.py</code>. <code>pipeline.py</code> ejecuta las etapas 1 a 8.</p>
+</main>
+</body>
+</html>

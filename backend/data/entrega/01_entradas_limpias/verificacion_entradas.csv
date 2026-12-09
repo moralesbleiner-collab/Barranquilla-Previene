@@ -1,0 +1,11 @@
+﻿entrada,archivo,estado,filas,detalle
+inmuebles,inmuebles.csv,AVISO,915,5 duplicados (la limpieza D1 los elimina); 3 con latitud/longitud invertidas (D2 las corrige); 6 barrios en mayusculas (D3 los unifica); 37 vacios en material o estado estructural (D4 los marca como 'Sin dato'); 41 construcciones de 2026 en zona de amenaza (D7 las marca para visita)
+hogares,hogares.csv,OK,1220,12 columnas obligatorias presentes
+eventos,eventos_historicos.csv,AVISO,140,1 con fecha futura (D8 los marca)
+zonas,zonas_amenaza.geojson,OK,35,"5 columnas obligatorias presentes (14 zonas, 7 cauces)"
+estaciones,estaciones_lluvia.csv,OK,4,4 columnas obligatorias presentes
+lluvia,lluvia_horaria_sep2026.csv,OK,2880,3 columnas obligatorias presentes
+costos,costos_referencia.csv,OK,8,3 columnas obligatorias presentes
+osm_vias,osm_vias.json,OK,13779,13779 elementos (OpenStreetMap (Overpass): vias de salida)
+osm_salud,osm_salud.json,OK,147,147 elementos (OpenStreetMap (Overpass): centros de salud)
+estado_vias,estado_vias.csv,OK,0,sin reportes (opcional; plantilla en entradas_operativas/)

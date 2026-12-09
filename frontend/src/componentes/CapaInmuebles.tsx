@@ -6,6 +6,8 @@ import { NIVELES, NOMBRE_NIVEL } from "../tipos";
 import { num } from "../api";
 import { COLOR_NIVEL, RADIO_NIVEL, type Vista, volarA } from "./Mapa";
 
+const escaparHtml = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
+
 interface Props {
   puntos: PuntoInmueble[];
   vista: Vista;
@@ -71,7 +73,7 @@ export default function CapaInmuebles({ puntos, vista, zonaSel, inmuebleSel, onI
       m.on("click", () => alTocar.current(p.id));
       m.on("mouseover", () => {
         m.bindTooltip(
-          `<b>${p.id}</b> · ${p.b} · ${p.z}<br>${reubicado ? "Reubicado con el plan"
+          `<b>${escaparHtml(p.d)}</b><br>${escaparHtml(p.b)} · ${p.id} · ${p.z}<br>${reubicado ? "Reubicado con el plan"
             : `Riesgo ${NOMBRE_NIVEL[n].toLowerCase()} · ${num(vista === "hoy" ? p.p : p.pd)}/100${vista === "hoy" ? ` · puesto ${p.pos}` : ""}`}`,
           { direction: "top", offset: [0, -6] },
         ).openTooltip();

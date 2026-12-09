@@ -47,7 +47,8 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
 
   const visibles = useMemo(() => {
     const t = q.trim().toLocaleLowerCase("es");
-    return t ? filtrados.filter((p) => p.id.toLocaleLowerCase("es").includes(t) || p.b.toLocaleLowerCase("es").includes(t))
+    return t ? filtrados.filter((p) => p.id.toLocaleLowerCase("es").includes(t) || p.b.toLocaleLowerCase("es").includes(t)
+      || p.d.toLocaleLowerCase("es").includes(t))
       : filtrados;
   }, [filtrados, q]);
 
@@ -83,7 +84,7 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
                   strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
                 <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setMostrar(PASO); }}
-                  placeholder="Buscar código o barrio" aria-label="Buscar inmueble por código o barrio" />
+                  placeholder="Buscar dirección, código o barrio" aria-label="Buscar inmueble por dirección, código o barrio" />
               </label>
               <button className={`btn-filtros${verFiltros ? " activo" : ""}`} aria-expanded={verFiltros}
                 onClick={() => setVerFiltros(!verFiltros)}>
@@ -128,8 +129,8 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
                   <button onClick={() => onSel(p.id)}>
                     <span className="pos">{p.pos}</span>
                     <span className="lp-cuerpo">
-                      <b>{p.id}</b>
-                      <span className="lp-detalle">{p.b} · {NOMBRE_TIPO[p.t as TipoAmenaza]} · {p.per} pers.</span>
+                      <b>{p.d.replace("nomenclatura", "nomen­clatura")}</b>
+                      <span className="lp-detalle">{p.b} · {p.id} · {NOMBRE_TIPO[p.t as TipoAmenaza]} · {p.per} pers.</span>
                     </span>
                     <Chip nivel={p.n as Nivel} puntaje={p.p} />
                   </button>

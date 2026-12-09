@@ -1,0 +1,911 @@
+﻿id_inmueble,puntaje,nivel,posicion,id_zona,tipo_amenaza,amenaza,vuln_fisica,vuln_social,exposicion,puntaje_sin_tope,explicacion_top3,efecto_exposicion_pts
+INM-00473,100.0,crítico,1,ZI-07,inundacion,0.736,0.94,0.719,0.947,125.4,amenaza: nivel (+32.9); amenaza: fisica (+23.5); vuln. social: composicion (+8.7),86.8
+INM-00786,100.0,crítico,2,ZD-05,deslizamiento,0.864,0.94,0.571,0.885,123.8,amenaza: nivel (+25.2); amenaza: fisica (+19.1); vuln. física: estado (+2.6),86.0
+INM-00352,100.0,crítico,3,ZI-05,inundacion,0.826,0.66,0.656,1.0,119.5,amenaza: nivel (+30.0); amenaza: fisica (+15.9); vuln. física: estado (+9.1),88.1
+INM-00291,100.0,crítico,4,ZI-05,inundacion,0.82,0.75,0.797,0.811,113.5,amenaza: nivel (+33.8); amenaza: fisica (+19.5); vuln. social: composicion (+19.1),86.0
+INM-00483,100.0,crítico,5,ZD-01,deslizamiento,0.701,0.84,0.732,0.918,110.5,amenaza: nivel (+43.4); vuln. social: composicion (+27.4); amenaza: fisica (+24.1),88.0
+INM-00066,100.0,crítico,6,ZI-01,inundacion,0.806,0.91,0.536,0.885,110.5,amenaza: nivel (+36.4); amenaza: fisica (+26.7); vuln. física: estado (+14.2),87.5
+INM-00443,100.0,crítico,7,ZI-07,inundacion,0.736,0.85,0.568,0.947,106.4,amenaza: nivel (+43.0); amenaza: fisica (+35.1); vuln. física: estado (+17.7),88.8
+INM-00430,100.0,crítico,8,ZI-07,inundacion,0.753,0.76,0.768,0.811,102.6,amenaza: nivel (+44.0); amenaza: fisica (+33.0); vuln. social: composicion (+27.2),87.3
+INM-00062,100.0,crítico,9,ZI-01,inundacion,0.804,0.59,0.57,1.0,102.4,amenaza: nivel (+41.2); amenaza: fisica (+31.9); vuln. social: composicion (+29.2),89.8
+INM-00539,100.0,crítico,10,ZD-01,deslizamiento,0.741,0.84,0.69,0.811,100.0,amenaza: nivel (+46.1); vuln. social: composicion (+35.3); amenaza: fisica (+32.0),87.7
+INM-00773,99.9,crítico,11,ZD-04,deslizamiento,0.881,0.825,0.482,0.811,99.9,amenaza: nivel (+38.8); amenaza: fisica (+27.2); vuln. social: composicion (+26.2),87.6
+INM-00550,98.7,crítico,12,ZD-01,deslizamiento,0.757,0.76,0.553,0.918,98.7,amenaza: nivel (+44.6); amenaza: fisica (+30.3); vuln. física: estado (+24.1),87.9
+INM-00410,96.2,crítico,13,ZI-06,inundacion,0.795,0.735,0.702,0.768,96.2,amenaza: nivel (+41.4); amenaza: fisica (+35.7); vuln. social: composicion (+17.1),83.7
+INM-00077,95.6,crítico,14,ZI-01,inundacion,0.775,0.675,0.526,0.947,95.6,amenaza: nivel (+42.2); amenaza: fisica (+29.6); vuln. física: especifica (+18.1),85.5
+INM-00020,95.5,crítico,15,ZI-01,inundacion,0.759,0.645,0.697,0.85,95.5,amenaza: nivel (+43.0); amenaza: fisica (+33.5); vuln. social: composicion (+28.1),84.3
+INM-00329,95.4,crítico,16,ZI-05,inundacion,0.828,0.6,0.486,0.975,95.4,amenaza: nivel (+39.4); amenaza: fisica (+30.8); vuln. física: estado (+27.9),85.5
+INM-00315,95.3,crítico,17,ZI-05,inundacion,0.811,0.66,0.558,0.885,95.3,amenaza: nivel (+40.2); amenaza: fisica (+29.4); vuln. física: estado (+24.9),84.6
+INM-00087,95.3,crítico,18,ZI-01,inundacion,0.807,0.765,0.849,0.662,95.3,amenaza: nivel (+40.4); amenaza: fisica (+34.6); vuln. social: composicion (+31.4),80.8
+INM-00548,94.7,crítico,19,ZD-01,deslizamiento,0.712,1.0,0.538,0.811,94.7,amenaza: nivel (+45.5); amenaza: fisica (+30.6); vuln. social: composicion (+21.2),83.1
+INM-00379,93.9,crítico,20,ZI-06,inundacion,0.817,0.485,0.578,0.975,93.9,amenaza: nivel (+39.3); amenaza: fisica (+31.5); vuln. física: especifica (+19.7),84.2
+INM-00144,93.2,crítico,21,ZI-02,inundacion,0.796,0.825,0.789,0.662,93.2,amenaza: nivel (+40.0); amenaza: fisica (+32.1); vuln. social: composicion (+30.9),79.1
+INM-00252,93.1,crítico,22,ZI-04,inundacion,0.86,0.59,0.463,0.947,93.1,amenaza: nivel (+37.0); amenaza: fisica (+31.3); vuln. física: estado (+28.2),83.2
+INM-00493,91.0,crítico,23,ZD-01,deslizamiento,0.847,0.66,0.506,0.85,91.0,amenaza: nivel (+36.8); amenaza: fisica (+30.0); vuln. física: estado (+24.9),80.3
+INM-00730,91.0,crítico,24,ZD-04,deslizamiento,0.797,0.85,0.534,0.768,91.0,amenaza: nivel (+39.0); amenaza: fisica (+25.2); vuln. física: estado (+21.2),79.1
+INM-00098,90.0,crítico,25,ZI-02,inundacion,0.83,0.75,0.633,0.719,90.0,amenaza: nivel (+37.0); amenaza: fisica (+31.1); vuln. física: estado (+20.7),77.4
+INM-00272,90.0,crítico,26,ZI-04,inundacion,0.87,0.81,0.452,0.768,90.0,amenaza: nivel (+35.4); amenaza: fisica (+31.0); vuln. física: estado (+23.1),78.3
+INM-00067,89.9,crítico,27,ZI-01,inundacion,0.77,0.325,0.7,1.0,89.9,vuln. social: composicion (+45.2); amenaza: nivel (+39.9); amenaza: fisica (+24.9),80.9
+INM-00045,89.1,crítico,28,ZI-01,inundacion,0.829,0.65,0.81,0.662,89.1,amenaza: nivel (+36.7); vuln. social: composicion (+32.2); amenaza: fisica (+31.6),75.6
+INM-00397,89.0,crítico,29,ZI-06,inundacion,0.761,0.66,0.719,0.768,89.0,amenaza: nivel (+40.0); amenaza: fisica (+25.5); vuln. social: composicion (+24.5),77.4
+INM-00853,87.0,crítico,30,ZF-01,incendio_forestal,0.587,0.767,0.816,0.85,87.0,amenaza: fisica (+32.1); vuln. social: composicion (+27.1); amenaza: nivel (+26.7),76.8
+INM-00440,86.0,crítico,31,ZI-07,inundacion,0.751,0.425,0.652,0.947,86.0,amenaza: nivel (+39.1); amenaza: fisica (+27.3); vuln. social: composicion (+23.2),76.9
+INM-00544,85.2,crítico,32,ZD-01,deslizamiento,0.723,0.5,0.738,0.85,85.2,amenaza: nivel (+40.3); vuln. social: composicion (+33.4); amenaza: fisica (+25.8),75.2
+INM-00154,84.9,crítico,33,ZI-03,inundacion,0.806,0.575,0.555,0.85,84.9,amenaza: nivel (+36.1); amenaza: fisica (+30.5); vuln. social: composicion (+22.4),75.0
+INM-00621,84.7,crítico,34,ZD-02,deslizamiento,0.814,0.85,0.502,0.719,84.7,amenaza: nivel (+35.6); amenaza: fisica (+31.1); vuln. física: estado (+20.3),72.9
+INM-00092,84.4,crítico,35,ZI-01,inundacion,0.749,0.585,0.478,0.975,84.4,amenaza: nivel (+38.6); amenaza: fisica (+24.1); vuln. social: composicion (+22.0),75.7
+INM-00110,84.4,crítico,36,ZI-02,inundacion,0.736,0.91,0.688,0.662,84.4,amenaza: nivel (+39.2); vuln. social: composicion (+28.6); amenaza: fisica (+24.6),71.6
+INM-00510,84.4,crítico,37,ZD-01,deslizamiento,0.828,0.825,0.599,0.662,84.4,amenaza: nivel (+34.9); amenaza: fisica (+26.5); vuln. social: composicion (+21.4),71.6
+INM-00508,84.3,crítico,38,ZD-01,deslizamiento,0.716,0.75,0.587,0.811,84.3,amenaza: nivel (+40.3); vuln. social: composicion (+28.4); amenaza: fisica (+25.0),74.0
+INM-00024,84.2,crítico,39,ZI-01,inundacion,0.874,1.0,0.739,0.512,84.2,amenaza: nivel (+33.0); vuln. social: composicion (+26.3); amenaza: fisica (+24.4),67.8
+INM-00656,84.2,crítico,40,ZD-03,deslizamiento,0.763,1.0,0.717,0.594,84.2,amenaza: nivel (+37.7); amenaza: fisica (+28.3); vuln. social: composicion (+22.2),70.0
+INM-00178,82.5,crítico,41,ZI-03,inundacion,0.703,0.51,0.607,0.947,82.5,amenaza: nivel (+40.1); amenaza: fisica (+26.9); vuln. física: estado (+23.1),73.8
+INM-00205,82.3,crítico,42,ZI-04,inundacion,0.621,0.76,0.476,1.0,82.3,amenaza: fisica (+23.7); amenaza: nivel (+22.7); vuln. física: estado (+21.5),74.1
+INM-00553,82.1,crítico,43,ZD-02,deslizamiento,0.693,1.0,0.661,0.662,82.1,amenaza: nivel (+40.5); amenaza: fisica (+18.6); vuln. social: composicion (+18.0),69.6
+INM-00197,81.1,crítico,44,ZI-03,inundacion,0.827,0.76,0.604,0.662,81.1,amenaza: nivel (+33.5); amenaza: fisica (+26.2); vuln. social: composicion (+21.4),68.8
+INM-00498,80.5,crítico,45,ZD-01,deslizamiento,0.5,0.94,0.68,0.918,80.5,amenaza: fisica (+30.4); amenaza: nivel (+27.5); vuln. social: composicion (+20.4),71.7
+INM-00096,80.2,crítico,46,ZI-02,inundacion,0.784,0.69,0.537,0.768,80.2,amenaza: nivel (+35.0); amenaza: fisica (+26.8); vuln. física: estado (+20.8),69.7
+INM-00238,80.0,crítico,47,ZI-04,inundacion,0.807,0.31,0.612,0.947,80.0,amenaza: nivel (+33.9); vuln. social: composicion (+31.2); amenaza: fisica (+27.7),71.6
+INM-00084,79.5,crítico,48,ZI-01,inundacion,0.779,0.56,0.433,0.947,79.5,amenaza: nivel (+34.9); amenaza: fisica (+27.1); vuln. física: estado (+25.5),71.1
+INM-00327,79.5,crítico,49,ZI-05,inundacion,0.815,0.735,0.617,0.662,79.5,amenaza: nivel (+33.3); amenaza: fisica (+24.8); vuln. social: composicion (+21.1),67.4
+INM-00571,79.4,crítico,50,ZD-02,deslizamiento,0.727,0.94,0.488,0.719,79.4,amenaza: nivel (+37.3); amenaza: fisica (+23.1); vuln. física: estado (+18.1),68.3
+INM-00405,79.3,crítico,51,ZI-06,inundacion,0.817,0.41,0.609,0.85,79.3,amenaza: nivel (+33.2); vuln. social: composicion (+30.2); amenaza: fisica (+28.7),70.0
+INM-00841,79.2,crítico,52,ZF-01,incendio_forestal,0.932,0.213,0.619,0.885,79.2,amenaza: nivel (+30.6); amenaza: fisica (+26.8); vuln. social: composicion (+16.2),70.3
+INM-00358,79.1,crítico,53,ZI-05,inundacion,0.918,0.5,0.519,0.768,79.1,amenaza: nivel (+29.5); vuln. física: estado (+24.4); amenaza: fisica (+23.4),68.8
+INM-00758,79.0,crítico,54,ZD-04,deslizamiento,0.587,1.0,0.492,0.85,79.0,amenaza: nivel (+23.0); amenaza: fisica (+18.7); vuln. física: estado (+17.3),69.8
+INM-00671,79.0,crítico,55,ZD-03,deslizamiento,0.757,0.66,0.764,0.662,79.0,amenaza: nivel (+35.7); vuln. social: composicion (+29.4); amenaza: fisica (+26.0),67.0
+INM-00137,78.8,crítico,56,ZI-02,inundacion,0.782,0.6,0.595,0.768,78.8,amenaza: nivel (+34.5); amenaza: fisica (+26.2); vuln. física: estado (+20.8),68.6
+INM-00487,77.8,crítico,57,ZD-01,deslizamiento,0.68,1.0,0.498,0.719,77.8,amenaza: nivel (+39.1); amenaza: fisica (+25.0); vuln. física: estado (+16.9),66.9
+INM-00674,77.5,crítico,58,ZD-03,deslizamiento,0.717,0.75,0.63,0.719,77.5,amenaza: nivel (+37.0); vuln. social: composicion (+25.2); amenaza: fisica (+20.4),66.7
+INM-00199,77.3,crítico,59,ZI-03,inundacion,0.7,0.825,0.705,0.662,77.3,amenaza: nivel (+37.8); vuln. social: composicion (+27.2); amenaza: fisica (+25.0),65.6
+INM-00325,77.1,crítico,60,ZI-05,inundacion,0.83,0.69,0.596,0.662,77.1,amenaza: nivel (+31.7); amenaza: fisica (+25.0); vuln. social: composicion (+21.5),65.4
+INM-00038,77.0,crítico,61,ZI-01,inundacion,0.817,0.75,0.564,0.662,77.0,amenaza: nivel (+32.2); amenaza: fisica (+26.6); vuln. física: estado (+18.7),65.4
+INM-00245,77.0,crítico,62,ZI-04,inundacion,0.809,0.235,0.735,0.85,77.0,vuln. social: composicion (+37.4); amenaza: nivel (+32.6); amenaza: fisica (+22.7),68.0
+INM-00532,77.0,crítico,63,ZD-01,deslizamiento,0.568,0.94,0.614,0.811,77.0,amenaza: fisica (+37.7); amenaza: nivel (+23.2); vuln. social: composicion (+16.9),67.6
+INM-00081,76.9,crítico,64,ZI-01,inundacion,0.78,0.4,0.561,0.918,76.9,amenaza: nivel (+33.7); amenaza: fisica (+28.3); vuln. social: composicion (+19.1),68.5
+INM-00264,76.4,crítico,65,ZI-04,inundacion,0.772,0.485,0.67,0.768,76.4,amenaza: nivel (+33.9); amenaza: fisica (+26.3); vuln. social: composicion (+24.9),66.4
+INM-00475,76.3,crítico,66,ZI-07,inundacion,0.793,0.69,0.775,0.594,76.3,amenaza: nivel (+32.9); amenaza: fisica (+27.0); vuln. social: composicion (+23.1),63.5
+INM-00290,75.7,crítico,67,ZI-04,inundacion,0.796,0.91,0.579,0.594,75.7,amenaza: nivel (+32.5); amenaza: fisica (+23.5); vuln. física: estado (+16.4),63.0
+INM-00829,75.6,crítico,68,ZF-01,incendio_forestal,0.888,0.687,0.624,0.594,75.6,amenaza: nivel (+30.7); amenaza: fisica (+26.8); vuln. social: composicion (+12.9),62.9
+INM-00777,75.4,crítico,69,ZD-05,deslizamiento,0.776,0.85,0.658,0.594,75.4,amenaza: nivel (+33.3); amenaza: fisica (+24.7); vuln. social: composicion (+22.6),62.8
+INM-00850,75.3,crítico,70,ZF-01,incendio_forestal,0.807,0.687,0.604,0.662,75.3,amenaza: nivel (+33.6); amenaza: fisica (+24.0); vuln. social: composicion (+20.9),63.9
+INM-00565,75.3,crítico,71,ZD-02,deslizamiento,0.733,0.85,0.486,0.719,75.3,amenaza: nivel (+35.1); amenaza: fisica (+20.2); vuln. física: estado (+18.2),64.8
+INM-00414,75.1,crítico,72,ZI-06,inundacion,0.805,0.47,0.78,0.662,75.1,amenaza: nivel (+31.9); amenaza: fisica (+24.4); vuln. social: composicion (+20.9),63.7
+INM-00427,74.9,alto,73,ZI-07,inundacion,0.794,0.51,0.465,0.885,74.9,amenaza: nivel (+32.3); amenaza: fisica (+24.5); vuln. física: estado (+24.3),66.5
+INM-00318,74.8,alto,74,ZI-05,inundacion,0.53,0.895,0.586,0.885,74.8,amenaza: nivel (+24.1); amenaza: fisica (+19.8); vuln. social: composicion (+13.8),66.4
+INM-00679,74.2,alto,75,ZD-03,deslizamiento,0.732,0.765,0.786,0.594,74.2,amenaza: nivel (+34.7); vuln. social: composicion (+25.6); amenaza: fisica (+22.8),61.8
+INM-00770,73.9,alto,76,ZD-04,deslizamiento,0.562,1.0,0.826,0.662,73.9,amenaza: fisica (+23.4); amenaza: nivel (+22.5); vuln. social: composicion (+21.8),62.7
+INM-00253,72.8,alto,77,ZI-04,inundacion,0.775,0.41,0.624,0.811,72.8,amenaza: nivel (+32.2); vuln. social: composicion (+30.8); amenaza: fisica (+25.2),63.9
+INM-00908,72.8,alto,78,ZF-02,incendio_forestal,0.789,0.08,0.796,0.885,72.8,vuln. social: composicion (+34.2); amenaza: nivel (+33.2); amenaza: fisica (+28.8),64.6
+INM-00693,72.7,alto,79,ZD-03,deslizamiento,0.843,0.75,0.78,0.512,72.7,amenaza: nivel (+29.5); vuln. social: composicion (+25.3); amenaza: fisica (+23.4),58.5
+INM-00789,72.6,alto,80,ZD-05,deslizamiento,0.867,0.675,0.614,0.594,72.6,amenaza: nivel (+28.7); vuln. social: composicion (+25.2); amenaza: fisica (+20.0),60.4
+INM-00269,72.0,alto,81,ZI-04,inundacion,0.822,0.235,0.816,0.719,72.0,vuln. social: composicion (+34.7); amenaza: nivel (+30.0); amenaza: fisica (+22.0),62.0
+INM-00756,72.0,alto,82,ZD-04,deslizamiento,0.77,0.85,0.38,0.719,72.0,amenaza: nivel (+32.0); amenaza: fisica (+24.0); vuln. física: estado (+19.1),61.9
+INM-00421,71.6,alto,83,ZI-07,inundacion,0.8,0.41,0.424,0.975,71.6,amenaza: nivel (+30.6); vuln. física: estado (+27.0); amenaza: fisica (+25.7),64.2
+INM-00731,71.4,alto,84,ZD-04,deslizamiento,0.778,0.4,0.73,0.719,71.4,amenaza: nivel (+31.4); vuln. social: composicion (+27.4); amenaza: fisica (+20.4),61.5
+INM-00831,71.4,alto,85,ZF-01,incendio_forestal,0.49,1.0,0.859,0.719,71.4,amenaza: nivel (+26.2); vuln. social: composicion (+20.7); amenaza: fisica (+17.4),61.4
+INM-00733,71.0,alto,86,ZD-04,deslizamiento,0.517,0.66,0.661,0.947,71.0,amenaza: fisica (+24.1); vuln. social: composicion (+24.0); amenaza: nivel (+23.5),63.5
+INM-00678,70.8,alto,87,ZD-03,deslizamiento,0.453,0.94,0.751,0.85,70.8,amenaza: nivel (+26.7); amenaza: fisica (+21.6); vuln. social: composicion (+16.8),62.5
+INM-00225,70.7,alto,88,ZI-04,inundacion,0.843,0.31,0.65,0.768,70.7,amenaza: nivel (+28.7); vuln. social: composicion (+27.2); amenaza: fisica (+24.7),61.5
+INM-00753,70.6,alto,89,ZD-04,deslizamiento,0.593,0.94,0.513,0.768,70.6,amenaza: fisica (+22.4); amenaza: nivel (+20.3); vuln. física: estado (+15.8),61.4
+INM-00745,70.4,alto,90,ZD-04,deslizamiento,0.505,0.825,0.477,1.0,70.4,amenaza: nivel (+23.8); amenaza: fisica (+19.8); vuln. física: especifica (+12.5),63.3
+INM-00458,70.3,alto,91,ZI-07,inundacion,0.742,0.575,0.62,0.719,70.3,amenaza: nivel (+32.4); amenaza: fisica (+27.8); vuln. social: composicion (+26.1),60.5
+INM-00747,70.2,alto,92,ZD-04,deslizamiento,0.603,0.46,0.757,0.85,70.2,amenaza: fisica (+28.0); vuln. social: composicion (+27.9); amenaza: nivel (+19.9),62.0
+INM-00439,69.4,alto,93,ZI-07,inundacion,0.788,1.0,0.408,0.594,69.4,amenaza: nivel (+30.1); amenaza: fisica (+24.3); vuln. física: estado (+16.2),57.8
+INM-00071,69.1,alto,94,ZI-01,inundacion,0.808,0.76,0.759,0.512,69.1,amenaza: nivel (+29.2); amenaza: fisica (+25.2); vuln. social: composicion (+24.3),55.6
+INM-00725,68.6,alto,95,ZD-04,deslizamiento,0.753,0.91,0.394,0.662,68.6,amenaza: nivel (+31.1); vuln. física: estado (+17.2); vuln. física: especifica (+12.3),58.2
+INM-00821,68.6,alto,96,ZF-01,incendio_forestal,0.55,0.447,0.8,0.885,68.6,amenaza: nivel (+22.5); amenaza: fisica (+19.6); vuln. social: composicion (+19.1),60.9
+INM-00356,68.5,alto,97,ZI-05,inundacion,0.816,0.65,0.637,0.594,68.5,amenaza: nivel (+28.7); vuln. social: composicion (+23.7); amenaza: fisica (+17.8),57.0
+INM-00366,68.4,alto,98,ZI-05,inundacion,0.755,0.56,0.674,0.662,68.4,amenaza: nivel (+31.0); vuln. social: composicion (+19.6); amenaza: fisica (+19.5),58.0
+INM-00741,68.2,alto,99,ZD-04,deslizamiento,0.615,0.66,0.378,1.0,68.2,vuln. física: estado (+21.3); amenaza: fisica (+20.9); amenaza: nivel (+19.0),61.4
+INM-00772,68.2,alto,100,ZD-04,deslizamiento,0.516,0.895,0.691,0.768,68.2,amenaza: fisica (+23.1); amenaza: nivel (+22.6); vuln. social: composicion (+16.6),59.3
+INM-00861,68.0,alto,101,ZF-01,incendio_forestal,0.669,0.313,0.694,0.885,68.0,vuln. social: composicion (+23.2); amenaza: fisica (+19.0); amenaza: nivel (+18.3),60.4
+INM-00438,67.7,alto,102,ZI-07,inundacion,0.779,0.735,0.804,0.512,67.7,amenaza: nivel (+29.7); amenaza: fisica (+25.0); vuln. social: composicion (+23.4),54.5
+INM-00470,67.6,alto,103,ZI-07,inundacion,0.82,0.66,0.793,0.512,67.6,amenaza: nivel (+28.2); vuln. social: composicion (+24.7); amenaza: fisica (+23.5),54.4
+INM-00887,67.6,alto,104,ZF-02,incendio_forestal,0.399,0.88,0.929,0.85,67.6,amenaza: nivel (+30.5); vuln. social: composicion (+19.9); amenaza: fisica (+17.3),59.7
+INM-00411,67.4,alto,105,ZI-06,inundacion,0.754,0.06,0.71,0.975,67.4,amenaza: nivel (+30.6); vuln. social: composicion (+27.7); amenaza: fisica (+18.9),60.5
+INM-00010,67.4,alto,106,ZI-01,inundacion,0.81,0.235,0.585,0.885,67.4,amenaza: nivel (+28.5); vuln. social: composicion (+21.1); amenaza: fisica (+19.3),59.8
+INM-00418,67.2,alto,107,ZI-06,inundacion,0.537,0.325,0.796,0.975,67.2,amenaza: fisica (+26.0); vuln. social: composicion (+23.6); amenaza: nivel (+21.4),60.2
+INM-00032,66.6,alto,108,ZI-01,inundacion,0.751,0.485,0.838,0.594,66.6,amenaza: nivel (+30.3); vuln. social: composicion (+26.2); amenaza: fisica (+21.1),55.4
+INM-00068,66.4,alto,109,ZI-01,inundacion,0.754,0.585,0.749,0.594,66.4,amenaza: nivel (+30.2); vuln. social: composicion (+26.3); amenaza: fisica (+19.3),55.3
+INM-00039,66.3,alto,110,ZI-01,inundacion,0.892,0.06,0.621,0.918,66.3,vuln. social: composicion (+36.4); amenaza: nivel (+25.4); amenaza: fisica (+20.2),59.1
+INM-00296,66.3,alto,111,ZI-05,inundacion,0.851,0.235,0.647,0.768,66.3,vuln. social: composicion (+27.4); amenaza: nivel (+26.6); amenaza: fisica (+22.6),57.7
+INM-00056,66.2,alto,112,ZI-01,inundacion,0.745,0.235,0.544,1.0,66.2,amenaza: nivel (+30.4); vuln. social: composicion (+20.8); amenaza: fisica (+18.6),59.6
+INM-00701,66.2,alto,113,ZD-03,deslizamiento,0.516,1.0,0.429,0.85,66.2,amenaza: fisica (+23.1); amenaza: nivel (+21.9); vuln. física: estado (+15.2),58.4
+INM-00019,65.7,alto,114,ZI-01,inundacion,0.786,0.06,0.764,0.85,65.7,vuln. social: composicion (+39.3); amenaza: nivel (+28.6); amenaza: fisica (+21.0),58.0
+INM-00524,65.7,alto,115,ZD-01,deslizamiento,0.8,0.575,0.297,0.885,65.7,amenaza: nivel (+28.1); amenaza: fisica (+22.6); vuln. física: material (+16.8),58.3
+INM-00707,65.4,alto,116,ZD-04,deslizamiento,0.424,0.765,0.874,0.85,65.4,amenaza: nivel (+26.4); vuln. social: composicion (+19.6); amenaza: fisica (+12.8),57.7
+INM-00058,65.2,alto,117,ZI-01,inundacion,0.793,0.235,0.549,0.918,65.2,vuln. social: composicion (+32.4); amenaza: nivel (+28.1); amenaza: fisica (+17.7),58.1
+INM-00263,64.9,alto,118,ZI-04,inundacion,0.758,0.515,0.564,0.719,64.9,amenaza: nivel (+29.3); amenaza: fisica (+19.7); vuln. social: sisben (+12.0),55.8
+INM-00027,64.9,alto,119,ZI-01,inundacion,0.604,0.485,0.761,0.768,64.9,vuln. social: composicion (+19.5); amenaza: fisica (+18.9); amenaza: nivel (+18.4),56.4
+INM-00685,64.5,alto,120,ZD-03,deslizamiento,0.472,0.735,0.677,0.885,64.5,amenaza: nivel (+23.4); amenaza: fisica (+18.5); vuln. social: composicion (+16.4),57.2
+INM-00447,64.4,alto,121,ZI-07,inundacion,0.686,0.475,0.692,0.719,64.4,amenaza: nivel (+32.1); vuln. social: composicion (+28.9); amenaza: fisica (+20.2),55.4
+INM-00174,64.2,alto,122,ZI-03,inundacion,0.702,0.51,0.567,0.768,64.2,amenaza: nivel (+31.2); amenaza: fisica (+20.9); vuln. física: estado (+18.7),55.8
+INM-00387,63.8,alto,123,ZI-06,inundacion,0.888,0.5,0.418,0.719,63.8,amenaza: nivel (+24.6); vuln. física: estado (+22.1); vuln. social: composicion (+20.8),54.9
+INM-00229,62.9,alto,124,ZI-04,inundacion,0.844,0.485,0.641,0.594,62.9,amenaza: nivel (+25.5); vuln. social: composicion (+24.6); amenaza: fisica (+18.8),52.4
+INM-00162,62.7,alto,125,ZI-03,inundacion,0.805,0.76,0.352,0.662,62.7,amenaza: nivel (+26.7); amenaza: fisica (+19.1); vuln. física: estado (+18.4),53.2
+INM-00380,62.5,alto,126,ZI-06,inundacion,0.799,0.405,0.647,0.662,62.5,amenaza: nivel (+26.8); vuln. social: composicion (+20.7); amenaza: fisica (+18.3),53.0
+INM-00049,62.5,alto,127,ZI-01,inundacion,0.755,0.5,0.743,0.594,62.5,amenaza: nivel (+28.3); vuln. social: composicion (+26.4); amenaza: fisica (+20.0),52.0
+INM-00025,62.4,alto,128,ZI-01,inundacion,0.903,0.56,0.215,0.85,62.4,vuln. física: estado (+26.6); amenaza: nivel (+23.7); amenaza: fisica (+19.5),55.1
+INM-00796,62.4,alto,129,ZD-05,deslizamiento,0.863,0.41,0.402,0.811,62.4,amenaza: nivel (+24.7); amenaza: fisica (+18.5); vuln. física: especifica (+17.3),54.7
+INM-00690,62.4,alto,130,ZD-03,deslizamiento,0.608,0.725,0.513,0.768,62.4,amenaza: fisica (+23.5); vuln. social: composicion (+19.6); amenaza: nivel (+17.6),54.3
+INM-00664,62.3,alto,131,ZD-03,deslizamiento,0.689,0.635,0.456,0.768,62.3,amenaza: nivel (+31.0); amenaza: fisica (+16.4); vuln. física: especifica (+13.1),54.2
+INM-00392,62.2,alto,132,ZI-06,inundacion,0.757,0.765,0.32,0.719,62.2,amenaza: nivel (+28.1); amenaza: fisica (+19.3); vuln. física: especifica (+13.4),53.5
+INM-00907,61.3,alto,133,ZF-02,incendio_forestal,0.544,0.767,0.783,0.662,61.3,amenaza: fisica (+25.3); vuln. social: composicion (+21.1); amenaza: nivel (+20.3),52.0
+INM-00129,61.2,alto,134,ZI-02,inundacion,0.785,0.56,0.439,0.719,61.2,amenaza: nivel (+26.7); amenaza: fisica (+20.5); vuln. física: estado (+19.5),52.7
+INM-00248,61.2,alto,135,ZI-04,inundacion,0.603,1.0,0.823,0.512,61.2,amenaza: fisica (+20.7); vuln. social: composicion (+18.1); amenaza: nivel (+17.4),49.2
+INM-00851,61.2,alto,136,ZF-01,incendio_forestal,0.91,0.313,0.518,0.719,61.2,amenaza: nivel (+24.2); vuln. social: composicion (+21.3); amenaza: fisica (+21.2),52.7
+INM-00859,60.8,alto,137,ZF-01,incendio_forestal,0.622,0.68,0.496,0.768,60.8,amenaza: fisica (+22.4); vuln. física: estado (+22.0); amenaza: nivel (+17.6),52.8
+INM-00244,60.7,alto,138,ZI-04,inundacion,0.543,0.735,0.684,0.719,60.7,amenaza: nivel (+19.1); amenaza: fisica (+13.7); vuln. social: composicion (+12.7),52.2
+INM-00230,60.2,alto,139,ZI-04,inundacion,0.798,0.41,0.533,0.719,60.2,amenaza: nivel (+25.8); amenaza: fisica (+20.4); vuln. física: estado (+19.8),51.8
+INM-00478,60.0,alto,140,ZI-07,inundacion,0.718,0.545,0.598,0.662,60.0,amenaza: nivel (+28.5); amenaza: fisica (+22.5); vuln. física: especifica (+11.7),50.9
+INM-00037,59.9,alto,141,ZI-01,inundacion,0.756,0.41,0.656,0.662,59.9,vuln. social: composicion (+29.4); amenaza: nivel (+27.1); amenaza: fisica (+17.5),50.9
+INM-00451,59.9,alto,142,ZI-07,inundacion,0.748,0.575,0.645,0.594,59.9,amenaza: nivel (+27.4); vuln. social: composicion (+21.8); amenaza: fisica (+20.6),49.9
+INM-00558,59.9,alto,143,ZD-02,deslizamiento,0.682,0.825,0.549,0.594,59.9,amenaza: nivel (+30.1); vuln. social: composicion (+19.8); amenaza: fisica (+14.6),49.8
+INM-00441,59.8,alto,144,ZI-07,inundacion,0.816,0.06,0.795,0.719,59.8,vuln. social: composicion (+34.4); amenaza: nivel (+25.1); amenaza: fisica (+20.6),51.5
+INM-00034,59.8,alto,145,ZI-01,inundacion,0.555,0.485,0.702,0.811,59.8,vuln. social: composicion (+22.0); amenaza: nivel (+18.4); amenaza: fisica (+13.7),52.4
+INM-00227,59.6,alto,146,ZI-04,inundacion,0.859,0.41,0.463,0.719,59.6,amenaza: nivel (+23.7); vuln. física: estado (+21.4); amenaza: fisica (+18.5),51.3
+INM-00509,59.3,alto,147,ZD-01,deslizamiento,0.55,0.585,0.683,0.768,59.3,amenaza: fisica (+28.0); amenaza: nivel (+18.4); vuln. social: composicion (+17.7),51.6
+INM-00401,59.2,alto,148,ZI-06,inundacion,0.789,0.385,0.623,0.662,59.2,amenaza: nivel (+25.7); vuln. social: composicion (+20.4); amenaza: fisica (+16.8),50.3
+INM-00009,58.9,alto,149,ZI-01,inundacion,0.541,0.735,0.651,0.719,58.9,amenaza: fisica (+21.6); vuln. social: composicion (+19.0); amenaza: nivel (+18.6),50.7
+INM-00293,58.9,alto,150,ZI-05,inundacion,0.754,0.235,0.453,1.0,58.9,amenaza: nivel (+26.7); amenaza: fisica (+18.4); vuln. física: estado (+13.1),53.0
+INM-00063,58.8,alto,151,ZI-01,inundacion,0.782,0.76,0.594,0.512,58.8,amenaza: nivel (+25.7); amenaza: fisica (+20.2); vuln. física: estado (+13.9),47.3
+INM-00347,58.8,alto,152,ZI-05,inundacion,0.864,0.485,0.454,0.662,58.8,amenaza: nivel (+23.3); vuln. social: composicion (+22.4); amenaza: fisica (+19.2),49.9
+INM-00455,58.8,alto,153,ZI-07,inundacion,0.788,0.21,0.687,0.719,58.8,vuln. social: composicion (+27.7); amenaza: nivel (+25.5); amenaza: fisica (+18.9),50.6
+INM-00499,58.8,alto,154,ZD-01,deslizamiento,0.803,0.66,0.375,0.662,58.8,amenaza: nivel (+25.0); amenaza: fisica (+21.9); vuln. física: estado (+18.4),49.9
+INM-00343,58.4,alto,155,ZI-05,inundacion,0.838,0.16,0.62,0.768,58.4,amenaza: nivel (+23.8); amenaza: fisica (+19.3); vuln. social: composicion (+18.0),50.8
+INM-00172,58.4,alto,156,ZI-03,inundacion,0.878,0.385,0.759,0.512,58.4,vuln. social: composicion (+26.4); amenaza: nivel (+22.7); amenaza: fisica (+19.8),47.0
+INM-00776,58.4,alto,157,ZD-05,deslizamiento,0.774,0.06,0.763,0.768,58.4,vuln. social: composicion (+33.3); amenaza: nivel (+25.8); amenaza: fisica (+19.0),50.8
+INM-00249,58.3,alto,158,ZI-04,inundacion,0.763,0.895,0.825,0.406,58.3,amenaza: nivel (+26.1); vuln. social: composicion (+18.2); amenaza: fisica (+18.0),43.9
+INM-00528,58.2,alto,159,ZD-01,deslizamiento,0.502,0.555,0.673,0.85,58.2,amenaza: fisica (+24.6); vuln. social: composicion (+23.2); amenaza: nivel (+19.8),51.3
+INM-00195,58.0,alto,160,ZI-03,inundacion,0.722,0.41,0.668,0.662,58.0,amenaza: nivel (+27.5); vuln. social: composicion (+18.7); amenaza: fisica (+18.2),49.2
+INM-00051,57.7,alto,161,ZI-01,inundacion,0.75,0.69,0.507,0.594,57.7,amenaza: nivel (+26.3); amenaza: fisica (+18.2); vuln. física: estado (+15.4),48.0
+INM-00349,57.6,alto,162,ZI-05,inundacion,0.544,0.515,0.567,0.885,57.6,amenaza: fisica (+20.9); amenaza: nivel (+18.1); vuln. social: composicion (+9.4),51.1
+INM-00182,57.5,alto,163,ZI-03,inundacion,0.502,1.0,0.499,0.719,57.5,amenaza: fisica (+22.8); amenaza: nivel (+19.6); vuln. física: estado (+12.5),49.5
+INM-00472,57.5,alto,164,ZI-07,inundacion,0.758,0.65,0.416,0.662,57.5,amenaza: nivel (+25.9); amenaza: fisica (+20.2); vuln. física: especifica (+12.4),48.8
+INM-00256,57.5,alto,165,ZI-04,inundacion,0.758,0.735,0.454,0.594,57.5,amenaza: nivel (+25.9); amenaza: fisica (+17.5); vuln. física: especifica (+11.1),47.8
+INM-00202,57.4,alto,166,ZI-04,inundacion,0.796,0.485,0.504,0.662,57.4,amenaza: nivel (+24.7); amenaza: fisica (+20.9); vuln. física: especifica (+13.0),48.7
+INM-00130,57.4,alto,167,ZI-02,inundacion,0.823,0.195,0.552,0.811,57.4,vuln. social: composicion (+24.5); amenaza: nivel (+23.9); amenaza: fisica (+15.0),50.4
+INM-00737,57.4,alto,168,ZD-04,deslizamiento,0.469,0.94,0.759,0.662,57.4,amenaza: nivel (+20.9); vuln. social: composicion (+18.2); amenaza: fisica (+15.7),48.7
+INM-00322,57.4,alto,169,ZI-05,inundacion,0.829,0.41,0.41,0.768,57.4,amenaza: nivel (+23.7); vuln. física: estado (+22.0); amenaza: fisica (+20.0),49.9
+INM-00377,57.1,alto,170,ZI-06,inundacion,0.782,0.5,0.772,0.512,57.1,amenaza: nivel (+25.0); vuln. social: composicion (+23.5); amenaza: fisica (+15.9),46.0
+INM-00169,57.0,alto,171,ZI-03,inundacion,0.739,0.41,0.452,0.811,57.0,amenaza: nivel (+26.4); vuln. física: estado (+20.7); amenaza: fisica (+18.8),50.0
+INM-00303,56.9,alto,172,ZI-05,inundacion,0.814,0.66,0.335,0.662,56.9,amenaza: nivel (+23.9); vuln. física: estado (+18.6); amenaza: fisica (+16.2),48.3
+INM-00662,56.8,alto,173,ZD-03,deslizamiento,0.437,0.94,0.447,0.885,56.8,amenaza: nivel (+22.2); amenaza: fisica (+15.9); vuln. física: estado (+13.4),50.4
+INM-00215,56.8,alto,174,ZI-04,inundacion,0.811,0.69,0.567,0.512,56.8,amenaza: nivel (+24.0); amenaza: fisica (+19.8); vuln. física: estado (+14.4),45.7
+INM-00373,56.7,alto,175,ZI-05,inundacion,0.818,0.94,0.644,0.406,56.7,amenaza: nivel (+23.7); amenaza: fisica (+19.3); vuln. social: composicion (+16.2),42.7
+INM-00792,56.7,alto,176,ZD-05,deslizamiento,0.637,0.84,0.425,0.662,56.7,amenaza: fisica (+21.7); amenaza: nivel (+15.2); vuln. física: estado (+14.6),48.1
+INM-00226,56.4,alto,177,ZI-04,inundacion,0.527,0.56,0.543,0.885,56.4,amenaza: fisica (+20.5); amenaza: nivel (+18.3); vuln. social: composicion (+18.3),50.1
+INM-00762,56.4,alto,178,ZD-04,deslizamiento,0.793,1.0,0.33,0.512,56.4,amenaza: nivel (+24.3); vuln. física: estado (+14.1); amenaza: fisica (+13.9),45.4
+INM-00702,56.4,alto,179,ZD-03,deslizamiento,0.785,0.31,0.746,0.594,56.4,amenaza: nivel (+24.6); vuln. social: composicion (+22.8); amenaza: fisica (+21.5),46.9
+INM-00464,56.3,alto,180,ZI-07,inundacion,0.831,0.235,0.467,0.85,56.3,amenaza: nivel (+23.2); vuln. social: composicion (+23.1); amenaza: fisica (+20.1),49.7
+INM-00054,56.0,alto,181,ZI-01,inundacion,0.875,0.235,0.608,0.662,56.0,vuln. social: composicion (+34.0); amenaza: nivel (+21.9); amenaza: fisica (+19.0),47.5
+INM-00807,55.9,alto,182,ZD-05,deslizamiento,0.678,0.66,0.408,0.719,55.9,amenaza: fisica (+21.7); vuln. física: estado (+16.9); amenaza: nivel (+14.1),48.1
+INM-00076,55.9,alto,183,ZI-01,inundacion,0.582,0.76,0.578,0.662,55.9,amenaza: fisica (+18.9); amenaza: nivel (+16.4); vuln. social: composicion (+15.1),47.4
+INM-00844,55.9,alto,184,ZF-01,incendio_forestal,0.806,0.313,0.61,0.662,55.9,amenaza: nivel (+24.9); vuln. social: composicion (+20.9); amenaza: fisica (+17.7),47.4
+INM-00268,55.7,alto,185,ZI-04,inundacion,0.753,0.515,0.774,0.512,55.7,amenaza: nivel (+25.3); vuln. social: composicion (+22.6); amenaza: fisica (+18.2),44.8
+INM-00880,55.7,alto,186,ZF-02,incendio_forestal,0.559,0.447,0.566,0.885,55.7,amenaza: fisica (+23.9); amenaza: nivel (+17.9); vuln. física: estado (+11.4),49.4
+INM-00132,55.6,alto,187,ZI-02,inundacion,0.744,0.75,0.427,0.594,55.6,amenaza: nivel (+25.6); amenaza: fisica (+16.6); vuln. física: estado (+15.3),46.3
+INM-00346,55.6,alto,188,ZI-05,inundacion,0.571,0.31,0.572,0.975,55.6,amenaza: fisica (+19.7); vuln. social: composicion (+16.8); amenaza: nivel (+16.6),49.8
+INM-00357,55.6,alto,189,ZI-05,inundacion,0.824,0.41,0.44,0.719,55.6,amenaza: nivel (+23.0); vuln. física: estado (+20.5); vuln. social: composicion (+19.3),47.8
+INM-00598,55.2,alto,190,ZD-02,deslizamiento,0.414,0.75,0.685,0.85,55.2,amenaza: nivel (+22.8); vuln. social: composicion (+15.3); amenaza: fisica (+15.0),48.8
+INM-00649,55.2,alto,191,ZD-03,deslizamiento,0.798,0.335,0.691,0.594,55.2,amenaza: nivel (+23.7); vuln. social: composicion (+23.2); amenaza: fisica (+20.1),46.0
+INM-00752,55.1,alto,192,ZD-04,deslizamiento,0.704,0.675,0.539,0.594,55.1,amenaza: nivel (+26.8); amenaza: fisica (+15.0); vuln. física: especifica (+10.3),45.9
+INM-00149,55.1,alto,193,ZI-02,inundacion,0.768,0.06,0.724,0.768,55.1,vuln. social: composicion (+33.0); amenaza: nivel (+24.5); amenaza: fisica (+16.1),47.9
+INM-00389,55.0,alto,194,ZI-06,inundacion,0.798,0.56,0.502,0.594,55.0,amenaza: nivel (+23.6); amenaza: fisica (+17.6); vuln. física: estado (+16.4),45.8
+INM-00399,54.9,alto,195,ZI-06,inundacion,0.513,0.46,0.625,0.885,54.9,amenaza: nivel (+18.3); amenaza: fisica (+12.8); vuln. física: especifica (+11.2),48.8
+INM-00742,54.8,alto,196,ZD-04,deslizamiento,0.833,0.765,0.436,0.512,54.8,amenaza: nivel (+22.5); amenaza: fisica (+16.9); vuln. social: composicion (+13.9),44.1
+INM-00705,54.8,alto,197,ZD-03,deslizamiento,0.527,0.585,0.641,0.768,54.8,amenaza: nivel (+17.8); vuln. social: composicion (+17.0); amenaza: fisica (+13.1),47.6
+INM-00351,54.7,alto,198,ZI-05,inundacion,0.783,0.56,0.516,0.594,54.7,amenaza: nivel (+23.9); vuln. social: composicion (+22.8); amenaza: fisica (+17.0),45.6
+INM-00549,54.5,alto,199,ZD-01,deslizamiento,0.593,0.735,0.457,0.719,54.5,amenaza: fisica (+20.0); amenaza: nivel (+15.7); vuln. física: especifica (+10.5),46.9
+INM-00721,54.4,alto,200,ZD-04,deslizamiento,0.723,0.335,0.665,0.662,54.4,vuln. social: composicion (+28.1); amenaza: nivel (+25.7); amenaza: fisica (+14.3),46.1
+INM-00313,54.3,alto,201,ZI-05,inundacion,0.819,0.16,0.698,0.662,54.3,amenaza: nivel (+22.7); vuln. social: composicion (+21.2); amenaza: fisica (+17.1),46.1
+INM-00339,54.2,alto,202,ZI-05,inundacion,0.506,0.305,0.636,1.0,54.2,vuln. social: composicion (+19.8); amenaza: nivel (+18.3); amenaza: fisica (+14.7),48.7
+INM-00326,54.1,alto,203,ZI-05,inundacion,0.564,0.325,0.712,0.811,54.1,vuln. social: composicion (+26.9); amenaza: fisica (+18.8); amenaza: nivel (+16.4),47.4
+INM-00309,54.1,alto,204,ZI-05,inundacion,0.874,0.41,0.437,0.662,54.1,amenaza: nivel (+21.1); vuln. física: estado (+20.0); amenaza: fisica (+18.1),45.9
+INM-00328,54.0,alto,205,ZI-05,inundacion,0.753,0.425,0.478,0.719,54.0,amenaza: nivel (+24.5); vuln. social: composicion (+17.7); amenaza: fisica (+15.3),46.5
+INM-00101,54.0,alto,206,ZI-02,inundacion,0.799,0.5,0.435,0.662,54.0,amenaza: nivel (+23.1); amenaza: fisica (+20.1); vuln. física: estado (+18.3),45.8
+INM-00849,53.5,alto,207,ZF-01,incendio_forestal,0.605,0.767,0.478,0.662,53.5,amenaza: fisica (+16.8); amenaza: nivel (+15.9); vuln. física: material (+12.7),45.4
+INM-00354,53.4,alto,208,ZI-05,inundacion,0.494,0.94,0.395,0.768,53.4,amenaza: nivel (+18.5); vuln. física: estado (+13.1); amenaza: fisica (+11.3),46.5
+INM-00378,53.4,alto,209,ZI-06,inundacion,0.773,0.305,0.545,0.719,53.4,amenaza: nivel (+23.6); vuln. social: composicion (+18.1); amenaza: fisica (+15.9),46.0
+INM-00506,53.4,alto,210,ZD-01,deslizamiento,0.51,1.0,0.386,0.719,53.4,amenaza: fisica (+23.0); amenaza: nivel (+17.9); vuln. física: estado (+12.7),45.9
+INM-00333,53.3,alto,211,ZI-05,inundacion,0.484,0.66,0.454,0.918,53.3,amenaza: nivel (+18.8); vuln. física: estado (+15.4); amenaza: fisica (+15.1),47.5
+INM-00665,53.3,alto,212,ZD-03,deslizamiento,0.461,0.5,0.548,1.0,53.3,amenaza: nivel (+19.8); vuln. social: composicion (+15.0); amenaza: fisica (+14.4),48.0
+INM-00160,53.2,alto,213,ZI-03,inundacion,0.511,0.69,0.374,0.918,53.2,amenaza: fisica (+19.4); amenaza: nivel (+17.8); vuln. física: estado (+16.2),47.4
+INM-00188,53.1,alto,214,ZI-03,inundacion,0.526,0.735,0.487,0.768,53.1,amenaza: nivel (+17.3); amenaza: fisica (+16.0); vuln. física: especifica (+10.0),46.2
+INM-00603,53.0,alto,215,ZD-02,deslizamiento,0.453,0.91,0.517,0.768,53.0,amenaza: nivel (+20.0); amenaza: fisica (+17.7); vuln. física: estado (+12.0),46.1
+INM-00031,52.9,alto,216,ZI-01,inundacion,0.522,0.31,0.694,0.885,52.9,vuln. social: composicion (+22.6); amenaza: fisica (+20.3); amenaza: nivel (+17.4),47.0
+INM-00348,52.9,alto,217,ZI-05,inundacion,0.863,0.235,0.381,0.885,52.9,amenaza: nivel (+21.0); amenaza: fisica (+17.2); vuln. social: sisben (+13.5),47.0
+INM-00896,52.9,alto,218,ZF-02,incendio_forestal,0.574,0.447,0.628,0.768,52.9,amenaza: fisica (+21.4); vuln. social: composicion (+18.5); amenaza: nivel (+16.6),46.0
+INM-00360,52.8,alto,219,ZI-05,inundacion,0.574,0.94,0.717,0.512,52.8,vuln. social: composicion (+17.3); amenaza: fisica (+17.0); amenaza: nivel (+15.7),42.5
+INM-00761,52.6,alto,220,ZD-04,deslizamiento,0.399,0.66,0.692,0.885,52.6,amenaza: nivel (+22.5); vuln. social: composicion (+20.8); vuln. física: estado (+12.2),46.7
+INM-00869,52.6,alto,221,ZF-01,incendio_forestal,0.485,0.547,0.66,0.811,52.6,amenaza: nivel (+19.5); vuln. física: estado (+18.1); vuln. social: composicion (+14.4),46.1
+INM-00568,52.6,alto,222,ZD-02,deslizamiento,0.434,0.65,0.56,0.918,52.6,amenaza: nivel (+20.7); amenaza: fisica (+10.9); vuln. social: composicion (+10.6),46.8
+INM-00059,52.5,alto,223,ZI-01,inundacion,0.756,0.16,0.578,0.811,52.5,amenaza: nivel (+23.8); vuln. social: composicion (+22.5); amenaza: fisica (+16.9),46.1
+INM-00624,52.5,alto,224,ZD-02,deslizamiento,0.774,0.485,0.701,0.512,52.5,vuln. social: composicion (+23.3); amenaza: nivel (+23.2); amenaza: fisica (+16.1),42.3
+INM-00170,52.5,alto,225,ZI-03,inundacion,0.713,0.515,0.427,0.719,52.5,amenaza: nivel (+25.2); amenaza: fisica (+19.2); vuln. social: sisben (+11.3),45.2
+INM-00267,52.4,alto,226,ZI-04,inundacion,0.769,0.575,0.381,0.662,52.4,amenaza: nivel (+23.3); amenaza: fisica (+17.9); vuln. física: material (+12.1),44.5
+INM-00534,52.3,alto,227,ZD-01,deslizamiento,0.465,0.59,0.611,0.85,52.3,amenaza: nivel (+19.2); amenaza: fisica (+14.9); vuln. social: composicion (+12.9),46.1
+INM-00909,52.2,alto,228,ZF-02,incendio_forestal,0.645,0.447,0.762,0.594,52.2,amenaza: fisica (+20.9); vuln. social: composicion (+18.8); amenaza: nivel (+14.6),43.5
+INM-00573,52.2,alto,229,ZD-02,deslizamiento,0.516,1.0,0.816,0.512,52.2,amenaza: fisica (+19.6); amenaza: nivel (+17.3); vuln. social: composicion (+15.5),42.0
+INM-00651,52.2,alto,230,ZD-03,deslizamiento,0.405,1.0,0.665,0.719,52.2,amenaza: nivel (+22.0); amenaza: fisica (+11.6); vuln. física: estado (+10.1),44.9
+INM-00698,52.1,alto,231,ZD-03,deslizamiento,0.819,0.16,0.665,0.662,52.1,amenaza: nivel (+21.8); vuln. social: composicion (+21.2); amenaza: fisica (+18.5),44.2
+INM-00331,51.9,alto,232,ZI-05,inundacion,0.785,0.41,0.491,0.662,51.9,amenaza: nivel (+22.6); vuln. social: composicion (+20.3); vuln. física: estado (+18.0),44.0
+INM-00388,51.7,alto,233,ZI-06,inundacion,0.528,0.425,0.606,0.85,51.7,amenaza: fisica (+19.5); amenaza: nivel (+16.8); vuln. social: composicion (+9.8),45.6
+INM-00842,51.7,alto,234,ZF-01,incendio_forestal,0.522,0.313,0.753,0.811,51.7,amenaza: nivel (+17.8); vuln. social: composicion (+15.6); amenaza: fisica (+15.1),45.3
+INM-00416,51.6,alto,235,ZI-06,inundacion,0.806,0.575,0.422,0.594,51.6,amenaza: nivel (+21.9); amenaza: fisica (+15.5); vuln. social: composicion (+11.7),43.0
+INM-00456,51.6,alto,236,ZI-07,inundacion,0.577,0.765,0.337,0.768,51.6,amenaza: fisica (+17.2); amenaza: nivel (+15.3); vuln. social: composicion (+12.4),44.9
+INM-00353,51.3,alto,237,ZI-05,inundacion,0.589,0.555,0.393,0.85,51.3,amenaza: fisica (+17.4); amenaza: nivel (+14.9); vuln. física: especifica (+12.4),45.3
+INM-00645,51.3,alto,238,ZD-03,deslizamiento,0.453,0.6,0.663,0.811,51.3,amenaza: nivel (+19.4); amenaza: fisica (+15.6); vuln. social: composicion (+13.5),45.0
+INM-00374,51.3,alto,239,ZI-05,inundacion,0.591,0.385,0.496,0.885,51.3,vuln. social: composicion (+15.4); amenaza: nivel (+14.8); amenaza: fisica (+13.8),45.5
+INM-00029,51.2,alto,240,ZI-01,inundacion,0.793,0.6,0.409,0.594,51.2,amenaza: nivel (+22.1); amenaza: fisica (+18.1); vuln. física: estado (+16.3),42.6
+INM-00301,51.2,alto,241,ZI-05,inundacion,0.772,0.5,0.305,0.768,51.2,amenaza: nivel (+22.7); vuln. física: estado (+20.5); amenaza: fisica (+15.4),44.5
+INM-00212,51.2,alto,242,ZI-04,inundacion,0.761,0.485,0.327,0.768,51.2,amenaza: nivel (+23.0); vuln. física: especifica (+14.5); amenaza: fisica (+14.3),44.5
+INM-00843,51.1,alto,243,ZF-01,incendio_forestal,0.669,0.547,0.616,0.594,51.1,vuln. física: estado (+18.4); amenaza: fisica (+17.7); amenaza: nivel (+13.7),42.5
+INM-00124,51.0,alto,244,ZI-02,inundacion,0.539,0.56,0.561,0.768,51.0,amenaza: fisica (+17.8); vuln. social: composicion (+17.4); amenaza: nivel (+16.2),44.4
+INM-00372,50.8,alto,245,ZI-05,inundacion,0.516,0.825,0.698,0.594,50.8,amenaza: nivel (+16.9); amenaza: fisica (+16.6); vuln. social: composicion (+15.0),42.3
+INM-00437,50.7,alto,246,ZI-07,inundacion,0.707,0.91,0.718,0.406,50.7,amenaza: nivel (+24.5); amenaza: fisica (+17.0); vuln. social: composicion (+14.0),38.2
+INM-00260,50.6,alto,247,ZI-04,inundacion,0.853,0.72,0.62,0.406,50.6,amenaza: nivel (+20.3); vuln. social: composicion (+17.0); amenaza: fisica (+14.2),38.1
+INM-00423,50.6,alto,248,ZI-07,inundacion,0.701,0.25,0.626,0.719,50.6,amenaza: nivel (+24.7); amenaza: fisica (+18.2); vuln. social: composicion (+16.4),43.6
+INM-00435,50.5,alto,249,ZI-07,inundacion,0.732,0.65,0.429,0.594,50.5,amenaza: nivel (+23.6); amenaza: fisica (+16.6); vuln. física: estado (+15.1),42.0
+INM-00166,50.4,alto,250,ZI-03,inundacion,0.867,0.06,0.577,0.768,50.4,vuln. social: composicion (+27.9); amenaza: nivel (+19.9); amenaza: fisica (+16.6),43.9
+INM-00089,50.2,alto,251,ZI-01,inundacion,0.83,0.235,0.65,0.594,50.2,vuln. social: composicion (+29.0); amenaza: nivel (+20.7); amenaza: fisica (+17.9),41.8
+INM-00297,50.0,alto,252,ZI-05,inundacion,0.777,0.66,0.772,0.406,50.0,amenaza: nivel (+22.0); vuln. social: composicion (+18.5); amenaza: fisica (+13.9),37.7
+INM-00734,50.0,alto,253,ZD-04,deslizamiento,0.494,0.94,0.639,0.594,50.0,amenaza: nivel (+17.3); vuln. social: composicion (+17.3); amenaza: fisica (+15.5),41.6
+INM-00666,49.9,medio,254,ZD-03,deslizamiento,0.547,0.585,0.659,0.662,49.9,vuln. social: composicion (+21.3); amenaza: fisica (+17.3); amenaza: nivel (+15.6),42.3
+INM-00305,49.8,medio,255,ZI-05,inundacion,0.553,0.485,0.521,0.811,49.8,amenaza: fisica (+18.6); vuln. social: composicion (+16.5); amenaza: nivel (+15.4),43.7
+INM-00522,49.7,medio,256,ZD-01,deslizamiento,0.642,0.66,0.712,0.512,49.7,amenaza: nivel (+26.5); vuln. social: composicion (+19.3); amenaza: fisica (+12.4),40.0
+INM-00420,49.6,medio,257,ZI-06,inundacion,0.828,0.235,0.453,0.768,49.6,amenaza: nivel (+20.5); vuln. social: composicion (+17.8); amenaza: fisica (+14.5),43.1
+INM-00830,49.6,medio,258,ZF-01,incendio_forestal,0.902,0.407,0.433,0.594,49.6,amenaza: nivel (+19.8); vuln. física: estado (+17.3); amenaza: fisica (+16.9),41.3
+INM-00683,49.6,medio,259,ZD-03,deslizamiento,0.798,0.335,0.33,0.85,49.6,amenaza: nivel (+21.2); amenaza: fisica (+15.4); vuln. física: estado (+11.8),43.8
+INM-00117,49.6,medio,260,ZI-02,inundacion,0.837,0.645,0.678,0.406,49.6,amenaza: nivel (+20.2); amenaza: fisica (+17.4); vuln. social: composicion (+16.6),37.3
+INM-00036,49.5,medio,261,ZI-01,inundacion,0.869,0.325,0.655,0.512,49.5,vuln. social: composicion (+26.1); amenaza: nivel (+19.5); amenaza: fisica (+16.6),39.8
+INM-00466,49.4,medio,262,ZI-07,inundacion,0.47,0.94,0.44,0.719,49.4,amenaza: fisica (+20.2); amenaza: nivel (+18.0); vuln. física: estado (+11.7),42.5
+INM-00157,49.4,medio,263,ZI-03,inundacion,0.751,0.06,0.495,1.0,49.4,amenaza: nivel (+22.5); vuln. social: composicion (+21.0); amenaza: fisica (+16.8),44.4
+INM-00289,49.2,medio,264,ZI-04,inundacion,0.844,0.06,0.763,0.594,49.2,vuln. social: composicion (+24.5); amenaza: nivel (+19.9); amenaza: fisica (+15.9),40.9
+INM-00801,49.0,medio,265,ZD-05,deslizamiento,0.906,1.0,0.283,0.406,49.0,amenaza: nivel (+18.5); amenaza: fisica (+16.2); vuln. física: estado (+12.7),36.9
+INM-00190,49.0,medio,266,ZI-03,inundacion,0.745,0.485,0.425,0.662,49.0,amenaza: nivel (+22.5); vuln. social: composicion (+19.3); amenaza: fisica (+16.4),41.6
+INM-00619,48.9,medio,267,ZD-02,deslizamiento,0.434,0.765,0.78,0.662,48.9,amenaza: nivel (+19.2); vuln. social: composicion (+16.9); amenaza: fisica (+14.9),41.4
+INM-00815,48.8,medio,268,ZD-05,deslizamiento,0.762,0.31,0.436,0.768,48.8,vuln. social: composicion (+24.5); amenaza: nivel (+21.9); vuln. física: especifica (+14.5),42.4
+INM-00247,48.7,medio,269,ZI-04,inundacion,0.792,0.41,0.434,0.662,48.7,amenaza: nivel (+21.0); amenaza: fisica (+16.3); vuln. física: especifica (+13.0),41.3
+INM-00191,48.6,medio,270,ZI-03,inundacion,0.741,0.325,0.489,0.719,48.6,amenaza: nivel (+22.4); amenaza: fisica (+18.9); vuln. social: composicion (+17.4),41.8
+INM-00578,48.6,medio,271,ZD-02,deslizamiento,0.487,0.91,0.866,0.512,48.6,amenaza: nivel (+17.0); amenaza: fisica (+16.4); vuln. social: composicion (+14.7),39.1
+INM-00088,48.5,medio,272,ZI-01,inundacion,0.797,0.545,0.209,0.768,48.5,vuln. física: estado (+21.2); amenaza: nivel (+20.8); amenaza: fisica (+15.9),42.2
+INM-00163,48.4,medio,273,ZI-03,inundacion,0.807,0.06,0.475,0.947,48.4,amenaza: nivel (+20.5); vuln. social: composicion (+18.7); amenaza: fisica (+17.4),43.3
+INM-00237,48.2,medio,274,ZI-04,inundacion,0.91,0.5,0.252,0.662,48.2,vuln. física: estado (+20.8); amenaza: nivel (+18.1); amenaza: fisica (+15.7),40.9
+INM-00040,48.1,medio,275,ZI-01,inundacion,0.858,0.6,0.414,0.512,48.1,amenaza: nivel (+19.2); amenaza: fisica (+15.7); vuln. física: estado (+15.2),38.7
+INM-00017,48.0,medio,276,ZI-01,inundacion,0.739,0.5,0.64,0.512,48.0,vuln. social: composicion (+22.2); amenaza: nivel (+22.2); amenaza: fisica (+16.0),38.6
+INM-00659,47.9,medio,277,ZD-03,deslizamiento,0.544,0.94,0.458,0.594,47.9,amenaza: fisica (+16.4); amenaza: nivel (+15.1); vuln. física: estado (+11.2),39.9
+INM-00287,47.9,medio,278,ZI-04,inundacion,0.628,0.06,0.773,0.768,47.9,vuln. social: composicion (+27.0); amenaza: fisica (+15.8); amenaza: nivel (+13.0),41.7
+INM-00104,47.9,medio,279,ZI-02,inundacion,0.529,0.5,0.514,0.811,47.9,vuln. social: composicion (+15.8); amenaza: nivel (+15.5); vuln. física: estado (+14.9),42.0
+INM-00152,47.8,medio,280,ZI-03,inundacion,0.706,0.485,0.699,0.512,47.8,amenaza: nivel (+23.2); vuln. social: composicion (+21.2); amenaza: fisica (+14.3),38.5
+INM-00280,47.8,medio,281,ZI-04,inundacion,0.543,0.585,0.749,0.594,47.8,vuln. social: composicion (+18.9); amenaza: fisica (+18.3); amenaza: nivel (+15.1),39.8
+INM-00409,47.8,medio,282,ZI-06,inundacion,0.539,0.5,0.495,0.811,47.8,amenaza: fisica (+16.7); vuln. social: composicion (+16.1); amenaza: nivel (+15.2),41.9
+INM-00236,47.7,medio,283,ZI-04,inundacion,0.872,0.575,0.643,0.406,47.7,amenaza: nivel (+18.7); vuln. social: composicion (+17.3); amenaza: fisica (+14.2),35.9
+INM-00145,47.7,medio,284,ZI-02,inundacion,0.81,0.195,0.575,0.662,47.7,vuln. social: composicion (+21.0); amenaza: nivel (+20.1); amenaza: fisica (+15.7),40.4
+INM-00186,47.6,medio,285,ZI-03,inundacion,0.847,0.59,0.301,0.594,47.6,amenaza: nivel (+19.2); vuln. física: estado (+17.4); amenaza: fisica (+16.2),39.6
+INM-00902,47.4,medio,286,ZF-02,incendio_forestal,0.57,0.567,0.576,0.662,47.4,amenaza: fisica (+20.8); amenaza: nivel (+15.0); vuln. física: estado (+8.7),40.2
+INM-00014,47.3,medio,287,ZI-01,inundacion,0.791,0.31,0.329,0.85,47.3,amenaza: nivel (+20.5); vuln. física: especifica (+16.6); amenaza: fisica (+16.6),41.8
+INM-00381,47.2,medio,288,ZI-06,inundacion,0.534,0.5,0.697,0.662,47.2,amenaza: fisica (+18.1); amenaza: nivel (+15.1); vuln. social: composicion (+13.8),40.1
+INM-00204,47.2,medio,289,ZI-04,inundacion,0.776,0.515,0.562,0.512,47.2,amenaza: nivel (+20.8); amenaza: fisica (+15.1); vuln. social: composicion (+13.0),38.0
+INM-00385,47.1,medio,290,ZI-06,inundacion,0.811,0.575,0.712,0.406,47.1,amenaza: nivel (+19.8); vuln. social: composicion (+16.1); amenaza: fisica (+15.6),35.4
+INM-00201,47.0,medio,291,ZI-04,inundacion,0.789,0.235,0.551,0.662,47.0,vuln. social: composicion (+20.5); amenaza: nivel (+20.3); amenaza: fisica (+14.3),39.9
+INM-00338,47.0,medio,292,ZI-05,inundacion,0.839,0.235,0.452,0.719,47.0,vuln. social: composicion (+19.7); amenaza: nivel (+19.1); amenaza: fisica (+15.6),40.4
+INM-00889,46.9,medio,293,ZF-02,incendio_forestal,0.813,0.453,0.433,0.594,46.9,amenaza: nivel (+20.8); amenaza: fisica (+16.8); vuln. física: material (+11.5),39.0
+INM-00667,46.9,medio,294,ZD-03,deslizamiento,0.592,0.515,0.569,0.662,46.9,amenaza: fisica (+18.5); vuln. social: composicion (+15.3); amenaza: nivel (+13.5),39.8
+INM-00433,46.8,medio,295,ZI-07,inundacion,0.808,1.0,0.362,0.406,46.8,amenaza: nivel (+19.8); amenaza: fisica (+17.1); vuln. física: estado (+11.4),35.2
+INM-00450,46.8,medio,296,ZI-07,inundacion,0.685,0.66,0.564,0.512,46.8,amenaza: nivel (+23.4); amenaza: fisica (+14.7); vuln. física: estado (+12.1),37.6
+INM-00765,46.8,medio,297,ZD-04,deslizamiento,0.742,0.81,0.621,0.406,46.8,amenaza: nivel (+21.5); vuln. social: composicion (+14.7); amenaza: fisica (+14.5),35.2
+INM-00100,46.7,medio,298,ZI-02,inundacion,0.417,0.66,0.665,0.768,46.7,amenaza: nivel (+19.1); vuln. social: composicion (+13.4); vuln. física: estado (+11.1),40.6
+INM-00744,46.6,medio,299,ZD-04,deslizamiento,0.554,0.55,0.518,0.719,46.6,amenaza: fisica (+17.9); amenaza: nivel (+14.4); vuln. social: composicion (+13.0),40.1
+INM-00575,46.5,medio,300,ZD-02,deslizamiento,0.486,0.75,0.584,0.662,46.5,amenaza: nivel (+16.4); amenaza: fisica (+15.6); vuln. social: composicion (+12.6),39.5
+INM-00239,46.5,medio,301,ZI-04,inundacion,0.788,0.235,0.443,0.768,46.5,amenaza: nivel (+20.2); vuln. social: composicion (+16.9); amenaza: fisica (+14.1),40.4
+INM-00187,46.4,medio,302,ZI-03,inundacion,0.728,0.41,0.398,0.719,46.4,amenaza: nivel (+21.8); vuln. física: estado (+18.1); amenaza: fisica (+14.8),39.9
+INM-00507,46.3,medio,303,ZD-01,deslizamiento,0.544,0.735,0.584,0.594,46.3,amenaza: nivel (+14.6); amenaza: fisica (+14.3); vuln. física: especifica (+8.0),38.5
+INM-00722,46.0,medio,304,ZD-04,deslizamiento,0.463,0.31,0.715,0.85,46.0,vuln. social: composicion (+21.4); amenaza: fisica (+18.5); amenaza: eventos (+10.6),40.6
+INM-00810,45.9,medio,305,ZD-05,deslizamiento,0.515,0.765,0.618,0.594,45.9,amenaza: nivel (+15.3); vuln. social: composicion (+15.0); amenaza: fisica (+14.7),38.2
+INM-00590,45.9,medio,306,ZD-02,deslizamiento,0.519,0.585,0.754,0.594,45.9,amenaza: fisica (+15.5); amenaza: nivel (+15.1); vuln. social: composicion (+15.1),38.2
+INM-00682,45.9,medio,307,ZD-03,deslizamiento,0.506,0.765,0.418,0.719,45.9,amenaza: fisica (+17.3); amenaza: nivel (+15.5); vuln. física: especifica (+9.0),39.5
+INM-00547,45.8,medio,308,ZD-01,deslizamiento,0.716,1.0,0.215,0.512,45.8,amenaza: nivel (+21.9); amenaza: fisica (+16.3); vuln. física: estado (+12.7),36.8
+INM-00606,45.6,medio,309,ZD-02,deslizamiento,0.468,0.735,0.615,0.662,45.6,amenaza: nivel (+16.6); amenaza: fisica (+16.2); vuln. social: composicion (+12.1),38.7
+INM-00219,45.5,medio,310,ZI-04,inundacion,0.8,0.585,0.441,0.512,45.5,amenaza: nivel (+19.5); amenaza: fisica (+15.5); vuln. social: composicion (+13.4),36.6
+INM-00769,45.5,medio,311,ZD-04,deslizamiento,0.876,0.305,0.59,0.512,45.5,vuln. social: composicion (+26.3); amenaza: nivel (+17.8); amenaza: fisica (+15.5),36.6
+INM-00875,45.5,medio,312,ZF-02,incendio_forestal,0.591,0.213,0.71,0.719,45.5,amenaza: fisica (+19.2); vuln. social: composicion (+13.9); amenaza: nivel (+13.8),39.1
+INM-00670,45.4,medio,313,ZD-03,deslizamiento,0.613,0.765,0.57,0.512,45.4,amenaza: fisica (+18.9); amenaza: nivel (+12.7); vuln. social: composicion (+10.2),36.5
+INM-00516,45.4,medio,314,ZD-01,deslizamiento,0.455,0.545,0.628,0.768,45.4,amenaza: nivel (+17.0); vuln. social: composicion (+14.7); amenaza: fisica (+14.3),39.4
+INM-00150,45.3,medio,315,ZI-02,inundacion,0.547,0.645,0.626,0.594,45.3,amenaza: nivel (+14.2); amenaza: fisica (+9.2); amenaza: eventos (+8.9),37.7
+INM-00126,45.1,medio,316,ZI-02,inundacion,0.466,0.825,0.44,0.719,45.1,amenaza: nivel (+16.6); amenaza: fisica (+13.2); vuln. física: especifica (+8.3),38.8
+INM-00779,45.1,medio,317,ZD-05,deslizamiento,0.584,0.66,0.424,0.662,45.1,amenaza: fisica (+16.4); vuln. física: estado (+13.4); amenaza: nivel (+13.2),38.3
+INM-00681,45.0,medio,318,ZD-03,deslizamiento,0.476,0.66,0.549,0.719,45.0,amenaza: nivel (+16.2); vuln. física: estado (+11.8); vuln. social: composicion (+11.2),38.8
+INM-00021,45.0,medio,319,ZI-01,inundacion,0.543,0.66,0.495,0.662,45.0,amenaza: fisica (+16.6); amenaza: nivel (+14.2); vuln. física: estado (+12.4),38.2
+INM-00375,45.0,medio,320,ZI-05,inundacion,0.84,0.31,0.611,0.512,45.0,amenaza: nivel (+18.3); vuln. social: composicion (+14.0); amenaza: fisica (+13.8),36.2
+INM-00143,45.0,medio,321,ZI-02,inundacion,0.837,0.06,0.699,0.594,45.0,vuln. social: composicion (+29.2); amenaza: nivel (+18.4); amenaza: fisica (+15.8),37.4
+INM-00894,44.9,medio,322,ZF-02,incendio_forestal,0.377,0.787,0.639,0.768,44.9,amenaza: nivel (+21.4); vuln. física: estado (+13.4); vuln. social: composicion (+12.2),39.1
+INM-00105,44.7,medio,323,ZI-02,inundacion,0.428,0.91,0.56,0.662,44.7,amenaza: nivel (+17.8); vuln. social: composicion (+11.1); amenaza: fisica (+10.3),37.9
+INM-00477,44.7,medio,324,ZI-07,inundacion,0.785,0.06,0.505,0.85,44.7,vuln. social: composicion (+21.8); amenaza: nivel (+19.5); amenaza: fisica (+15.5),39.4
+INM-00044,44.6,medio,325,ZI-01,inundacion,0.547,0.66,0.398,0.719,44.6,amenaza: fisica (+16.7); amenaza: nivel (+13.9); vuln. física: estado (+13.6),38.4
+INM-00376,44.6,medio,326,ZI-06,inundacion,0.83,0.06,0.474,0.85,44.6,amenaza: nivel (+18.4); amenaza: fisica (+15.4); vuln. social: sisben (+8.5),39.4
+INM-00306,44.6,medio,327,ZI-05,inundacion,0.839,0.41,0.276,0.719,44.6,vuln. física: estado (+20.9); amenaza: nivel (+18.2); amenaza: fisica (+14.8),38.3
+INM-00881,44.5,medio,328,ZF-02,incendio_forestal,0.706,0.747,0.672,0.406,44.5,amenaza: nivel (+22.7); amenaza: fisica (+14.4); vuln. social: composicion (+14.0),33.5
+INM-00217,44.3,medio,329,ZI-04,inundacion,0.82,0.51,0.455,0.512,44.3,amenaza: nivel (+18.5); amenaza: fisica (+14.7); vuln. física: estado (+14.5),35.6
+INM-00531,44.3,medio,330,ZD-01,deslizamiento,0.53,0.575,0.343,0.85,44.3,amenaza: fisica (+16.5); amenaza: nivel (+14.3); vuln. física: especifica (+11.1),39.1
+INM-00344,44.3,medio,331,ZI-05,inundacion,0.846,0.34,0.788,0.406,44.3,vuln. social: composicion (+20.2); amenaza: nivel (+17.9); amenaza: fisica (+13.8),33.3
+INM-00479,44.2,medio,332,ZI-07,inundacion,0.752,0.545,0.752,0.406,44.2,amenaza: nivel (+20.1); vuln. social: composicion (+17.9); amenaza: fisica (+14.1),33.3
+INM-00055,44.1,medio,333,ZI-01,inundacion,0.791,0.825,0.226,0.512,44.1,amenaza: nivel (+19.1); amenaza: fisica (+11.9); vuln. física: especifica (+10.0),35.5
+INM-00232,44.1,medio,334,ZI-04,inundacion,0.741,0.15,0.621,0.662,44.1,vuln. social: composicion (+28.8); amenaza: nivel (+20.3); amenaza: fisica (+12.7),37.4
+INM-00294,44.0,medio,335,ZI-05,inundacion,0.557,0.825,0.599,0.512,44.0,amenaza: nivel (+13.5); amenaza: fisica (+13.2); vuln. social: composicion (+9.3),35.4
+INM-00585,43.9,medio,336,ZD-02,deslizamiento,0.597,0.81,0.257,0.662,43.9,amenaza: fisica (+18.6); vuln. física: estado (+13.7); amenaza: nivel (+12.6),37.3
+INM-00151,43.9,medio,337,ZI-03,inundacion,0.747,0.41,0.482,0.594,43.9,amenaza: nivel (+20.1); vuln. física: estado (+15.4); amenaza: fisica (+13.5),36.5
+INM-00052,43.8,medio,338,ZI-01,inundacion,0.834,0.06,0.683,0.594,43.8,vuln. social: composicion (+24.3); amenaza: nivel (+18.0); amenaza: fisica (+14.6),36.5
+INM-00626,43.7,medio,339,ZD-03,deslizamiento,0.45,0.4,0.617,0.85,43.7,amenaza: nivel (+16.6); vuln. social: composicion (+12.5); vuln. física: material (+9.1),38.6
+INM-00275,43.6,medio,340,ZI-04,inundacion,0.444,0.16,0.681,1.0,43.6,vuln. social: composicion (+20.5); amenaza: nivel (+16.8); amenaza: fisica (+8.6),39.3
+INM-00153,43.5,medio,341,ZI-03,inundacion,0.784,0.41,0.437,0.594,43.5,amenaza: nivel (+19.0); vuln. física: estado (+16.1); amenaza: fisica (+14.8),36.2
+INM-00112,43.4,medio,342,ZI-02,inundacion,0.835,0.56,0.191,0.662,43.4,vuln. física: estado (+19.1); amenaza: nivel (+17.8); amenaza: fisica (+12.9),36.8
+INM-00041,43.3,medio,343,ZI-01,inundacion,0.828,0.41,0.73,0.406,43.3,amenaza: nivel (+17.9); vuln. social: composicion (+16.5); amenaza: fisica (+15.3),32.6
+INM-00231,43.2,medio,344,ZI-04,inundacion,0.756,0.415,0.375,0.662,43.2,amenaza: nivel (+19.6); amenaza: fisica (+13.1); vuln. social: composicion (+9.8),36.7
+INM-00839,43.2,medio,345,ZF-01,incendio_forestal,0.344,1.0,0.75,0.662,43.2,amenaza: eventos (+14.1); amenaza: historial de la zona (+12.5); vuln. física: estado (+10.5),36.6
+INM-00719,43.1,medio,346,ZD-04,deslizamiento,0.506,0.6,0.575,0.662,43.1,amenaza: nivel (+14.6); amenaza: fisica (+14.0); vuln. social: composicion (+13.1),36.6
+INM-00768,43.1,medio,347,ZD-04,deslizamiento,0.755,0.31,0.361,0.768,43.1,amenaza: nivel (+19.5); vuln. social: composicion (+16.2); vuln. física: especifica (+14.3),37.4
+INM-00079,43.0,medio,348,ZI-01,inundacion,0.739,0.75,0.571,0.406,43.0,amenaza: nivel (+19.9); vuln. social: composicion (+14.7); amenaza: fisica (+13.1),32.4
+INM-00788,42.9,medio,349,ZD-05,deslizamiento,0.529,0.31,0.435,0.975,42.9,amenaza: nivel (+13.9); vuln. física: especifica (+12.7); vuln. social: composicion (+11.6),38.5
+INM-00274,42.8,medio,350,ZI-04,inundacion,0.54,0.235,0.579,0.85,42.8,vuln. social: composicion (+20.0); amenaza: nivel (+13.6); amenaza: fisica (+11.2),37.8
+INM-00840,42.8,medio,351,ZF-01,incendio_forestal,0.538,0.54,0.844,0.512,42.8,vuln. social: composicion (+16.2); amenaza: nivel (+14.3); amenaza: fisica (+13.3),34.4
+INM-00165,42.7,medio,352,ZI-03,inundacion,0.476,0.235,0.551,1.0,42.7,amenaza: fisica (+17.5); amenaza: nivel (+15.4); vuln. social: composicion (+12.4),38.5
+INM-00852,42.5,medio,353,ZF-01,incendio_forestal,0.907,0.313,0.501,0.512,42.5,amenaza: nivel (+16.9); vuln. social: composicion (+15.2); amenaza: fisica (+14.6),34.2
+INM-00688,42.5,medio,354,ZD-03,deslizamiento,0.481,0.735,0.826,0.512,42.5,amenaza: nivel (+15.1); amenaza: fisica (+14.6); vuln. social: composicion (+14.5),34.2
+INM-00535,42.5,medio,355,ZD-01,deslizamiento,0.842,0.735,0.214,0.512,42.5,amenaza: nivel (+17.2); amenaza: fisica (+12.7); vuln. física: especifica (+10.7),34.2
+INM-00026,42.4,medio,356,ZI-01,inundacion,0.829,0.415,0.486,0.512,42.4,amenaza: nivel (+17.5); amenaza: fisica (+15.0); vuln. social: composicion (+13.9),34.1
+INM-00663,42.4,medio,357,ZD-03,deslizamiento,0.444,0.5,0.783,0.662,42.4,vuln. social: composicion (+17.3); amenaza: nivel (+16.3); amenaza: fisica (+12.3),36.0
+INM-00340,42.2,medio,358,ZI-05,inundacion,0.76,0.235,0.447,0.719,42.2,amenaza: nivel (+19.0); amenaza: fisica (+12.2); vuln. social: sisben (+10.9),36.3
+INM-00800,42.2,medio,359,ZD-05,deslizamiento,0.313,0.825,0.775,0.768,42.2,amenaza: fisica (+20.9); vuln. social: composicion (+13.5); amenaza: historial de la zona (+8.1),36.7
+INM-00382,42.1,medio,360,ZI-06,inundacion,0.873,0.06,0.506,0.719,42.1,vuln. social: composicion (+20.5); amenaza: nivel (+16.5); amenaza: fisica (+11.8),36.2
+INM-00277,42.1,medio,361,ZI-04,inundacion,0.766,0.51,0.348,0.594,42.1,amenaza: nivel (+18.8); vuln. física: estado (+15.8); amenaza: fisica (+13.1),35.0
+INM-00566,42.0,medio,362,ZD-02,deslizamiento,0.425,0.66,0.469,0.811,42.0,amenaza: nivel (+16.9); vuln. social: composicion (+12.6); vuln. física: estado (+11.9),36.8
+INM-00716,41.9,medio,363,ZD-04,deslizamiento,0.799,0.485,0.672,0.406,41.9,amenaza: nivel (+17.9); vuln. social: composicion (+15.9); amenaza: fisica (+13.9),31.6
+INM-00735,41.8,medio,364,ZD-04,deslizamiento,0.414,0.5,0.447,0.975,41.8,amenaza: nivel (+17.2); vuln. física: especifica (+10.0); amenaza: fisica (+7.4),37.5
+INM-00359,41.8,medio,365,ZI-05,inundacion,0.557,0.235,0.483,0.918,41.8,vuln. social: composicion (+13.7); amenaza: nivel (+12.8); amenaza: fisica (+12.6),37.2
+INM-00324,41.7,medio,366,ZI-05,inundacion,0.89,0.06,0.456,0.768,41.7,amenaza: nivel (+16.0); amenaza: fisica (+13.4); vuln. social: sisben (+10.9),36.3
+INM-00605,41.7,medio,367,ZD-02,deslizamiento,0.465,0.94,0.351,0.662,41.7,amenaza: nivel (+15.3); amenaza: fisica (+14.7); vuln. física: estado (+10.7),35.4
+INM-00196,41.7,medio,368,ZI-03,inundacion,0.797,1.0,0.248,0.406,41.7,amenaza: nivel (+17.9); amenaza: fisica (+14.6); vuln. física: estado (+11.2),31.4
+INM-00404,41.6,medio,369,ZI-06,inundacion,0.792,0.485,0.26,0.662,41.6,amenaza: nivel (+18.0); amenaza: fisica (+13.1); vuln. física: estado (+9.1),35.3
+INM-00759,41.5,medio,370,ZD-04,deslizamiento,0.568,0.575,0.547,0.594,41.5,amenaza: fisica (+13.4); amenaza: nivel (+12.5); vuln. social: composicion (+8.3),34.5
+INM-00583,41.4,medio,371,ZD-02,deslizamiento,0.612,0.94,0.324,0.512,41.4,amenaza: fisica (+19.6); amenaza: nivel (+11.6); vuln. física: estado (+10.8),33.3
+INM-00594,41.4,medio,372,ZD-02,deslizamiento,0.496,0.635,0.293,0.85,41.4,amenaza: nivel (+14.3); vuln. física: especifica (+10.4); amenaza: fisica (+9.1),36.5
+INM-00523,41.4,medio,373,ZD-01,deslizamiento,0.507,0.485,0.623,0.662,41.4,vuln. social: composicion (+19.7); amenaza: nivel (+13.9); amenaza: fisica (+12.5),35.1
+INM-00390,41.3,medio,374,ZI-06,inundacion,0.811,0.41,0.487,0.512,41.3,amenaza: nivel (+17.4); vuln. física: estado (+14.4); amenaza: fisica (+13.7),33.2
+INM-00724,41.2,medio,375,ZD-04,deslizamiento,0.634,0.825,0.651,0.406,41.2,amenaza: fisica (+17.6); vuln. social: composicion (+12.6); amenaza: nivel (+11.1),31.0
+INM-00627,41.1,medio,376,ZD-03,deslizamiento,0.48,0.66,0.446,0.719,41.1,amenaza: nivel (+14.6); amenaza: fisica (+12.3); vuln. física: estado (+11.9),35.4
+INM-00710,41.1,medio,377,ZD-04,deslizamiento,0.499,0.585,0.469,0.719,41.1,amenaza: nivel (+14.1); amenaza: fisica (+13.0); vuln. física: especifica (+8.9),35.4
+INM-00159,41.0,medio,378,ZI-03,inundacion,0.397,0.56,0.653,0.768,41.0,amenaza: nivel (+17.6); vuln. social: composicion (+12.8); amenaza: fisica (+11.9),35.6
+INM-00082,41.0,medio,379,ZI-01,inundacion,0.723,0.06,0.529,0.811,41.0,vuln. social: composicion (+21.5); amenaza: nivel (+19.4); amenaza: fisica (+11.9),35.9
+INM-00883,41.0,medio,380,ZF-02,incendio_forestal,0.507,0.32,0.667,0.719,41.0,vuln. social: composicion (+21.4); amenaza: fisica (+17.0); amenaza: nivel (+14.5),35.2
+INM-00812,40.9,medio,381,ZD-05,deslizamiento,0.528,0.75,0.639,0.512,40.9,vuln. social: composicion (+15.9); amenaza: fisica (+15.4); amenaza: nivel (+13.3),32.9
+INM-00835,40.9,medio,382,ZF-01,incendio_forestal,0.955,0.08,0.47,0.662,40.9,amenaza: nivel (+15.4); vuln. social: sisben (+13.9); amenaza: fisica (+13.5),34.7
+INM-00412,40.9,medio,383,ZI-06,inundacion,0.545,0.16,0.733,0.719,40.9,amenaza: fisica (+14.6); amenaza: nivel (+12.8); vuln. social: composicion (+12.8),35.2
+INM-00482,40.9,medio,384,ZD-01,deslizamiento,0.539,0.825,0.273,0.662,40.9,amenaza: fisica (+17.3); amenaza: nivel (+13.0); vuln. física: especifica (+8.8),34.7
+INM-00276,40.9,medio,385,ZI-04,inundacion,0.571,0.485,0.497,0.662,40.9,amenaza: fisica (+13.8); amenaza: nivel (+12.2); vuln. física: especifica (+9.3),34.7
+INM-00634,40.8,medio,386,ZD-03,deslizamiento,0.535,1.0,0.244,0.594,40.8,amenaza: nivel (+13.0); amenaza: fisica (+11.9); vuln. física: estado (+11.0),33.9
+INM-00300,40.6,medio,387,ZI-05,inundacion,0.799,0.41,0.485,0.512,40.6,amenaza: nivel (+17.4); vuln. social: composicion (+13.3); amenaza: fisica (+11.0),32.6
+INM-00855,40.5,medio,388,ZF-01,incendio_forestal,0.569,0.767,0.825,0.406,40.5,amenaza: nivel (+12.8); vuln. social: composicion (+11.3); amenaza: fisica (+10.9),30.5
+INM-00574,40.4,medio,389,ZD-02,deslizamiento,0.752,0.485,0.473,0.512,40.4,amenaza: nivel (+18.4); amenaza: fisica (+13.9); vuln. social: composicion (+12.6),32.5
+INM-00203,40.3,medio,390,ZI-04,inundacion,0.813,0.385,0.486,0.512,40.3,amenaza: nivel (+17.0); vuln. social: composicion (+13.6); amenaza: fisica (+12.0),32.4
+INM-00515,40.2,medio,391,ZD-01,deslizamiento,0.535,0.485,0.818,0.512,40.2,vuln. social: composicion (+16.1); amenaza: fisica (+13.6); amenaza: nivel (+12.9),32.4
+INM-00613,40.1,medio,392,ZD-02,deslizamiento,0.548,0.66,0.48,0.594,40.1,amenaza: fisica (+18.1); amenaza: nivel (+12.5); vuln. física: estado (+11.3),33.4
+INM-00362,40.1,medio,393,ZI-05,inundacion,0.465,0.585,0.514,0.719,40.1,amenaza: nivel (+14.7); amenaza: fisica (+10.1); vuln. física: especifica (+8.3),34.5
+INM-00529,40.0,medio,394,ZD-01,deslizamiento,0.674,0.335,0.468,0.662,40.0,amenaza: nivel (+20.3); amenaza: fisica (+12.7); vuln. social: composicion (+8.7),34.0
+INM-00749,40.0,medio,395,ZD-04,deslizamiento,0.453,1.0,0.609,0.512,40.0,amenaza: nivel (+15.1); vuln. física: estado (+8.0); amenaza: fisica (+8.0),32.2
+INM-00610,40.0,medio,396,ZD-02,deslizamiento,0.39,0.805,0.768,0.594,40.0,amenaza: fisica (+15.7); vuln. social: composicion (+11.4); amenaza: eventos (+11.0),33.3
+INM-00363,39.9,medio,397,ZI-05,inundacion,0.525,0.65,0.343,0.719,39.9,amenaza: fisica (+13.5); vuln. física: estado (+13.0); amenaza: nivel (+13.0),34.3
+INM-00002,39.7,medio,398,ZI-01,inundacion,0.782,0.59,0.225,0.594,39.7,amenaza: nivel (+17.4); vuln. física: estado (+16.1); amenaza: fisica (+12.6),33.1
+INM-00743,39.6,medio,399,ZD-04,deslizamiento,0.506,0.75,0.476,0.594,39.6,amenaza: nivel (+13.4); amenaza: fisica (+12.9); vuln. física: estado (+10.4),33.0
+INM-00611,39.6,medio,400,ZD-02,deslizamiento,0.54,0.575,0.55,0.594,39.6,amenaza: fisica (+17.5); vuln. social: composicion (+15.7); amenaza: nivel (+12.5),33.0
+INM-00828,39.6,medio,401,ZF-01,incendio_forestal,0.547,0.313,0.522,0.768,39.6,amenaza: nivel (+13.0); amenaza: fisica (+11.2); vuln. física: estado (+9.7),34.4
+INM-00895,39.6,medio,402,ZF-02,incendio_forestal,0.472,0.547,0.518,0.719,39.6,vuln. física: estado (+15.6); amenaza: nivel (+15.1); vuln. social: composicion (+11.1),34.0
+INM-00622,39.5,medio,403,ZD-02,deslizamiento,0.475,0.66,0.62,0.594,39.5,amenaza: fisica (+14.5); amenaza: nivel (+14.2); vuln. social: composicion (+13.8),32.9
+INM-00834,39.4,medio,404,ZF-01,incendio_forestal,0.559,0.313,0.624,0.662,39.4,vuln. social: composicion (+14.5); amenaza: nivel (+12.7); amenaza: fisica (+11.7),33.4
+INM-00494,39.3,medio,405,ZD-01,deslizamiento,0.597,0.85,0.648,0.406,39.3,amenaza: nivel (+22.5); vuln. social: composicion (+11.9); vuln. física: estado (+8.4),29.6
+INM-00448,39.3,medio,406,ZI-07,inundacion,0.452,0.75,0.791,0.512,39.3,amenaza: nivel (+14.9); vuln. social: composicion (+13.6); amenaza: fisica (+11.4),31.6
+INM-00335,39.2,medio,407,ZI-05,inundacion,0.512,0.56,0.424,0.719,39.2,amenaza: nivel (+13.1); vuln. física: estado (+12.7); amenaza: fisica (+12.6),33.7
+INM-00281,39.0,medio,408,ZI-04,inundacion,0.484,0.06,0.736,0.85,39.0,vuln. social: composicion (+22.4); amenaza: nivel (+13.8); amenaza: fisica (+12.0),34.5
+INM-00728,39.0,medio,409,ZD-04,deslizamiento,0.823,0.485,0.57,0.406,39.0,vuln. social: composicion (+16.3); amenaza: nivel (+16.2); amenaza: fisica (+9.6),29.4
+INM-00526,39.0,medio,410,ZD-01,deslizamiento,0.554,0.675,0.428,0.594,39.0,amenaza: fisica (+12.6); amenaza: nivel (+12.0); vuln. física: especifica (+8.1),32.4
+INM-00141,38.7,medio,411,ZI-02,inundacion,0.81,0.41,0.438,0.512,38.7,amenaza: nivel (+16.4); vuln. social: composicion (+13.5); amenaza: fisica (+11.7),31.2
+INM-00310,38.7,medio,412,ZI-05,inundacion,0.458,0.235,0.631,0.85,38.7,vuln. social: composicion (+16.9); amenaza: nivel (+14.5); amenaza: fisica (+9.4),34.2
+INM-00755,38.7,medio,413,ZD-04,deslizamiento,0.571,0.66,0.307,0.662,38.7,vuln. física: estado (+13.1); amenaza: nivel (+11.6); amenaza: fisica (+9.8),32.8
+INM-00046,38.6,medio,414,ZI-01,inundacion,0.849,0.425,0.285,0.594,38.6,amenaza: nivel (+15.6); amenaza: fisica (+12.3); vuln. física: estado (+8.7),32.1
+INM-00868,38.6,medio,415,ZF-01,incendio_forestal,0.663,0.08,0.561,0.768,38.6,amenaza: fisica (+14.4); vuln. social: composicion (+14.2); amenaza: nivel (+10.5),33.5
+INM-00284,38.5,medio,416,ZI-04,inundacion,0.81,0.06,0.498,0.719,38.5,vuln. social: composicion (+19.0); amenaza: nivel (+16.2); amenaza: fisica (+13.4),33.1
+INM-00717,38.3,medio,417,ZD-04,deslizamiento,0.41,0.59,0.524,0.768,38.3,amenaza: fisica (+20.4); vuln. social: composicion (+8.8); vuln. física: especifica (+7.8),33.3
+INM-00003,38.3,medio,418,ZI-01,inundacion,0.56,0.485,0.389,0.719,38.3,amenaza: nivel (+11.7); amenaza: fisica (+10.5); vuln. física: especifica (+10.0),32.9
+INM-00111,38.3,medio,419,ZI-02,inundacion,0.863,0.06,0.461,0.719,38.3,vuln. social: composicion (+20.2); amenaza: nivel (+15.2); amenaza: fisica (+13.2),32.9
+INM-00718,38.2,medio,420,ZD-04,deslizamiento,0.738,0.9,0.099,0.512,38.2,amenaza: nivel (+17.7); vuln. física: estado (+13.1); amenaza: fisica (+9.5),30.7
+INM-00686,38.1,medio,421,ZD-03,deslizamiento,0.763,0.31,0.443,0.594,38.1,amenaza: nivel (+17.1); vuln. física: especifica (+11.2); vuln. social: composicion (+11.1),31.7
+INM-00278,38.0,medio,422,ZI-04,inundacion,0.743,0.06,0.54,0.719,38.0,vuln. social: composicion (+26.1); amenaza: nivel (+17.5); amenaza: fisica (+11.0),32.7
+INM-00065,38.0,medio,423,ZI-01,inundacion,0.423,0.825,0.579,0.594,38.0,amenaza: nivel (+15.4); amenaza: fisica (+7.2); vuln. física: especifica (+6.2),31.7
+INM-00308,38.0,medio,424,ZI-05,inundacion,0.842,0.06,0.579,0.594,38.0,vuln. social: composicion (+29.4); amenaza: nivel (+15.4); amenaza: fisica (+12.7),31.6
+INM-00699,38.0,medio,425,ZD-03,deslizamiento,0.729,0.76,0.22,0.512,38.0,amenaza: nivel (+17.8); vuln. física: estado (+12.9); vuln. física: especifica (+9.2),30.6
+INM-00669,37.9,medio,426,ZD-03,deslizamiento,0.471,0.66,0.387,0.719,37.9,amenaza: nivel (+13.8); amenaza: fisica (+12.5); vuln. física: estado (+11.7),32.6
+INM-00127,37.8,medio,427,ZI-02,inundacion,0.788,0.06,0.62,0.594,37.8,vuln. social: composicion (+22.9); amenaza: nivel (+16.4); amenaza: fisica (+12.8),31.5
+INM-00591,37.8,medio,428,ZD-02,deslizamiento,0.456,0.41,0.51,0.811,37.8,amenaza: nivel (+14.2); amenaza: fisica (+12.8); vuln. física: especifica (+9.1),33.1
+INM-00457,37.8,medio,429,ZI-07,inundacion,0.857,0.825,0.222,0.406,37.8,amenaza: nivel (+15.1); amenaza: fisica (+12.3); vuln. física: especifica (+8.6),28.4
+INM-00781,37.6,medio,430,ZD-05,deslizamiento,0.49,1.0,0.423,0.512,37.6,amenaza: nivel (+13.1); amenaza: fisica (+9.1); vuln. física: estado (+8.7),30.3
+INM-00876,37.3,medio,431,ZF-02,incendio_forestal,0.172,0.767,0.784,0.947,37.3,"domina amenaza secundaria de inundacion (capa externa, confianza baja; riesgo 37.3 vs 27.8 por la amenaza propia); amenaza: fisica (+9.0); vuln. social: composicion (+6.7); vuln. física: material (+5.2)",33.4
+INM-00863,37.3,medio,432,ZF-01,incendio_forestal,0.82,0.08,0.425,0.768,37.3,amenaza: nivel (+16.4); amenaza: fisica (+12.3); vuln. social: sisben (+10.0),32.4
+INM-00891,37.3,medio,433,ZF-02,incendio_forestal,0.733,0.313,0.38,0.662,37.3,amenaza: nivel (+18.3); amenaza: fisica (+13.0); vuln. física: estado (+11.2),31.6
+INM-00406,37.1,medio,434,ZI-06,inundacion,0.79,0.41,0.319,0.594,37.1,vuln. física: estado (+16.2); amenaza: nivel (+16.1); vuln. social: composicion (+11.5),30.9
+INM-00334,37.0,medio,435,ZI-05,inundacion,0.547,0.415,0.602,0.594,37.0,vuln. social: composicion (+15.9); amenaza: nivel (+11.6); amenaza: fisica (+10.7),30.8
+INM-00870,36.9,medio,436,ZF-01,incendio_forestal,0.888,0.667,0.302,0.406,36.9,vuln. física: estado (+16.6); amenaza: nivel (+15.0); amenaza: fisica (+13.1),27.8
+INM-00584,36.9,medio,437,ZD-02,deslizamiento,0.277,0.585,0.816,0.85,36.9,amenaza: fisica (+13.9); vuln. social: composicion (+12.8); vuln. física: especifica (+5.8),32.6
+INM-00279,36.7,medio,438,ZI-04,inundacion,0.765,0.06,0.549,0.662,36.7,vuln. social: composicion (+19.8); amenaza: nivel (+16.4); vuln. social: sisben (+11.2),31.1
+INM-00243,36.6,medio,439,ZI-04,inundacion,0.807,0.06,0.348,0.947,36.6,amenaza: nivel (+15.5); vuln. social: composicion (+12.5); amenaza: fisica (+10.7),32.8
+INM-00011,36.6,medio,440,ZI-01,inundacion,0.748,0.31,0.358,0.662,36.6,amenaza: nivel (+16.7); vuln. física: especifica (+12.2); amenaza: fisica (+11.5),31.0
+INM-00596,36.6,medio,441,ZD-02,deslizamiento,0.711,0.84,0.143,0.512,36.6,amenaza: nivel (+17.6); vuln. física: estado (+12.6); amenaza: fisica (+10.1),29.4
+INM-00008,36.5,medio,442,ZI-01,inundacion,0.788,0.06,0.699,0.512,36.5,vuln. social: composicion (+23.7); amenaza: nivel (+15.8); amenaza: fisica (+11.7),29.4
+INM-00764,36.5,medio,443,ZD-04,deslizamiento,0.817,0.41,0.574,0.406,36.5,vuln. social: composicion (+16.2); amenaza: nivel (+15.3); amenaza: fisica (+11.7),27.5
+INM-00552,36.4,medio,444,ZD-02,deslizamiento,0.298,1.0,0.584,0.719,36.4,amenaza: fisica (+17.9); vuln. física: estado (+7.4); vuln. social: composicion (+7.0),31.3
+INM-00642,36.3,medio,445,ZD-03,deslizamiento,0.65,0.41,0.566,0.512,36.3,amenaza: fisica (+16.3); vuln. social: composicion (+10.9); amenaza: nivel (+9.5),29.2
+INM-00048,36.3,medio,446,ZI-01,inundacion,0.427,0.41,0.643,0.719,36.3,vuln. social: composicion (+18.0); amenaza: nivel (+14.5); vuln. física: estado (+10.6),31.2
+INM-00530,36.2,medio,447,ZD-01,deslizamiento,0.508,0.66,0.454,0.594,36.2,amenaza: fisica (+15.6); amenaza: nivel (+12.2); vuln. física: estado (+10.4),30.2
+INM-00540,36.2,medio,448,ZD-01,deslizamiento,0.569,0.485,0.397,0.662,36.2,amenaza: fisica (+10.9); amenaza: nivel (+10.9); vuln. física: especifica (+9.3),30.7
+INM-00542,36.2,medio,449,ZD-01,deslizamiento,0.643,0.485,0.386,0.594,36.2,amenaza: nivel (+19.2); vuln. física: especifica (+9.5); vuln. social: composicion (+9.4),30.1
+INM-00295,36.1,medio,450,ZI-05,inundacion,0.861,0.06,0.379,0.811,36.1,vuln. social: composicion (+17.1); amenaza: nivel (+14.4); vuln. social: sisben (+11.1),31.7
+INM-00273,36.1,medio,451,ZI-04,inundacion,0.554,0.75,0.44,0.512,36.1,amenaza: nivel (+11.1); amenaza: fisica (+10.1); vuln. física: estado (+9.8),29.1
+INM-00171,36.1,medio,452,ZI-03,inundacion,0.671,0.06,0.82,0.512,36.1,vuln. social: composicion (+20.2); amenaza: nivel (+18.4); amenaza: fisica (+11.8),29.0
+INM-00350,36.0,medio,453,ZI-05,inundacion,0.608,0.24,0.544,0.662,36.0,vuln. social: composicion (+15.7); amenaza: fisica (+11.6); amenaza: nivel (+10.1),30.5
+INM-00822,36.0,medio,454,ZF-01,incendio_forestal,0.593,0.787,0.592,0.406,36.0,amenaza: fisica (+13.5); vuln. social: composicion (+11.8); vuln. física: estado (+11.1),27.1
+INM-00713,35.9,medio,455,ZD-04,deslizamiento,0.501,0.765,0.371,0.594,35.9,amenaza: nivel (+12.2); amenaza: fisica (+9.9); vuln. física: especifica (+7.4),29.9
+INM-00449,35.9,medio,456,ZI-07,inundacion,0.767,0.41,0.618,0.406,35.9,amenaza: nivel (+16.0); vuln. social: composicion (+15.2); amenaza: fisica (+12.9),27.0
+INM-00368,35.9,medio,457,ZI-05,inundacion,0.825,0.06,0.654,0.512,35.9,vuln. social: composicion (+24.8); amenaza: nivel (+14.9); amenaza: fisica (+12.4),28.9
+INM-00514,35.8,medio,458,ZD-01,deslizamiento,0.368,0.485,0.819,0.662,35.8,amenaza: fisica (+15.9); vuln. social: composicion (+14.3); amenaza: eventos (+8.3),30.4
+INM-00593,35.6,medio,459,ZD-02,deslizamiento,0.527,0.675,0.292,0.662,35.6,amenaza: fisica (+12.3); amenaza: nivel (+11.6); vuln. física: especifica (+8.6),30.2
+INM-00533,35.6,medio,460,ZD-01,deslizamiento,0.582,0.555,0.534,0.512,35.6,amenaza: fisica (+13.9); amenaza: nivel (+10.5); vuln. social: composicion (+9.7),28.6
+INM-00740,35.6,medio,461,ZD-04,deslizamiento,0.479,0.31,0.416,0.918,35.6,amenaza: nivel (+12.7); vuln. física: especifica (+10.9); amenaza: fisica (+10.2),31.7
+INM-00364,35.6,medio,462,ZI-05,inundacion,0.474,0.5,0.4,0.768,35.6,amenaza: nivel (+12.8); vuln. física: estado (+12.6); vuln. social: composicion (+10.2),31.0
+INM-00320,35.4,medio,463,ZI-05,inundacion,0.814,0.415,0.547,0.406,35.4,vuln. social: composicion (+16.2); amenaza: nivel (+14.9); amenaza: fisica (+10.1),26.6
+INM-00517,35.3,medio,464,ZD-01,deslizamiento,0.692,0.41,0.704,0.406,35.3,amenaza: nivel (+17.4); vuln. social: composicion (+16.5); amenaza: fisica (+9.6),26.6
+INM-00393,35.3,medio,465,ZI-06,inundacion,0.822,0.06,0.645,0.512,35.3,vuln. social: composicion (+24.7); amenaza: nivel (+14.7); amenaza: fisica (+9.2),28.4
+INM-00488,35.2,medio,466,ZD-01,deslizamiento,0.392,0.41,0.472,0.918,35.2,amenaza: nivel (+15.3); amenaza: fisica (+9.2); vuln. física: especifica (+8.9),31.3
+INM-00282,35.1,medio,467,ZI-04,inundacion,0.522,0.735,0.768,0.406,35.1,vuln. social: composicion (+12.4); amenaza: nivel (+11.5); amenaza: fisica (+11.1),26.4
+INM-00207,35.0,medio,468,ZI-04,inundacion,0.561,0.41,0.337,0.768,35.0,vuln. física: estado (+14.9); amenaza: fisica (+12.8); amenaza: nivel (+10.7),30.4
+INM-00820,34.8,medio,469,ZD-05,deslizamiento,0.36,1.0,0.526,0.594,34.8,amenaza: fisica (+13.3); vuln. física: estado (+7.4); amenaza: eventos (+6.2),28.9
+INM-00684,34.7,medio,470,ZD-03,deslizamiento,0.656,0.485,0.681,0.406,34.7,amenaza: nivel (+18.1); vuln. social: composicion (+15.6); amenaza: fisica (+7.9),26.1
+INM-00454,34.7,medio,471,ZI-07,inundacion,0.763,0.16,0.796,0.406,34.7,vuln. social: composicion (+18.2); amenaza: nivel (+15.5); amenaza: fisica (+13.3),26.1
+INM-00774,34.7,medio,472,ZD-04,deslizamiento,0.544,0.66,0.489,0.512,34.7,amenaza: nivel (+10.9); vuln. física: estado (+9.6); vuln. social: composicion (+9.1),27.9
+INM-00116,34.6,medio,473,ZI-02,inundacion,0.836,0.385,0.202,0.662,34.6,amenaza: nivel (+14.2); amenaza: fisica (+10.4); vuln. física: estado (+9.6),29.4
+INM-00893,34.6,medio,474,ZF-02,incendio_forestal,0.449,0.547,0.439,0.719,34.6,vuln. física: estado (+14.9); amenaza: nivel (+13.9); amenaza: fisica (+11.7),29.8
+INM-00802,34.6,medio,475,ZD-05,deslizamiento,0.543,0.4,0.703,0.512,34.6,vuln. social: composicion (+16.3); amenaza: nivel (+10.9); amenaza: fisica (+10.9),27.8
+INM-00004,34.5,medio,476,ZI-01,inundacion,0.42,0.75,0.53,0.594,34.5,amenaza: nivel (+14.0); vuln. física: estado (+8.6); amenaza: fisica (+8.1),28.7
+INM-00750,34.5,medio,477,ZD-04,deslizamiento,0.542,0.675,0.743,0.406,34.5,amenaza: nivel (+10.9); vuln. social: composicion (+10.8); amenaza: fisica (+10.0),25.9
+INM-00767,34.4,medio,478,ZD-04,deslizamiento,0.284,0.635,0.485,1.0,34.4,amenaza: fisica (+8.6); amenaza: historial de la zona (+7.3); vuln. física: especifica (+7.0),31.0
+INM-00220,34.4,medio,479,ZI-04,inundacion,0.767,0.06,0.408,0.811,34.4,amenaza: nivel (+15.3); vuln. social: sisben (+13.7); amenaza: fisica (+9.8),30.1
+INM-00648,34.3,medio,480,ZD-03,deslizamiento,0.563,0.41,0.649,0.512,34.3,vuln. social: composicion (+16.9); amenaza: nivel (+10.4); amenaza: fisica (+8.6),27.6
+INM-00836,34.3,medio,481,ZF-01,incendio_forestal,0.546,0.453,0.643,0.512,34.3,amenaza: nivel (+11.3); amenaza: fisica (+9.6); vuln. social: composicion (+9.1),27.6
+INM-00805,34.2,medio,482,ZD-05,deslizamiento,0.556,0.765,0.628,0.406,34.2,vuln. social: composicion (+11.0); amenaza: nivel (+10.5); amenaza: fisica (+10.0),25.8
+INM-00400,34.2,medio,483,ZI-06,inundacion,0.526,0.235,0.621,0.662,34.2,vuln. social: composicion (+13.6); amenaza: nivel (+11.1); amenaza: fisica (+10.0),29.0
+INM-00030,34.1,medio,484,ZI-01,inundacion,0.857,0.235,0.62,0.406,34.1,vuln. social: composicion (+17.0); amenaza: nivel (+13.6); amenaza: fisica (+10.2),25.7
+INM-00819,34.0,medio,485,ZD-05,deslizamiento,0.529,1.0,0.223,0.512,34.0,amenaza: fisica (+12.8); amenaza: nivel (+11.0); vuln. física: estado (+9.4),27.4
+INM-00711,34.0,medio,486,ZD-04,deslizamiento,0.542,0.66,0.334,0.594,34.0,vuln. física: estado (+11.1); amenaza: nivel (+10.7); amenaza: fisica (+8.6),28.3
+INM-00545,33.9,medio,487,ZD-01,deslizamiento,0.341,0.47,0.759,0.719,33.9,amenaza: fisica (+19.9); vuln. social: composicion (+12.0); vuln. social: sisben (+5.4),29.1
+INM-00173,33.8,medio,488,ZI-03,inundacion,0.55,0.235,0.405,0.85,33.8,amenaza: fisica (+12.6); amenaza: nivel (+10.5); vuln. social: composicion (+10.2),29.8
+INM-00006,33.7,medio,489,ZI-01,inundacion,0.805,0.235,0.661,0.406,33.7,vuln. social: composicion (+19.2); amenaza: nivel (+14.3); amenaza: fisica (+9.5),25.4
+INM-00481,33.7,medio,490,ZD-01,deslizamiento,0.499,0.66,0.549,0.512,33.7,amenaza: fisica (+14.1); amenaza: nivel (+11.5); vuln. física: estado (+8.9),27.1
+INM-00856,33.5,medio,491,ZF-01,incendio_forestal,0.583,0.313,0.545,0.594,33.5,amenaza: fisica (+12.3); amenaza: nivel (+10.4); vuln. social: composicion (+8.5),27.9
+INM-00109,33.4,medio,492,ZI-02,inundacion,0.553,0.235,0.65,0.594,33.4,vuln. social: composicion (+19.3); amenaza: fisica (+10.9); amenaza: nivel (+10.3),27.8
+INM-00047,33.3,medio,493,ZI-01,inundacion,0.751,0.06,0.569,0.594,33.3,vuln. social: composicion (+21.8); amenaza: nivel (+15.2); amenaza: fisica (+9.6),27.7
+INM-00134,33.3,medio,494,ZI-02,inundacion,0.892,0.235,0.569,0.406,33.3,vuln. social: composicion (+17.7); amenaza: nivel (+12.8); amenaza: fisica (+10.6),25.1
+INM-00892,33.2,medio,495,ZF-02,incendio_forestal,0.449,0.767,0.404,0.594,33.2,amenaza: nivel (+13.3); vuln. física: material (+8.4); amenaza: fisica (+6.3),27.6
+INM-00746,33.2,medio,496,ZD-04,deslizamiento,0.377,0.16,0.639,0.947,33.2,amenaza: nivel (+15.1); vuln. social: composicion (+11.6); amenaza: historial de la zona (+5.3),29.7
+INM-00629,33.1,medio,497,ZD-03,deslizamiento,0.297,0.765,0.459,0.85,33.1,amenaza: fisica (+9.9); amenaza: eventos (+7.1); vuln. física: especifica (+6.2),29.2
+INM-00118,33.1,medio,498,ZI-02,inundacion,0.536,0.235,0.668,0.594,33.1,vuln. social: composicion (+15.6); amenaza: fisica (+12.8); amenaza: nivel (+10.6),27.6
+INM-00007,33.1,medio,499,ZI-01,inundacion,0.459,0.69,0.599,0.512,33.1,amenaza: nivel (+12.3); amenaza: fisica (+9.9); vuln. física: estado (+8.1),26.6
+INM-00616,33.1,medio,500,ZD-02,deslizamiento,0.276,0.485,0.682,0.918,33.1,amenaza: fisica (+14.9); vuln. social: composicion (+13.5); vuln. física: especifica (+6.3),29.4
+INM-00254,33.0,medio,501,ZI-04,inundacion,0.858,0.06,0.432,0.662,33.0,vuln. social: composicion (+22.2); amenaza: nivel (+13.2); amenaza: fisica (+11.1),28.0
+INM-00720,32.9,medio,502,ZD-04,deslizamiento,0.823,0.735,0.692,0.256,32.9,amenaza: nivel (+13.7); vuln. social: composicion (+12.4); amenaza: fisica (+10.7),20.1
+INM-00125,32.9,medio,503,ZI-02,inundacion,0.842,0.06,0.581,0.512,32.9,vuln. social: composicion (+25.3); amenaza: nivel (+13.3); amenaza: fisica (+8.3),26.4
+INM-00543,32.8,medio,504,ZD-01,deslizamiento,0.487,0.31,0.685,0.594,32.8,vuln. social: composicion (+14.2); amenaza: nivel (+11.5); amenaza: fisica (+10.4),27.3
+INM-00469,32.7,medio,505,ZI-07,inundacion,0.795,0.235,0.473,0.512,32.7,amenaza: nivel (+14.1); vuln. social: composicion (+13.3); amenaza: fisica (+10.7),26.3
+INM-00513,32.6,medio,506,ZD-01,deslizamiento,0.482,0.94,0.608,0.406,32.6,amenaza: fisica (+13.0); amenaza: nivel (+11.5); vuln. social: composicion (+9.6),24.5
+INM-00072,32.5,medio,507,ZI-01,inundacion,0.78,0.235,0.329,0.662,32.5,amenaza: nivel (+14.3); amenaza: fisica (+11.1); vuln. social: composicion (+10.1),27.6
+INM-00582,32.5,medio,508,ZD-02,deslizamiento,0.523,0.94,0.498,0.406,32.5,amenaza: nivel (+10.6); vuln. social: composicion (+10.4); amenaza: fisica (+9.8),24.5
+INM-00803,32.5,medio,509,ZD-05,deslizamiento,0.585,0.91,0.154,0.512,32.5,amenaza: fisica (+14.2); vuln. física: estado (+10.4); amenaza: nivel (+9.5),26.2
+INM-00005,32.5,medio,510,ZI-01,inundacion,0.521,0.235,0.39,0.885,32.5,vuln. social: composicion (+13.6); amenaza: fisica (+11.1); amenaza: nivel (+10.7),28.8
+INM-00042,32.5,medio,511,ZI-01,inundacion,0.522,0.06,0.666,0.719,32.5,vuln. social: composicion (+22.0); amenaza: fisica (+12.5); amenaza: nivel (+10.6),27.9
+INM-00429,32.4,medio,512,ZI-07,inundacion,0.579,0.31,0.65,0.512,32.4,vuln. social: composicion (+17.4); amenaza: fisica (+10.9); amenaza: nivel (+9.6),26.1
+INM-00832,32.4,medio,513,ZF-01,incendio_forestal,0.56,0.547,0.487,0.512,32.4,vuln. física: estado (+13.2); amenaza: fisica (+11.0); amenaza: nivel (+10.4),26.1
+INM-00035,32.4,medio,514,ZI-01,inundacion,0.74,0.235,0.699,0.406,32.4,vuln. social: composicion (+17.6); amenaza: nivel (+15.0); amenaza: fisica (+9.9),24.4
+INM-00833,32.2,medio,515,ZF-01,incendio_forestal,0.629,0.313,0.572,0.512,32.2,vuln. social: composicion (+10.5); amenaza: fisica (+9.8); amenaza: nivel (+9.2),25.9
+INM-00424,32.1,medio,516,ZI-07,inundacion,0.69,0.235,0.344,0.719,32.1,amenaza: nivel (+15.9); amenaza: fisica (+10.2); vuln. física: estado (+8.6),27.6
+INM-00771,32.1,medio,517,ZD-04,deslizamiento,0.562,0.21,0.625,0.594,32.1,vuln. social: composicion (+16.3); amenaza: fisica (+12.6); amenaza: nivel (+9.8),26.7
+INM-00709,32.1,medio,518,ZD-04,deslizamiento,0.324,0.65,0.536,0.768,32.1,amenaza: fisica (+8.8); vuln. social: composicion (+7.0); amenaza: eventos (+6.4),27.9
+INM-00854,31.9,medio,519,ZF-01,incendio_forestal,0.526,0.547,0.534,0.512,31.9,vuln. física: estado (+12.4); amenaza: nivel (+10.9); vuln. social: composicion (+8.8),25.7
+INM-00897,31.9,medio,520,ZF-02,incendio_forestal,0.473,0.2,0.611,0.719,31.9,amenaza: nivel (+12.1); amenaza: fisica (+11.9); vuln. social: composicion (+11.1),27.4
+INM-00270,31.9,medio,521,ZI-04,inundacion,0.757,0.41,0.251,0.594,31.9,vuln. física: estado (+15.6); amenaza: nivel (+14.4); amenaza: fisica (+10.5),26.5
+INM-00527,31.8,medio,522,ZD-01,deslizamiento,0.397,0.485,0.422,0.811,31.8,amenaza: nivel (+13.7); amenaza: fisica (+8.6); vuln. física: especifica (+8.0),27.9
+INM-00257,31.8,medio,523,ZI-04,inundacion,0.788,0.16,0.334,0.719,31.8,amenaza: nivel (+13.8); amenaza: fisica (+9.7); vuln. social: composicion (+9.2),27.4
+INM-00095,31.8,medio,524,ZI-01,inundacion,0.511,0.235,0.443,0.811,31.8,vuln. social: composicion (+15.2); amenaza: fisica (+11.8); amenaza: nivel (+10.7),27.9
+INM-00579,31.8,medio,525,ZD-02,deslizamiento,0.512,0.655,0.73,0.406,31.8,amenaza: fisica (+11.7); amenaza: nivel (+10.6); vuln. social: composicion (+10.2),24.0
+INM-00434,31.8,medio,526,ZI-07,inundacion,0.721,0.235,0.52,0.512,31.8,amenaza: nivel (+15.1); vuln. social: composicion (+12.0); amenaza: fisica (+12.0),25.6
+INM-00361,31.8,medio,527,ZI-05,inundacion,0.527,0.06,0.646,0.719,31.8,vuln. social: composicion (+18.5); amenaza: fisica (+10.8); amenaza: nivel (+10.3),27.3
+INM-00784,31.6,medio,528,ZD-05,deslizamiento,0.539,0.41,0.482,0.594,31.6,amenaza: nivel (+10.0); amenaza: fisica (+8.5); vuln. física: especifica (+7.9),26.3
+INM-00099,31.6,medio,529,ZI-02,inundacion,0.791,0.16,0.426,0.594,31.6,amenaza: nivel (+13.7); amenaza: fisica (+11.6); vuln. social: composicion (+11.5),26.3
+INM-00214,31.5,medio,530,ZI-04,inundacion,0.732,0.235,0.504,0.512,31.5,amenaza: nivel (+14.7); vuln. social: composicion (+12.2); amenaza: fisica (+9.7),25.4
+INM-00858,31.5,medio,531,ZF-01,incendio_forestal,0.888,0.08,0.658,0.406,31.5,vuln. social: composicion (+17.6); amenaza: nivel (+12.8); amenaza: fisica (+11.2),23.7
+INM-00114,31.4,medio,532,ZI-02,inundacion,0.527,0.06,0.696,0.662,31.4,vuln. social: composicion (+13.6); amenaza: nivel (+10.2); amenaza: fisica (+9.2),26.6
+INM-00804,31.3,medio,533,ZD-05,deslizamiento,0.551,0.555,0.704,0.406,31.3,vuln. social: composicion (+13.1); amenaza: fisica (+12.6); amenaza: nivel (+9.7),23.6
+INM-00431,31.3,medio,534,ZI-07,inundacion,0.706,0.675,0.164,0.512,31.3,amenaza: nivel (+15.2); amenaza: fisica (+10.4); vuln. física: especifica (+8.9),25.2
+INM-00460,31.3,medio,535,ZI-07,inundacion,0.458,0.235,0.759,0.594,31.3,vuln. social: composicion (+16.0); amenaza: nivel (+11.7); amenaza: fisica (+7.9),26.0
+INM-00586,31.2,medio,536,ZD-02,deslizamiento,0.347,0.825,0.45,0.662,31.2,amenaza: fisica (+15.6); vuln. física: especifica (+5.7); vuln. física: material (+5.4),26.5
+INM-00703,31.2,medio,537,ZD-03,deslizamiento,0.466,0.91,0.189,0.594,31.2,amenaza: nivel (+11.5); amenaza: fisica (+10.1); vuln. física: estado (+9.6),26.0
+INM-00194,31.1,medio,538,ZI-03,inundacion,0.497,0.24,0.525,0.719,31.1,vuln. social: composicion (+17.5); amenaza: nivel (+10.7); amenaza: fisica (+6.8),26.8
+INM-00102,31.1,medio,539,ZI-02,inundacion,0.548,0.06,0.562,0.768,31.1,vuln. social: composicion (+17.7); amenaza: fisica (+11.2); amenaza: nivel (+9.7),27.0
+INM-00221,30.9,medio,540,ZI-04,inundacion,0.578,0.825,0.189,0.512,30.9,amenaza: fisica (+10.7); amenaza: nivel (+9.1); vuln. física: especifica (+7.3),24.9
+INM-00033,30.9,medio,541,ZI-01,inundacion,0.728,0.06,0.637,0.512,30.9,vuln. social: composicion (+21.9); amenaza: nivel (+14.5); amenaza: fisica (+10.0),24.9
+INM-00028,30.9,medio,542,ZI-01,inundacion,0.575,0.47,0.483,0.512,30.9,vuln. social: composicion (+9.6); amenaza: nivel (+9.2); amenaza: fisica (+9.0),24.8
+INM-00738,30.9,medio,543,ZD-04,deslizamiento,0.283,0.65,0.452,0.918,30.9,amenaza: fisica (+9.9); amenaza: historial de la zona (+6.5); vuln. física: especifica (+6.4),27.5
+INM-00760,30.8,medio,544,ZD-04,deslizamiento,0.373,0.485,0.555,0.719,30.8,amenaza: fisica (+16.7); vuln. social: composicion (+8.7); vuln. física: especifica (+6.6),26.5
+INM-00903,30.8,medio,545,ZF-02,incendio_forestal,0.626,1.0,0.769,0.256,30.8,amenaza: fisica (+12.9); vuln. social: composicion (+9.4); amenaza: nivel (+8.8),18.7
+INM-00808,30.6,medio,546,ZD-05,deslizamiento,0.456,0.66,0.301,0.662,30.6,amenaza: nivel (+11.5); vuln. física: estado (+10.4); amenaza: fisica (+8.5),26.0
+INM-00692,30.6,medio,547,ZD-03,deslizamiento,0.51,0.725,0.63,0.406,30.6,amenaza: fisica (+11.7); amenaza: nivel (+10.3); vuln. social: composicion (+10.1),23.0
+INM-00057,30.5,medio,548,ZI-01,inundacion,0.496,0.41,0.659,0.512,30.5,vuln. social: composicion (+14.9); amenaza: fisica (+10.7); amenaza: nivel (+10.5),24.6
+INM-00302,30.5,medio,549,ZI-05,inundacion,0.842,0.235,0.312,0.594,30.5,amenaza: nivel (+12.4); vuln. social: composicion (+12.3); amenaza: fisica (+9.4),25.4
+INM-00432,30.4,medio,550,ZI-07,inundacion,0.486,0.335,0.734,0.512,30.4,vuln. social: composicion (+14.6); amenaza: fisica (+13.0); amenaza: nivel (+10.7),24.4
+INM-00428,30.3,medio,551,ZI-07,inundacion,0.468,0.415,0.562,0.594,30.3,vuln. social: composicion (+13.6); amenaza: fisica (+12.3); amenaza: nivel (+11.1),25.2
+INM-00904,30.2,medio,552,ZF-02,incendio_forestal,0.449,0.667,0.54,0.512,30.2,amenaza: nivel (+12.1); vuln. física: estado (+10.6); amenaza: fisica (+8.7),24.3
+INM-00148,30.1,medio,553,ZI-02,inundacion,0.514,0.46,0.297,0.719,30.1,amenaza: fisica (+10.8); amenaza: nivel (+10.0); vuln. física: especifica (+9.1),25.9
+INM-00541,30.0,medio,554,ZD-01,deslizamiento,0.492,0.825,0.566,0.406,30.0,amenaza: fisica (+12.3); amenaza: nivel (+10.4); vuln. social: composicion (+9.8),22.6
+INM-00168,29.8,medio,555,ZI-03,inundacion,0.597,0.485,0.299,0.594,29.8,amenaza: fisica (+10.4); vuln. física: especifica (+8.8); vuln. social: composicion (+8.7),24.8
+INM-00628,29.8,medio,556,ZD-03,deslizamiento,0.577,0.5,0.31,0.594,29.8,amenaza: fisica (+13.6); amenaza: nivel (+8.8); vuln. física: especifica (+8.5),24.8
+INM-00564,29.7,medio,557,ZD-02,deslizamiento,0.367,0.485,0.534,0.719,29.7,amenaza: fisica (+17.4); vuln. social: composicion (+12.9); vuln. física: especifica (+6.5),25.6
+INM-00588,29.6,medio,558,ZD-02,deslizamiento,0.45,0.485,0.425,0.662,29.6,amenaza: nivel (+11.2); amenaza: fisica (+8.4); vuln. física: especifica (+7.4),25.1
+INM-00661,29.6,medio,559,ZD-03,deslizamiento,0.585,0.635,0.511,0.406,29.6,amenaza: fisica (+12.6); vuln. social: composicion (+11.6); amenaza: nivel (+8.6),22.3
+INM-00462,29.6,medio,560,ZI-07,inundacion,0.189,0.485,0.494,0.885,29.6,"domina amenaza secundaria de incendio_forestal (capa externa, confianza baja; riesgo 29.6 vs 18.0 por la amenaza propia); amenaza: fisica (+5.8); vuln. social: composicion (+3.3); vuln. física: estado (+2.9)",26.3
+INM-00255,29.5,medio,561,ZI-04,inundacion,0.543,0.06,0.708,0.594,29.5,vuln. social: composicion (+18.9); amenaza: fisica (+11.3); amenaza: nivel (+9.3),24.6
+INM-00180,29.5,medio,562,ZI-03,inundacion,0.501,0.65,0.668,0.406,29.5,amenaza: fisica (+10.4); amenaza: nivel (+10.1); vuln. social: composicion (+9.9),22.2
+INM-00612,29.4,medio,563,ZD-02,deslizamiento,0.618,0.765,0.142,0.512,29.4,amenaza: fisica (+13.0); amenaza: nivel (+8.1); vuln. física: especifica (+7.8),23.6
+INM-00384,29.2,medio,564,ZI-06,inundacion,0.204,0.94,0.57,0.885,29.2,amenaza: fisica (+6.6); vuln. física: estado (+6.3); amenaza: sensibilidad a la lluvia (+5.4),25.9
+INM-00827,29.2,medio,565,ZF-01,incendio_forestal,0.535,0.313,0.372,0.719,29.2,amenaza: nivel (+9.8); amenaza: fisica (+9.0); vuln. física: estado (+8.9),25.1
+INM-00500,29.2,medio,566,ZD-01,deslizamiento,0.358,0.66,0.479,0.662,29.2,amenaza: nivel (+13.9); vuln. social: composicion (+9.3); vuln. física: estado (+8.2),24.7
+INM-00133,29.1,medio,567,ZI-02,inundacion,0.535,0.41,0.543,0.512,29.1,amenaza: fisica (+10.0); amenaza: nivel (+9.3); vuln. social: composicion (+8.9),23.4
+INM-00417,29.0,medio,568,ZI-06,inundacion,0.787,0.555,0.737,0.256,29.0,amenaza: nivel (+12.6); vuln. social: composicion (+11.8); amenaza: fisica (+9.8),17.7
+INM-00228,29.0,medio,569,ZI-04,inundacion,0.573,0.06,0.768,0.512,29.0,vuln. social: composicion (+17.2); amenaza: fisica (+9.9); amenaza: nivel (+8.6),23.3
+INM-00453,28.9,medio,570,ZI-07,inundacion,0.738,0.235,0.44,0.512,28.9,amenaza: nivel (+13.4); vuln. social: composicion (+12.3); amenaza: fisica (+9.6),23.2
+INM-00135,28.8,medio,571,ZI-02,inundacion,0.536,0.56,0.213,0.662,28.8,vuln. física: estado (+12.3); amenaza: fisica (+10.0); amenaza: nivel (+9.2),24.4
+INM-00490,28.8,medio,572,ZD-01,deslizamiento,0.467,0.76,0.635,0.406,28.8,amenaza: fisica (+10.9); amenaza: nivel (+10.5); vuln. social: composicion (+9.3),21.7
+INM-00422,28.7,medio,573,ZI-07,inundacion,0.722,0.3,0.212,0.719,28.7,amenaza: nivel (+13.6); vuln. física: material (+12.3); amenaza: fisica (+8.3),24.7
+INM-00391,28.7,medio,574,ZI-06,inundacion,0.501,0.385,0.484,0.594,28.7,amenaza: fisica (+9.8); amenaza: nivel (+9.8); vuln. social: composicion (+7.3),23.9
+INM-00091,28.7,medio,575,ZI-01,inundacion,0.524,0.34,0.608,0.512,28.7,amenaza: nivel (+9.4); vuln. social: composicion (+8.7); amenaza: fisica (+8.7),23.1
+INM-00218,28.7,medio,576,ZI-04,inundacion,0.543,0.56,0.619,0.406,28.7,amenaza: fisica (+11.0); vuln. social: composicion (+10.8); amenaza: nivel (+9.0),21.6
+INM-00888,28.7,medio,577,ZF-02,incendio_forestal,0.444,0.313,0.486,0.719,28.7,amenaza: nivel (+11.6); amenaza: fisica (+9.5); vuln. física: estado (+7.4),24.7
+INM-00444,28.6,medio,578,ZI-07,inundacion,0.515,0.06,0.592,0.719,28.6,vuln. social: composicion (+12.1); amenaza: fisica (+9.6); amenaza: nivel (+9.5),24.6
+INM-00797,28.6,medio,579,ZD-05,deslizamiento,0.569,0.31,0.375,0.662,28.6,amenaza: fisica (+9.9); vuln. física: especifica (+9.3); amenaza: nivel (+8.6),24.3
+INM-00120,28.3,medio,580,ZI-02,inundacion,0.558,0.335,0.547,0.512,28.3,amenaza: fisica (+9.4); vuln. social: composicion (+9.3); amenaza: nivel (+8.7),22.8
+INM-00461,28.3,medio,581,ZI-07,inundacion,0.519,0.385,0.367,0.662,28.3,vuln. social: composicion (+13.4); amenaza: fisica (+9.6); amenaza: nivel (+9.3),24.0
+INM-00673,28.3,medio,582,ZD-03,deslizamiento,0.383,0.335,0.52,0.768,28.3,amenaza: fisica (+16.1); vuln. social: composicion (+8.2); vuln. física: estado (+5.1),24.6
+INM-00103,28.3,medio,583,ZI-02,inundacion,0.806,0.235,0.296,0.594,28.3,amenaza: nivel (+12.0); vuln. social: composicion (+11.7); amenaza: fisica (+9.2),23.5
+INM-00216,28.1,medio,584,ZI-04,inundacion,0.531,0.485,0.459,0.512,28.1,amenaza: fisica (+9.2); amenaza: nivel (+9.1); vuln. social: composicion (+8.9),22.6
+INM-00094,28.0,medio,585,ZI-01,inundacion,0.504,0.235,0.582,0.594,28.0,vuln. social: composicion (+14.7); amenaza: fisica (+10.2); amenaza: nivel (+9.5),23.3
+INM-00563,28.0,medio,586,ZD-02,deslizamiento,0.432,0.405,0.365,0.768,28.0,amenaza: nivel (+11.1); vuln. social: composicion (+9.3); amenaza: fisica (+8.5),24.3
+INM-00638,28.0,medio,587,ZD-03,deslizamiento,0.596,0.485,0.19,0.662,28.0,amenaza: fisica (+10.2); vuln. física: especifica (+9.7); amenaza: nivel (+8.0),23.7
+INM-00476,27.9,medio,588,ZI-07,inundacion,0.713,0.41,0.209,0.594,27.9,vuln. física: estado (+14.7); amenaza: nivel (+13.4); amenaza: fisica (+9.5),23.2
+INM-00644,27.9,medio,589,ZD-03,deslizamiento,0.74,0.31,0.514,0.406,27.9,vuln. social: composicion (+14.7); amenaza: nivel (+12.9); amenaza: fisica (+8.8),21.0
+INM-00675,27.8,medio,590,ZD-03,deslizamiento,0.719,0.31,0.191,0.719,27.8,amenaza: nivel (+13.2); vuln. física: especifica (+12.8); amenaza: fisica (+9.0),23.9
+INM-00083,27.6,medio,591,ZI-01,inundacion,0.462,0.06,0.699,0.662,27.6,vuln. social: composicion (+18.0); amenaza: nivel (+10.2); amenaza: fisica (+8.4),23.5
+INM-00795,27.6,medio,592,ZD-05,deslizamiento,0.644,0.75,0.769,0.256,27.6,amenaza: fisica (+12.6); vuln. social: composicion (+9.7); amenaza: nivel (+7.3),16.8
+INM-00250,27.5,medio,593,ZI-04,inundacion,0.269,0.675,0.627,0.719,27.5,vuln. social: composicion (+9.5); amenaza: eventos (+8.8); amenaza: sensibilidad a la lluvia (+5.1),23.7
+INM-00140,27.5,medio,594,ZI-02,inundacion,0.471,0.56,0.485,0.512,27.5,amenaza: nivel (+10.0); vuln. física: estado (+8.3); amenaza: fisica (+8.3),22.1
+INM-00442,27.5,medio,595,ZI-07,inundacion,0.775,0.5,0.164,0.512,27.5,vuln. física: estado (+13.7); amenaza: nivel (+12.1); amenaza: fisica (+10.0),22.1
+INM-00818,27.4,medio,596,ZD-05,deslizamiento,0.482,0.66,0.62,0.406,27.4,amenaza: nivel (+9.7); vuln. social: composicion (+9.6); amenaza: fisica (+7.5),20.7
+INM-00798,27.2,medio,597,ZD-05,deslizamiento,0.315,0.59,0.72,0.594,27.2,amenaza: fisica (+11.7); vuln. social: composicion (+9.2); amenaza: historial de la zona (+5.2),22.7
+INM-00580,27.2,medio,598,ZD-02,deslizamiento,0.484,0.5,0.373,0.594,27.2,amenaza: nivel (+9.6); amenaza: fisica (+9.0); vuln. física: especifica (+7.1),22.6
+INM-00013,27.1,medio,599,ZI-01,inundacion,0.483,0.76,0.284,0.512,27.1,amenaza: nivel (+9.6); vuln. física: estado (+8.6); amenaza: fisica (+7.9),21.8
+INM-00632,27.0,medio,600,ZD-03,deslizamiento,0.415,0.31,0.494,0.719,27.0,amenaza: nivel (+11.1); vuln. social: composicion (+9.7); vuln. física: especifica (+7.4),23.2
+INM-00587,27.0,medio,601,ZD-02,deslizamiento,0.361,0.75,0.594,0.512,27.0,amenaza: fisica (+17.2); vuln. social: composicion (+10.9); vuln. física: estado (+6.4),21.7
+INM-00307,27.0,medio,602,ZI-05,inundacion,0.546,0.385,0.69,0.406,27.0,vuln. social: composicion (+10.9); amenaza: fisica (+9.8); amenaza: nivel (+8.4),20.3
+INM-00900,26.9,medio,603,ZF-02,incendio_forestal,0.23,0.313,0.75,0.918,26.9,"domina amenaza secundaria de inundacion (capa externa, confianza baja; riesgo 26.9 vs 25.7 por la amenaza propia); amenaza: fisica (+12.7); vuln. social: composicion (+12.4); vuln. física: estado (+4.9)",24.0
+INM-00240,26.9,medio,604,ZI-04,inundacion,0.473,0.06,0.743,0.594,26.9,vuln. social: composicion (+16.5); amenaza: nivel (+9.7); amenaza: fisica (+7.8),22.4
+INM-00857,26.9,medio,605,ZF-01,incendio_forestal,0.307,0.433,0.463,0.885,26.9,amenaza: fisica (+10.3); amenaza: historial de la zona (+8.8); vuln. física: estado (+6.3),23.8
+INM-00341,26.9,medio,606,ZI-05,inundacion,0.575,0.515,0.333,0.512,26.9,amenaza: nivel (+8.0); amenaza: fisica (+6.7); vuln. física: material (+5.2),21.6
+INM-00123,26.8,medio,607,ZI-02,inundacion,0.432,0.66,0.235,0.662,26.8,amenaza: nivel (+10.6); vuln. física: estado (+9.9); amenaza: fisica (+6.4),22.7
+INM-00402,26.7,medio,608,ZI-06,inundacion,0.54,0.06,0.569,0.662,26.7,vuln. social: composicion (+14.0); amenaza: fisica (+9.4); amenaza: nivel (+8.5),22.7
+INM-00556,26.7,medio,609,ZD-02,deslizamiento,0.777,0.41,0.143,0.594,26.7,amenaza: nivel (+11.8); vuln. física: especifica (+11.4); amenaza: fisica (+9.7),22.2
+INM-00480,26.7,medio,610,ZI-07,inundacion,0.454,0.325,0.553,0.594,26.7,amenaza: nivel (+10.1); amenaza: fisica (+7.9); vuln. social: composicion (+6.6),22.2
+INM-00108,26.7,medio,611,ZI-02,inundacion,0.787,0.41,0.213,0.512,26.7,vuln. física: estado (+13.9); amenaza: nivel (+11.6); amenaza: fisica (+8.3),21.5
+INM-00465,26.6,medio,612,ZI-07,inundacion,0.72,0.15,0.63,0.406,26.6,vuln. social: composicion (+14.3); amenaza: nivel (+12.6); amenaza: fisica (+10.0),20.0
+INM-00864,26.5,medio,613,ZF-01,incendio_forestal,0.524,0.313,0.449,0.594,26.5,amenaza: nivel (+9.1); amenaza: fisica (+7.8); vuln. social: composicion (+7.6),22.1
+INM-00147,26.5,medio,614,ZI-02,inundacion,0.532,0.385,0.701,0.406,26.5,vuln. social: composicion (+12.7); amenaza: nivel (+8.5); amenaza: fisica (+5.8),20.0
+INM-00222,26.5,medio,615,ZI-04,inundacion,0.776,0.575,0.225,0.406,26.5,amenaza: nivel (+11.7); vuln. física: especifica (+7.8); amenaza: fisica (+7.8),20.0
+INM-00408,26.5,medio,616,ZI-06,inundacion,0.512,0.06,0.671,0.594,26.5,vuln. social: composicion (+17.9); amenaza: fisica (+9.4); amenaza: nivel (+8.8),22.0
+INM-00708,26.4,medio,617,ZD-04,deslizamiento,0.577,0.16,0.506,0.594,26.4,amenaza: fisica (+8.8); vuln. social: composicion (+8.4); amenaza: nivel (+7.8),22.0
+INM-00695,26.4,medio,618,ZD-03,deslizamiento,0.339,1.0,0.44,0.512,26.4,amenaza: nivel (+13.3); vuln. física: estado (+6.0); vuln. social: composicion (+5.7),21.2
+INM-00630,26.4,medio,619,ZD-03,deslizamiento,0.228,0.66,0.504,0.918,26.4,amenaza: fisica (+9.7); vuln. social: composicion (+7.4); vuln. física: estado (+7.2),23.5
+INM-00672,26.4,medio,620,ZD-03,deslizamiento,0.328,0.485,0.607,0.662,26.4,amenaza: fisica (+13.1); vuln. social: composicion (+8.5); vuln. física: especifica (+5.4),22.4
+INM-00413,26.2,medio,621,ZI-06,inundacion,0.527,0.16,0.562,0.594,26.2,amenaza: nivel (+8.5); amenaza: fisica (+7.7); vuln. social: composicion (+7.7),21.8
+INM-00090,26.1,medio,622,ZI-01,inundacion,0.762,0.5,0.699,0.256,26.1,amenaza: nivel (+11.7); vuln. social: composicion (+11.5); amenaza: fisica (+7.8),15.9
+INM-00811,26.1,medio,623,ZD-05,deslizamiento,0.77,1.0,0.278,0.256,26.1,amenaza: nivel (+11.6); amenaza: fisica (+9.1); vuln. física: estado (+6.8),15.9
+INM-00560,26.0,medio,624,ZD-02,deslizamiento,0.222,0.735,0.746,0.719,26.0,amenaza: fisica (+10.7); vuln. social: composicion (+7.8); vuln. física: especifica (+3.9),22.4
+INM-00146,26.0,medio,625,ZI-02,inundacion,0.809,0.06,0.263,0.85,26.0,amenaza: nivel (+11.0); vuln. social: sisben (+9.6); amenaza: fisica (+8.6),22.9
+INM-00177,25.8,medio,626,ZI-03,inundacion,0.75,0.235,0.363,0.512,25.8,vuln. social: composicion (+12.5); amenaza: nivel (+11.8); amenaza: fisica (+9.5),20.7
+INM-00520,25.8,medio,627,ZD-01,deslizamiento,0.441,0.75,0.2,0.594,25.8,amenaza: nivel (+10.0); vuln. física: estado (+9.1); amenaza: fisica (+8.8),21.4
+INM-00617,25.7,medio,628,ZD-02,deslizamiento,0.566,0.94,0.699,0.256,25.7,amenaza: fisica (+10.1); vuln. social: composicion (+8.5); amenaza: nivel (+7.8),15.6
+INM-00751,25.7,medio,629,ZD-04,deslizamiento,0.754,0.41,0.215,0.512,25.7,vuln. física: estado (+13.4); amenaza: nivel (+11.6); vuln. social: sisben (+8.5),20.7
+INM-00715,25.6,medio,630,ZD-04,deslizamiento,0.301,0.51,0.769,0.594,25.6,amenaza: fisica (+11.1); vuln. social: composicion (+8.7); vuln. física: estado (+6.2),21.3
+INM-00555,25.6,medio,631,ZD-02,deslizamiento,0.304,0.515,0.751,0.594,25.6,amenaza: fisica (+14.6); vuln. social: composicion (+10.6); vuln. física: material (+3.2),21.3
+INM-00778,25.6,medio,632,ZD-05,deslizamiento,0.465,0.485,0.369,0.594,25.6,amenaza: nivel (+9.4); amenaza: fisica (+7.5); vuln. física: especifica (+6.8),21.3
+INM-00609,25.5,medio,633,ZD-02,deslizamiento,0.449,0.675,0.24,0.594,25.5,amenaza: nivel (+9.7); amenaza: fisica (+8.4); vuln. física: especifica (+6.6),21.3
+INM-00419,25.4,medio,634,ZI-06,inundacion,0.527,0.195,0.62,0.512,25.4,amenaza: fisica (+9.5); vuln. social: composicion (+8.8); amenaza: nivel (+8.3),20.4
+INM-00650,25.3,medio,635,ZD-03,deslizamiento,0.529,0.41,0.438,0.512,25.3,vuln. física: estado (+9.4); vuln. social: composicion (+8.8); amenaza: nivel (+8.2),20.4
+INM-00602,25.3,medio,636,ZD-02,deslizamiento,0.331,0.485,0.668,0.594,25.3,amenaza: fisica (+12.1); vuln. social: composicion (+9.6); vuln. física: especifica (+4.9),21.1
+INM-00097,25.3,medio,637,ZI-02,inundacion,0.201,0.94,0.453,0.85,25.3,amenaza: historial de la zona (+6.0); vuln. física: estado (+5.9); amenaza: eventos (+5.4),22.3
+INM-00687,25.1,medio,638,ZD-03,deslizamiento,0.519,0.31,0.352,0.662,25.1,amenaza: fisica (+8.8); vuln. física: especifica (+8.5); amenaza: nivel (+8.3),21.3
+INM-00837,25.1,medio,639,ZF-01,incendio_forestal,0.509,0.2,0.633,0.512,25.1,amenaza: nivel (+8.9); vuln. social: composicion (+8.5); amenaza: fisica (+6.8),20.2
+INM-00826,25.1,medio,640,ZF-01,incendio_forestal,0.537,0.08,0.411,0.811,25.1,vuln. social: composicion (+10.7); amenaza: nivel (+8.4); amenaza: fisica (+5.7),22.0
+INM-00242,25.0,medio,641,ZI-04,inundacion,0.826,0.06,0.299,0.719,25.0,amenaza: nivel (+10.3); vuln. social: composicion (+9.7); vuln. social: sisben (+9.4),21.5
+INM-00816,24.8,bajo,642,ZD-05,deslizamiento,0.548,0.56,0.274,0.512,24.8,amenaza: fisica (+9.9); vuln. física: estado (+9.7); amenaza: nivel (+7.8),20.0
+INM-00261,24.7,bajo,643,ZI-04,inundacion,0.426,0.51,0.521,0.512,24.7,amenaza: nivel (+9.9); vuln. física: estado (+7.5); vuln. social: composicion (+7.1),19.9
+INM-00886,24.7,bajo,644,ZF-02,incendio_forestal,0.234,0.313,0.581,0.947,24.7,"domina amenaza secundaria de inundacion (capa externa, confianza baja; riesgo 24.7 vs 22.4 por la amenaza propia); amenaza: fisica (+11.2); vuln. social: composicion (+7.2); vuln. física: estado (+5.1)",22.1
+INM-00365,24.6,bajo,645,ZI-05,inundacion,0.838,0.41,0.262,0.406,24.6,vuln. física: estado (+11.8); amenaza: nivel (+10.0); amenaza: fisica (+7.5),18.5
+INM-00386,24.5,bajo,646,ZI-06,inundacion,0.601,0.235,0.639,0.406,24.5,vuln. social: composicion (+14.3); amenaza: nivel (+7.0); amenaza: fisica (+6.7),18.5
+INM-00078,24.5,bajo,647,ZI-01,inundacion,0.854,0.06,0.209,0.918,24.5,vuln. social: sisben (+14.6); amenaza: nivel (+9.8); amenaza: fisica (+6.7),21.8
+INM-00235,24.4,bajo,648,ZI-04,inundacion,0.485,0.5,0.618,0.406,24.4,vuln. social: composicion (+9.6); amenaza: nivel (+8.6); vuln. física: estado (+6.8),18.4
+INM-00467,24.4,bajo,649,ZI-07,inundacion,0.485,0.385,0.498,0.512,24.4,amenaza: nivel (+8.6); amenaza: fisica (+8.3); vuln. social: composicion (+8.1),19.6
+INM-00001,24.4,bajo,650,ZI-01,inundacion,0.456,0.235,0.671,0.512,24.4,vuln. social: composicion (+13.7); amenaza: nivel (+9.1); amenaza: fisica (+7.2),19.6
+INM-00910,24.4,bajo,651,ZF-02,incendio_forestal,0.329,0.633,0.279,0.768,24.4,amenaza: fisica (+10.7); vuln. física: material (+8.0); vuln. física: estado (+5.8),21.2
+INM-00694,24.3,bajo,652,ZD-03,deslizamiento,0.513,0.16,0.331,0.85,24.3,amenaza: fisica (+8.4); amenaza: nivel (+8.1); vuln. social: tenencia (+5.8),21.5
+INM-00806,24.3,bajo,653,ZD-05,deslizamiento,0.579,0.41,0.344,0.512,24.3,amenaza: fisica (+10.5); vuln. física: especifica (+7.3); amenaza: nivel (+7.2),19.6
+INM-00780,24.3,bajo,654,ZD-05,deslizamiento,0.283,0.94,0.614,0.512,24.3,amenaza: eventos (+5.5); amenaza: fisica (+5.2); amenaza: historial de la zona (+5.2),19.5
+INM-00817,24.2,bajo,655,ZD-05,deslizamiento,0.413,0.59,0.713,0.406,24.2,amenaza: nivel (+10.0); vuln. social: composicion (+8.2); amenaza: fisica (+4.9),18.3
+INM-00639,24.2,bajo,656,ZD-03,deslizamiento,0.221,0.91,0.514,0.719,24.2,vuln. física: estado (+5.5); vuln. social: composicion (+5.2); amenaza: eventos (+4.7),20.8
+INM-00119,24.1,bajo,657,ZI-02,inundacion,0.456,0.51,0.434,0.512,24.1,amenaza: nivel (+9.0); vuln. física: estado (+8.1); vuln. social: composicion (+7.6),19.3
+INM-00623,24.0,bajo,658,ZD-02,deslizamiento,0.213,0.515,0.633,0.885,24.0,amenaza: fisica (+6.9); vuln. social: composicion (+5.5); amenaza: historial de la zona (+3.7),21.3
+INM-00369,24.0,bajo,659,ZI-05,inundacion,0.55,0.16,0.572,0.512,24.0,vuln. social: composicion (+9.2); amenaza: fisica (+8.9); amenaza: nivel (+7.4),19.3
+INM-00206,23.9,bajo,660,ZI-04,inundacion,0.212,1.0,0.59,0.662,23.9,amenaza: sensibilidad a la lluvia (+5.6); vuln. social: composicion (+5.5); amenaza: fisica (+5.4),20.3
+INM-00241,23.8,bajo,661,ZI-04,inundacion,0.569,0.16,0.452,0.594,23.8,vuln. social: composicion (+8.3); amenaza: nivel (+7.2); amenaza: fisica (+6.2),19.8
+INM-00783,23.8,bajo,662,ZD-05,deslizamiento,0.278,0.385,0.457,0.918,23.8,amenaza: fisica (+8.5); vuln. social: composicion (+6.8); amenaza: historial de la zona (+5.2),21.2
+INM-00161,23.8,bajo,663,ZI-03,inundacion,0.716,0.06,0.488,0.512,23.8,vuln. social: composicion (+12.0); amenaza: nivel (+11.4); amenaza: fisica (+8.1),19.2
+INM-00537,23.8,bajo,664,ZD-01,deslizamiento,0.429,0.575,0.303,0.594,23.8,amenaza: nivel (+9.5); vuln. física: especifica (+6.3); vuln. social: composicion (+6.2),19.8
+INM-00562,23.8,bajo,665,ZD-02,deslizamiento,0.53,0.825,0.775,0.256,23.8,amenaza: fisica (+10.3); vuln. social: composicion (+8.0); amenaza: nivel (+7.7),14.5
+INM-00640,23.8,bajo,666,ZD-03,deslizamiento,0.277,0.76,0.765,0.512,23.8,amenaza: fisica (+11.4); vuln. social: composicion (+8.3); vuln. física: estado (+4.9),19.1
+INM-00608,23.7,bajo,667,ZD-02,deslizamiento,0.237,0.825,0.478,0.719,23.7,amenaza: fisica (+8.5); vuln. física: especifica (+4.2); vuln. física: material (+4.0),20.4
+INM-00757,23.7,bajo,668,ZD-04,deslizamiento,0.348,0.235,0.541,0.768,23.7,vuln. social: composicion (+11.2); amenaza: fisica (+6.3); amenaza: eventos (+5.8),20.6
+INM-00223,23.7,bajo,669,ZI-04,inundacion,0.563,0.06,0.435,0.719,23.7,vuln. social: composicion (+13.2); amenaza: fisica (+7.8); amenaza: nivel (+7.2),20.4
+INM-00557,23.7,bajo,670,ZD-02,deslizamiento,0.455,0.485,0.164,0.768,23.7,amenaza: nivel (+8.9); vuln. física: especifica (+8.6); vuln. física: estado (+6.0),20.6
+INM-00635,23.7,bajo,671,ZD-03,deslizamiento,0.232,0.75,0.56,0.719,23.7,amenaza: fisica (+9.0); vuln. física: estado (+5.8); vuln. social: composicion (+5.4),20.4
+INM-00570,23.6,bajo,672,ZD-02,deslizamiento,0.383,0.94,0.226,0.512,23.6,amenaza: nivel (+10.5); vuln. física: estado (+6.8); amenaza: fisica (+5.0),19.0
+INM-00712,23.5,bajo,673,ZD-04,deslizamiento,0.575,0.825,0.648,0.256,23.5,vuln. social: composicion (+8.6); amenaza: nivel (+7.0); amenaza: fisica (+6.1),14.3
+INM-00262,23.5,bajo,674,ZI-04,inundacion,0.467,0.4,0.485,0.512,23.5,amenaza: nivel (+8.6); vuln. social: composicion (+7.8); vuln. física: material (+5.7),18.9
+INM-00652,23.3,bajo,675,ZD-03,deslizamiento,0.563,0.85,0.642,0.256,23.3,vuln. social: composicion (+8.5); amenaza: fisica (+7.6); amenaza: nivel (+7.1),14.2
+INM-00620,23.3,bajo,676,ZD-02,deslizamiento,0.455,0.06,0.54,0.719,23.3,vuln. social: composicion (+10.7); amenaza: nivel (+8.8); amenaza: fisica (+7.8),20.0
+INM-00748,23.1,bajo,677,ZD-04,deslizamiento,0.383,0.575,0.506,0.512,23.1,amenaza: fisica (+10.3); vuln. social: composicion (+6.4); vuln. física: material (+4.7),18.6
+INM-00355,23.1,bajo,678,ZI-05,inundacion,0.211,0.56,0.473,0.975,23.1,vuln. física: estado (+7.1); vuln. social: composicion (+6.2); amenaza: sensibilidad a la lluvia (+5.5),20.8
+INM-00156,23.1,bajo,679,ZI-03,inundacion,0.425,0.235,0.317,0.885,23.1,amenaza: nivel (+9.3); vuln. social: composicion (+7.4); amenaza: fisica (+6.6),20.5
+INM-00873,23.1,bajo,680,ZF-02,incendio_forestal,0.241,0.92,0.582,0.594,23.1,vuln. física: estado (+6.6); amenaza: eventos (+6.5); amenaza: fisica (+5.4),19.2
+INM-00234,23.1,bajo,681,ZI-04,inundacion,0.46,0.06,0.65,0.594,23.1,vuln. social: composicion (+16.1); amenaza: nivel (+8.6); amenaza: fisica (+6.3),19.2
+INM-00122,22.9,bajo,682,ZI-02,inundacion,0.501,0.06,0.587,0.594,22.9,vuln. social: composicion (+14.6); amenaza: nivel (+7.8); amenaza: fisica (+5.9),19.0
+INM-00471,22.9,bajo,683,ZI-07,inundacion,0.47,0.515,0.256,0.594,22.9,amenaza: fisica (+9.4); amenaza: nivel (+8.3); vuln. física: material (+5.0),19.0
+INM-00183,22.8,bajo,684,ZI-03,inundacion,0.483,0.235,0.398,0.662,22.8,amenaza: fisica (+9.5); amenaza: nivel (+8.1); vuln. social: composicion (+6.3),19.4
+INM-00332,22.7,bajo,685,ZI-05,inundacion,0.532,0.385,0.376,0.512,22.7,vuln. social: composicion (+8.9); amenaza: fisica (+7.9); amenaza: nivel (+7.3),18.3
+INM-00179,22.7,bajo,686,ZI-03,inundacion,0.745,0.15,0.498,0.406,22.7,vuln. social: composicion (+14.8); amenaza: nivel (+10.4); amenaza: fisica (+7.6),17.1
+INM-00899,22.7,bajo,687,ZF-02,incendio_forestal,0.224,0.68,0.605,0.594,22.7,"domina amenaza secundaria de inundacion (capa externa, confianza baja; riesgo 22.7 vs 18.6 por la amenaza propia); vuln. física: estado (+6.1); amenaza: fisica (+5.1); amenaza: eventos (+3.8)",18.9
+INM-00164,22.4,bajo,688,ZI-03,inundacion,0.477,0.06,0.537,0.662,22.4,vuln. social: composicion (+12.4); amenaza: nivel (+8.0); amenaza: fisica (+7.1),19.0
+INM-00599,22.3,bajo,689,ZD-02,deslizamiento,0.366,0.31,0.403,0.768,22.3,amenaza: nivel (+10.4); vuln. física: especifica (+6.9); vuln. social: sisben (+6.2),19.4
+INM-00512,22.3,bajo,690,ZD-01,deslizamiento,0.322,0.66,0.423,0.594,22.3,amenaza: fisica (+12.6); vuln. física: estado (+6.6); vuln. física: especifica (+4.7),18.6
+INM-00285,22.2,bajo,691,ZI-04,inundacion,0.524,0.06,0.541,0.594,22.2,amenaza: fisica (+8.0); vuln. social: composicion (+7.6); amenaza: nivel (+7.3),18.5
+INM-00317,21.9,bajo,692,ZI-05,inundacion,0.521,0.56,0.129,0.594,21.9,vuln. física: estado (+10.7); amenaza: fisica (+7.3); amenaza: nivel (+7.2),18.3
+INM-00497,21.9,bajo,693,ZD-01,deslizamiento,0.22,0.5,0.491,0.918,21.9,amenaza: fisica (+10.0); vuln. social: composicion (+9.0); vuln. física: estado (+7.0),19.5
+INM-00697,21.8,bajo,694,ZD-03,deslizamiento,0.173,0.94,0.421,0.662,21.8,"domina amenaza secundaria de incendio_forestal (capa externa, confianza baja; riesgo 21.8 vs 16.4 por la amenaza propia); vuln. física: estado (+4.0); amenaza: historial de la zona (+3.2); vuln. física: especifica (+2.8)",18.5
+INM-00581,21.8,bajo,695,ZD-02,deslizamiento,0.264,0.31,0.517,0.885,21.8,amenaza: fisica (+11.0); vuln. física: especifica (+5.8); vuln. social: sisben (+4.7),19.3
+INM-00785,21.8,bajo,696,ZD-05,deslizamiento,0.286,0.575,0.759,0.512,21.8,vuln. social: composicion (+8.6); amenaza: eventos (+4.9); amenaza: fisica (+4.8),17.5
+INM-00185,21.6,bajo,697,ZI-03,inundacion,0.416,0.395,0.273,0.719,21.6,amenaza: nivel (+8.9); vuln. física: estado (+7.2); vuln. social: composicion (+4.9),18.6
+INM-00696,21.5,bajo,698,ZD-03,deslizamiento,0.294,0.735,0.582,0.512,21.5,amenaza: fisica (+9.4); vuln. social: composicion (+4.9); vuln. física: especifica (+3.7),17.3
+INM-00637,21.5,bajo,699,ZD-03,deslizamiento,0.453,0.825,0.859,0.256,21.5,amenaza: nivel (+8.1); vuln. social: composicion (+6.8); amenaza: fisica (+5.5),13.1
+INM-00646,21.5,bajo,700,ZD-03,deslizamiento,0.255,0.485,0.776,0.594,21.5,amenaza: fisica (+9.4); vuln. social: composicion (+8.9); vuln. física: especifica (+3.8),17.9
+INM-00452,21.5,bajo,701,ZI-07,inundacion,0.739,0.235,0.213,0.594,21.5,amenaza: nivel (+9.9); amenaza: fisica (+8.4); vuln. física: estado (+7.6),17.9
+INM-00551,21.4,bajo,702,ZD-02,deslizamiento,0.467,0.31,0.68,0.406,21.4,vuln. social: composicion (+9.3); amenaza: nivel (+7.8); amenaza: fisica (+5.6),16.1
+INM-00546,21.4,bajo,703,ZD-01,deslizamiento,0.251,0.69,0.81,0.512,21.4,amenaza: fisica (+11.3); vuln. social: composicion (+7.6); vuln. física: estado (+4.5),17.2
+INM-00304,21.3,bajo,704,ZI-05,inundacion,0.553,0.66,0.706,0.256,21.3,vuln. social: composicion (+8.3); amenaza: fisica (+8.0); amenaza: nivel (+6.6),13.0
+INM-00890,21.3,bajo,705,ZF-02,incendio_forestal,0.485,0.08,0.485,0.662,21.3,amenaza: fisica (+8.3); amenaza: nivel (+7.9); vuln. social: sisben (+7.1),18.1
+INM-00436,21.3,bajo,706,ZI-07,inundacion,0.436,0.94,0.812,0.256,21.3,amenaza: nivel (+8.4); amenaza: fisica (+6.7); vuln. social: composicion (+6.6),13.0
+INM-00189,21.1,bajo,707,ZI-03,inundacion,0.382,0.5,0.485,0.512,21.1,amenaza: nivel (+9.5); vuln. física: estado (+6.8); vuln. social: composicion (+6.4),17.0
+INM-00115,21.1,bajo,708,ZI-02,inundacion,0.472,0.41,0.573,0.406,21.1,vuln. social: composicion (+9.4); amenaza: nivel (+7.6); vuln. física: estado (+6.6),15.9
+INM-00794,20.9,bajo,709,ZD-05,deslizamiento,0.244,0.31,0.62,0.811,20.9,vuln. social: composicion (+9.7); amenaza: fisica (+7.4); amenaza: historial de la zona (+5.2),18.4
+INM-00879,20.9,bajo,710,ZF-02,incendio_forestal,0.467,0.313,0.655,0.406,20.9,vuln. social: composicion (+9.3); amenaza: nivel (+8.0); amenaza: fisica (+7.6),15.7
+INM-00167,20.7,bajo,711,ZI-03,inundacion,0.411,0.06,0.579,0.662,20.7,vuln. social: composicion (+16.0); amenaza: nivel (+8.6); amenaza: fisica (+6.5),17.5
+INM-00208,20.7,bajo,712,ZI-04,inundacion,0.824,0.235,0.213,0.512,20.7,amenaza: nivel (+8.6); vuln. física: estado (+7.3); amenaza: fisica (+6.9),16.6
+INM-00636,20.5,bajo,713,ZD-03,deslizamiento,0.274,0.81,0.381,0.594,20.5,amenaza: fisica (+9.7); vuln. física: estado (+5.6); vuln. física: especifica (+4.0),17.1
+INM-00518,20.4,bajo,714,ZD-01,deslizamiento,0.163,0.94,0.793,0.594,20.4,"domina amenaza secundaria de inundacion (capa externa, confianza baja; riesgo 20.4 vs 18.3 por la amenaza propia); vuln. social: composicion (+5.7); amenaza: fisica (+5.0); vuln. física: estado (+3.4)",17.0
+INM-00625,20.4,bajo,715,ZD-02,deslizamiento,0.362,0.41,0.367,0.662,20.4,amenaza: fisica (+10.6); vuln. física: especifica (+5.9); vuln. social: composicion (+4.7),17.3
+INM-00211,20.3,bajo,716,ZI-04,inundacion,0.778,0.31,0.278,0.406,20.3,amenaza: nivel (+8.9); vuln. física: especifica (+7.8); amenaza: fisica (+6.0),15.3
+INM-00567,20.2,bajo,717,ZD-02,deslizamiento,0.246,0.5,0.739,0.594,20.2,vuln. social: composicion (+7.1); amenaza: fisica (+6.0); vuln. física: especifica (+3.6),16.8
+INM-00791,20.2,bajo,718,ZD-05,deslizamiento,0.403,0.46,0.434,0.512,20.2,amenaza: nivel (+8.6); vuln. social: composicion (+6.7); vuln. física: especifica (+5.1),16.3
+INM-00398,20.2,bajo,719,ZI-06,inundacion,0.554,0.06,0.54,0.512,20.2,vuln. social: composicion (+9.3); amenaza: nivel (+6.2); amenaza: fisica (+5.9),16.3
+INM-00503,20.2,bajo,720,ZD-01,deslizamiento,0.302,0.635,0.316,0.662,20.2,amenaza: fisica (+10.8); vuln. física: especifica (+4.9); vuln. social: composicion (+3.9),17.1
+INM-00657,20.1,bajo,721,ZD-03,deslizamiento,0.293,0.41,0.524,0.662,20.1,amenaza: fisica (+8.8); vuln. social: composicion (+7.6); vuln. física: especifica (+4.8),17.1
+INM-00121,20.1,bajo,722,ZI-02,inundacion,0.556,0.06,0.689,0.406,20.1,vuln. social: composicion (+13.2); amenaza: fisica (+6.6); amenaza: nivel (+6.2),15.2
+INM-00576,19.9,bajo,723,ZD-02,deslizamiento,0.517,0.56,0.328,0.406,19.9,amenaza: fisica (+7.5); amenaza: nivel (+6.6); vuln. física: especifica (+5.2),15.0
+INM-00233,19.9,bajo,724,ZI-04,inundacion,0.504,0.235,0.446,0.512,19.9,vuln. social: composicion (+8.4); amenaza: nivel (+6.8); amenaza: fisica (+6.7),16.0
+INM-00521,19.9,bajo,725,ZD-01,deslizamiento,0.404,0.235,0.374,0.719,19.9,amenaza: nivel (+8.4); amenaza: fisica (+5.6); vuln. física: estado (+5.0),17.1
+INM-00790,19.8,bajo,726,ZD-05,deslizamiento,0.799,0.645,0.273,0.256,19.8,amenaza: nivel (+8.5); amenaza: fisica (+7.4); vuln. física: especifica (+5.1),12.1
+INM-00286,19.7,bajo,727,ZI-04,inundacion,0.538,0.65,0.651,0.256,19.7,vuln. social: composicion (+8.1); amenaza: fisica (+6.6); amenaza: nivel (+6.3),12.0
+INM-00213,19.6,bajo,728,ZI-04,inundacion,0.209,0.06,0.727,1.0,19.6,vuln. social: composicion (+10.2); amenaza: sensibilidad a la lluvia (+4.7); amenaza: fisica (+4.2),17.7
+INM-00446,19.6,bajo,729,ZI-07,inundacion,0.192,0.56,0.714,0.719,19.6,amenaza: eventos (+8.7); vuln. social: composicion (+8.1); vuln. física: estado (+4.8),16.9
+INM-00654,19.6,bajo,730,ZD-03,deslizamiento,0.505,0.66,0.25,0.406,19.6,amenaza: fisica (+7.3); vuln. física: estado (+7.1); amenaza: nivel (+6.6),14.7
+INM-00023,19.4,bajo,731,ZI-01,inundacion,0.506,0.235,0.342,0.594,19.4,vuln. social: composicion (+7.4); amenaza: nivel (+6.6); amenaza: fisica (+6.3),16.2
+INM-00729,19.4,bajo,732,ZD-04,deslizamiento,0.308,0.76,0.663,0.406,19.4,amenaza: fisica (+8.7); vuln. social: composicion (+6.1); vuln. física: estado (+4.3),14.6
+INM-00336,19.3,bajo,733,ZI-05,inundacion,0.349,0.16,0.409,0.85,19.3,amenaza: eventos (+5.9); vuln. social: sisben (+5.1); amenaza: fisica (+3.7),17.1
+INM-00846,19.3,bajo,734,ZF-01,incendio_forestal,0.377,0.313,0.572,0.512,19.3,vuln. social: composicion (+6.3); amenaza: fisica (+6.1); amenaza: historial de la zona (+5.1),15.6
+INM-00415,19.2,bajo,735,ZI-06,inundacion,0.486,0.06,0.501,0.594,19.2,vuln. social: composicion (+7.1); amenaza: nivel (+6.8); amenaza: fisica (+6.2),16.0
+INM-00677,19.2,bajo,736,ZD-03,deslizamiento,0.83,0.56,0.289,0.256,19.2,amenaza: nivel (+7.9); vuln. física: estado (+7.4); amenaza: fisica (+6.5),11.7
+INM-00600,19.1,bajo,737,ZD-02,deslizamiento,0.176,0.66,0.513,0.85,19.1,vuln. social: composicion (+6.5); vuln. física: estado (+5.2); amenaza: fisica (+5.0),16.9
+INM-00691,19.0,bajo,738,ZD-03,deslizamiento,0.606,0.515,0.219,0.406,19.0,amenaza: fisica (+6.4); amenaza: nivel (+5.4); vuln. física: material (+4.4),14.3
+INM-00403,19.0,bajo,739,ZI-06,inundacion,0.784,0.06,0.342,0.512,19.0,amenaza: nivel (+8.3); vuln. social: sisben (+6.4); amenaza: fisica (+5.3),15.3
+INM-00492,19.0,bajo,740,ZD-01,deslizamiento,0.263,0.485,0.38,0.768,19.0,amenaza: fisica (+8.8); vuln. social: composicion (+5.7); vuln. física: especifica (+5.0),16.5
+INM-00484,18.9,bajo,741,ZD-01,deslizamiento,0.422,0.31,0.306,0.662,18.9,amenaza: nivel (+7.7); vuln. física: especifica (+6.9); amenaza: fisica (+5.9),16.1
+INM-00519,18.9,bajo,742,ZD-01,deslizamiento,0.261,0.41,0.444,0.768,18.9,amenaza: fisica (+8.7); vuln. física: especifica (+4.9); vuln. social: sisben (+3.2),16.4
+INM-00251,18.8,bajo,743,ZI-04,inundacion,0.807,0.06,0.275,0.594,18.8,vuln. social: sisben (+10.6); amenaza: nivel (+8.0); amenaza: fisica (+6.0),15.7
+INM-00266,18.8,bajo,744,ZI-04,inundacion,0.819,0.06,0.215,0.719,18.8,vuln. social: sisben (+13.0); amenaza: nivel (+7.8); amenaza: fisica (+6.2),16.2
+INM-00872,18.8,bajo,745,ZF-02,incendio_forestal,0.514,0.08,0.678,0.406,18.8,vuln. social: composicion (+12.3); amenaza: nivel (+6.6); amenaza: fisica (+6.3),14.1
+INM-00224,18.7,bajo,746,ZI-04,inundacion,0.489,0.06,0.392,0.719,18.7,vuln. social: sisben (+7.7); amenaza: nivel (+6.6); amenaza: fisica (+5.9),16.1
+INM-00862,18.7,bajo,747,ZF-01,incendio_forestal,0.25,0.213,0.63,0.768,18.7,amenaza: historial de la zona (+7.5); amenaza: fisica (+4.5); vuln. social: sisben (+4.2),16.3
+INM-00793,18.7,bajo,748,ZD-05,deslizamiento,0.343,0.31,0.372,0.719,18.7,amenaza: fisica (+6.6); vuln. física: especifica (+6.1); vuln. social: composicion (+4.0),16.0
+INM-00337,18.5,bajo,749,ZI-05,inundacion,0.856,0.06,0.221,0.662,18.5,vuln. social: sisben (+12.5); amenaza: nivel (+7.4); amenaza: fisica (+5.9),15.7
+INM-00714,18.5,bajo,750,ZD-04,deslizamiento,0.216,0.81,0.326,0.719,18.5,vuln. física: estado (+5.4); amenaza: historial de la zona (+5.1); vuln. física: especifica (+3.8),15.9
+INM-00136,18.5,bajo,751,ZI-02,inundacion,0.496,0.06,0.417,0.662,18.5,vuln. social: composicion (+12.9); amenaza: nivel (+6.4); amenaza: fisica (+6.2),15.7
+INM-00782,18.4,bajo,752,ZD-05,deslizamiento,0.301,0.06,0.573,0.811,18.4,amenaza: fisica (+8.7); vuln. social: composicion (+6.0); vuln. social: sisben (+4.8),16.1
+INM-00504,18.2,bajo,753,ZD-01,deslizamiento,0.76,0.06,0.285,0.594,18.2,vuln. social: composicion (+11.1); amenaza: nivel (+8.2); amenaza: fisica (+7.2),15.2
+INM-00700,18.2,bajo,754,ZD-03,deslizamiento,0.547,0.485,0.28,0.406,18.2,amenaza: fisica (+7.0); amenaza: nivel (+5.7); vuln. física: especifica (+5.5),13.7
+INM-00043,18.1,bajo,755,ZI-01,inundacion,0.205,0.545,0.662,0.662,18.1,vuln. social: composicion (+8.0); vuln. física: estado (+4.7); amenaza: sensibilidad a la lluvia (+3.3),15.4
+INM-00676,18.1,bajo,756,ZD-03,deslizamiento,0.625,0.485,0.193,0.406,18.1,amenaza: fisica (+7.7); vuln. física: especifica (+6.3); amenaza: nivel (+4.9),13.6
+INM-00288,18.1,bajo,757,ZI-04,inundacion,0.268,0.235,0.749,0.594,18.1,vuln. social: composicion (+9.3); amenaza: eventos (+5.8); vuln. social: sisben (+3.5),15.1
+INM-00298,18.0,bajo,758,ZI-05,inundacion,0.528,0.06,0.426,0.594,18.0,vuln. social: composicion (+7.7); amenaza: nivel (+5.8); amenaza: fisica (+4.7),15.0
+INM-00882,18.0,bajo,759,ZF-02,incendio_forestal,0.44,0.08,0.502,0.594,18.0,amenaza: nivel (+7.3); vuln. social: composicion (+6.4); amenaza: fisica (+5.9),14.9
+INM-00463,17.9,bajo,760,ZI-07,inundacion,0.534,0.06,0.419,0.594,17.9,vuln. social: composicion (+7.8); vuln. social: sisben (+7.0); amenaza: fisica (+6.4),14.9
+INM-00486,17.9,bajo,761,ZD-01,deslizamiento,0.732,0.16,0.209,0.594,17.9,amenaza: nivel (+8.4); vuln. social: tenencia (+5.7); vuln. física: informal (+4.3),14.9
+INM-00736,17.8,bajo,762,ZD-04,deslizamiento,0.347,0.485,0.646,0.406,17.8,vuln. social: composicion (+8.3); amenaza: fisica (+5.8); vuln. física: especifica (+3.5),13.4
+INM-00198,17.8,bajo,763,ZI-03,inundacion,0.733,0.15,0.215,0.594,17.8,vuln. social: sisben (+9.6); amenaza: nivel (+8.3); amenaza: fisica (+6.8),14.8
+INM-00898,17.7,bajo,764,ZF-02,incendio_forestal,0.21,0.08,0.795,0.512,17.7,"domina amenaza secundaria de inundacion (capa externa, confianza baja; riesgo 17.7 vs 11.2 por la amenaza propia); vuln. social: composicion (+6.3); amenaza: fisica (+3.8); vuln. social: sisben (+2.4)",14.2
+INM-00502,17.7,bajo,765,ZD-01,deslizamiento,0.439,0.16,0.691,0.406,17.7,vuln. social: composicion (+10.5); amenaza: nivel (+6.9); amenaza: fisica (+6.0),13.3
+INM-00809,17.6,bajo,766,ZD-05,deslizamiento,0.819,0.31,0.093,0.512,17.6,vuln. física: especifica (+10.4); amenaza: nivel (+7.3); amenaza: fisica (+5.0),14.2
+INM-00131,17.6,bajo,767,ZI-02,inundacion,0.341,0.31,0.579,0.512,17.6,vuln. social: composicion (+10.3); amenaza: eventos (+5.5); vuln. física: especifica (+4.3),14.1
+INM-00505,17.4,bajo,768,ZD-01,deslizamiento,0.257,0.76,0.759,0.406,17.4,amenaza: fisica (+9.4); vuln. social: composicion (+6.1); vuln. física: estado (+3.6),13.1
+INM-00107,17.4,bajo,769,ZI-02,inundacion,0.774,0.385,0.142,0.406,17.4,amenaza: nivel (+7.7); amenaza: fisica (+5.7); vuln. física: estado (+5.4),13.1
+INM-00848,17.3,bajo,770,ZF-01,incendio_forestal,0.355,0.767,0.368,0.406,17.3,amenaza: fisica (+5.8); amenaza: historial de la zona (+4.9); vuln. física: material (+4.6),13.0
+INM-00618,17.1,bajo,771,ZD-02,deslizamiento,0.234,0.66,0.478,0.594,17.1,vuln. física: estado (+4.8); amenaza: fisica (+4.4); vuln. física: especifica (+3.4),14.2
+INM-00823,17.0,bajo,772,ZF-01,incendio_forestal,0.293,0.08,0.66,0.662,17.0,vuln. social: composicion (+7.6); amenaza: fisica (+6.0); amenaza: historial de la zona (+5.8),14.5
+INM-00491,17.0,bajo,773,ZD-01,deslizamiento,0.164,0.585,0.633,0.768,17.0,vuln. social: composicion (+3.5); vuln. física: especifica (+3.1); vuln. social: sisben (+2.8),14.7
+INM-00064,16.9,bajo,774,ZI-01,inundacion,0.846,0.235,0.215,0.406,16.9,vuln. social: sisben (+7.6); amenaza: nivel (+6.8); vuln. física: estado (+5.9),12.7
+INM-00607,16.8,bajo,775,ZD-02,deslizamiento,0.202,0.555,0.588,0.662,16.8,vuln. social: composicion (+7.8); amenaza: fisica (+5.9); vuln. física: especifica (+3.3),14.3
+INM-00012,16.7,bajo,776,ZI-01,inundacion,0.494,0.06,0.422,0.594,16.7,vuln. social: composicion (+7.2); amenaza: fisica (+5.8); amenaza: nivel (+5.8),13.9
+INM-00075,16.7,bajo,777,ZI-01,inundacion,0.217,0.69,0.506,0.594,16.7,amenaza: fisica (+5.1); vuln. física: estado (+4.5); vuln. social: composicion (+3.2),13.9
+INM-00193,16.7,bajo,778,ZI-03,inundacion,0.719,0.66,0.21,0.256,16.7,amenaza: nivel (+7.9); vuln. física: estado (+6.4); amenaza: fisica (+5.2),10.2
+INM-00259,16.7,bajo,779,ZI-04,inundacion,0.458,0.235,0.549,0.406,16.7,vuln. social: composicion (+9.1); amenaza: nivel (+6.2); amenaza: fisica (+3.7),12.5
+INM-00459,16.6,bajo,780,ZI-07,inundacion,0.366,0.235,0.543,0.512,16.6,amenaza: nivel (+7.8); vuln. social: composicion (+6.1); amenaza: fisica (+4.0),13.4
+INM-00367,16.6,bajo,781,ZI-05,inundacion,0.81,0.06,0.187,0.719,16.6,vuln. social: sisben (+9.3); amenaza: nivel (+7.0); amenaza: fisica (+5.1),14.3
+INM-00086,16.6,bajo,782,ZI-01,inundacion,0.488,0.59,0.209,0.406,16.6,amenaza: nivel (+5.8); amenaza: fisica (+5.7); vuln. física: especifica (+4.9),12.5
+INM-00706,16.6,bajo,783,ZD-04,deslizamiento,0.518,0.66,0.112,0.406,16.6,vuln. física: estado (+7.3); amenaza: fisica (+5.6); amenaza: nivel (+5.5),12.5
+INM-00139,16.4,bajo,784,ZI-02,inundacion,0.201,0.235,0.687,0.768,16.4,vuln. social: composicion (+6.5); amenaza: historial de la zona (+3.9); amenaza: eventos (+3.5),14.3
+INM-00660,16.3,bajo,785,ZD-03,deslizamiento,0.185,0.94,0.458,0.594,16.3,vuln. física: estado (+3.8); amenaza: fisica (+3.6); amenaza: historial de la zona (+2.9),13.6
+INM-00158,16.2,bajo,786,ZI-03,inundacion,0.474,0.31,0.441,0.406,16.2,vuln. social: composicion (+9.4); amenaza: fisica (+6.6); amenaza: nivel (+5.8),12.2
+INM-00554,15.9,bajo,787,ZD-02,deslizamiento,0.335,0.485,0.369,0.512,15.9,amenaza: fisica (+5.6); vuln. social: composicion (+5.6); vuln. física: especifica (+4.2),12.8
+INM-00210,15.6,bajo,788,ZI-04,inundacion,0.758,0.235,0.094,0.594,15.6,vuln. física: estado (+7.8); amenaza: nivel (+7.0); amenaza: fisica (+4.7),13.0
+INM-00572,15.6,bajo,789,ZD-02,deslizamiento,0.557,0.31,0.65,0.256,15.6,vuln. social: composicion (+8.4); amenaza: fisica (+6.5); amenaza: nivel (+4.8),9.5
+INM-00314,15.6,bajo,790,ZI-05,inundacion,0.466,0.06,0.292,0.811,15.6,vuln. social: sisben (+6.0); amenaza: nivel (+5.7); vuln. social: composicion (+4.6),13.7
+INM-00085,15.5,bajo,791,ZI-01,inundacion,0.486,0.06,0.35,0.662,15.5,vuln. social: composicion (+6.3); amenaza: nivel (+5.5); amenaza: fisica (+5.3),13.2
+INM-00371,15.5,bajo,792,ZI-05,inundacion,0.197,0.235,0.515,0.918,15.5,vuln. social: composicion (+6.4); amenaza: sensibilidad a la lluvia (+3.9); vuln. social: sisben (+3.7),13.8
+INM-00106,15.3,bajo,793,ZI-02,inundacion,0.512,0.41,0.146,0.512,15.3,vuln. física: estado (+9.1); amenaza: fisica (+5.4); amenaza: nivel (+5.1),12.3
+INM-00689,15.2,bajo,794,ZD-03,deslizamiento,0.458,0.41,0.203,0.512,15.2,vuln. física: estado (+8.1); amenaza: nivel (+5.7); amenaza: fisica (+4.0),12.3
+INM-00901,15.2,bajo,795,ZF-02,incendio_forestal,0.19,0.68,0.556,0.594,15.2,amenaza: fisica (+5.8); vuln. física: estado (+5.2); vuln. social: composicion (+2.8),12.6
+INM-00538,15.2,bajo,796,ZD-01,deslizamiento,0.185,0.46,0.648,0.662,15.2,amenaza: fisica (+5.4); vuln. social: composicion (+4.8); vuln. física: especifica (+3.0),12.9
+INM-00871,15.1,bajo,797,ZF-02,incendio_forestal,0.63,0.08,0.711,0.256,15.1,vuln. social: composicion (+9.5); amenaza: fisica (+5.3); amenaza: nivel (+4.3),9.2
+INM-00394,15.0,bajo,798,ZI-06,inundacion,0.219,0.76,0.769,0.406,15.0,vuln. social: composicion (+5.2); amenaza: fisica (+4.2); vuln. física: estado (+3.1),11.3
+INM-00727,14.9,bajo,799,ZD-04,deslizamiento,0.249,0.31,0.58,0.594,14.9,vuln. social: composicion (+8.7); amenaza: fisica (+4.7); vuln. física: especifica (+3.7),12.4
+INM-00577,14.7,bajo,800,ZD-02,deslizamiento,0.487,0.06,0.439,0.512,14.7,vuln. social: composicion (+8.1); amenaza: nivel (+5.2); amenaza: fisica (+5.0),11.8
+INM-00080,14.5,bajo,801,ZI-01,inundacion,0.832,0.575,0.093,0.256,14.5,amenaza: nivel (+6.0); vuln. física: especifica (+5.3); amenaza: fisica (+5.2),8.8
+INM-00732,14.5,bajo,802,ZD-04,deslizamiento,0.352,0.585,0.186,0.512,14.5,amenaza: fisica (+7.5); vuln. física: especifica (+4.5); vuln. física: estado (+3.1),11.7
+INM-00874,14.5,bajo,803,ZF-02,incendio_forestal,0.309,0.08,0.586,0.594,14.5,vuln. social: composicion (+9.0); amenaza: fisica (+6.9); amenaza: eventos (+2.1),12.0
+INM-00445,14.4,bajo,804,ZI-07,inundacion,0.52,0.5,0.04,0.512,14.4,vuln. física: estado (+9.2); amenaza: fisica (+5.5); amenaza: nivel (+4.7),11.6
+INM-00511,14.4,bajo,805,ZD-01,deslizamiento,0.234,0.585,0.377,0.594,14.4,amenaza: fisica (+4.5); vuln. física: especifica (+3.4); vuln. social: sisben (+3.1),12.0
+INM-00323,14.3,bajo,806,ZI-05,inundacion,0.549,0.06,0.372,0.512,14.3,vuln. social: composicion (+9.2); amenaza: nivel (+4.5); amenaza: fisica (+4.2),11.5
+INM-00407,14.3,bajo,807,ZI-06,inundacion,0.272,0.305,0.482,0.594,14.3,vuln. social: composicion (+4.0); vuln. física: estado (+3.9); amenaza: fisica (+3.7),11.9
+INM-00330,14.2,bajo,808,ZI-05,inundacion,0.317,0.235,0.432,0.594,14.2,vuln. social: composicion (+4.6); vuln. social: sisben (+4.1); amenaza: fisica (+3.4),11.8
+INM-00592,14.2,bajo,809,ZD-02,deslizamiento,0.283,0.485,0.625,0.406,14.2,vuln. social: composicion (+5.6); amenaza: fisica (+4.4); amenaza: eventos (+3.2),10.7
+INM-00813,14.1,bajo,810,ZD-05,deslizamiento,0.478,0.31,0.701,0.256,14.1,vuln. social: composicion (+7.2); amenaza: nivel (+5.0); amenaza: fisica (+4.4),8.6
+INM-00395,13.9,bajo,811,ZI-06,inundacion,0.218,0.06,0.84,0.594,13.9,vuln. social: composicion (+7.6); amenaza: fisica (+3.8); vuln. social: sisben (+2.9),11.6
+INM-00093,13.9,bajo,812,ZI-01,inundacion,0.232,0.66,0.678,0.406,13.9,vuln. social: composicion (+4.6); vuln. física: estado (+3.3); amenaza: eventos (+2.6),10.4
+INM-00128,13.7,bajo,813,ZI-02,inundacion,0.158,0.325,0.811,0.662,13.7,vuln. social: composicion (+6.2); amenaza: historial de la zona (+4.1); vuln. social: sisben (+2.3),11.6
+INM-00878,13.4,bajo,814,ZF-02,incendio_forestal,0.458,0.08,0.879,0.256,13.4,vuln. social: composicion (+6.9); amenaza: nivel (+5.3); amenaza: fisica (+3.4),8.2
+INM-00595,13.4,bajo,815,ZD-02,deslizamiento,0.339,0.31,0.296,0.594,13.4,vuln. física: especifica (+5.0); vuln. social: composicion (+4.9); amenaza: fisica (+4.8),11.1
+INM-00370,13.3,bajo,816,ZI-05,inundacion,0.516,0.235,0.226,0.512,13.3,vuln. social: sisben (+5.8); vuln. física: estado (+4.6); amenaza: nivel (+4.4),10.7
+INM-00321,13.3,bajo,817,ZI-05,inundacion,0.831,0.335,0.243,0.256,13.3,amenaza: nivel (+5.5); amenaza: fisica (+4.0); vuln. física: estado (+3.7),8.1
+INM-00271,13.3,bajo,818,ZI-04,inundacion,0.467,0.415,0.579,0.256,13.3,vuln. social: composicion (+7.0); amenaza: nivel (+4.9); amenaza: fisica (+3.7),8.1
+INM-00426,13.1,bajo,819,ZI-07,inundacion,0.768,0.41,0.215,0.256,13.1,vuln. física: estado (+6.8); amenaza: nivel (+5.8); amenaza: fisica (+5.1),8.0
+INM-00069,13.0,bajo,820,ZI-01,inundacion,0.197,0.5,0.351,0.719,13.0,vuln. física: estado (+4.9); vuln. social: sisben (+3.1); amenaza: eventos (+2.8),11.2
+INM-00061,12.9,bajo,821,ZI-01,inundacion,0.758,0.41,0.215,0.256,12.9,vuln. física: estado (+6.7); amenaza: nivel (+5.8); vuln. social: sisben (+4.3),7.9
+INM-00726,12.9,bajo,822,ZD-04,deslizamiento,0.329,0.485,0.235,0.512,12.9,amenaza: fisica (+5.4); vuln. física: especifica (+4.2); vuln. social: sisben (+3.7),10.3
+INM-00015,12.8,bajo,823,ZI-01,inundacion,0.243,0.06,0.682,0.594,12.8,vuln. social: composicion (+7.1); vuln. social: sisben (+3.2); amenaza: fisica (+2.6),10.6
+INM-00495,12.5,bajo,824,ZD-01,deslizamiento,0.196,0.6,0.81,0.406,12.5,amenaza: fisica (+4.9); vuln. social: composicion (+4.7); vuln. física: estado (+2.8),9.4
+INM-00641,12.3,bajo,825,ZD-03,deslizamiento,0.319,0.485,0.227,0.512,12.3,amenaza: fisica (+4.3); vuln. física: especifica (+4.0); vuln. física: estado (+2.8),9.9
+INM-00311,12.3,bajo,826,ZI-05,inundacion,0.867,0.16,0.327,0.256,12.3,vuln. social: sisben (+4.9); amenaza: nivel (+4.8); amenaza: fisica (+4.0),7.5
+INM-00209,12.3,bajo,827,ZI-04,inundacion,0.513,0.06,0.227,0.719,12.3,vuln. social: sisben (+7.7); amenaza: fisica (+4.3); amenaza: nivel (+4.1),10.6
+INM-00885,12.3,bajo,828,ZF-02,incendio_forestal,0.44,0.08,0.323,0.594,12.3,amenaza: nivel (+5.0); vuln. social: sisben (+4.2); amenaza: fisica (+4.0),10.2
+INM-00647,12.1,bajo,829,ZD-03,deslizamiento,0.233,0.515,0.305,0.594,12.1,amenaza: fisica (+4.6); vuln. física: material (+2.5); vuln. física: estado (+2.4),10.1
+INM-00614,12.1,bajo,830,ZD-02,deslizamiento,0.859,0.765,0.534,0.1,12.1,amenaza: nivel (+4.8); amenaza: fisica (+3.9); vuln. física: especifica (+2.1),0.0
+INM-00283,11.9,bajo,831,ZI-04,inundacion,0.243,0.41,0.349,0.594,11.9,vuln. física: estado (+5.0); amenaza: fisica (+3.9); vuln. social: composicion (+3.5),9.9
+INM-00589,11.8,bajo,832,ZD-02,deslizamiento,0.264,0.31,0.656,0.406,11.8,vuln. social: composicion (+6.3); amenaza: fisica (+6.0); vuln. física: especifica (+2.7),8.9
+INM-00847,11.7,bajo,833,ZF-01,incendio_forestal,0.522,0.08,0.297,0.512,11.7,vuln. social: sisben (+4.3); amenaza: nivel (+4.0); amenaza: fisica (+3.4),9.4
+INM-00655,11.7,bajo,834,ZD-03,deslizamiento,0.38,0.06,0.577,0.406,11.7,vuln. social: composicion (+7.6); amenaza: fisica (+6.6); vuln. social: sisben (+1.1),8.8
+INM-00766,11.6,bajo,835,ZD-04,deslizamiento,0.278,0.31,0.227,0.719,11.6,vuln. física: especifica (+4.9); amenaza: fisica (+2.7); amenaza: historial de la zona (+2.5),10.0
+INM-00345,11.5,bajo,836,ZI-05,inundacion,0.233,0.06,0.642,0.594,11.5,vuln. social: composicion (+8.1); amenaza: sensibilidad a la lluvia (+2.5); amenaza: eventos (+2.1),9.6
+INM-00653,11.3,bajo,837,ZD-03,deslizamiento,0.259,0.485,0.147,0.662,11.3,vuln. física: especifica (+4.2); vuln. física: estado (+3.0); amenaza: eventos (+2.8),9.6
+INM-00050,11.1,bajo,838,ZI-01,inundacion,0.169,0.06,0.657,0.768,11.1,vuln. social: composicion (+5.5); vuln. social: sisben (+2.9); amenaza: sensibilidad a la lluvia (+2.5),9.7
+INM-00258,11.1,bajo,839,ZI-04,inundacion,0.478,0.06,0.701,0.256,11.1,vuln. social: composicion (+7.2); amenaza: nivel (+4.0); amenaza: fisica (+3.3),6.8
+INM-00265,11.0,bajo,840,ZI-04,inundacion,0.533,0.31,0.165,0.406,11.0,vuln. física: especifica (+5.3); amenaza: fisica (+3.6); amenaza: nivel (+3.5),8.2
+INM-00680,10.8,bajo,841,ZD-03,deslizamiento,0.737,0.31,0.22,0.256,10.8,amenaza: nivel (+5.0); vuln. física: especifica (+4.7); amenaza: fisica (+3.7),6.6
+INM-00838,10.8,bajo,842,ZF-01,incendio_forestal,0.677,0.08,0.259,0.406,10.8,vuln. social: sisben (+4.4); amenaza: fisica (+3.1); amenaza: nivel (+2.9),8.1
+INM-00073,10.7,bajo,843,ZI-01,inundacion,0.292,0.06,0.543,0.512,10.7,vuln. social: composicion (+4.9); amenaza: fisica (+2.9); vuln. social: sisben (+2.4),8.6
+INM-00142,10.4,bajo,844,ZI-02,inundacion,0.848,0.31,0.142,0.256,10.4,vuln. física: especifica (+5.4); amenaza: nivel (+4.2); amenaza: fisica (+2.9),6.3
+INM-00113,10.3,bajo,845,ZI-02,inundacion,0.532,0.06,0.263,0.512,10.3,vuln. social: sisben (+6.0); amenaza: fisica (+3.5); amenaza: nivel (+3.3),8.3
+INM-00824,10.2,bajo,846,ZF-01,incendio_forestal,0.304,0.08,0.355,0.662,10.2,vuln. social: composicion (+3.9); amenaza: historial de la zona (+3.4); amenaza: fisica (+2.3),8.7
+INM-00312,10.2,bajo,847,ZI-05,inundacion,0.548,0.425,0.253,0.256,10.2,amenaza: fisica (+3.7); amenaza: nivel (+3.2); vuln. física: estado (+2.4),6.2
+INM-00016,10.2,bajo,848,ZI-01,inundacion,0.79,0.65,0.534,0.1,10.2,amenaza: nivel (+4.4); amenaza: fisica (+3.6); vuln. física: especifica (+2.0),0.0
+INM-00643,10.1,bajo,849,ZD-03,deslizamiento,0.506,0.6,0.157,0.256,10.1,vuln. física: estado (+4.5); amenaza: nivel (+3.4); amenaza: fisica (+3.0),6.2
+INM-00468,9.9,bajo,850,ZI-07,inundacion,0.485,0.485,0.262,0.256,9.9,amenaza: fisica (+3.8); amenaza: nivel (+3.5); vuln. física: especifica (+3.1),6.0
+INM-00155,9.8,bajo,851,ZI-03,inundacion,0.177,0.335,0.619,0.512,9.8,amenaza: fisica (+3.7); vuln. social: composicion (+3.0); vuln. social: sisben (+2.0),7.9
+INM-00739,9.7,bajo,852,ZD-04,deslizamiento,0.284,0.31,0.222,0.594,9.7,vuln. física: especifica (+4.2); vuln. social: sisben (+2.7); amenaza: fisica (+2.4),8.1
+INM-00877,9.7,bajo,853,ZF-02,incendio_forestal,0.42,0.68,0.187,0.256,9.7,vuln. física: estado (+5.0); amenaza: nivel (+4.1); amenaza: fisica (+2.3),5.9
+INM-00184,9.5,bajo,854,ZI-03,inundacion,0.478,0.06,0.153,0.811,9.5,amenaza: nivel (+3.4); vuln. social: sisben (+3.1); amenaza: fisica (+3.0),8.3
+INM-00561,9.4,bajo,855,ZD-02,deslizamiento,0.287,0.31,0.275,0.512,9.4,amenaza: fisica (+4.4); vuln. física: especifica (+3.6); vuln. social: sisben (+2.3),7.5
+INM-00615,9.3,bajo,856,ZD-02,deslizamiento,0.722,0.31,0.164,0.256,9.3,vuln. física: especifica (+4.6); amenaza: nivel (+4.4); vuln. social: sisben (+2.9),5.7
+INM-00597,9.2,bajo,857,ZD-02,deslizamiento,0.208,0.485,0.157,0.662,9.2,vuln. física: especifica (+3.4); vuln. física: estado (+2.4); amenaza: eventos (+1.9),7.8
+INM-00175,9.1,bajo,858,ZI-03,inundacion,0.587,0.91,0.534,0.1,9.1,amenaza: fisica (+3.1); amenaza: nivel (+2.6); vuln. física: estado (+2.0),0.0
+INM-00787,9.0,bajo,859,ZD-05,deslizamiento,0.275,0.06,0.405,0.594,9.0,vuln. social: composicion (+4.0); amenaza: fisica (+3.1); vuln. social: tenencia (+2.2),7.5
+INM-00074,8.9,bajo,860,ZI-01,inundacion,0.778,0.235,0.177,0.256,8.9,amenaza: nivel (+3.9); vuln. física: estado (+3.4); vuln. social: sisben (+3.2),5.4
+INM-00299,8.9,bajo,861,ZI-05,inundacion,0.265,0.235,0.349,0.512,8.9,vuln. social: sisben (+3.0); vuln. física: estado (+2.3); vuln. social: tenencia (+1.8),7.1
+INM-00601,8.8,bajo,862,ZD-02,deslizamiento,0.232,0.69,0.211,0.406,8.8,amenaza: fisica (+3.9); vuln. física: estado (+3.3); vuln. física: material (+1.7),6.7
+INM-00559,8.8,bajo,863,ZD-02,deslizamiento,0.29,0.94,0.215,0.256,8.8,amenaza: fisica (+2.9); vuln. física: estado (+2.6); amenaza: eventos (+2.0),5.4
+INM-00246,8.7,bajo,864,ZI-04,inundacion,0.831,0.41,0.534,0.1,8.7,amenaza: nivel (+3.6); vuln. física: estado (+2.9); amenaza: fisica (+2.3),0.0
+INM-00485,8.7,bajo,865,ZD-01,deslizamiento,0.533,1.0,0.534,0.1,8.7,amenaza: fisica (+3.3); amenaza: nivel (+2.8); vuln. física: estado (+1.8),0.0
+INM-00906,8.6,bajo,866,ZF-02,incendio_forestal,0.197,0.28,0.663,0.406,8.6,vuln. social: composicion (+3.9); amenaza: fisica (+3.5); vuln. física: material (+1.6),6.5
+INM-00905,8.6,bajo,867,ZF-02,incendio_forestal,0.246,0.08,0.646,0.406,8.6,vuln. social: composicion (+4.9); amenaza: fisica (+3.7); vuln. social: tenencia (+1.3),6.5
+INM-00342,8.6,bajo,868,ZI-05,inundacion,0.207,0.25,0.314,0.662,8.6,vuln. social: sisben (+2.5); amenaza: sensibilidad a la lluvia (+2.1); vuln. social: tenencia (+1.8),7.3
+INM-00501,8.4,bajo,869,ZD-01,deslizamiento,0.336,0.72,0.215,0.256,8.4,amenaza: fisica (+4.3); vuln. física: especifica (+2.1); vuln. social: sisben (+1.9),5.1
+INM-00658,8.3,bajo,870,ZD-03,deslizamiento,0.456,0.34,0.311,0.256,8.3,amenaza: nivel (+3.1); amenaza: fisica (+2.6); vuln. física: material (+2.1),5.1
+INM-00860,8.3,bajo,871,ZF-01,incendio_forestal,0.304,0.08,0.373,0.512,8.3,amenaza: historial de la zona (+2.7); vuln. social: sisben (+2.5); vuln. social: tenencia (+2.1),6.6
+INM-00884,8.2,bajo,872,ZF-02,incendio_forestal,0.19,0.2,0.715,0.406,8.2,vuln. social: composicion (+3.8); amenaza: fisica (+3.1); vuln. social: sisben (+1.7),6.2
+INM-00018,8.1,bajo,873,ZI-01,inundacion,0.789,0.06,0.093,0.594,8.1,amenaza: nivel (+3.5); vuln. social: sisben (+3.4); amenaza: fisica (+2.4),6.7
+INM-00396,7.8,bajo,874,ZI-06,inundacion,0.828,0.235,0.111,0.256,7.8,vuln. física: estado (+3.7); amenaza: nivel (+3.2); amenaza: fisica (+2.1),4.7
+INM-00474,7.5,bajo,875,ZI-07,inundacion,0.221,0.69,0.129,0.406,7.5,vuln. física: estado (+3.1); amenaza: eventos (+2.2); amenaza: fisica (+1.7),5.7
+INM-00536,7.5,bajo,876,ZD-01,deslizamiento,0.164,0.31,0.479,0.512,7.5,vuln. social: composicion (+2.7); vuln. física: especifica (+2.1); vuln. social: tenencia (+1.1),6.0
+INM-00525,7.3,bajo,877,ZD-01,deslizamiento,0.255,0.31,0.668,0.256,7.3,amenaza: fisica (+3.9); vuln. social: composicion (+3.8); vuln. física: especifica (+1.6),4.4
+INM-00865,7.1,bajo,878,ZF-01,incendio_forestal,0.598,0.547,0.534,0.1,7.1,vuln. física: estado (+2.8); amenaza: fisica (+2.2); amenaza: nivel (+2.1),0.0
+INM-00319,7.0,bajo,879,ZI-05,inundacion,0.735,0.31,0.534,0.1,7.0,amenaza: nivel (+3.3); amenaza: fisica (+2.1); vuln. física: especifica (+1.8),0.0
+INM-00633,6.9,bajo,880,ZD-03,deslizamiento,0.168,0.485,0.173,0.594,6.9,vuln. física: especifica (+2.5); vuln. física: estado (+1.7); amenaza: historial de la zona (+1.4),5.7
+INM-00799,6.8,bajo,881,ZD-05,deslizamiento,0.559,0.575,0.534,0.1,6.8,amenaza: fisica (+2.5); amenaza: nivel (+2.1); vuln. física: material (+1.3),0.0
+INM-00825,6.5,bajo,882,ZF-01,incendio_forestal,0.85,0.08,0.182,0.256,6.5,amenaza: nivel (+2.8); amenaza: fisica (+2.1); vuln. social: sisben (+1.6),4.0
+INM-00668,6.5,bajo,883,ZD-03,deslizamiento,0.565,0.06,0.322,0.256,6.5,amenaza: fisica (+2.9); vuln. social: sisben (+2.3); amenaza: nivel (+2.0),4.0
+INM-00138,6.3,bajo,884,ZI-02,inundacion,0.494,0.06,0.213,0.406,6.3,vuln. social: sisben (+3.2); amenaza: nivel (+2.2); amenaza: fisica (+1.6),4.8
+INM-00866,6.3,bajo,885,ZF-01,incendio_forestal,0.816,0.08,0.185,0.256,6.3,amenaza: nivel (+2.8); amenaza: fisica (+1.9); vuln. social: sisben (+1.5),3.9
+INM-00704,6.3,bajo,886,ZD-03,deslizamiento,0.556,0.485,0.534,0.1,6.3,amenaza: fisica (+2.7); amenaza: nivel (+1.9); vuln. física: estado (+1.0),0.0
+INM-00060,6.2,bajo,887,ZI-01,inundacion,0.426,0.825,0.534,0.1,6.2,amenaza: nivel (+2.5); amenaza: fisica (+1.2); vuln. física: especifica (+1.1),0.0
+INM-00200,6.2,bajo,888,ZI-03,inundacion,0.17,0.235,0.547,0.406,6.2,vuln. social: composicion (+3.4); amenaza: fisica (+1.4); vuln. física: estado (+1.2),4.6
+INM-00176,6.1,bajo,889,ZI-03,inundacion,0.46,0.69,0.534,0.1,6.1,amenaza: nivel (+2.3); amenaza: fisica (+1.8); vuln. física: estado (+1.6),0.0
+INM-00496,6.1,bajo,890,ZD-01,deslizamiento,0.372,1.0,0.534,0.1,6.1,amenaza: fisica (+3.8); vuln. física: estado (+1.3); vuln. física: especifica (+0.9),0.0
+INM-00604,5.9,bajo,891,ZD-02,deslizamiento,0.275,0.585,0.213,0.256,5.9,amenaza: fisica (+2.2); vuln. física: especifica (+1.7); vuln. física: estado (+1.2),3.6
+INM-00383,5.8,bajo,892,ZI-06,inundacion,0.239,0.06,0.738,0.256,5.8,vuln. social: composicion (+3.6); amenaza: fisica (+1.5); vuln. social: sisben (+1.0),3.6
+INM-00775,5.7,bajo,893,ZD-04,deslizamiento,0.544,0.41,0.534,0.1,5.7,amenaza: fisica (+1.9); amenaza: nivel (+1.8); vuln. física: especifica (+1.3),0.0
+INM-00053,5.6,bajo,894,ZI-01,inundacion,0.165,0.06,0.496,0.512,5.6,vuln. social: composicion (+2.8); vuln. social: sisben (+1.3); amenaza: sensibilidad a la lluvia (+1.3),4.5
+INM-00754,5.5,bajo,895,ZD-04,deslizamiento,0.784,0.06,0.534,0.1,5.5,amenaza: nivel (+2.4); amenaza: fisica (+1.8),0.0
+INM-00181,5.5,bajo,896,ZI-03,inundacion,0.398,0.735,0.534,0.1,5.5,amenaza: nivel (+2.3); amenaza: fisica (+1.3); vuln. física: especifica (+1.0),0.0
+INM-00763,5.4,bajo,897,ZD-04,deslizamiento,0.37,0.825,0.534,0.1,5.4,amenaza: fisica (+2.3); vuln. física: especifica (+0.9); vuln. física: material (+0.9),0.0
+INM-00814,5.1,bajo,898,ZD-05,deslizamiento,0.223,0.575,0.273,0.256,5.1,amenaza: fisica (+1.5); vuln. física: especifica (+1.4); amenaza: historial de la zona (+1.4),3.1
+INM-00316,4.6,bajo,899,ZI-05,inundacion,0.523,0.235,0.534,0.1,4.6,amenaza: fisica (+1.5); amenaza: nivel (+1.5); vuln. física: estado (+0.9),0.0
+INM-00192,4.5,bajo,900,ZI-03,inundacion,0.403,0.235,0.165,0.256,4.5,amenaza: nivel (+1.9); vuln. física: estado (+1.8); vuln. social: sisben (+1.6),2.7
+INM-00867,4.3,bajo,901,ZF-01,incendio_forestal,0.224,0.313,0.363,0.256,4.3,amenaza: historial de la zona (+1.9); vuln. física: estado (+1.3); vuln. social: sisben (+1.3),2.6
+INM-00022,4.2,bajo,902,ZI-01,inundacion,0.483,0.235,0.534,0.1,4.2,amenaza: nivel (+1.5); amenaza: fisica (+1.4); vuln. física: estado (+0.8),0.0
+INM-00489,3.9,bajo,903,ZD-01,deslizamiento,0.444,0.235,0.534,0.1,3.9,amenaza: nivel (+1.5); amenaza: fisica (+1.2); vuln. física: estado (+0.8),0.0
+INM-00845,3.8,bajo,904,ZF-01,incendio_forestal,0.528,0.08,0.534,0.1,3.8,amenaza: nivel (+1.3); amenaza: fisica (+1.1); amenaza: historial de la zona (+0.7),0.0
+INM-00569,3.7,bajo,905,ZD-02,deslizamiento,0.254,0.825,0.534,0.1,3.7,amenaza: eventos (+0.9); amenaza: fisica (+0.9); vuln. física: especifica (+0.6),0.0
+INM-00425,3.5,bajo,906,ZI-07,inundacion,0.116,0.06,0.569,0.406,3.5,vuln. social: composicion (+2.3); vuln. social: sisben (+0.7); amenaza: historial de la zona (+0.6),2.6
+INM-00723,3.4,bajo,907,ZD-04,deslizamiento,0.242,0.76,0.534,0.1,3.4,amenaza: fisica (+1.0); vuln. física: estado (+0.8); amenaza: historial de la zona (+0.8),0.0
+INM-00070,3.1,bajo,908,ZI-01,inundacion,0.429,0.06,0.098,0.406,3.1,vuln. social: sisben (+1.3); amenaza: nivel (+1.2); amenaza: fisica (+0.6),2.3
+INM-00631,2.5,bajo,909,ZD-03,deslizamiento,0.3,0.06,0.225,0.256,2.5,amenaza: fisica (+1.1); vuln. social: tenencia (+1.0); vuln. social: sisben (+0.6),1.5
+INM-00292,2.3,bajo,910,ZI-05,inundacion,0.319,0.06,0.534,0.1,2.3,amenaza: eventos (+0.6),0.0

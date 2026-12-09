@@ -80,6 +80,7 @@ export interface PuntoInmueble {
   id: string;
   lat: number;
   lon: number;
+  d: string;   // dirección
   b: string;
   l: string;
   z: string;
@@ -124,6 +125,11 @@ export interface EvRiesgo {
   exposicion: Factor;
   factores: Factor[];
   faltantes: string[];
+  sin_tope: number;
+  amenaza_dominante: TipoAmenaza;
+  secundaria_dominante: boolean;
+  riesgos: Partial<Record<TipoAmenaza, number>>;
+  confianza: "alta" | "media" | "baja" | null;
 }
 
 export interface Visita {
@@ -173,6 +179,12 @@ export interface DetalleInmueble {
   adultos_mayores: number;
   personas_discapacidad: number;
   marcas: string[];
+  direccion_original: string | null;
+  lat_mapa: number;
+  lon_mapa: number;
+  ubicacion_direccion: "cruce" | "cruce_aproximado" | "calles_sin_cruce" | "coordenada_del_texto" | null;
+  dist_salud_m: number | null;
+  dist_via_salida_m: number | null;
   hogares: {
     id: string;
     num_personas: number;
@@ -402,15 +414,18 @@ export interface RegistroNotificacion {
 
 export interface Modelo {
   version: string;
+  fuente: string;
   formula: string;
+  ref: number;
+  peso_vf: number;
+  peso_vs: number;
   umbrales: Record<string, number>;
-  valor_faltante: number;
-  amenaza: { pesos: Record<string, number>; valor_nivel: Record<string, number>;
-    cercania: Record<string, { variable: string; valor_0_en: number; valor_1_en: number; nombre: string }>;
-    historial: string };
-  vulnerabilidad_fisica: { pesos: Record<TipoAmenaza, Record<string, number>> } & Record<string, unknown>;
+  valor_faltante: Record<string, number>;
+  amenaza: { pesos: Record<string, number>; valor_nivel: Record<string, number> } & Record<string, unknown>;
+  vulnerabilidad_fisica: { pesos: Record<string, number> } & Record<string, unknown>;
   vulnerabilidad_social: { pesos: Record<string, number> } & Record<string, unknown>;
   exposicion: { formula: string };
+  multiamenaza: Record<string, unknown>;
   medidas: Record<Medida, string>;
 }
 

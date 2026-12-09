@@ -9,9 +9,10 @@ from .carga import NOMBRE_TIPO, Datos
 from .modelo import NOMBRE_NIVEL, Evaluacion
 from .plan import MEDIDAS, Plan, conteo, meta
 
-COLUMNAS_PRIORIZACION = ("id_inmueble", "puntaje", "nivel", "posicion", "id_zona", "barrio", "localidad",
+COLUMNAS_PRIORIZACION = ("id_inmueble", "puntaje", "nivel", "posicion", "direccion", "id_zona", "barrio", "localidad",
                          "tipo_amenaza", "nivel_amenaza", "personas", "menores_5", "adultos_mayores",
-                         "personas_discapacidad", "medida_zona", "puntaje_con_plan", "nivel_con_plan")
+                         "personas_discapacidad", "medida_zona", "puntaje_con_plan", "nivel_con_plan",
+                         "puntaje_sin_tope", "amenaza_dominante", "confianza_nivel")
 COLUMNAS_PLAN = ("orden", "id_zona", "nombre_zona", "tipo_amenaza", "medida", "inmuebles", "hogares", "personas",
                  "criticos_antes", "criticos_despues", "personas_en_criticos_antes", "personas_que_salen_de_critico",
                  "costo_cop", "costo_anual_cop", "justificacion_medida", "justificacion_orden", "decidido_por",
@@ -40,11 +41,14 @@ def filas_priorizacion(d: Datos, evs: list[Evaluacion], plan: Plan) -> list[dict
         dsp = plan.despues[e.id]
         filas.append({
             "id_inmueble": e.id, "puntaje": f"{e.puntaje:.1f}", "nivel": e.nivel, "posicion": e.posicion,
-            "id_zona": i.id_zona, "barrio": i.barrio, "localidad": i.localidad, "tipo_amenaza": i.tipo_amenaza,
+            "direccion": i.direccion_aprox, "id_zona": i.id_zona, "barrio": i.barrio, "localidad": i.localidad,
+            "tipo_amenaza": i.tipo_amenaza,
             "nivel_amenaza": i.nivel_amenaza, "personas": i.num_personas, "menores_5": i.menores_5,
             "adultos_mayores": i.adultos_mayores, "personas_discapacidad": i.personas_discapacidad,
             "medida_zona": medida.get(i.id_zona, ""), "puntaje_con_plan": f"{dsp.puntaje:.1f}",
             "nivel_con_plan": "reubicado" if dsp.reubicado else dsp.nivel,
+            "puntaje_sin_tope": f"{e.sin_tope:.1f}", "amenaza_dominante": e.amenaza_dominante,
+            "confianza_nivel": e.confianza or "",
         })
     return filas
 

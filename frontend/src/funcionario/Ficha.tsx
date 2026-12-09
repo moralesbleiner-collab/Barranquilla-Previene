@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { api, fechaHora, num } from "../api";
 import { Narracion } from "../componentes/Narrador";
 import type { Consulta, DetalleInmueble, Factor } from "../tipos";
-import { NOMBRE_NIVEL } from "../tipos";
+import { NOMBRE_NIVEL, NOMBRE_TIPO, TIPOS } from "../tipos";
 import { Chip, ChipMedida, siNo } from "./comunes";
 import Desplegable from "../componentes/Desplegable";
 
@@ -17,7 +17,7 @@ function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
     <div className="aportes">
       {[...factores].sort((a, b) => b.aporte - a.aporte).map((f) => (
         <div key={f.clave} className="aporte-fila" title={`Valor ${f2(f.puntaje)} × peso ${f2(f.peso)}`}>
-          <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && " · sin dato (0,5)"}</small></span>
+          <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && ` · se usa ${f2(f.puntaje)}`}</small></span>
           <span className="aporte-pista">
             <span className={`aporte-barra${f.faltante ? " faltante" : ""}`} style={{ width: `${(f.aporte / max) * 100}%` }} />
           </span>
@@ -247,8 +247,8 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
     <div className="ficha">
       <div className="ficha-cab">
         <div>
-          <h2>{d.id}</h2>
-          <p>{d.direccion_aprox} · {d.barrio} · {d.id_zona}</p>
+          <h2>{d.direccion_aprox}</h2>
+          <p>{d.barrio} · {d.localidad} · {d.id} · {d.id_zona}</p>
         </div>
         <button className="cerrar" onClick={onCerrar} aria-label="Cerrar ficha">×</button>
       </div>
@@ -261,11 +261,16 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
         <div>
           <Chip nivel={a.nivel} />
           <p className="posicion">Puesto <b>{a.posicion}</b> de {num(d.total)}</p>
+          {a.confianza && (
+            <p className="posicion" title="Qué tan estable es el nivel si cambian los pesos del modelo (análisis de sensibilidad del equipo de datos)">
+              Confianza del nivel: <b>{a.confianza}</b>
+            </p>
+          )}
         </div>
       </div>
       <div className="multiplicadores">
         <div>
-          <h4>Amenaza</h4>
+          <h4>Amenaza{a.secundaria_dominante && ` · domina ${NOMBRE_TIPO[a.amenaza_dominante].toLowerCase()}`}</h4>
           {a.amenaza.map((f) => <p key={f.clave}><span>{f.nombre}</span><b>{f.valor}</b></p>)}
         </div>
         <div>
@@ -304,6 +309,16 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
         </Acordeon>
         <Acordeon titulo="Datos del inmueble" resumen={`${d.uso}${d.estrato ? ` · estrato ${d.estrato}` : ""}`}>
           <dl className="datos">
+            <dt>Dirección</dt><dd>{d.direccion_aprox}</dd>
+            <dt>Punto en el mapa</dt>
+            <dd>{d.ubicacion_direccion === "cruce" || d.ubicacion_direccion === "cruce_aproximado"
+              ? "Por la dirección (cruce de la calle y la carrera)"
+              : d.ubicacion_direccion === "calles_sin_cruce"
+                ? "Por la dirección, aproximado: la calle y la carrera no se cruzan en el mapa"
+                : "Por la coordenada (no hay calle y carrera numeradas cerca)"}</dd>
+            {d.direccion_original && d.direccion_original !== d.direccion_aprox && (
+              <><dt>Dirección del registro original</dt><dd>{d.direccion_original}</dd></>
+            )}
             <dt>Uso · estrato</dt><dd>{d.uso} · {d.estrato ?? "sin dato"}</dd>
             <dt>Ocupación</dt><dd>{d.tipo_ocupacion ?? "sin dato"}</dd>
             <dt>Material</dt><dd>{d.material ?? <em>sin dato</em>}</dd>
@@ -358,10 +373,16 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
         )}
         <Acordeon titulo="Cálculo del puntaje" resumen={`${num(a.puntaje)}/100`}>
           <p className="explicacion">{a.explicacion}</p>
-          <p className="formula-inm">100 × A {f2(a.a)} × E {f2(a.e)} × (0,5·Vf {f2(a.vf)} + 0,5·Vs {f2(a.vs)})</p>
+          <p className="formula-inm">100 × A {f2(a.a)} × (0,45·VF {f2(a.vf)} + 0,55·VS {f2(a.vs)}) × E {f2(a.e)} ÷ 45,5 × 100
+            {a.sin_tope > 100 && ` = ${num(a.sin_tope, 1)} → tope 100`}</p>
           <ul className="lista-calculo">
             {a.amenaza.map((f) => <li key={f.clave}>{f.nombre}: {f2(f.puntaje)} × peso {f2(f.peso)}</li>)}
             <li>Exposición: {a.exposicion.valor} personas → E {f2(a.e)}</li>
+            {Object.keys(a.riesgos).length > 1 && (
+              <li>Riesgo por amenaza: {TIPOS.filter((t) => a.riesgos[t] !== undefined)
+                .map((t) => `${NOMBRE_TIPO[t].toLowerCase()} ${num(a.riesgos[t] ?? 0, 1)}${t === d.tipo ? " (la de su zona)" : ""}`)
+                .join(" · ")}. Manda la mayor.</li>
+            )}
             <li>{d.menores_5} menores de 5 · {d.adultos_mayores} adultos mayores · {d.personas_discapacidad} con discapacidad</li>
           </ul>
           <p className="nota">Código predial: {d.codigo_predial}</p>
