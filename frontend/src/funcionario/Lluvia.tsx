@@ -1,6 +1,5 @@
 /** Alerta cuando la lluvia supera el umbral de una zona: reproducción hora a hora de septiembre de 2026. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleMarker, Tooltip } from "react-leaflet";
 import { api, num } from "../api";
 import Mapa, { CreditosMapa } from "../componentes/Mapa";
 import { LeyendaMapa } from "./comunes";
@@ -207,6 +206,7 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
   return (
     <div className="cuerpo">
       <aside className="panel">
+        <div className="panel-desliza">
         <h2>Alertas por lluvia sobre el umbral</h2>
         <p className="nota">Regla: <b>alerta</b> si la estación que cubre la zona registra lluvia ≥ el umbral de la zona
           (mm/h); <b>preaviso</b> desde el 75 %. Reproducción de septiembre de 2026 con los datos del reto (simulación).</p>
@@ -275,22 +275,16 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
             <p className="nota">{v.nota}</p>
           </div>
         )}
+        </div>
       </aside>
       <div className="zona-mapa columna">
         <div className="mapa-lluvia">
-          <Mapa amenazas={amenazas} colorZona={colores} onZona={setZonaSel}>
-            {info.estaciones.map((e) => {
+          <Mapa amenazas={amenazas} colorZona={colores} onZona={setZonaSel}
+            estaciones={info.estaciones.map((e) => {
               const z = zonas.find((x) => x.estacion === e.id);
-              return (
-                <CircleMarker key={e.id} center={[e.lat, e.lon]} radius={9}
-                  pathOptions={{ color: "#eaf5fd", weight: 2, fillColor: "#539ff0", fillOpacity: 1 }}>
-                  <Tooltip permanent direction="top" offset={[0, -8]}>
-                    {e.id}: {z?.mm !== null && z?.mm !== undefined ? `${num(z.mm, 1)} mm/h` : "—"}
-                  </Tooltip>
-                </CircleMarker>
-              );
-            })}
-          </Mapa>
+              return { id: e.id, lat: e.lat, lon: e.lon,
+                etiqueta: `${e.id}: ${z?.mm !== null && z?.mm !== undefined ? `${num(z.mm, 1)} mm/h` : "—"}` };
+            })} />
           <LeyendaMapa>
             <strong>Estado por zona · {etiqueta(t)}</strong>
             <div className="leyenda-niveles">

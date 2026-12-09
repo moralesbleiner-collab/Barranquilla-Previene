@@ -1,8 +1,10 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { CircleMarker, GeoJSON, MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { AGUA, MAPA_BASE, estiloAmenaza } from "../componentes/Mapa";
-import type { Aviso, GeoJSONAmenazas, GeoJSONArroyos, LugarGuardado } from "../tipos";
+import { useConfigMapa } from "../atlas/config";
+import { CapaReportes } from "../componentes/Reportes";
+import type { Aviso, GeoJSONAmenazas, GeoJSONArroyos, LugarGuardado, Reporte } from "../tipos";
 import type { Punto } from "./Comunidad";
 
 function AlTocar({ onPunto }: { onPunto: (p: Punto) => void }) {
@@ -26,7 +28,7 @@ const iconoLugar = (nombre: string, estado: string | undefined) =>
     iconAnchor: [0, 0],
   });
 
-export default function MapaLugares({ amenazas, arroyos, lugares, avisos, punto, centro, onPunto, onLugar }: {
+export interface PropsMapaLugares {
   amenazas: GeoJSONAmenazas | null;
   arroyos: GeoJSONArroyos | null;
   lugares: LugarGuardado[];
@@ -35,7 +37,28 @@ export default function MapaLugares({ amenazas, arroyos, lugares, avisos, punto,
   centro: Punto | null;
   onPunto: (p: Punto) => void;
   onLugar: (id: string) => void;
-}) {
+  /** Reportes propios (de este celular), como gotas. */
+  reportes?: Reporte[];
+  onReporte?: (codigo: string) => void;
+}
+
+const MapaLugaresVectorial = lazy(() => import("../atlas/MapaLugaresVectorial"));
+
+/** Mapa ciudadano: Mapbox GL si hay token (sin datos de inmuebles), si no Leaflet + OpenStreetMap. */
+export default function MapaLugares(props: PropsMapaLugares) {
+  const [cfg, caer] = useConfigMapa();
+  if (!cfg) return <div className="mapa" />;
+  if (cfg.motor === "mapbox" && cfg.mapbox_token && cfg.estilo) {
+    return (
+      <Suspense fallback={<div className="mapa" />}>
+        <MapaLugaresVectorial {...props} token={cfg.mapbox_token} estilo={cfg.estilo} onFallo={caer} />
+      </Suspense>
+    );
+  }
+  return <MapaLugaresLeaflet {...props} />;
+}
+
+function MapaLugaresLeaflet({ amenazas, arroyos, lugares, avisos, punto, centro, onPunto, onLugar, reportes, onReporte }: PropsMapaLugares) {
   return (
     <MapContainer center={[10.97, -74.81]} zoom={12} className="mapa" zoomControl={false}>
       <TileLayer {...MAPA_BASE} />
@@ -72,6 +95,7 @@ export default function MapaLugares({ amenazas, arroyos, lugares, avisos, punto,
         <Marker key={l.id} position={[l.lat, l.lon]} icon={iconoLugar(l.nombre, avisos.find((a) => a.id === l.id)?.estado)}
           eventHandlers={{ click: () => onLugar(l.id) }} />
       ))}
+      {reportes && reportes.length > 0 && <CapaReportes reportes={reportes} sel={null} onSel={onReporte ?? (() => {})} />}
       {punto && (
         <CircleMarker center={[punto.lat, punto.lon]} radius={8} interactive={false}
           pathOptions={{ color: "#eaf5fd", weight: 3, fillColor: "#539ff0", fillOpacity: 1 }} />

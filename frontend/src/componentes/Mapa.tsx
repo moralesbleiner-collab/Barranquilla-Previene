@@ -1,7 +1,9 @@
-import { useEffect, useMemo, type ReactNode } from "react";
-import { GeoJSON, MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
+import { Suspense, lazy, useEffect, useMemo } from "react";
+import { CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, ZoomControl, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { GeoJSONAmenazas, Nivel, PuntoInmueble, Reporte, TipoAmenaza } from "../tipos";
+import { useConfigMapa } from "../atlas/config";
+import { areaTapadaDe } from "../atlas/encuadre";
 import CapaInmuebles from "./CapaInmuebles";
 import { CapaReportes } from "./Reportes";
 
@@ -35,10 +37,26 @@ export const MAPA_BASE = {
   attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 };
 
+/** Márgenes que tapan los paneles flotantes sobre el mapa de Leaflet (ver atlas/encuadre.ts). */
+export const areaTapada = (mapa: L.Map) => areaTapadaDe(mapa.getContainer());
+
+/** Vuela hasta un punto dejándolo en el centro del área libre del mapa (no debajo de los paneles). */
+export function volarA(mapa: L.Map, destino: L.LatLngExpression, zoom: number, duracion = 1.1) {
+  const { izq, der, arr, aba } = areaTapada(mapa);
+  const tam = mapa.getSize();
+  const desplazamiento = L.point(tam.x / 2 - (izq + tam.x - der) / 2, tam.y / 2 - (arr + tam.y - aba) / 2);
+  const centro = mapa.unproject(mapa.project(destino, zoom).add(desplazamiento), zoom);
+  mapa.flyTo(centro, zoom, { duration: duracion });
+}
+
 /** Créditos del mapa base en una línea fuera del mapa (en celular reemplazan al control de Leaflet). */
 export function CreditosMapa() {
+  const [cfg] = useConfigMapa();
   return (
-    <p className="creditos-mapa">© colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></p>
+    <p className="creditos-mapa">
+      {cfg?.motor === "mapbox" && <>© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">Mapbox</a> </>}
+      © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+    </p>
   );
 }
 
@@ -70,7 +88,27 @@ interface Props {
   reportes?: Reporte[];
   reporteSel?: string | null;
   onReporte?: (codigo: string) => void;
-  children?: ReactNode;
+  /** Estaciones de lluvia con su etiqueta (vista de alertas). */
+  estaciones?: { id: string; lat: number; lon: number; etiqueta: string }[];
+}
+
+export type PropsMapa = Props;
+
+// Mapbox GL (≈1,7 MB) solo se descarga si el servidor lo habilita.
+const MapaVectorial = lazy(() => import("../atlas/MapaVectorial"));
+
+/** Mapa de la oficina: Mapbox GL vectorial si hay token; si no (o si Mapbox falla), Leaflet + OpenStreetMap. */
+export default function Mapa(props: Props) {
+  const [cfg, caer] = useConfigMapa();
+  if (!cfg) return <div className="mapa" />;
+  if (cfg.motor === "mapbox" && cfg.mapbox_token && cfg.estilo) {
+    return (
+      <Suspense fallback={<div className="mapa" />}>
+        <MapaVectorial {...props} token={cfg.mapbox_token} estilo={cfg.estilo} onFallo={caer} />
+      </Suspense>
+    );
+  }
+  return <MapaLeaflet {...props} />;
 }
 
 function Encuadre({ amenazas, zonaSel }: { amenazas: GeoJSONAmenazas | null; zonaSel: string | null }) {
@@ -85,9 +123,9 @@ function Encuadre({ amenazas, zonaSel }: { amenazas: GeoJSONAmenazas | null; zon
   return null;
 }
 
-export default function Mapa({
+function MapaLeaflet({
   amenazas, puntos = [], vista = "hoy", zonaSel = null, inmuebleSel = null, onInmueble, onZona, colorZona,
-  reportes, reporteSel = null, onReporte, children,
+  reportes, reporteSel = null, onReporte, estaciones,
 }: Props) {
   const llave = useMemo(() => JSON.stringify(colorZona ?? {}) + (zonaSel ?? ""), [colorZona, zonaSel]);
   return (
@@ -125,7 +163,12 @@ export default function Mapa({
           onInmueble={onInmueble} />
       )}
       {reportes && onReporte && <CapaReportes reportes={reportes} sel={reporteSel} onSel={onReporte} />}
-      {children}
+      {estaciones?.map((e) => (
+        <CircleMarker key={e.id} center={[e.lat, e.lon]} radius={9}
+          pathOptions={{ color: "#eaf5fd", weight: 2, fillColor: "#539ff0", fillOpacity: 1 }}>
+          <Tooltip permanent direction="top" offset={[0, -8]}>{e.etiqueta}</Tooltip>
+        </CircleMarker>
+      ))}
     </MapContainer>
   );
 }

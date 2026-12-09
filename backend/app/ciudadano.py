@@ -440,7 +440,10 @@ class Reportes:
                 " codigo TEXT PRIMARY KEY, creado_en TEXT NOT NULL, actualizado_en TEXT NOT NULL,"
                 " lat REAL NOT NULL, lon REAL NOT NULL, tipo TEXT NOT NULL, tipo_elegido_por TEXT NOT NULL,"
                 " urgente INTEGER NOT NULL, descripcion TEXT NOT NULL, datos_retirados INTEGER NOT NULL,"
-                " sector TEXT, amenazas TEXT NOT NULL, estado TEXT NOT NULL)")
+                " sector TEXT, amenazas TEXT NOT NULL, estado TEXT NOT NULL, zona_vinculada TEXT)")
+            columnas = {c[1] for c in self._con.execute("PRAGMA table_info(reportes)")}
+            if "zona_vinculada" not in columnas:  # archivos creados antes de existir el vínculo
+                self._con.execute("ALTER TABLE reportes ADD COLUMN zona_vinculada TEXT")
             self._con.commit()
 
     def crear(self, *, lat: float, lon: float, tipo: str, tipo_elegido_por: str, urgente: bool,
@@ -489,6 +492,14 @@ class Reportes:
         with self._candado:
             cur = self._con.execute("UPDATE reportes SET estado = ?, actualizado_en = ? WHERE codigo = ?",
                                     (estado, ahora(), codigo.strip().upper()))
+            self._con.commit()
+        return self.obtener(codigo) if cur.rowcount else None
+
+    def vincular_zona(self, codigo: str, zona: str | None) -> dict | None:
+        """La oficina asocia el reporte a una zona de amenaza (o quita el vínculo con None)."""
+        with self._candado:
+            cur = self._con.execute("UPDATE reportes SET zona_vinculada = ?, actualizado_en = ? WHERE codigo = ?",
+                                    (zona, ahora(), codigo.strip().upper()))
             self._con.commit()
         return self.obtener(codigo) if cur.rowcount else None
 

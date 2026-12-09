@@ -568,6 +568,10 @@ export interface Reporte extends Seguimiento {
   descripcion: string;
   datos_retirados: number;
   amenazas: string[];
+  /** Barrio aproximado del punto (solo en la bandeja). */
+  barrio?: string | null;
+  /** Zona de amenaza a la que la oficina vinculó el reporte. */
+  zona_vinculada: string | null;
 }
 
 export interface Bandeja {
@@ -576,6 +580,7 @@ export interface Bandeja {
   por_estado: Record<EstadoReporte, number>;
   tipos: Record<string, string>;
   estados: Record<EstadoReporte, string>;
+  zonas: { id: string; nombre: string; tipo: TipoAmenaza }[];
 }
 
 export const TIPOS_REPORTE: Record<string, string> = {

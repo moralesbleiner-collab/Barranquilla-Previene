@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from . import avisos as AV
 from . import carga as K
+from . import config_mapa as CM
 from . import ciudadano as C
 from . import consultas as Q
 from . import entregables as ENT
@@ -39,6 +40,8 @@ from .lluvia import Lluvia, expuestos, simular_notificaciones
 from .modelo import NIVELES, Evaluacion, Factor, Modelo, explicar, parametros, priorizar
 from .plan import MEDIDAS, Plan, PlanZona, conteo, meta, planificar
 
+# backend/.env o .env en la raíz del repositorio; antes de crear nada que lea variables de entorno (QVAC incluido).
+CM.cargar_env(Path(__file__).resolve().parents[1] / ".env", Path(__file__).resolve().parents[2] / ".env")
 MOTOR = N.MotorQVAC()
 SESIONES = O.Sesiones()
 K_MIN = 5  # conteos públicos de 1 a 4 se suprimen
@@ -300,6 +303,12 @@ def _plan_dict(funcionario: bool) -> dict:
 
 
 # --- Público ------------------------------------------------------------------------------------------------
+
+@app.get("/api/config")
+def api_config() -> dict:
+    """Configuración pública para el navegador: motor del mapa y token público de Mapbox (si hay)."""
+    return {"mapa": CM.config_mapa()}
+
 
 @app.get("/api/estado")
 def api_estado() -> dict:
@@ -821,12 +830,17 @@ def api_seguimiento(codigo: str) -> dict:
 @app.get("/api/funcionario/reportes")
 def api_bandeja(rol: str = Depends(solo_funcionario)) -> dict:
     lista = reportes().listar()
+    for r in lista:  # barrio aproximado del punto (agregado público, en caché por coordenada)
+        b = _consulta(round(r["lat"], 5), round(r["lon"], 5))["barrio"] if C.en_area(r["lat"], r["lon"]) else None
+        r["barrio"] = b["barrio"] if b else None
     return {
         "reportes": lista,
         "por_sector": dict(Counter(r["sector"] or "Fuera de las zonas del plan" for r in lista)),
         "por_estado": {e: sum(r["estado"] == e for r in lista) for e in C.ESTADOS_REPORTE},
         "tipos": C.TIPOS_REPORTE,
         "estados": C.NOMBRE_ESTADO,
+        "zonas": [{"id": z.id, "nombre": z.nombre, "tipo": z.tipo} for z in sorted(estado().datos.zonas.values(),
+                                                                                key=lambda z: z.id)],
     }
 
 
@@ -859,6 +873,19 @@ async def api_transcribir(a: Audio) -> dict:
     # Datos personales fuera, redacción mejorada sin agregar nada y categoría SOLO de la lista (o «otro»).
     r = await VZ.procesar(MOTOR, texto)
     return {**r, "modelo": MOTOR.modelo_voz, "latencia_s": latencia}
+class VinculoZona(BaseModel):
+    zona: str | None = None
+
+
+@app.patch("/api/funcionario/reportes/{codigo}/zona")
+def api_vincular_zona(codigo: str, v: VinculoZona, rol: str = Depends(solo_funcionario)) -> dict:
+    if v.zona is not None and v.zona not in estado().datos.zonas:
+        raise HTTPException(422, "Zona no válida")
+    r = reportes().vincular_zona(codigo, v.zona)
+    if r is None:
+        raise HTTPException(404, "No hay un reporte con ese código")
+    operacion().registrar(rol, "vincular_reporte", f"{codigo} → {v.zona or 'sin zona'}")
+    return r
 
 
 # --- Avisos preventivos por arroyos -------------------------------------------------------------------------

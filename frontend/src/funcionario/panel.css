@@ -228,12 +228,10 @@
   padding: .12rem .55rem; }
 .form-visita { border: 1px solid var(--tp-line); border-radius: 18px; padding: .8rem .9rem; background: var(--tp-field);
   display: flex; flex-direction: column; gap: .5rem; font-size: 14px; margin-bottom: .8rem; }
-.form-visita select, .form-visita textarea, .form-visita input[type="date"] { font: inherit; font-size: 14px;
-  border: 1px solid var(--tp-line); border-radius: 12px; padding: .45rem .6rem; background: rgba(10, 24, 41, .45);
-  color: var(--tp-ink); width: 100%; }
-.form-visita label { display: flex; flex-direction: column; gap: .25rem; }
-.form-visita label.check { flex-direction: row; align-items: center; gap: .45rem; }
-.form-visita input[type="checkbox"] { accent-color: #358c70; width: 18px; height: 18px; }
+.form-visita textarea { font: inherit; font-size: 14px; line-height: 1.45; width: 100%; resize: none; color: #f8fcff;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 10px 12px; }
+.form-visita textarea::placeholder { color: rgba(248, 252, 255, .5); }
+.form-visita textarea:focus { outline: none; border-color: rgba(150, 223, 255, .55); box-shadow: 0 0 0 3px rgba(150, 223, 255, .18); }
 .ok { color: var(--tp-mint); font-weight: 600; }
 
 /* --- Plan por zona: detalle y notificación --------------------------------------------------------------------- */
@@ -421,8 +419,10 @@
 
 .maestro-detalle { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 18px; align-items: start;
   scroll-margin-top: calc(var(--alto-barra) + 10px); }
-.lista-zonas { padding: 12px; display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - var(--alto-barra) - 24px);
-  overflow-y: auto; position: sticky; top: calc(var(--alto-barra) + 4px); }
+.lista-zonas { padding: 0; display: flex; flex-direction: column; max-height: calc(100vh - var(--alto-barra) - 24px);
+  overflow: hidden; position: sticky; top: calc(var(--alto-barra) + 4px); }
+.lista-zonas-desliza { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: 4px;
+  padding: 12px 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
 .lista-zonas h3 { margin: 4px 6px 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--tp-meta); }
 .fila-zona { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 1px solid transparent; border-radius: 16px;
   padding: 14px; background: transparent; color: var(--tp-ink); }
@@ -616,3 +616,94 @@
 .pp-tabla .enlace:hover { text-decoration: underline; }
 @media (max-width: 700px) { .pp-form { flex-direction: column; } }
 
+
+/* Botón «Reportes» sobre el mapa general e insignia de nuevos en la barra */
+.pildora-mapa { min-height: 36px; padding: 0 14px; border-radius: 15px; border: 1px solid var(--tp-edge); color: var(--tp-ink);
+  background: #0a1829aa; -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter);
+  font-size: 13.5px; font-weight: 560; }
+.pildora-mapa.activo { background: #edf7ff; color: #12324b; border-color: transparent; }
+.cab-acciones .btn-icono { position: relative; }
+.insignia { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: #ff5f57; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+  box-shadow: 0 0 0 2px rgba(9, 24, 40, .85); }
+
+/* Ícono de categoría en la lista y ficha del reporte */
+.icono-cat { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff;
+  background: linear-gradient(180deg, var(--g1), var(--g2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.reporte-cab .icono-cat { width: 22px; height: 22px; }
+.ficha-reporte .volver { border: none; background: none; color: var(--tp-ice); font-size: 15px; font-weight: 560; padding: 4px 0;
+  margin-bottom: 6px; cursor: pointer; }
+.fr-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.fr-cab h2 { margin: 0 0 2px; font-size: 21px; letter-spacing: -.3px; }
+.fr-cab .nota { margin: 0; }
+.fr-gota { position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, .38), transparent 50%), linear-gradient(180deg, var(--g1), var(--g2));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55), 0 6px 14px rgba(0, 0, 0, .35); }
+.fr-gota span { display: grid; }
+.fr-gota.viva::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--g1); z-index: -1;
+  animation: gota-halo 2.4s ease-out infinite; }
+.estado-rep { display: inline-block; padding: 1px 8px; border-radius: var(--tp-pill-radius); font-size: 12px; font-weight: 600; }
+.er-recibido { background: rgba(145, 214, 255, .2); color: #cdeeff; }
+.er-en_revision { background: rgba(255, 200, 105, .2); color: #ffe2a8; }
+.er-atendido { background: rgba(108, 226, 150, .2); color: #c4f5d5; }
+.er-descartado { background: rgba(201, 229, 253, .1); color: var(--tp-sub); }
+.fr-urgente { display: block; margin: 0 0 12px; padding: 6px 10px; }
+.fr-datos { margin: 0 0 14px; display: grid; gap: 1px; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .06); }
+.fr-datos > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 14px; background: rgba(255, 255, 255, .04); }
+.fr-datos dt { color: var(--texto-2); font-size: 13px; }
+.fr-datos dd { margin: 0; text-align: right; font-size: 14px; font-weight: 560; }
+.fr-datos dd small { display: block; font-size: 12px; font-weight: 400; color: var(--texto-2); }
+.fr-descripcion, .fr-vincular { margin: 0 0 14px; }
+.fr-descripcion h4, .fr-vincular h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--tp-meta); }
+.fr-descripcion p { margin: 0 0 6px; line-height: 1.5; }
+.fr-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.fr-acciones .pildora { min-height: 40px; padding: 0 18px; font-size: 14px; font-weight: 600; }
+.fr-vinculo { margin: 0 0 8px; font-size: 13.5px; }
+.fr-vincular-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fr-vincular-fila select { flex: 1 1 100%; min-width: 0; min-height: 38px; border-radius: 12px; border: 1px solid var(--tp-edge);
+  background: rgba(255, 255, 255, .07); color: var(--tp-ink); padding: 0 10px; font-size: 13.5px; }
+.fr-vincular-fila select option { color: #0b1f30; }
+.fr-vincular-fila .pildora { min-height: 38px; padding: 0 14px; }
+
+.form-visita .campo-form { display: flex; flex-direction: column; gap: .25rem; }
+.fr-vincular-fila .desplegable { flex: 1 1 100%; }
+.reporte-pie .desplegable { flex: none; }
+.filtros-grid .desplegable { height: 38px; font-size: 13px; border-radius: 12px; }
+
+.form-visita { gap: 14px; }
+.form-visita .campo-form { gap: 6px; }
+.form-visita .campo-form > span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px;
+  color: rgba(248, 252, 255, .65); }
+.form-visita .campo-form small.nota { font-size: 12px; margin: 0; }
+
+/* Señales observadas: chips seleccionables */
+.chips-senales { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-senal { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 13px; border-radius: var(--tp-pill-radius);
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .8);
+  font: inherit; font-size: 13.5px; font-weight: 520; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.chip-senal:hover { background: rgba(255, 255, 255, .11); }
+.chip-senal.activo { background: rgba(150, 223, 255, .22); border-color: #96dfff; color: #fff; }
+.chip-senal svg { color: #96dfff; }
+
+/* Confirmación de la visita */
+.aviso-ok { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 14px;
+  background: rgba(108, 226, 150, .14); border: 1px solid rgba(108, 226, 150, .35); color: #e6fbef; animation: aviso-entra .25s ease-out; }
+.aviso-ok svg { flex: none; margin-top: 1px; color: #6ce296; }
+.aviso-ok b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.aviso-ok small { display: block; margin-top: 2px; font-size: 12px; color: rgba(230, 251, 239, .75); }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aviso-ok { animation: none; } }
+
+/* Hogares registrados: una sub-tarjeta por hogar */
+.hogares { list-style: none; margin: 0; padding: 0; }
+.hogar { background: rgba(255, 255, 255, .05); border-radius: 14px; padding: 12px; margin-bottom: 8px; font-size: 13.5px; }
+.hogar:last-child { margin-bottom: 0; }
+.hogar-l1, .hogar-l2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.hogar-l1 b { font-weight: 600; }
+.hogar-l2 { margin-top: 6px; color: var(--texto-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.hogar-tenencia { padding: 2px 8px; border-radius: var(--tp-pill-radius); background: rgba(201, 229, 253, .1); color: var(--tp-sub);
+  font-size: 11px; font-weight: 560; white-space: nowrap; }
+.hogar-contacto { display: inline-flex; align-items: center; gap: 5px; color: var(--tp-ink); white-space: nowrap; }
+.hogar-contacto svg { color: var(--tp-ice); }
+.hogar-contacto.sin { color: var(--texto-2); }

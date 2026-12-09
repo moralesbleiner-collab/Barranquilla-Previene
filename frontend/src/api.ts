@@ -118,6 +118,8 @@ export const api = {
   bandeja: () => pedir<Bandeja>("/api/funcionario/reportes"),
   cambiarEstado: (codigo: string, estado: EstadoReporte) =>
     enviar<Reporte>(`/api/funcionario/reportes/${encodeURIComponent(codigo)}`, "PATCH", { estado }),
+  vincularZona: (codigo: string, zona: string | null) =>
+    enviar<Reporte>(`/api/funcionario/reportes/${encodeURIComponent(codigo)}/zona`, "PATCH", { zona }),
 
   // Vista ciudadana
   sectores: () => pedir<Sector[]>("/api/ciudadano/sectores"),

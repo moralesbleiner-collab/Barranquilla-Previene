@@ -1,10 +1,11 @@
 /** Piezas de la vista ciudadana: riesgo permanente del lugar, preguntas, reportes y seguimiento. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, conteo as conteoTxt, fechaHora, num } from "../api";
 import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
-import type { Consulta, ConteoPublico, PreguntaFrecuente, ReporteCreado, Respuesta, Seguimiento, Transcripcion } from "../tipos";
+import type { Consulta, ConteoPublico, PreguntaFrecuente, Reporte, ReporteCreado, Respuesta, Seguimiento, Transcripcion } from "../tipos";
 import { NIVELES, NOMBRE_NIVEL } from "../tipos";
+import { RAPIDAS, avisarReporteNuevo } from "../componentes/categoriasReporte";
 import { Grabadora, MAX_SEGUNDOS, vozPosible } from "./voz";
 
 export type Punto = { lat: number; lon: number };
@@ -193,22 +194,16 @@ const ICONO_GRANDE = { width: 30, height: 30, viewBox: "0 0 24 24", fill: "none"
   strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
 /** Seis botones grandes. Varios van al mismo tipo del servidor; el nombre del botón queda en la descripción. */
-const RAPIDOS = [
-  { k: "arroyo", tipo: "encharcamiento", nombre: "Arroyo peligroso", color: "#3b82f6",
-    icono: <svg {...ICONO_GRANDE}><path d="M3 9c3-2 6-2 9 0s6 2 9 0M3 15c3-2 6-2 9 0s6 2 9 0" /><path d="M12 3v3M12 18v3" /></svg> },
-  { k: "calle", tipo: "encharcamiento", nombre: "Calle inundada", color: "#06b6d4",
-    icono: <svg {...ICONO_GRANDE}><path d="M5 4 3 13M19 4l2 9M12 4v2M12 9v2" /><path d="M2 17c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0 3.5-1 5-1" /><path d="M2 21c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0 3.5-1 5-1" /></svg> },
-  { k: "cano", tipo: "canal", nombre: "Caño obstruido", color: "#14b8a6",
-    icono: <svg {...ICONO_GRANDE}><path d="M2 8h20M2 16h20" /><circle cx="9" cy="12" r="2.2" /><path d="M13 13.5l2-3 2 3z" /></svg> },
-  { k: "grieta", tipo: "grieta", nombre: "Grieta / Deslizamiento", color: "#d97706",
-    icono: <svg {...ICONO_GRANDE}><path d="M3 20h18L14 6l-3 5-2-2z" /><path d="M13 11l-1.5 3 2 1.5-1 3" /></svg> },
-  { k: "arbol", tipo: "arbol", nombre: "Árbol o poste", color: "#22c55e",
-    icono: <svg {...ICONO_GRANDE}><path d="M12 21v-7" /><path d="M12 14c-4 0-6.5-2.5-6.5-5.5S8.5 3 12 3s6.5 2.5 6.5 5.5S16 14 12 14z" /><path d="M8 21h8" /></svg> },
-  { k: "humo", tipo: "humo", nombre: "Quema / Humo", color: "#ef4444",
-    icono: <svg {...ICONO_GRANDE}><path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.2 2.2-5 3.5-7.5.6 1.8 1.6 2.8 2.8 3.3C11.5 7.5 13 5 15.5 3c-.3 3 3 5.3 3 10 0 4.6-2.6 8-6.5 8z" /></svg> },
-];
+// Íconos compartidos con los marcadores del panel (componentes/categoriasReporte.ts); aquí, el color de cada botón.
+const COLOR_RAPIDO: Record<string, string> = { arroyo: "#3b82f6", calle: "#06b6d4", cano: "#14b8a6", grieta: "#d97706",
+  arbol: "#22c55e", humo: "#ef4444" };
+const RAPIDOS = RAPIDAS.map((c) => ({
+  k: c.clave, tipo: c.tipo, nombre: c.nombre, color: COLOR_RAPIDO[c.clave],
+  icono: <svg {...ICONO_GRANDE} dangerouslySetInnerHTML={{ __html: c.icono }} />,
+}));
 
-type ReporteGuardado = { codigo: string; nombre: string; creado_en: string };
+/** Solo en este celular: el punto y la categoría permiten dibujar las gotas propias en el mapa. No se comparten. */
+type ReporteGuardado = { codigo: string; nombre: string; creado_en: string; lat?: number; lon?: number };
 const CLAVE_REPORTES = "bp-mis-reportes";
 
 function leerReportes(): ReporteGuardado[] {
@@ -226,9 +221,43 @@ export function useMisReportes() {
   const agregar = (r: ReporteGuardado) => setLista((l) => {
     const nueva = [r, ...l.filter((x) => x.codigo !== r.codigo)].slice(0, 30);
     localStorage.setItem(CLAVE_REPORTES, JSON.stringify(nueva));
+    window.dispatchEvent(new Event(CLAVE_REPORTES));
     return nueva;
   });
   return { lista, agregar };
+}
+
+/** Gotas de los reportes propios (los de este celular) con su estado público; se actualiza cada 30 s. */
+export function useGotasPropias(): Reporte[] {
+  const [guardados, setGuardados] = useState<ReporteGuardado[]>(leerReportes);
+  const [estados, setEstados] = useState<Record<string, Seguimiento>>({});
+  useEffect(() => {
+    const leer = () => setGuardados(leerReportes());
+    window.addEventListener(CLAVE_REPORTES, leer);
+    window.addEventListener("storage", leer);
+    return () => {
+      window.removeEventListener(CLAVE_REPORTES, leer);
+      window.removeEventListener("storage", leer);
+    };
+  }, []);
+  const conPunto = guardados.filter((g) => typeof g.lat === "number" && typeof g.lon === "number");
+  const codigos = conPunto.map((g) => g.codigo).join(",");
+  useEffect(() => {
+    if (!codigos) return;
+    const consultar = () => {
+      if (document.hidden) return;
+      codigos.split(",").forEach((c) => api.seguimiento(c).then((x) => setEstados((e) => ({ ...e, [c]: x }))).catch(() => {}));
+    };
+    consultar();
+    const t = window.setInterval(consultar, 30000);
+    return () => window.clearInterval(t);
+  }, [codigos]);
+  return useMemo(() => conPunto.flatMap((g): Reporte[] => {
+    const e = estados[g.codigo];
+    if (!e) return [];
+    return [{ ...e, lat: g.lat!, lon: g.lon!, descripcion: g.nombre, urgente: false, tipo_elegido_por: "persona",
+      datos_retirados: 0, amenazas: [], zona_vinculada: null }];
+  }), [codigos, estados]);
 }
 
 const PASOS = ["recibido", "en_revision", "atendido"] as const;
@@ -337,7 +366,8 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
     api.reportar({ lat: punto.lat, lon: punto.lon, ...pedido })
       .then((c) => {
         setCreado(c);
-        agregar({ codigo: c.codigo, nombre: elegido?.nombre ?? c.nombre_tipo, creado_en: c.creado_en });
+        agregar({ codigo: c.codigo, nombre: elegido?.nombre ?? c.nombre_tipo, creado_en: c.creado_en, lat: punto.lat, lon: punto.lon });
+        avisarReporteNuevo(c.codigo);
       })
       .catch((x) => setError(String(x.message ?? x))).finally(() => setEnviando(false));
   };

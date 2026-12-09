@@ -1,9 +1,10 @@
 /** Panel de la oficina de gestión del riesgo (rol funcionario): ingreso con clave, barra flotante y tres secciones.
  * Los reportes ciudadanos se abren desde el botón de bandeja de la barra. */
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { alExpirarSesion, api, sesion } from "../api";
 import Mapa from "../componentes/Mapa";
-import { BandejaReportes, CapaReportes } from "../componentes/Reportes";
+import { CANAL_REPORTES } from "../componentes/categoriasReporte";
+import { BandejaReportes, FichaReporte } from "../componentes/Reportes";
 import type { Bandeja, EstadoDatos, GeoJSONAmenazas, Plan, PuntoInmueble } from "../tipos";
 import Lluvia from "./Lluvia";
 import PlanZonas from "./PlanZonas";
@@ -54,27 +55,65 @@ function Ingreso({ estado, onListo }: { estado: EstadoDatos | null; onListo: () 
   );
 }
 
-function Reportes({ amenazas }: { amenazas: GeoJSONAmenazas | null }) {
+/** Bandeja de reportes compartida por el panel: se consulta cada pocos segundos y al instante cuando la vista
+ *  ciudadana de este mismo navegador avisa de un reporte nuevo. Solo se actualiza si algo cambió. */
+function useBandeja(activa: boolean) {
   const [bandeja, setBandeja] = useState<Bandeja | null>(null);
-  const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const cargar = useCallback(() => api.bandeja().then(setBandeja).catch((e) => setError(String(e.message ?? e))), []);
+  const firma = useRef("");
+  const cargar = useCallback(() => api.bandeja().then((b) => {
+    setError(null);
+    const f = JSON.stringify(b);
+    if (f !== firma.current) {
+      firma.current = f;
+      setBandeja(b);
+    }
+  }).catch((e) => setError(String(e.message ?? e))), []);
   useEffect(() => {
+    if (!activa) return;
     cargar();
-  }, [cargar]);
+    const id = window.setInterval(() => {
+      if (!document.hidden) cargar();
+    }, 8000);
+    let canal: BroadcastChannel | null = null;
+    try {
+      canal = new BroadcastChannel(CANAL_REPORTES);
+      canal.onmessage = () => cargar();
+    } catch {
+      canal = null;
+    }
+    return () => {
+      window.clearInterval(id);
+      canal?.close();
+    };
+  }, [activa, cargar]);
+  return { bandeja, error, cargar };
+}
+
+function Reportes({ amenazas, bandeja, error, cargar, sel, setSel }: {
+  amenazas: GeoJSONAmenazas | null;
+  bandeja: Bandeja | null;
+  error: string | null;
+  cargar: () => void;
+  sel: string | null;
+  setSel: (c: string | null) => void;
+}) {
+  const r = bandeja?.reportes.find((x) => x.codigo === sel);
   return (
     <div className="cuerpo">
       <aside className="panel">
+        <div className="panel-desliza">
         {error && <p className="error-suave">{error}</p>}
-        {!bandeja ? <p className="cargando">Cargando reportes…</p> : (
+        {!bandeja ? <p className="cargando">Cargando reportes…</p> : r ? (
+          <FichaReporte r={r} bandeja={bandeja} onCambio={cargar} onVolver={() => setSel(null)} />
+        ) : (
           <BandejaReportes bandeja={bandeja} sel={sel} onSel={setSel} onCambio={() => cargar()}
             onCerrar={() => setSel(null)} />
         )}
+        </div>
       </aside>
       <div className="zona-mapa">
-        <Mapa amenazas={amenazas}>
-          {bandeja && <CapaReportes reportes={bandeja.reportes} sel={sel} onSel={setSel} />}
-        </Mapa>
+        <Mapa amenazas={amenazas} reportes={bandeja?.reportes ?? []} reporteSel={sel} onReporte={setSel} />
       </div>
     </div>
   );
@@ -89,6 +128,10 @@ export default function Panel() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [verReportes, setVerReportes] = useState(false);
+  const [selReporte, setSelReporte] = useState<string | null>(null);
+  const rep = useBandeja(dentro);
+  const nuevos = rep.bandeja?.por_estado.recibido ?? 0;
 
   useEffect(() => {
     api.estado().then(setEstado).catch((e) => setError(String(e.message ?? e)));
@@ -154,6 +197,7 @@ export default function Panel() {
           <button className={`btn-icono${pestana === "reportes" ? " activo" : ""}`} aria-pressed={pestana === "reportes"}
             onClick={() => setPestana(pestana === "reportes" ? "mapa" : "reportes")} aria-label="Reportes ciudadanos"
             title="Reportes ciudadanos">
+            {nuevos > 0 && <span className="insignia" aria-label={`${nuevos} reportes nuevos`}>{nuevos > 99 ? "99+" : nuevos}</span>}
             <svg {...ICONO}><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z" /></svg>
           </button>
           <a className="btn-claro btn-vista" href="/" aria-label="Vista ciudadana" title="Vista ciudadana">
@@ -168,11 +212,17 @@ export default function Panel() {
       {error && <p className="error">{error}</p>}
       <main className={`contenido-panel vista-${pestana}`}>
         {pestana === "mapa" && (
-          <Priorizacion puntos={puntos} amenazas={amenazas} sel={sel} onSel={setSel} onCambio={cargar} />
+          <Priorizacion puntos={puntos} amenazas={amenazas} sel={sel} onSel={setSel} onCambio={cargar}
+            reportes={rep.bandeja?.reportes ?? []} verReportes={verReportes} onVerReportes={setVerReportes}
+            onReporte={(c) => {
+              setSelReporte(c);
+              setPestana("reportes");
+            }} />
         )}
         {pestana === "plan" && (plan ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas} /> : <p className="cargando pagina">Calculando el plan…</p>)}
         {pestana === "lluvia" && <Lluvia amenazas={amenazas} />}
-        {pestana === "reportes" && <Reportes amenazas={amenazas} />}
+        {pestana === "reportes" && <Reportes amenazas={amenazas} bandeja={rep.bandeja} error={rep.error} cargar={rep.cargar}
+          sel={selReporte} setSel={setSelReporte} />}
       </main>
     </div>
   );

@@ -7,6 +7,7 @@ import { Narracion } from "../componentes/Narrador";
 import type { Consulta, DetalleInmueble, Factor } from "../tipos";
 import { NOMBRE_NIVEL } from "../tipos";
 import { Chip, ChipMedida, siNo } from "./comunes";
+import Desplegable from "../componentes/Desplegable";
 
 const f2 = (x: number) => num(x, 2);
 
@@ -42,6 +43,29 @@ function Acordeon({ titulo, resumen, children }: { titulo: string; resumen?: Rea
   );
 }
 
+/** Contacto del hogar: canal y teléfono (ya viene enmascarado en los datos: 314***6696 → 314 ••• 6696). */
+function Contacto({ h }: { h: DetalleInmueble["hogares"][number] }) {
+  if (!h.acepta_notificaciones) {
+    return (
+      <span className="hogar-contacto sin" title="El hogar no acepta mensajes" aria-label="No acepta mensajes">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+          strokeLinejoin="round" aria-hidden><path d="M18 8a6 6 0 0 0-9.3-5M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18" /></svg>
+        No acepta
+      </span>
+    );
+  }
+  if (!h.telefono && !h.canal) return <span className="hogar-contacto sin">Sin contacto</span>;
+  const tel = h.telefono?.replace(/\*+/g, " ••• ").replace(/\s+/g, " ").trim();
+  return (
+    <span className="hogar-contacto" title={h.canal ? `Canal preferido: ${h.canal}` : undefined}
+      aria-label={`${h.canal ? `${h.canal}: ` : ""}${tel ?? ""}`}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+        strokeLinejoin="round" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+      {tel ?? h.canal}
+    </span>
+  );
+}
+
 const SENALES: Record<string, string> = {
   grietas: "Grietas", humedad: "Humedad", inclinacion: "Inclinación", socavacion: "Socavación",
   construccion_nueva: "Construcción nueva",
@@ -54,7 +78,7 @@ function FormVisita({ d, onHecho }: { d: DetalleInmueble; onHecho: () => void })
   const [senales, setSenales] = useState<string[]>([]);
   const [notas, setNotas] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [res, setRes] = useState<string | null>(null);
+  const [res, setRes] = useState<{ puntaje: number; posicion: number; retirados: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const enviar = () => {
     setEnviando(true);
@@ -63,48 +87,63 @@ function FormVisita({ d, onHecho }: { d: DetalleInmueble; onHecho: () => void })
       id_inmueble: d.id, estado_estructural: estado || null, material: material || null,
       muro_contencion: muro === "" ? null : muro === "si", senales, notas,
     }).then((r) => {
-      setRes(`Visita guardada. Riesgo: ${num(r.antes.puntaje, 1)} → ${num(r.despues.puntaje, 1)} (puesto ${r.antes.posicion} → ${r.despues.posicion}).`
-        + (r.datos_retirados ? " Se borraron datos personales de las notas." : ""));
+      setRes({ puntaje: r.despues.puntaje, posicion: r.despues.posicion, retirados: r.datos_retirados });
+      setSenales([]);
+      setNotas("");
       onHecho();
     }).catch((e) => setError(String(e.message ?? e))).finally(() => setEnviando(false));
   };
   return (
     <div className="form-visita">
-      <label>Estado estructural
-        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-          <option value="">Sin cambio</option>
-          {["Bueno", "Regular", "Malo"].map((x) => <option key={x}>{x}</option>)}
-        </select>
-      </label>
-      <label>Material predominante
-        <select value={material} onChange={(e) => setMaterial(e.target.value)}>
-          <option value="">Sin cambio</option>
-          {["Bloque/concreto", "Mixto", "Bahareque", "Madera", "Materiales recuperados"].map((x) => <option key={x}>{x}</option>)}
-        </select>
-      </label>
+      <div className="campo-form"><span>Estado estructural</span>
+        <Desplegable value={estado} onChange={setEstado} ariaLabel="Estado estructural"
+          options={[{ value: "", label: "Sin cambio" }, ...["Bueno", "Regular", "Malo"].map((x) => ({ value: x, label: x }))]} />
+      </div>
+      <div className="campo-form"><span>Material predominante</span>
+        <Desplegable value={material} onChange={setMaterial} ariaLabel="Material predominante"
+          options={[{ value: "", label: "Sin cambio" },
+            ...["Bloque/concreto", "Mixto", "Bahareque", "Madera", "Materiales recuperados"].map((x) => ({ value: x, label: x }))]} />
+      </div>
       {d.tipo === "deslizamiento" && (
-        <label>Muro de contención
-          <select value={muro} onChange={(e) => setMuro(e.target.value)}>
-            <option value="">Sin cambio</option><option value="si">Sí</option><option value="no">No</option>
-          </select>
-        </label>
+        <div className="campo-form"><span>Muro de contención</span>
+          <Desplegable value={muro} onChange={setMuro} ariaLabel="Muro de contención"
+            options={[{ value: "", label: "Sin cambio" }, { value: "si", label: "Sí" }, { value: "no", label: "No" }]} />
+        </div>
       )}
-      <fieldset>
-        <legend>Señales observadas</legend>
-        {Object.entries(SENALES).map(([k, v]) => (
-          <label key={k} className="check">
-            <input type="checkbox" checked={senales.includes(k)}
-              onChange={() => setSenales((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))} /> {v}
-          </label>
-        ))}
-      </fieldset>
-      <label>Notas (sin nombres ni teléfonos: se borran solos)
-        <textarea value={notas} maxLength={600} rows={2} onChange={(e) => setNotas(e.target.value)} />
+      <div className="campo-form">
+        <span id={`senales-${d.id}`}>Señales observadas</span>
+        <div className="chips-senales" role="group" aria-labelledby={`senales-${d.id}`}>
+          {Object.entries(SENALES).map(([k, v]) => {
+            const on = senales.includes(k);
+            return (
+              <button key={k} type="button" className={`chip-senal${on ? " activo" : ""}`} aria-pressed={on}
+                onClick={() => setSenales((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))}>
+                {on && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                {v}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <label className="campo-form"><span>Notas</span>
+        <textarea value={notas} maxLength={600} rows={3} placeholder="Observaciones de la visita…"
+          onChange={(e) => setNotas(e.target.value)} />
+        <small className="nota">Sin nombres ni teléfonos: si aparecen, se borran solos.</small>
       </label>
       <button className="btn-principal" disabled={enviando} onClick={enviar}>
         {enviando ? "Guardando…" : "Guardar visita y recalcular"}
       </button>
-      {res && <p className="ok">{res}</p>}
+      {res && (
+        <div className="aviso-ok" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"
+            strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <div>
+            <b>Visita guardada · Nuevo puntaje: {num(res.puntaje, 1)} (Puesto {res.posicion})</b>
+            {res.retirados > 0 && <small>Se borraron datos personales de las notas.</small>}
+          </div>
+        </div>
+      )}
       {error && <p className="error-suave">{error}</p>}
     </div>
   );
@@ -282,20 +321,28 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
         <Acordeon titulo="Hogares registrados" resumen={`${d.hogares.length} ${d.hogares.length === 1 ? "hogar" : "hogares"}`}>
           <p className="nota">Datos minimizados.</p>
           {d.hogares.length === 0 ? <p className="nota">Sin hogares (uso sin residentes).</p> : (
-            <table className="tabla">
-              <thead><tr><th>Personas</th><th>Vulnerables</th><th>SISBÉN</th><th>Tenencia</th><th>Contacto</th></tr></thead>
-              <tbody>
-                {d.hogares.map((h) => (
-                  <tr key={h.id}>
-                    <td>{h.num_personas}</td>
-                    <td>{h.menores_5 + h.adultos_mayores + h.personas_discapacidad}</td>
-                    <td>{h.grupo_sisben ?? "—"}</td>
-                    <td>{h.tenencia ?? "—"}</td>
-                    <td>{h.acepta_notificaciones ? `${h.canal ?? ""}${h.telefono ? ` · ${h.telefono}` : ""}` : <em>no acepta mensajes</em>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="hogares">
+              {d.hogares.map((h, i) => {
+                const vulnerables = h.menores_5 + h.adultos_mayores + h.personas_discapacidad;
+                const sisben = !h.grupo_sisben ? "Sin SISBÉN" : /^[A-D]$/.test(h.grupo_sisben) ? `SISBÉN ${h.grupo_sisben}` : h.grupo_sisben;
+                const detalleVul = [h.menores_5 && `${h.menores_5} menores de 5`, h.adultos_mayores && `${h.adultos_mayores} mayores`,
+                  h.personas_discapacidad && `${h.personas_discapacidad} con discapacidad`].filter(Boolean).join(", ");
+                return (
+                  <li key={h.id} className="hogar">
+                    <div className="hogar-l1">
+                      <b>Hogar {i + 1} · {h.num_personas} {h.num_personas === 1 ? "persona" : "personas"}</b>
+                      {h.tenencia && <span className="hogar-tenencia">{h.tenencia}</span>}
+                    </div>
+                    <div className="hogar-l2">
+                      <span title={detalleVul || undefined}>
+                        {sisben} · {vulnerables > 0 ? `${vulnerables} ${vulnerables === 1 ? "vulnerable" : "vulnerables"}` : "sin vulnerables"}
+                      </span>
+                      <Contacto h={h} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </Acordeon>
         {d.visitas.length > 0 && (

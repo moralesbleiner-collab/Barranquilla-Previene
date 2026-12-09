@@ -127,8 +127,11 @@ npm run dev      # o desarrollo en http://127.0.0.1:5180 (reenvía /api al 8010)
 | `PREVIENE_QVAC_VOZ` · `PREVIENE_QVAC_VOZ_ACTIVA` | Modelo de voz (Whisper) y apagarlo (`0`) | `WHISPER_SMALL_Q8_0` (264,5 MB; el anterior, `WHISPER_SPANISH_TINY_Q8_0` de 43,5 MB, transcribía mal con audio real) |
 | `PREVIENE_PUSH` | Carpeta de `push.sqlite` (suscripciones) y `vapid_privada.pem` (se crea sola) | `backend/reportes` |
 | `PREVIENE_VAPID_CONTACTO` | Contacto del operador que exige Web Push (`mailto:` o `https://`) | `mailto:demo@previene.invalid` |
+| `MAPBOX_TOKEN` | Token **público** de Mapbox (`pk.…`) para el mapa vectorial 3D | sin token: Leaflet + OpenStreetMap |
 
 Web Push necesita HTTPS en producción (en `localhost` funciona sin él). En iPhone, la app debe estar agregada a la pantalla de inicio.
+
+**Mapa vectorial (opcional):** copia `backend/.env.example` como `backend/.env` y pon tu token público de Mapbox (`.env` no se sube a git). El servidor lo entrega al navegador en `/api/config` y nunca entrega un token secreto (`sk.…`). Sin token, o si Mapbox no carga (token inválido, sin WebGL, sin red), el mapa vuelve solo a Leaflet + OpenStreetMap. En la vista ciudadana el mapa vectorial no carga datos de inmuebles.
 
 ## Privacidad (Ley 1581 de 2012)
 
