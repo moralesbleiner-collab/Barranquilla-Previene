@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import ciudadano as C  # noqa: E402
 from app import narrador as N  # noqa: E402
 
-CLAVES_HOGAR = {"hogares", "personas", "menores_5", "mayores_65", "personas_discapacidad", "pobreza"}
+CLAVES_HOGAR = {"hogares", "menores_5", "adultos_mayores", "personas_discapacidad", "grupo_sisben", "tenencia",
+                "telefono", "canal", "acepta_notificaciones", "puntaje", "posicion"}
 
 
 def _claves(obj) -> set[str]:
@@ -102,12 +103,16 @@ def cliente():
 
     mp = pytest.MonkeyPatch()
     mp.setenv("PREVIENE_REPORTES", ":memory:")
-    mp.delenv("PREVIENE_CLAVE_ALCALDIA", raising=False)
-    M.estado.cache_clear()
+    mp.setenv("PREVIENE_OPERACION", ":memory:")
+    mp.delenv("PREVIENE_CLAVE_FUNCIONARIO", raising=False)
     M.reportes.cache_clear()
-    M._consulta.cache_clear()
-    yield TestClient(M.app), M
+    M.operacion.cache_clear()
+    M.recalcular()
+    c = TestClient(M.app)
+    token = c.post("/api/sesion", json={"clave": "previene-demo-2026"}).json()["token"]
+    yield c, M, {"Authorization": f"Bearer {token}"}
     M.reportes.cache_clear()
+    M.operacion.cache_clear()
     mp.undo()
 
 
@@ -116,50 +121,53 @@ def _inmueble_critico(M):
     return next(i for i in s.datos.inmuebles if s.antes[i.id].nivel == "critico")
 
 
-def test_consulta_en_inmueble_sin_datos_de_hogar(cliente):
-    c, M = cliente
+def test_consulta_publica_solo_agregados(cliente):
+    c, M, _ = cliente
     i = _inmueble_critico(M)
     r = c.get("/api/ciudadano/consulta", params={"lat": i.lat, "lon": i.lon})
     assert r.status_code == 200
     d = r.json()
-    assert d["inmueble"]["nivel"] == "critico" and d["inmueble"]["distancia_m"] == 0
-    assert d["amenazas"] and d["sector"]["nombre"] == i.zona
+    assert "inmueble" not in d  # nunca el puntaje de una casa
+    assert d["amenazas"] and d["sector"]["id"] == i.id_zona
+    assert d["barrio"]["barrio"] and d["sector"]["inmuebles"] >= 5
     assert "no una decisión" in d["sector"]["aviso"]
     assert not (_claves(d) & CLAVES_HOGAR)
-    assert all(f["nombre"] for f in d["inmueble"]["factores_construccion"])
+    # Conteos de 1 a 4 suprimidos.
+    for conteo in (d["sector"]["conteo"], d["barrio"]["conteo"]):
+        assert all(v is None or v == 0 or v >= 5 for v in conteo.values())
     assert d["consejos"] and d["consejos_generales"]
 
 
 def test_consulta_fuera_de_barranquilla(cliente):
-    c, _ = cliente
+    c, _, _ = cliente
     assert c.get("/api/ciudadano/consulta", params={"lat": 4.6, "lon": -74.08}).status_code == 422
 
 
 def test_consulta_lejos_de_amenazas(cliente):
-    c, _ = cliente
+    c, _, _ = cliente
     d = c.get("/api/ciudadano/consulta", params={"lat": 11.10, "lon": -74.72}).json()
-    assert d["amenazas"] == [] and d["inmueble"] is None and d["sector"] is None
+    assert d["amenazas"] == [] and d["sector"] is None and d["barrio"] is None
     assert d["consejos"] == [] and d["consejos_generales"]
 
 
 def test_explicar_sin_qvac_usa_base_sin_hogares(cliente):
-    c, M = cliente
+    c, M, _ = cliente
     i = _inmueble_critico(M)
     d = c.get("/api/ciudadano/explicar", params={"lat": i.lat, "lon": i.lon}).json()
     assert d["generado_por"] == "determinista" and d["texto"] == d["base"]
     texto = d["texto"].lower()
-    assert not any(p in texto for p in ("pobreza", "discapacidad", "personas", "menores", "mayores de"))
+    assert not any(p in texto for p in ("pobreza", "sisb", "discapacidad", "personas", "menores", "mayores de"))
     assert "propuesta" in d["texto"]
 
 
 def test_sectores(cliente):
-    c, M = cliente
+    c, M, _ = cliente
     sectores = c.get("/api/ciudadano/sectores").json()
-    assert {s["nombre"] for s in sectores} == {z.zona for z in M.estado().zonas}
+    assert {s["id"] for s in sectores} == set(M.estado().datos.zonas)
 
 
 def test_preguntar_sin_qvac(cliente):
-    c, _ = cliente
+    c, _, _ = cliente
     d = c.post("/api/ciudadano/preguntar", json={"texto": "¿Qué hago si hay un arroyo y estoy atrapado?"}).json()
     assert d["elegida_por"] == "palabras_clave" and d["clave"] == "arroyo"
     assert d["urgente"] and "123" in d["aviso_urgente"]
@@ -167,7 +175,7 @@ def test_preguntar_sin_qvac(cliente):
 
 
 def test_flujo_de_reporte(cliente):
-    c, M = cliente
+    c, M, H = cliente
     i = _inmueble_critico(M)
     r = c.post("/api/reportes", json={"lat": i.lat, "lon": i.lon,
                                       "descripcion": "El caño está tapado de basura, llamen al 3001234567"})
@@ -175,24 +183,25 @@ def test_flujo_de_reporte(cliente):
     nuevo = r.json()
     assert nuevo["tipo"] == "canal" and nuevo["tipo_elegido_por"] == "palabras_clave"
     assert nuevo["datos_retirados"] == 1 and nuevo["aviso_urgente"] is None
-    assert nuevo["sector"] == i.zona
+    assert nuevo["sector"] == i.id_zona
 
     publico = c.get(f"/api/reportes/{nuevo['codigo']}").json()
     assert "lat" not in publico and "descripcion" not in publico and publico["estado"] == "recibido"
 
-    bandeja = c.get("/api/alcaldia/reportes").json()
+    assert c.get("/api/funcionario/reportes").status_code == 401  # la bandeja exige sesión
+    bandeja = c.get("/api/funcionario/reportes", headers=H).json()
     guardado = next(x for x in bandeja["reportes"] if x["codigo"] == nuevo["codigo"])
     assert "3001234567" not in guardado["descripcion"]
-    assert bandeja["por_sector"][i.zona] >= 1
+    assert bandeja["por_sector"][i.id_zona] >= 1
 
-    assert c.patch(f"/api/alcaldia/reportes/{nuevo['codigo']}", json={"estado": "en_revision"}).json()[
-        "estado"] == "en_revision"
-    assert c.patch(f"/api/alcaldia/reportes/{nuevo['codigo']}", json={"estado": "x"}).status_code == 422
+    url = f"/api/funcionario/reportes/{nuevo['codigo']}"
+    assert c.patch(url, json={"estado": "en_revision"}, headers=H).json()["estado"] == "en_revision"
+    assert c.patch(url, json={"estado": "x"}, headers=H).status_code == 422
     assert c.get("/api/reportes/R-NOEXIS").status_code == 404
 
 
 def test_reporte_urgente_y_validaciones(cliente):
-    c, _ = cliente
+    c, _, _ = cliente
     d = c.post("/api/reportes", json={"lat": 10.95, "lon": -74.8, "tipo": "tierra",
                                       "descripcion": "Se derrumbó el muro y hay alguien atrapado"}).json()
     assert d["tipo_elegido_por"] == "persona" and "123" in d["aviso_urgente"]
@@ -200,10 +209,3 @@ def test_reporte_urgente_y_validaciones(cliente):
                                          "descripcion": "algo raro"}).status_code == 422
     assert c.post("/api/reportes", json={"lat": 4.6, "lon": -74.08,
                                          "descripcion": "caño tapado"}).status_code == 422
-
-
-def test_bandeja_con_clave(cliente, monkeypatch):
-    c, _ = cliente
-    monkeypatch.setenv("PREVIENE_CLAVE_ALCALDIA", "secreta-de-prueba")
-    assert c.get("/api/alcaldia/reportes").status_code == 401
-    assert c.get("/api/alcaldia/reportes", headers={"X-Clave": "secreta-de-prueba"}).status_code == 200

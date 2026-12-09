@@ -1,0 +1,141 @@
+id_evento,fecha,tipo_evento,id_zona,barrio,latitud,longitud,lluvia_mm_24h,viviendas_afectadas,viviendas_destruidas,personas_afectadas,personas_heridas,atendido_por
+EVT-0046,2015-05-03,Inundación,ZI-02,El Carmen,10.989778,-74.786913,93.9,1,0,4,0,Defensa Civil
+EVT-0093,2015-05-03,Deslizamiento,ZD-02,Loma Verde,10.955762,-74.819685,127.9,2,0,6,0,Gestión del Riesgo
+EVT-0095,2015-05-04,Agrietamiento de viviendas,ZD-01,Alto Bonito,10.976092,-74.830013,50.1,8,0,32,0,Gestión del Riesgo
+EVT-0136,2015-05-04,Deslizamiento,ZD-01,Alto Bonito,10.976745,-74.829309,131.9,2,0,10,1,Defensa Civil
+EVT-0069,2015-05-25,Deslizamiento,ZD-01,Alto Bonito,10.974614,-74.830581,84.0,2,0,10,0,Bomberos
+EVT-0128,2015-05-28,Inundación,ZI-02,El Carmen,10.989281,-74.786189,81.7,8,1,32,1,Gestión del Riesgo
+EVT-0045,2015-06-21,Deslizamiento,ZD-03,La Colina,10.942813,-74.843634,63.1,5,1,25,2,Gestión del Riesgo
+EVT-0040,2015-09-21,Caída de muro,ZD-03,La Colina,10.943836,-74.843024,70.1,5,1,25,1,Gestión del Riesgo
+EVT-0137,2015-10-16,Arrastre por corriente,ZI-07,Las Garzas,11.029387,-74.816191,95.9,5,1,15,0,Bomberos
+EVT-0104,2015-11-17,Arrastre por corriente,ZI-05,Villa Paraíso,10.931134,-74.837637,73.4,12,2,48,0,Cruz Roja
+EVT-0097,2016-02-04,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.925514,-74.846032,0.0,3,0,9,0,Gestión del Riesgo
+EVT-0008,2016-02-05,Arrastre por corriente,ZI-01,San Isidro,10.965885,-74.77741,82.3,1,0,4,1,Defensa Civil
+EVT-0051,2016-02-28,Encharcamiento,ZI-06,Puerto Nuevo,11.039424,-74.851359,88.7,1,0,5,0,Bomberos
+EVT-0067,2016-04-25,Deslizamiento,ZD-01,Alto Bonito,10.977408,-74.830662,77.9,2,0,10,0,Defensa Civil
+EVT-0076,2016-05-23,Encharcamiento,ZI-05,Villa Paraíso,10.928862,-74.838471,34.5,1,0,3,0,Gestión del Riesgo
+EVT-0114,2016-05-23,Deslizamiento,ZD-01,Alto Bonito,10.977412,-74.82923,106.1,1,0,3,0,Cruz Roja
+EVT-0115,2016-06-22,Inundación,ZI-04,Brisas del Sur,10.947214,-74.808098,47.0,1,0,4,0,Gestión del Riesgo
+EVT-0024,2016-06-29,Inundación,ZI-03,Santa Inés,10.974129,-74.79081,98.0,5,0,15,0,Gestión del Riesgo
+EVT-0139,2016-09-30,Arrastre por corriente,ZI-06,Puerto Nuevo,11.031751,-74.85955,42.3,35,6,105,2,Bomberos
+EVT-0037,2016-10-16,Inundación,ZI-04,Los Almendros,10.950504,-74.803901,76.4,1,0,4,0,Cruz Roja
+EVT-0013,2016-10-21,Deslizamiento,ZD-03,La Colina,10.942661,-74.843397,92.6,3,0,12,0,Defensa Civil
+EVT-0057,2016-11-09,Inundación,ZI-07,Las Garzas,11.035425,-74.818645,56.1,2,0,8,0,Bomberos
+EVT-0100,2016-11-17,Agrietamiento de viviendas,ZD-05,Las Palmas,10.952776,-74.833637,125.6,3,0,9,0,Cruz Roja
+EVT-0107,2016-11-20,Inundación,ZI-07,Las Garzas,11.037932,-74.820662,70.0,5,0,15,0,Gestión del Riesgo
+EVT-0096,2016-11-21,Arrastre por corriente,ZI-01,Villa del Sol,10.966403,-74.776528,54.0,8,1,32,1,Bomberos
+EVT-0064,2016-11-30,Caída de muro,ZD-03,Los Pinos,10.941912,-74.844496,46.9,5,0,20,0,Cruz Roja
+EVT-0138,2017-01-15,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.923771,-74.848444,0.0,20,3,100,2,Bomberos
+EVT-0083,2017-04-16,Inundación,ZI-05,Villa Paraíso,10.931181,-74.832713,39.1,8,1,40,0,Gestión del Riesgo
+EVT-0012,2017-05-25,Arrastre por corriente,ZI-03,San Rafael,10.975153,-74.789367,63.2,8,1,24,0,Defensa Civil
+EVT-0068,2017-10-09,Inundación,ZI-01,La Esperanza,10.97009,-74.781797,31.0,8,0,40,0,Gestión del Riesgo
+EVT-0005,2017-10-19,Inundación,ZI-07,Las Garzas,11.042198,-74.822411,59.9,12,1,48,3,Gestión del Riesgo
+EVT-0062,2017-12-14,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.924,-74.846367,0.0,20,3,60,0,Defensa Civil
+EVT-0026,2017-12-15,Agrietamiento de viviendas,ZD-02,Loma Verde,10.956829,-74.820267,136.7,12,1,48,0,Defensa Civil
+EVT-0077,2018-01-12,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.925641,-74.845893,0.0,12,2,48,0,Gestión del Riesgo
+EVT-0007,2018-02-22,Agrietamiento de viviendas,ZD-02,Loma Verde,10.9574,-74.820217,138.3,20,3,60,0,Defensa Civil
+EVT-0121,2018-03-03,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.92359,-74.846298,0.0,1,0,4,0,Gestión del Riesgo
+EVT-0101,2018-04-04,Inundación,ZI-04,Los Almendros,10.951941,-74.803901,33.2,1,0,5,0,Cruz Roja
+EVT-0056,2018-04-19,Encharcamiento,ZI-05,Villa Paraíso,10.930448,-74.839958,71.9,5,0,20,2,Gestión del Riesgo
+EVT-0061,2018-04-19,Arrastre por corriente,ZI-05,Villa Paraíso,10.938362,-74.821232,47.3,3,0,12,3,Gestión del Riesgo
+EVT-0059,2018-05-10,Deslizamiento,ZD-05,Las Palmas,10.951663,-74.833299,89.4,5,0,25,0,Bomberos
+EVT-0003,2018-05-21,Deslizamiento,ZD-03,Los Pinos,10.94278,-74.842563,55.3,35,2,105,1,Bomberos
+EVT-0134,2018-05-24,Inundación,ZI-05,El Porvenir,10.930157,-74.839602,34.4,5,1,20,0,Bomberos
+EVT-0025,2018-06-25,Deslizamiento,ZD-04,El Mirador,10.937996,-74.818005,66.0,1,0,4,0,Bomberos
+EVT-0091,2018-10-03,Encharcamiento,ZI-03,Santa Inés,10.975646,-74.780782,97.7,5,0,25,0,Gestión del Riesgo
+EVT-0108,2018-11-17,Inundación,ZI-02,El Carmen,10.992125,-74.793501,60.1,12,1,60,0,Gestión del Riesgo
+EVT-0006,2018-11-22,Deslizamiento,ZD-04,El Mirador,10.937961,-74.817023,71.8,5,0,15,0,Bomberos
+EVT-0009,2018-11-29,Caída de muro,ZD-04,El Mirador,10.937854,-74.819944,51.3,3,0,15,0,Gestión del Riesgo
+EVT-0079,2018-12-11,Incendio de cobertura vegetal,ZF-02,Puerto Nuevo,11.047085,-74.836824,0.0,20,3,60,0,Gestión del Riesgo
+EVT-0080,2019-02-04,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.925861,-74.846993,0.0,12,2,36,0,Cruz Roja
+EVT-0001,2019-02-07,Incendio que alcanzó viviendas,ZF-01,Villa Linda,10.92525,-74.848187,0.0,1,0,3,0,Gestión del Riesgo
+EVT-0109,2019-05-11,Deslizamiento,ZD-05,Las Palmas,10.952471,-74.832256,108.2,5,0,20,0,Cruz Roja
+EVT-0092,2019-06-01,Deslizamiento,ZD-03,La Colina,10.9433,-74.842441,116.4,5,0,25,0,Gestión del Riesgo
+EVT-0103,2019-08-04,Inundación,ZI-05,Villa Paraíso,10.937522,-74.819901,78.1,1,0,3,0,Gestión del Riesgo
+EVT-0102,2019-10-03,Inundación,ZI-07,Las Garzas,11.03515,-74.819078,138.2,1,0,5,0,Gestión del Riesgo
+EVT-0017,2019-10-13,Inundación,ZI-01,La Esperanza,10.968856,-74.782407,63.2,2,0,10,0,Gestión del Riesgo
+EVT-0087,2019-11-25,Inundación,ZI-06,Puerto Nuevo,11.039315,-74.848936,69.0,5,0,15,0,Defensa Civil
+EVT-0110,2019-12-05,Incendio de cobertura vegetal,ZF-02,Puerto Nuevo,11.045607,-74.838752,0.0,3,0,12,0,Defensa Civil
+EVT-0140,2020-01-25,Incendio que alcanzó viviendas,ZF-01,Villa Linda,10.924896,-74.848064,0.0,3,0,12,0,Bomberos
+EVT-0090,2020-04-07,Inundación,ZI-07,Las Garzas,11.043703,-74.82155,87.5,2,0,6,0,Bomberos
+EVT-0042,2020-05-01,Deslizamiento,ZD-02,Loma Verde,10.957204,-74.821247,132.2,8,1,40,0,Bomberos
+EVT-0029,2020-05-25,Inundación,ZI-05,Villa Paraíso,10.93083,-74.837289,67.2,2,0,8,2,Gestión del Riesgo
+EVT-0118,2020-05-28,Deslizamiento,ZD-05,Las Palmas,10.954395,-74.834191,122.2,20,4,60,0,Defensa Civil
+EVT-0106,2020-06-01,Agrietamiento de viviendas,ZD-02,Loma Verde,10.957441,-74.819242,85.6,5,1,20,0,Defensa Civil
+EVT-0127,2020-06-17,Deslizamiento,ZD-05,Las Palmas,10.952595,-74.832454,87.1,1,0,4,1,Gestión del Riesgo
+EVT-0081,2020-08-05,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.923865,-74.846472,0.0,2,0,10,0,Gestión del Riesgo
+EVT-0098,2020-09-15,Agrietamiento de viviendas,ZD-02,Loma Verde,10.958354,-74.821296,135.8,3,0,12,1,Gestión del Riesgo
+EVT-0039,2020-11-19,Agrietamiento de viviendas,ZD-01,Alto Bonito,10.975705,-74.828918,50.2,1,0,3,0,Gestión del Riesgo
+EVT-0033,2020-12-25,Deslizamiento,ZD-04,El Mirador,10.937341,-74.818027,53.7,12,0,36,0,Defensa Civil
+EVT-0010,2021-04-03,Caída de muro,ZD-05,Las Palmas,10.952654,-74.832098,52.9,3,0,12,0,Gestión del Riesgo
+EVT-0105,2021-04-10,Inundación,ZI-02,El Centro,10.993889,-74.793618,94.4,1,0,3,1,Gestión del Riesgo
+EVT-0129,2021-04-15,Inundación,ZI-04,Los Almendros,10.941466,-74.820134,69.5,5,0,25,0,Bomberos
+EVT-0089,2021-05-10,Inundación,ZI-05,El Porvenir,10.933336,-74.833435,51.1,1,0,4,0,Cruz Roja
+EVT-0058,2021-05-20,Deslizamiento,ZD-04,El Mirador,10.93678,-74.819929,81.7,20,1,80,0,Bomberos
+EVT-0066,2021-06-18,Deslizamiento,ZD-01,Alto Bonito,10.977081,-74.829999,64.3,1,0,5,1,Bomberos
+EVT-0027,2021-06-26,Deslizamiento,ZD-04,El Mirador,10.93662,-74.818181,78.2,8,1,24,1,Defensa Civil
+EVT-0094,2021-09-02,Agrietamiento de viviendas,ZD-05,Las Palmas,10.952735,-74.833063,107.4,1,0,5,0,Defensa Civil
+EVT-0078,2021-09-03,Agrietamiento de viviendas,ZD-05,Las Palmas,10.951688,-74.834374,89.9,3,0,15,0,Bomberos
+EVT-0117,2021-09-05,Encharcamiento,ZI-04,Brisas del Sur,10.951631,-74.804337,40.9,1,0,4,0,Bomberos
+EVT-0048,2021-09-10,Encharcamiento,ZI-05,Villa Paraíso,10.932992,-74.83322,64.3,3,0,12,0,Gestión del Riesgo
+EVT-0011,2021-10-06,Deslizamiento,ZD-02,Loma Verde,10.957484,-74.821259,87.5,1,0,5,0,Gestión del Riesgo
+EVT-0032,2021-10-18,Arrastre por corriente,ZI-03,San Rafael,10.977821,-74.794581,66.0,1,0,4,1,Gestión del Riesgo
+EVT-0031,2021-10-24,Deslizamiento,ZD-05,Las Palmas,10.953773,-74.833029,98.0,5,0,20,1,Gestión del Riesgo
+EVT-0034,2021-11-20,Agrietamiento de viviendas,ZD-04,El Mirador,10.936304,-74.818816,39.2,1,0,3,0,Gestión del Riesgo
+EVT-0111,2021-11-22,Arrastre por corriente,ZI-06,Puerto Nuevo,11.027145,-74.863633,34.4,20,2,60,0,Bomberos
+EVT-0044,2022-01-06,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.926163,-74.847649,0.0,5,0,15,3,Bomberos
+EVT-0016,2022-01-21,Encharcamiento,ZI-03,Santa Inés,10.975132,-74.784105,82.8,1,0,5,0,Gestión del Riesgo
+EVT-0125,2022-02-21,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.925227,-74.846569,0.0,2,0,6,0,Gestión del Riesgo
+EVT-0055,2022-04-23,Inundación,ZI-07,Las Garzas,11.034793,-74.818722,65.7,2,0,10,0,Defensa Civil
+EVT-0049,2022-06-11,Arrastre por corriente,ZI-02,El Centro,10.993724,-74.792834,97.8,8,1,24,1,Gestión del Riesgo
+EVT-0122,2022-06-26,Arrastre por corriente,ZI-01,La Esperanza,10.956944,-74.768046,49.1,5,0,20,0,Gestión del Riesgo
+EVT-0018,2022-08-04,Incendio de cobertura vegetal,ZF-02,Puerto Nuevo,11.047259,-74.837465,0.0,5,0,20,1,Bomberos
+EVT-0021,2022-11-25,Encharcamiento,ZI-05,Villa Paraíso,10.935073,-74.826178,38.3,35,2,175,0,Gestión del Riesgo
+EVT-0035,2023-02-19,Arrastre por corriente,ZI-04,Brisas del Sur,10.951148,-74.80442,69.7,20,3,80,0,Defensa Civil
+EVT-0047,2023-04-03,Deslizamiento,ZD-03,La Colina,10.943862,-74.844092,96.1,20,1,100,0,Bomberos
+EVT-0099,2023-04-30,Encharcamiento,ZI-05,Villa Paraíso,10.938334,-74.820516,43.7,1,0,4,0,Bomberos
+EVT-0116,2023-05-25,Agrietamiento de viviendas,ZD-04,Nueva Vida,10.935175,-74.817879,73.6,3,0,15,0,Defensa Civil
+EVT-0020,2023-06-03,Inundación,ZI-06,Puerto Nuevo,11.027065,-74.864069,69.7,2,0,6,0,Defensa Civil
+EVT-0043,2023-06-20,Arrastre por corriente,ZI-07,Las Garzas,11.04036,-74.822463,154.6,5,1,20,0,Bomberos
+EVT-0053,2023-07-22,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.923578,-74.8478,0.0,2,0,10,1,Gestión del Riesgo
+EVT-0014,2023-09-16,Inundación,ZI-04,Los Almendros,10.943186,-74.815912,60.4,3,0,12,0,Defensa Civil
+EVT-0086,2023-09-29,Inundación,ZI-04,Brisas del Sur,10.950152,-74.803801,58.2,1,0,4,0,Defensa Civil
+EVT-0113,2023-11-01,Deslizamiento,ZD-02,Loma Verde,10.956323,-74.819216,136.4,12,2,60,0,Bomberos
+EVT-0054,2023-11-02,Agrietamiento de viviendas,ZD-01,Alto Bonito,10.975312,-74.828825,132.2,35,1,105,0,Defensa Civil
+EVT-0038,2023-11-11,Arrastre por corriente,ZI-01,San Isidro,10.971282,-74.781764,85.9,5,1,25,2,Gestión del Riesgo
+EVT-0070,2023-11-19,Inundación,ZI-05,El Porvenir,10.936235,-74.825664,77.6,20,3,80,0,Gestión del Riesgo
+EVT-0130,2023-11-29,Deslizamiento,ZD-02,Loma Verde,10.957266,-74.821388,80.8,3,0,15,0,Gestión del Riesgo
+EVT-0015,2024-03-25,Deslizamiento,ZD-02,Loma Verde,10.955791,-74.8185,136.3,1,0,5,0,Bomberos
+EVT-0074,2024-04-13,Deslizamiento,ZD-01,Alto Bonito,10.976997,-74.829386,108.4,35,6,140,1,Gestión del Riesgo
+EVT-0075,2024-04-16,Deslizamiento,ZD-04,El Mirador,10.937484,-74.819157,73.8,1,0,5,0,Gestión del Riesgo
+EVT-0063,2024-04-21,Agrietamiento de viviendas,ZD-02,Loma Verde,10.957239,-74.818573,85.7,3,0,12,0,Gestión del Riesgo
+EVT-0088,2024-04-27,Inundación,ZI-01,La Esperanza,10.971314,-74.783464,61.6,3,0,9,1,Cruz Roja
+EVT-0023,2024-05-06,Inundación,ZI-01,La Esperanza,10.95573,-74.769239,48.7,12,2,48,0,Gestión del Riesgo
+EVT-0028,2024-05-20,Inundación,ZI-02,El Carmen,10.987013,-74.786337,101.1,3,0,12,1,Gestión del Riesgo
+EVT-0050,2024-05-31,Inundación,ZI-07,Las Garzas,11.042329,-74.823228,128.2,3,0,15,0,Bomberos
+EVT-0002,2024-06-05,Deslizamiento,ZD-04,Nueva Vida,10.935412,-74.819649,73.5,1,0,4,0,Defensa Civil
+EVT-0082,2024-06-12,Arrastre por corriente,ZI-02,El Centro,10.993307,-74.792491,114.0,8,1,40,0,Gestión del Riesgo
+EVT-0119,2024-09-01,Inundación,ZI-01,Villa del Sol,10.954534,-74.769537,86.2,1,0,4,0,Gestión del Riesgo
+EVT-0060,2024-09-17,Inundación,ZI-06,Puerto Nuevo,11.029,-74.865038,72.8,3,0,15,2,Defensa Civil
+EVT-0019,2024-10-02,Arrastre por corriente,ZI-04,Los Almendros,10.946545,-74.809054,70.0,2,0,6,0,Gestión del Riesgo
+EVT-0073,2024-10-03,Arrastre por corriente,ZI-06,Puerto Nuevo,11.041338,-74.850452,44.4,5,0,20,0,Gestión del Riesgo
+EVT-0004,2024-10-07,Encharcamiento,ZI-05,El Porvenir,10.939888,-74.820375,79.0,5,1,20,0,Bomberos
+EVT-0132,2024-11-05,Deslizamiento,ZD-01,Alto Bonito,10.975307,-74.831363,48.8,1,0,5,0,Bomberos
+EVT-0071,2024-11-24,Agrietamiento de viviendas,ZD-03,Los Pinos,10.941937,-74.843377,36.1,2,0,8,1,Cruz Roja
+EVT-0036,2025-04-16,Arrastre por corriente,ZI-02,El Centro,10.989971,-74.787909,99.8,3,0,12,0,Gestión del Riesgo
+EVT-0126,2025-06-24,Agrietamiento de viviendas,ZD-05,Las Palmas,10.954068,-74.833597,131.4,1,0,4,0,Defensa Civil
+EVT-0112,2025-07-22,Inundación,ZI-05,El Porvenir,10.933625,-74.83431,55.5,5,0,25,0,Gestión del Riesgo
+EVT-0120,2025-08-02,Deslizamiento,ZD-03,La Colina,10.942181,-74.841944,84.0,1,0,4,0,Cruz Roja
+EVT-0131,2025-08-08,Incendio que alcanzó viviendas,ZF-02,Las Garzas,11.047756,-74.836977,0.0,35,7,140,0,Bomberos
+EVT-0022,2025-10-13,Arrastre por corriente,ZI-04,Los Almendros,10.950771,-74.803185,38.1,3,0,12,0,Gestión del Riesgo
+EVT-0123,2025-11-22,Encharcamiento,ZI-02,El Carmen,10.982224,-74.775818,109.1,1,0,3,0,Gestión del Riesgo
+EVT-0072,2025-12-08,Incendio que alcanzó viviendas,ZF-01,Villa Linda,10.925148,-74.847393,0.0,3,0,15,0,Gestión del Riesgo
+EVT-0085,2026-03-02,Incendio de cobertura vegetal,ZF-01,Villa Linda,10.92455,-74.847252,0.0,2,0,6,0,Bomberos
+EVT-0065,2026-06-04,Encharcamiento,ZI-01,San Isidro,10.970327,-74.78061,41.6,5,0,25,1,Gestión del Riesgo
+EVT-0135,2026-06-28,Encharcamiento,ZI-04,Brisas del Sur,10.942197,-74.820019,57.2,12,0,48,3,Gestión del Riesgo
+EVT-0030,2026-09-09,Agrietamiento de viviendas,ZD-04,Nueva Vida,10.936368,-74.817755,106.2,2,0,10,0,Defensa Civil
+EVT-0041,2026-09-10,Deslizamiento,ZD-03,La Colina,10.943383,-74.843402,57.8,5,0,15,0,Gestión del Riesgo
+EVT-0084,2026-09-15,Deslizamiento,ZD-03,Los Pinos,10.942052,-74.842901,78.7,12,1,48,3,Defensa Civil
+EVT-0052,2026-09-16,Inundación,ZI-01,La Esperanza,10.961488,-74.771793,50.7,5,0,20,1,Bomberos
+EVT-0124,2026-09-30,Deslizamiento,ZD-04,El Mirador,10.937721,-74.818117,45.4,5,0,25,0,Gestión del Riesgo
+EVT-0133,2026-12-13,Incendio de cobertura vegetal,ZF-02,Puerto Nuevo,11.047592,-74.838541,0.0,12,2,60,1,Bomberos

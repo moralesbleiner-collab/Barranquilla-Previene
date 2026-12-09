@@ -1,0 +1,3421 @@
+{
+ "type": "FeatureCollection",
+ "name": "zonas_amenaza_SINTETICO",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "EPSG:4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-01",
+    "nombre_zona": "Inundación San Isidro - La Esperanza",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroriente",
+    "barrios": "San Isidro, La Esperanza, Villa del Sol",
+    "umbral_lluvia_mm_h": 25,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.780707,
+       10.971523
+      ],
+      [
+       -74.775059,
+       10.966889
+      ],
+      [
+       -74.770404,
+       10.961214
+      ],
+      [
+       -74.767374,
+       10.957175
+      ],
+      [
+       -74.770626,
+       10.954825
+      ],
+      [
+       -74.773596,
+       10.958786
+      ],
+      [
+       -74.777941,
+       10.964111
+      ],
+      [
+       -74.783293,
+       10.968477
+      ],
+      [
+       -74.780707,
+       10.971523
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-01",
+    "nombre_zona": "Inundación San Isidro - La Esperanza",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroriente",
+    "barrios": "San Isidro, La Esperanza, Villa del Sol",
+    "umbral_lluvia_mm_h": 25,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.781471,
+       10.970623
+      ],
+      [
+       -74.775911,
+       10.966068
+      ],
+      [
+       -74.771347,
+       10.960497
+      ],
+      [
+       -74.768335,
+       10.956481
+      ],
+      [
+       -74.769665,
+       10.955519
+      ],
+      [
+       -74.772653,
+       10.959503
+      ],
+      [
+       -74.777089,
+       10.964932
+      ],
+      [
+       -74.782529,
+       10.969377
+      ],
+      [
+       -74.781471,
+       10.970623
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-01",
+    "nombre_zona": "Inundación San Isidro - La Esperanza",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroriente",
+    "barrios": "San Isidro, La Esperanza, Villa del Sol",
+    "umbral_lluvia_mm_h": 25,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.782,
+      10.97
+     ],
+     [
+      -74.7765,
+      10.9655
+     ],
+     [
+      -74.772,
+      10.96
+     ],
+     [
+      -74.769,
+      10.956
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-02",
+    "nombre_zona": "Inundación El Carmen - El Centro",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Centro",
+    "barrios": "El Carmen, El Centro",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.791774,
+       10.994575
+      ],
+      [
+       -74.785774,
+       10.990075
+      ],
+      [
+       -74.779774,
+       10.985575
+      ],
+      [
+       -74.775774,
+       10.982575
+      ],
+      [
+       -74.778226,
+       10.979425
+      ],
+      [
+       -74.782226,
+       10.982425
+      ],
+      [
+       -74.788226,
+       10.986925
+      ],
+      [
+       -74.794226,
+       10.991425
+      ],
+      [
+       -74.791774,
+       10.994575
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-02",
+    "nombre_zona": "Inundación El Carmen - El Centro",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Centro",
+    "barrios": "El Carmen, El Centro",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.792499,
+       10.993644
+      ],
+      [
+       -74.786499,
+       10.989144
+      ],
+      [
+       -74.780499,
+       10.984644
+      ],
+      [
+       -74.776499,
+       10.981644
+      ],
+      [
+       -74.777501,
+       10.980356
+      ],
+      [
+       -74.781501,
+       10.983356
+      ],
+      [
+       -74.787501,
+       10.987856
+      ],
+      [
+       -74.793501,
+       10.992356
+      ],
+      [
+       -74.792499,
+       10.993644
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-02",
+    "nombre_zona": "Inundación El Carmen - El Centro",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Centro",
+    "barrios": "El Carmen, El Centro",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.793,
+      10.993
+     ],
+     [
+      -74.787,
+      10.9885
+     ],
+     [
+      -74.781,
+      10.984
+     ],
+     [
+      -74.777,
+      10.981
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-03",
+    "nombre_zona": "Inundación Santa Inés - San Rafael",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Centro",
+    "barrios": "Santa Inés, San Rafael",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.795084,
+       10.978766
+      ],
+      [
+       -74.789581,
+       10.975939
+      ],
+      [
+       -74.784403,
+       10.976442
+      ],
+      [
+       -74.78072,
+       10.977851
+      ],
+      [
+       -74.77928,
+       10.974149
+      ],
+      [
+       -74.783597,
+       10.972558
+      ],
+      [
+       -74.790419,
+       10.972061
+      ],
+      [
+       -74.796916,
+       10.975234
+      ],
+      [
+       -74.795084,
+       10.978766
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-03",
+    "nombre_zona": "Inundación Santa Inés - San Rafael",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Centro",
+    "barrios": "Santa Inés, San Rafael",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.795625,
+       10.977722
+      ],
+      [
+       -74.789829,
+       10.974793
+      ],
+      [
+       -74.784165,
+       10.975294
+      ],
+      [
+       -74.780295,
+       10.976757
+      ],
+      [
+       -74.779705,
+       10.975243
+      ],
+      [
+       -74.783835,
+       10.973706
+      ],
+      [
+       -74.790171,
+       10.973207
+      ],
+      [
+       -74.796375,
+       10.976278
+      ],
+      [
+       -74.795625,
+       10.977722
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-03",
+    "nombre_zona": "Inundación Santa Inés - San Rafael",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Centro",
+    "barrios": "Santa Inés, San Rafael",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.796,
+      10.977
+     ],
+     [
+      -74.79,
+      10.974
+     ],
+     [
+      -74.784,
+      10.9745
+     ],
+     [
+      -74.78,
+      10.976
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-04",
+    "nombre_zona": "Inundación Los Almendros - Brisas del Sur",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Los Almendros, Brisas del Sur",
+    "umbral_lluvia_mm_h": 20,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.802902,
+       10.949337
+      ],
+      [
+       -74.808469,
+       10.945796
+      ],
+      [
+       -74.815053,
+       10.94225
+      ],
+      [
+       -74.820084,
+       10.939734
+      ],
+      [
+       -74.821916,
+       10.943266
+      ],
+      [
+       -74.816947,
+       10.94575
+      ],
+      [
+       -74.810531,
+       10.949204
+      ],
+      [
+       -74.805098,
+       10.952663
+      ],
+      [
+       -74.802902,
+       10.949337
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-04",
+    "nombre_zona": "Inundación Los Almendros - Brisas del Sur",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Los Almendros, Brisas del Sur",
+    "umbral_lluvia_mm_h": 20,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.803551,
+       10.95032
+      ],
+      [
+       -74.809078,
+       10.946803
+      ],
+      [
+       -74.815612,
+       10.943284
+      ],
+      [
+       -74.820625,
+       10.940777
+      ],
+      [
+       -74.821375,
+       10.942223
+      ],
+      [
+       -74.816388,
+       10.944716
+      ],
+      [
+       -74.809922,
+       10.948197
+      ],
+      [
+       -74.804449,
+       10.95168
+      ],
+      [
+       -74.803551,
+       10.95032
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-04",
+    "nombre_zona": "Inundación Los Almendros - Brisas del Sur",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Los Almendros, Brisas del Sur",
+    "umbral_lluvia_mm_h": 20,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.804,
+      10.951
+     ],
+     [
+      -74.8095,
+      10.9475
+     ],
+     [
+      -74.816,
+      10.944
+     ],
+     [
+      -74.821,
+      10.9415
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-05",
+    "nombre_zona": "Inundación Villa Paraíso - El Porvenir",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Villa Paraíso, El Porvenir",
+    "umbral_lluvia_mm_h": 20,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.82002,
+       10.936767
+      ],
+      [
+       -74.825584,
+       10.933734
+      ],
+      [
+       -74.832146,
+       10.930704
+      ],
+      [
+       -74.837652,
+       10.928201
+      ],
+      [
+       -74.839348,
+       10.931799
+      ],
+      [
+       -74.833854,
+       10.934296
+      ],
+      [
+       -74.827416,
+       10.937266
+      ],
+      [
+       -74.82198,
+       10.940233
+      ],
+      [
+       -74.82002,
+       10.936767
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-05",
+    "nombre_zona": "Inundación Villa Paraíso - El Porvenir",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Villa Paraíso, El Porvenir",
+    "umbral_lluvia_mm_h": 20,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.820599,
+       10.937791
+      ],
+      [
+       -74.826125,
+       10.934777
+      ],
+      [
+       -74.832651,
+       10.931765
+      ],
+      [
+       -74.838153,
+       10.929264
+      ],
+      [
+       -74.838847,
+       10.930736
+      ],
+      [
+       -74.833349,
+       10.933235
+      ],
+      [
+       -74.826875,
+       10.936223
+      ],
+      [
+       -74.821401,
+       10.939209
+      ],
+      [
+       -74.820599,
+       10.937791
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-05",
+    "nombre_zona": "Inundación Villa Paraíso - El Porvenir",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Villa Paraíso, El Porvenir",
+    "umbral_lluvia_mm_h": 20,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.821,
+      10.9385
+     ],
+     [
+      -74.8265,
+      10.9355
+     ],
+     [
+      -74.833,
+      10.9325
+     ],
+     [
+      -74.8385,
+      10.93
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-06",
+    "nombre_zona": "Inundación Puerto Nuevo",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Norte",
+    "barrios": "Puerto Nuevo",
+    "umbral_lluvia_mm_h": 25,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.865276,
+       11.029536
+      ],
+      [
+       -74.860315,
+       11.033504
+      ],
+      [
+       -74.855856,
+       11.037469
+      ],
+      [
+       -74.851356,
+       11.041469
+      ],
+      [
+       -74.848644,
+       11.038531
+      ],
+      [
+       -74.853144,
+       11.034531
+      ],
+      [
+       -74.857685,
+       11.030496
+      ],
+      [
+       -74.862724,
+       11.026464
+      ],
+      [
+       -74.865276,
+       11.029536
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-06",
+    "nombre_zona": "Inundación Puerto Nuevo",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Norte",
+    "barrios": "Puerto Nuevo",
+    "umbral_lluvia_mm_h": 25,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.864522,
+       11.028628
+      ],
+      [
+       -74.859538,
+       11.032615
+      ],
+      [
+       -74.855055,
+       11.036601
+      ],
+      [
+       -74.850555,
+       11.040601
+      ],
+      [
+       -74.849445,
+       11.039399
+      ],
+      [
+       -74.853945,
+       11.035399
+      ],
+      [
+       -74.858462,
+       11.031385
+      ],
+      [
+       -74.863478,
+       11.027372
+      ],
+      [
+       -74.864522,
+       11.028628
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-06",
+    "nombre_zona": "Inundación Puerto Nuevo",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento de cauce",
+    "localidad": "Localidad Norte",
+    "barrios": "Puerto Nuevo",
+    "umbral_lluvia_mm_h": 25,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.864,
+      11.028
+     ],
+     [
+      -74.859,
+      11.032
+     ],
+     [
+      -74.8545,
+      11.036
+     ],
+     [
+      -74.85,
+      11.04
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-07",
+    "nombre_zona": "Inundación ribereña Las Garzas",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento del río",
+    "localidad": "Localidad Norte",
+    "barrios": "Las Garzas",
+    "umbral_lluvia_mm_h": 40,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.819351,
+       11.029208
+      ],
+      [
+       -74.821351,
+       11.033708
+      ],
+      [
+       -74.823372,
+       11.038257
+      ],
+      [
+       -74.824895,
+       11.042315
+      ],
+      [
+       -74.821105,
+       11.043685
+      ],
+      [
+       -74.819628,
+       11.039743
+      ],
+      [
+       -74.817649,
+       11.035292
+      ],
+      [
+       -74.815649,
+       11.030792
+      ],
+      [
+       -74.819351,
+       11.029208
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-07",
+    "nombre_zona": "Inundación ribereña Las Garzas",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento del río",
+    "localidad": "Localidad Norte",
+    "barrios": "Las Garzas",
+    "umbral_lluvia_mm_h": 40,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.818257,
+       11.029676
+      ],
+      [
+       -74.820257,
+       11.034176
+      ],
+      [
+       -74.822266,
+       11.038696
+      ],
+      [
+       -74.823775,
+       11.04272
+      ],
+      [
+       -74.822225,
+       11.04328
+      ],
+      [
+       -74.820734,
+       11.039304
+      ],
+      [
+       -74.818743,
+       11.034824
+      ],
+      [
+       -74.816743,
+       11.030324
+      ],
+      [
+       -74.818257,
+       11.029676
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZI-07",
+    "nombre_zona": "Inundación ribereña Las Garzas",
+    "tipo_amenaza": "inundacion",
+    "fuente": "Desbordamiento del río",
+    "localidad": "Localidad Norte",
+    "barrios": "Las Garzas",
+    "umbral_lluvia_mm_h": 40,
+    "nivel_amenaza": null,
+    "elemento": "cauce"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -74.8175,
+      11.03
+     ],
+     [
+      -74.8195,
+      11.0345
+     ],
+     [
+      -74.8215,
+      11.039
+     ],
+     [
+      -74.823,
+      11.043
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-01",
+    "nombre_zona": "Ladera Alto Bonito",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Occidente",
+    "barrios": "Alto Bonito",
+    "umbral_lluvia_mm_h": 35,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.825641,
+       10.976
+      ],
+      [
+       -74.825707,
+       10.976594
+      ],
+      [
+       -74.825904,
+       10.977171
+      ],
+      [
+       -74.826225,
+       10.977712
+      ],
+      [
+       -74.826661,
+       10.978201
+      ],
+      [
+       -74.827198,
+       10.978622
+      ],
+      [
+       -74.82782,
+       10.978965
+      ],
+      [
+       -74.828509,
+       10.979217
+      ],
+      [
+       -74.829243,
+       10.979371
+      ],
+      [
+       -74.83,
+       10.979423
+      ],
+      [
+       -74.830757,
+       10.979371
+      ],
+      [
+       -74.831491,
+       10.979217
+      ],
+      [
+       -74.83218,
+       10.978965
+      ],
+      [
+       -74.832802,
+       10.978622
+      ],
+      [
+       -74.833339,
+       10.978201
+      ],
+      [
+       -74.833775,
+       10.977712
+      ],
+      [
+       -74.834096,
+       10.977171
+      ],
+      [
+       -74.834293,
+       10.976594
+      ],
+      [
+       -74.834359,
+       10.976
+      ],
+      [
+       -74.834293,
+       10.975406
+      ],
+      [
+       -74.834096,
+       10.974829
+      ],
+      [
+       -74.833775,
+       10.974288
+      ],
+      [
+       -74.833339,
+       10.973799
+      ],
+      [
+       -74.832802,
+       10.973378
+      ],
+      [
+       -74.83218,
+       10.973035
+      ],
+      [
+       -74.831491,
+       10.972783
+      ],
+      [
+       -74.830757,
+       10.972629
+      ],
+      [
+       -74.83,
+       10.972577
+      ],
+      [
+       -74.829243,
+       10.972629
+      ],
+      [
+       -74.828509,
+       10.972783
+      ],
+      [
+       -74.82782,
+       10.973035
+      ],
+      [
+       -74.827198,
+       10.973378
+      ],
+      [
+       -74.826661,
+       10.973799
+      ],
+      [
+       -74.826225,
+       10.974288
+      ],
+      [
+       -74.825904,
+       10.974829
+      ],
+      [
+       -74.825707,
+       10.975406
+      ],
+      [
+       -74.825641,
+       10.976
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-01",
+    "nombre_zona": "Ladera Alto Bonito",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Occidente",
+    "barrios": "Alto Bonito",
+    "umbral_lluvia_mm_h": 35,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.82782,
+       10.976
+      ],
+      [
+       -74.827854,
+       10.976297
+      ],
+      [
+       -74.827952,
+       10.976585
+      ],
+      [
+       -74.828112,
+       10.976856
+      ],
+      [
+       -74.82833,
+       10.9771
+      ],
+      [
+       -74.828599,
+       10.977311
+      ],
+      [
+       -74.82891,
+       10.977482
+      ],
+      [
+       -74.829255,
+       10.977608
+      ],
+      [
+       -74.829622,
+       10.977686
+      ],
+      [
+       -74.83,
+       10.977712
+      ],
+      [
+       -74.830378,
+       10.977686
+      ],
+      [
+       -74.830745,
+       10.977608
+      ],
+      [
+       -74.83109,
+       10.977482
+      ],
+      [
+       -74.831401,
+       10.977311
+      ],
+      [
+       -74.83167,
+       10.9771
+      ],
+      [
+       -74.831888,
+       10.976856
+      ],
+      [
+       -74.832048,
+       10.976585
+      ],
+      [
+       -74.832146,
+       10.976297
+      ],
+      [
+       -74.83218,
+       10.976
+      ],
+      [
+       -74.832146,
+       10.975703
+      ],
+      [
+       -74.832048,
+       10.975415
+      ],
+      [
+       -74.831888,
+       10.975144
+      ],
+      [
+       -74.83167,
+       10.9749
+      ],
+      [
+       -74.831401,
+       10.974689
+      ],
+      [
+       -74.83109,
+       10.974518
+      ],
+      [
+       -74.830745,
+       10.974392
+      ],
+      [
+       -74.830378,
+       10.974314
+      ],
+      [
+       -74.83,
+       10.974288
+      ],
+      [
+       -74.829622,
+       10.974314
+      ],
+      [
+       -74.829255,
+       10.974392
+      ],
+      [
+       -74.82891,
+       10.974518
+      ],
+      [
+       -74.828599,
+       10.974689
+      ],
+      [
+       -74.82833,
+       10.9749
+      ],
+      [
+       -74.828112,
+       10.975144
+      ],
+      [
+       -74.827952,
+       10.975415
+      ],
+      [
+       -74.827854,
+       10.975703
+      ],
+      [
+       -74.82782,
+       10.976
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-02",
+    "nombre_zona": "Ladera Loma Verde",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Loma Verde",
+    "umbral_lluvia_mm_h": 35,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.815182,
+       10.957
+      ],
+      [
+       -74.815256,
+       10.957657
+      ],
+      [
+       -74.815473,
+       10.958294
+      ],
+      [
+       -74.815828,
+       10.958892
+      ],
+      [
+       -74.81631,
+       10.959432
+      ],
+      [
+       -74.816903,
+       10.959899
+      ],
+      [
+       -74.817591,
+       10.960277
+      ],
+      [
+       -74.818352,
+       10.960556
+      ],
+      [
+       -74.819163,
+       10.960726
+      ],
+      [
+       -74.82,
+       10.960784
+      ],
+      [
+       -74.820837,
+       10.960726
+      ],
+      [
+       -74.821648,
+       10.960556
+      ],
+      [
+       -74.822409,
+       10.960277
+      ],
+      [
+       -74.823097,
+       10.959899
+      ],
+      [
+       -74.82369,
+       10.959432
+      ],
+      [
+       -74.824172,
+       10.958892
+      ],
+      [
+       -74.824527,
+       10.958294
+      ],
+      [
+       -74.824744,
+       10.957657
+      ],
+      [
+       -74.824818,
+       10.957
+      ],
+      [
+       -74.824744,
+       10.956343
+      ],
+      [
+       -74.824527,
+       10.955706
+      ],
+      [
+       -74.824172,
+       10.955108
+      ],
+      [
+       -74.82369,
+       10.954568
+      ],
+      [
+       -74.823097,
+       10.954101
+      ],
+      [
+       -74.822409,
+       10.953723
+      ],
+      [
+       -74.821648,
+       10.953444
+      ],
+      [
+       -74.820837,
+       10.953274
+      ],
+      [
+       -74.82,
+       10.953216
+      ],
+      [
+       -74.819163,
+       10.953274
+      ],
+      [
+       -74.818352,
+       10.953444
+      ],
+      [
+       -74.817591,
+       10.953723
+      ],
+      [
+       -74.816903,
+       10.954101
+      ],
+      [
+       -74.81631,
+       10.954568
+      ],
+      [
+       -74.815828,
+       10.955108
+      ],
+      [
+       -74.815473,
+       10.955706
+      ],
+      [
+       -74.815256,
+       10.956343
+      ],
+      [
+       -74.815182,
+       10.957
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-02",
+    "nombre_zona": "Ladera Loma Verde",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Loma Verde",
+    "umbral_lluvia_mm_h": 35,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.817591,
+       10.957
+      ],
+      [
+       -74.817628,
+       10.957329
+      ],
+      [
+       -74.817736,
+       10.957647
+      ],
+      [
+       -74.817914,
+       10.957946
+      ],
+      [
+       -74.818155,
+       10.958216
+      ],
+      [
+       -74.818452,
+       10.958449
+      ],
+      [
+       -74.818796,
+       10.958638
+      ],
+      [
+       -74.819176,
+       10.958778
+      ],
+      [
+       -74.819582,
+       10.958863
+      ],
+      [
+       -74.82,
+       10.958892
+      ],
+      [
+       -74.820418,
+       10.958863
+      ],
+      [
+       -74.820824,
+       10.958778
+      ],
+      [
+       -74.821204,
+       10.958638
+      ],
+      [
+       -74.821548,
+       10.958449
+      ],
+      [
+       -74.821845,
+       10.958216
+      ],
+      [
+       -74.822086,
+       10.957946
+      ],
+      [
+       -74.822264,
+       10.957647
+      ],
+      [
+       -74.822372,
+       10.957329
+      ],
+      [
+       -74.822409,
+       10.957
+      ],
+      [
+       -74.822372,
+       10.956671
+      ],
+      [
+       -74.822264,
+       10.956353
+      ],
+      [
+       -74.822086,
+       10.956054
+      ],
+      [
+       -74.821845,
+       10.955784
+      ],
+      [
+       -74.821548,
+       10.955551
+      ],
+      [
+       -74.821204,
+       10.955362
+      ],
+      [
+       -74.820824,
+       10.955222
+      ],
+      [
+       -74.820418,
+       10.955137
+      ],
+      [
+       -74.82,
+       10.955108
+      ],
+      [
+       -74.819582,
+       10.955137
+      ],
+      [
+       -74.819176,
+       10.955222
+      ],
+      [
+       -74.818796,
+       10.955362
+      ],
+      [
+       -74.818452,
+       10.955551
+      ],
+      [
+       -74.818155,
+       10.955784
+      ],
+      [
+       -74.817914,
+       10.956054
+      ],
+      [
+       -74.817736,
+       10.956353
+      ],
+      [
+       -74.817628,
+       10.956671
+      ],
+      [
+       -74.817591,
+       10.957
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-03",
+    "nombre_zona": "Ladera Los Pinos - La Colina",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Los Pinos, La Colina",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.837839,
+       10.943
+      ],
+      [
+       -74.837917,
+       10.943704
+      ],
+      [
+       -74.83815,
+       10.944387
+      ],
+      [
+       -74.83853,
+       10.945027
+      ],
+      [
+       -74.839046,
+       10.945606
+      ],
+      [
+       -74.839682,
+       10.946106
+      ],
+      [
+       -74.840419,
+       10.946511
+      ],
+      [
+       -74.841235,
+       10.94681
+      ],
+      [
+       -74.842104,
+       10.946992
+      ],
+      [
+       -74.843,
+       10.947054
+      ],
+      [
+       -74.843896,
+       10.946992
+      ],
+      [
+       -74.844765,
+       10.94681
+      ],
+      [
+       -74.845581,
+       10.946511
+      ],
+      [
+       -74.846318,
+       10.946106
+      ],
+      [
+       -74.846954,
+       10.945606
+      ],
+      [
+       -74.84747,
+       10.945027
+      ],
+      [
+       -74.84785,
+       10.944387
+      ],
+      [
+       -74.848083,
+       10.943704
+      ],
+      [
+       -74.848161,
+       10.943
+      ],
+      [
+       -74.848083,
+       10.942296
+      ],
+      [
+       -74.84785,
+       10.941613
+      ],
+      [
+       -74.84747,
+       10.940973
+      ],
+      [
+       -74.846954,
+       10.940394
+      ],
+      [
+       -74.846318,
+       10.939894
+      ],
+      [
+       -74.845581,
+       10.939489
+      ],
+      [
+       -74.844765,
+       10.93919
+      ],
+      [
+       -74.843896,
+       10.939008
+      ],
+      [
+       -74.843,
+       10.938946
+      ],
+      [
+       -74.842104,
+       10.939008
+      ],
+      [
+       -74.841235,
+       10.93919
+      ],
+      [
+       -74.840419,
+       10.939489
+      ],
+      [
+       -74.839682,
+       10.939894
+      ],
+      [
+       -74.839046,
+       10.940394
+      ],
+      [
+       -74.83853,
+       10.940973
+      ],
+      [
+       -74.83815,
+       10.941613
+      ],
+      [
+       -74.837917,
+       10.942296
+      ],
+      [
+       -74.837839,
+       10.943
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-03",
+    "nombre_zona": "Ladera Los Pinos - La Colina",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Los Pinos, La Colina",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.840419,
+       10.943
+      ],
+      [
+       -74.840458,
+       10.943352
+      ],
+      [
+       -74.840575,
+       10.943693
+      ],
+      [
+       -74.840765,
+       10.944014
+      ],
+      [
+       -74.841023,
+       10.944303
+      ],
+      [
+       -74.841341,
+       10.944553
+      ],
+      [
+       -74.84171,
+       10.944755
+      ],
+      [
+       -74.842117,
+       10.944905
+      ],
+      [
+       -74.842552,
+       10.944996
+      ],
+      [
+       -74.843,
+       10.945027
+      ],
+      [
+       -74.843448,
+       10.944996
+      ],
+      [
+       -74.843883,
+       10.944905
+      ],
+      [
+       -74.84429,
+       10.944755
+      ],
+      [
+       -74.844659,
+       10.944553
+      ],
+      [
+       -74.844977,
+       10.944303
+      ],
+      [
+       -74.845235,
+       10.944014
+      ],
+      [
+       -74.845425,
+       10.943693
+      ],
+      [
+       -74.845542,
+       10.943352
+      ],
+      [
+       -74.845581,
+       10.943
+      ],
+      [
+       -74.845542,
+       10.942648
+      ],
+      [
+       -74.845425,
+       10.942307
+      ],
+      [
+       -74.845235,
+       10.941986
+      ],
+      [
+       -74.844977,
+       10.941697
+      ],
+      [
+       -74.844659,
+       10.941447
+      ],
+      [
+       -74.84429,
+       10.941245
+      ],
+      [
+       -74.843883,
+       10.941095
+      ],
+      [
+       -74.843448,
+       10.941004
+      ],
+      [
+       -74.843,
+       10.940973
+      ],
+      [
+       -74.842552,
+       10.941004
+      ],
+      [
+       -74.842117,
+       10.941095
+      ],
+      [
+       -74.84171,
+       10.941245
+      ],
+      [
+       -74.841341,
+       10.941447
+      ],
+      [
+       -74.841023,
+       10.941697
+      ],
+      [
+       -74.840765,
+       10.941986
+      ],
+      [
+       -74.840575,
+       10.942307
+      ],
+      [
+       -74.840458,
+       10.942648
+      ],
+      [
+       -74.840419,
+       10.943
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-04",
+    "nombre_zona": "Ladera Nueva Vida - El Mirador",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Nueva Vida, El Mirador",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.813912,
+       10.9365
+      ],
+      [
+       -74.813982,
+       10.937126
+      ],
+      [
+       -74.814189,
+       10.937733
+      ],
+      [
+       -74.814527,
+       10.938302
+      ],
+      [
+       -74.814986,
+       10.938816
+      ],
+      [
+       -74.815551,
+       10.939261
+      ],
+      [
+       -74.816206,
+       10.939621
+      ],
+      [
+       -74.816931,
+       10.939886
+      ],
+      [
+       -74.817703,
+       10.940049
+      ],
+      [
+       -74.8185,
+       10.940104
+      ],
+      [
+       -74.819297,
+       10.940049
+      ],
+      [
+       -74.820069,
+       10.939886
+      ],
+      [
+       -74.820794,
+       10.939621
+      ],
+      [
+       -74.821449,
+       10.939261
+      ],
+      [
+       -74.822014,
+       10.938816
+      ],
+      [
+       -74.822473,
+       10.938302
+      ],
+      [
+       -74.822811,
+       10.937733
+      ],
+      [
+       -74.823018,
+       10.937126
+      ],
+      [
+       -74.823088,
+       10.9365
+      ],
+      [
+       -74.823018,
+       10.935874
+      ],
+      [
+       -74.822811,
+       10.935267
+      ],
+      [
+       -74.822473,
+       10.934698
+      ],
+      [
+       -74.822014,
+       10.934184
+      ],
+      [
+       -74.821449,
+       10.933739
+      ],
+      [
+       -74.820794,
+       10.933379
+      ],
+      [
+       -74.820069,
+       10.933114
+      ],
+      [
+       -74.819297,
+       10.932951
+      ],
+      [
+       -74.8185,
+       10.932896
+      ],
+      [
+       -74.817703,
+       10.932951
+      ],
+      [
+       -74.816931,
+       10.933114
+      ],
+      [
+       -74.816206,
+       10.933379
+      ],
+      [
+       -74.815551,
+       10.933739
+      ],
+      [
+       -74.814986,
+       10.934184
+      ],
+      [
+       -74.814527,
+       10.934698
+      ],
+      [
+       -74.814189,
+       10.935267
+      ],
+      [
+       -74.813982,
+       10.935874
+      ],
+      [
+       -74.813912,
+       10.9365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-04",
+    "nombre_zona": "Ladera Nueva Vida - El Mirador",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Nueva Vida, El Mirador",
+    "umbral_lluvia_mm_h": 30,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.816206,
+       10.9365
+      ],
+      [
+       -74.816241,
+       10.936813
+      ],
+      [
+       -74.816344,
+       10.937116
+      ],
+      [
+       -74.816513,
+       10.937401
+      ],
+      [
+       -74.816743,
+       10.937658
+      ],
+      [
+       -74.817026,
+       10.93788
+      ],
+      [
+       -74.817353,
+       10.93806
+      ],
+      [
+       -74.817715,
+       10.938193
+      ],
+      [
+       -74.818102,
+       10.938274
+      ],
+      [
+       -74.8185,
+       10.938302
+      ],
+      [
+       -74.818898,
+       10.938274
+      ],
+      [
+       -74.819285,
+       10.938193
+      ],
+      [
+       -74.819647,
+       10.93806
+      ],
+      [
+       -74.819974,
+       10.93788
+      ],
+      [
+       -74.820257,
+       10.937658
+      ],
+      [
+       -74.820487,
+       10.937401
+      ],
+      [
+       -74.820656,
+       10.937116
+      ],
+      [
+       -74.820759,
+       10.936813
+      ],
+      [
+       -74.820794,
+       10.9365
+      ],
+      [
+       -74.820759,
+       10.936187
+      ],
+      [
+       -74.820656,
+       10.935884
+      ],
+      [
+       -74.820487,
+       10.935599
+      ],
+      [
+       -74.820257,
+       10.935342
+      ],
+      [
+       -74.819974,
+       10.93512
+      ],
+      [
+       -74.819647,
+       10.93494
+      ],
+      [
+       -74.819285,
+       10.934807
+      ],
+      [
+       -74.818898,
+       10.934726
+      ],
+      [
+       -74.8185,
+       10.934698
+      ],
+      [
+       -74.818102,
+       10.934726
+      ],
+      [
+       -74.817715,
+       10.934807
+      ],
+      [
+       -74.817353,
+       10.93494
+      ],
+      [
+       -74.817026,
+       10.93512
+      ],
+      [
+       -74.816743,
+       10.935342
+      ],
+      [
+       -74.816513,
+       10.935599
+      ],
+      [
+       -74.816344,
+       10.935884
+      ],
+      [
+       -74.816241,
+       10.936187
+      ],
+      [
+       -74.816206,
+       10.9365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-05",
+    "nombre_zona": "Ladera Las Palmas",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Las Palmas",
+    "umbral_lluvia_mm_h": 35,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.828985,
+       10.953
+      ],
+      [
+       -74.829046,
+       10.953548
+      ],
+      [
+       -74.829228,
+       10.954078
+      ],
+      [
+       -74.829523,
+       10.954577
+      ],
+      [
+       -74.829925,
+       10.955027
+      ],
+      [
+       -74.830419,
+       10.955415
+      ],
+      [
+       -74.830993,
+       10.955731
+      ],
+      [
+       -74.831627,
+       10.955963
+      ],
+      [
+       -74.832303,
+       10.956105
+      ],
+      [
+       -74.833,
+       10.956153
+      ],
+      [
+       -74.833697,
+       10.956105
+      ],
+      [
+       -74.834373,
+       10.955963
+      ],
+      [
+       -74.835007,
+       10.955731
+      ],
+      [
+       -74.835581,
+       10.955415
+      ],
+      [
+       -74.836075,
+       10.955027
+      ],
+      [
+       -74.836477,
+       10.954577
+      ],
+      [
+       -74.836772,
+       10.954078
+      ],
+      [
+       -74.836954,
+       10.953548
+      ],
+      [
+       -74.837015,
+       10.953
+      ],
+      [
+       -74.836954,
+       10.952452
+      ],
+      [
+       -74.836772,
+       10.951922
+      ],
+      [
+       -74.836477,
+       10.951423
+      ],
+      [
+       -74.836075,
+       10.950973
+      ],
+      [
+       -74.835581,
+       10.950585
+      ],
+      [
+       -74.835007,
+       10.950269
+      ],
+      [
+       -74.834373,
+       10.950037
+      ],
+      [
+       -74.833697,
+       10.949895
+      ],
+      [
+       -74.833,
+       10.949847
+      ],
+      [
+       -74.832303,
+       10.949895
+      ],
+      [
+       -74.831627,
+       10.950037
+      ],
+      [
+       -74.830993,
+       10.950269
+      ],
+      [
+       -74.830419,
+       10.950585
+      ],
+      [
+       -74.829925,
+       10.950973
+      ],
+      [
+       -74.829523,
+       10.951423
+      ],
+      [
+       -74.829228,
+       10.951922
+      ],
+      [
+       -74.829046,
+       10.952452
+      ],
+      [
+       -74.828985,
+       10.953
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZD-05",
+    "nombre_zona": "Ladera Las Palmas",
+    "tipo_amenaza": "deslizamiento",
+    "fuente": "Ladera suroccidental",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Las Palmas",
+    "umbral_lluvia_mm_h": 35,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.830993,
+       10.953
+      ],
+      [
+       -74.831023,
+       10.953274
+      ],
+      [
+       -74.831114,
+       10.953539
+      ],
+      [
+       -74.831262,
+       10.953788
+      ],
+      [
+       -74.831462,
+       10.954013
+      ],
+      [
+       -74.83171,
+       10.954208
+      ],
+      [
+       -74.831996,
+       10.954365
+      ],
+      [
+       -74.832313,
+       10.954481
+      ],
+      [
+       -74.832651,
+       10.954553
+      ],
+      [
+       -74.833,
+       10.954577
+      ],
+      [
+       -74.833349,
+       10.954553
+      ],
+      [
+       -74.833687,
+       10.954481
+      ],
+      [
+       -74.834004,
+       10.954365
+      ],
+      [
+       -74.83429,
+       10.954208
+      ],
+      [
+       -74.834538,
+       10.954013
+      ],
+      [
+       -74.834738,
+       10.953788
+      ],
+      [
+       -74.834886,
+       10.953539
+      ],
+      [
+       -74.834977,
+       10.953274
+      ],
+      [
+       -74.835007,
+       10.953
+      ],
+      [
+       -74.834977,
+       10.952726
+      ],
+      [
+       -74.834886,
+       10.952461
+      ],
+      [
+       -74.834738,
+       10.952212
+      ],
+      [
+       -74.834538,
+       10.951987
+      ],
+      [
+       -74.83429,
+       10.951792
+      ],
+      [
+       -74.834004,
+       10.951635
+      ],
+      [
+       -74.833687,
+       10.951519
+      ],
+      [
+       -74.833349,
+       10.951447
+      ],
+      [
+       -74.833,
+       10.951423
+      ],
+      [
+       -74.832651,
+       10.951447
+      ],
+      [
+       -74.832313,
+       10.951519
+      ],
+      [
+       -74.831996,
+       10.951635
+      ],
+      [
+       -74.83171,
+       10.951792
+      ],
+      [
+       -74.831462,
+       10.951987
+      ],
+      [
+       -74.831262,
+       10.952212
+      ],
+      [
+       -74.831114,
+       10.952461
+      ],
+      [
+       -74.831023,
+       10.952726
+      ],
+      [
+       -74.830993,
+       10.953
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZF-01",
+    "nombre_zona": "Cobertura vegetal Villa Linda",
+    "tipo_amenaza": "incendio_forestal",
+    "fuente": "Incendio de cobertura vegetal",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Villa Linda",
+    "umbral_lluvia_mm_h": null,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.842183,
+       10.925
+      ],
+      [
+       -74.842256,
+       10.925657
+      ],
+      [
+       -74.842473,
+       10.926294
+      ],
+      [
+       -74.842828,
+       10.926892
+      ],
+      [
+       -74.84331,
+       10.927432
+      ],
+      [
+       -74.843904,
+       10.927899
+      ],
+      [
+       -74.844591,
+       10.928277
+      ],
+      [
+       -74.845352,
+       10.928556
+      ],
+      [
+       -74.846164,
+       10.928726
+      ],
+      [
+       -74.847,
+       10.928784
+      ],
+      [
+       -74.847836,
+       10.928726
+      ],
+      [
+       -74.848648,
+       10.928556
+      ],
+      [
+       -74.849409,
+       10.928277
+      ],
+      [
+       -74.850096,
+       10.927899
+      ],
+      [
+       -74.85069,
+       10.927432
+      ],
+      [
+       -74.851172,
+       10.926892
+      ],
+      [
+       -74.851527,
+       10.926294
+      ],
+      [
+       -74.851744,
+       10.925657
+      ],
+      [
+       -74.851817,
+       10.925
+      ],
+      [
+       -74.851744,
+       10.924343
+      ],
+      [
+       -74.851527,
+       10.923706
+      ],
+      [
+       -74.851172,
+       10.923108
+      ],
+      [
+       -74.85069,
+       10.922568
+      ],
+      [
+       -74.850096,
+       10.922101
+      ],
+      [
+       -74.849409,
+       10.921723
+      ],
+      [
+       -74.848648,
+       10.921444
+      ],
+      [
+       -74.847836,
+       10.921274
+      ],
+      [
+       -74.847,
+       10.921216
+      ],
+      [
+       -74.846164,
+       10.921274
+      ],
+      [
+       -74.845352,
+       10.921444
+      ],
+      [
+       -74.844591,
+       10.921723
+      ],
+      [
+       -74.843904,
+       10.922101
+      ],
+      [
+       -74.84331,
+       10.922568
+      ],
+      [
+       -74.842828,
+       10.923108
+      ],
+      [
+       -74.842473,
+       10.923706
+      ],
+      [
+       -74.842256,
+       10.924343
+      ],
+      [
+       -74.842183,
+       10.925
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZF-01",
+    "nombre_zona": "Cobertura vegetal Villa Linda",
+    "tipo_amenaza": "incendio_forestal",
+    "fuente": "Incendio de cobertura vegetal",
+    "localidad": "Localidad Suroccidente",
+    "barrios": "Villa Linda",
+    "umbral_lluvia_mm_h": null,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.844591,
+       10.925
+      ],
+      [
+       -74.844628,
+       10.925329
+      ],
+      [
+       -74.844737,
+       10.925647
+      ],
+      [
+       -74.844914,
+       10.925946
+      ],
+      [
+       -74.845155,
+       10.926216
+      ],
+      [
+       -74.845452,
+       10.926449
+      ],
+      [
+       -74.845796,
+       10.926638
+      ],
+      [
+       -74.846176,
+       10.926778
+      ],
+      [
+       -74.846582,
+       10.926863
+      ],
+      [
+       -74.847,
+       10.926892
+      ],
+      [
+       -74.847418,
+       10.926863
+      ],
+      [
+       -74.847824,
+       10.926778
+      ],
+      [
+       -74.848204,
+       10.926638
+      ],
+      [
+       -74.848548,
+       10.926449
+      ],
+      [
+       -74.848845,
+       10.926216
+      ],
+      [
+       -74.849086,
+       10.925946
+      ],
+      [
+       -74.849263,
+       10.925647
+      ],
+      [
+       -74.849372,
+       10.925329
+      ],
+      [
+       -74.849409,
+       10.925
+      ],
+      [
+       -74.849372,
+       10.924671
+      ],
+      [
+       -74.849263,
+       10.924353
+      ],
+      [
+       -74.849086,
+       10.924054
+      ],
+      [
+       -74.848845,
+       10.923784
+      ],
+      [
+       -74.848548,
+       10.923551
+      ],
+      [
+       -74.848204,
+       10.923362
+      ],
+      [
+       -74.847824,
+       10.923222
+      ],
+      [
+       -74.847418,
+       10.923137
+      ],
+      [
+       -74.847,
+       10.923108
+      ],
+      [
+       -74.846582,
+       10.923137
+      ],
+      [
+       -74.846176,
+       10.923222
+      ],
+      [
+       -74.845796,
+       10.923362
+      ],
+      [
+       -74.845452,
+       10.923551
+      ],
+      [
+       -74.845155,
+       10.923784
+      ],
+      [
+       -74.844914,
+       10.924054
+      ],
+      [
+       -74.844737,
+       10.924353
+      ],
+      [
+       -74.844628,
+       10.924671
+      ],
+      [
+       -74.844591,
+       10.925
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZF-02",
+    "nombre_zona": "Cobertura vegetal Humedal Norte",
+    "tipo_amenaza": "incendio_forestal",
+    "fuente": "Incendio de cobertura vegetal",
+    "localidad": "Localidad Norte",
+    "barrios": "Puerto Nuevo, Las Garzas",
+    "umbral_lluvia_mm_h": null,
+    "nivel_amenaza": "media",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.832493,
+       11.047
+      ],
+      [
+       -74.832576,
+       11.047751
+      ],
+      [
+       -74.832825,
+       11.048479
+      ],
+      [
+       -74.83323,
+       11.049162
+      ],
+      [
+       -74.833781,
+       11.04978
+      ],
+      [
+       -74.83446,
+       11.050313
+      ],
+      [
+       -74.835246,
+       11.050745
+      ],
+      [
+       -74.836116,
+       11.051064
+      ],
+      [
+       -74.837044,
+       11.051259
+      ],
+      [
+       -74.838,
+       11.051324
+      ],
+      [
+       -74.838956,
+       11.051259
+      ],
+      [
+       -74.839884,
+       11.051064
+      ],
+      [
+       -74.840754,
+       11.050745
+      ],
+      [
+       -74.84154,
+       11.050313
+      ],
+      [
+       -74.842219,
+       11.04978
+      ],
+      [
+       -74.84277,
+       11.049162
+      ],
+      [
+       -74.843175,
+       11.048479
+      ],
+      [
+       -74.843424,
+       11.047751
+      ],
+      [
+       -74.843507,
+       11.047
+      ],
+      [
+       -74.843424,
+       11.046249
+      ],
+      [
+       -74.843175,
+       11.045521
+      ],
+      [
+       -74.84277,
+       11.044838
+      ],
+      [
+       -74.842219,
+       11.04422
+      ],
+      [
+       -74.84154,
+       11.043687
+      ],
+      [
+       -74.840754,
+       11.043255
+      ],
+      [
+       -74.839884,
+       11.042936
+      ],
+      [
+       -74.838956,
+       11.042741
+      ],
+      [
+       -74.838,
+       11.042676
+      ],
+      [
+       -74.837044,
+       11.042741
+      ],
+      [
+       -74.836116,
+       11.042936
+      ],
+      [
+       -74.835246,
+       11.043255
+      ],
+      [
+       -74.83446,
+       11.043687
+      ],
+      [
+       -74.833781,
+       11.04422
+      ],
+      [
+       -74.83323,
+       11.044838
+      ],
+      [
+       -74.832825,
+       11.045521
+      ],
+      [
+       -74.832576,
+       11.046249
+      ],
+      [
+       -74.832493,
+       11.047
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id_zona": "ZF-02",
+    "nombre_zona": "Cobertura vegetal Humedal Norte",
+    "tipo_amenaza": "incendio_forestal",
+    "fuente": "Incendio de cobertura vegetal",
+    "localidad": "Localidad Norte",
+    "barrios": "Puerto Nuevo, Las Garzas",
+    "umbral_lluvia_mm_h": null,
+    "nivel_amenaza": "alta",
+    "elemento": "zona"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -74.835246,
+       11.047
+      ],
+      [
+       -74.835288,
+       11.047375
+      ],
+      [
+       -74.835412,
+       11.04774
+      ],
+      [
+       -74.835615,
+       11.048081
+      ],
+      [
+       -74.835891,
+       11.04839
+      ],
+      [
+       -74.83623,
+       11.048656
+      ],
+      [
+       -74.836623,
+       11.048872
+      ],
+      [
+       -74.837058,
+       11.049032
+      ],
+      [
+       -74.837522,
+       11.049129
+      ],
+      [
+       -74.838,
+       11.049162
+      ],
+      [
+       -74.838478,
+       11.049129
+      ],
+      [
+       -74.838942,
+       11.049032
+      ],
+      [
+       -74.839377,
+       11.048872
+      ],
+      [
+       -74.83977,
+       11.048656
+      ],
+      [
+       -74.840109,
+       11.04839
+      ],
+      [
+       -74.840385,
+       11.048081
+      ],
+      [
+       -74.840588,
+       11.04774
+      ],
+      [
+       -74.840712,
+       11.047375
+      ],
+      [
+       -74.840754,
+       11.047
+      ],
+      [
+       -74.840712,
+       11.046625
+      ],
+      [
+       -74.840588,
+       11.04626
+      ],
+      [
+       -74.840385,
+       11.045919
+      ],
+      [
+       -74.840109,
+       11.04561
+      ],
+      [
+       -74.83977,
+       11.045344
+      ],
+      [
+       -74.839377,
+       11.045128
+      ],
+      [
+       -74.838942,
+       11.044968
+      ],
+      [
+       -74.838478,
+       11.044871
+      ],
+      [
+       -74.838,
+       11.044838
+      ],
+      [
+       -74.837522,
+       11.044871
+      ],
+      [
+       -74.837058,
+       11.044968
+      ],
+      [
+       -74.836623,
+       11.045128
+      ],
+      [
+       -74.83623,
+       11.045344
+      ],
+      [
+       -74.835891,
+       11.04561
+      ],
+      [
+       -74.835615,
+       11.045919
+      ],
+      [
+       -74.835412,
+       11.04626
+      ],
+      [
+       -74.835288,
+       11.046625
+      ],
+      [
+       -74.835246,
+       11.047
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

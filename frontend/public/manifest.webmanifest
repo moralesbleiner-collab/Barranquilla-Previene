@@ -1,0 +1,11 @@
+{
+  "name": "Barranquilla Previene",
+  "short_name": "Previene",
+  "description": "Avisos preventivos por arroyos e inundaciones para tus lugares en Barranquilla.",
+  "lang": "es-CO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1e2e",
+  "theme_color": "#0f1e2e",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

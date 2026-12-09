@@ -168,6 +168,21 @@ TAREAS: dict[str, Tarea] = {
         factor_largo=1.5,
         predict=200,
     ),
+    "aviso": Tarea(
+        "aviso",
+        "Explicas a un ciudadano un aviso preventivo por arroyos, en dos o tres frases sencillas, de tú y con "
+        "calma. No cambies el color del aviso, no declares emergencias, no inventes horas, lugares ni rutas, y no "
+        "agregues acciones distintas a la indicada.\n" + REGLAS_COMUNES,
+        "Naranja, prepárate, en Mi casa. Se prevé lluvia fuerte aguas arriba del Arroyo León, aunque no esté "
+        "lloviendo donde estás. El agua puede bajar por el cauce y formar corrientes peligrosas. Según el "
+        "pronóstico, entre las 2 p. m. y las 5 p. m. Prepara lo esencial y evita pasar por calles y tramos de "
+        "arroyo.",
+        "Aviso naranja para Mi casa: prepárate. Aunque donde estás no llueva, se prevé lluvia fuerte aguas arriba "
+        "del Arroyo León entre las 2 p. m. y las 5 p. m., y el agua puede bajar por el cauce y formar corrientes "
+        "peligrosas. Prepara lo esencial y evita pasar por calles y tramos de arroyo.",
+        factor_largo=1.4,
+        predict=180,
+    ),
 }
 
 
@@ -177,64 +192,72 @@ def _f(x: float, dec: int = 1) -> str:
     return f"{x:.{dec}f}".replace(".", ",") if dec else str(round(x))
 
 
+def _mm(cop: float) -> str:
+    """Pesos en millones o miles de millones, en palabras: «1.540 millones», «10,2 mil millones»."""
+    if cop >= 1e9:
+        return f"{_f(cop / 1e9)} mil millones de pesos"
+    return f"{round(cop / 1e6):,} millones de pesos".replace(",", ".")
+
+
+def _minuscula(texto: str) -> str:
+    return texto[:1].lower() + texto[1:]
+
+
 def lineas_plan(plan: dict) -> list[str]:
     r, zonas = plan["resumen"], plan["zonas"]
+    m, crit = r["meta"], r["indicadores"]["antes"]["critico"]
     lineas = [
         f"Se evaluaron {r['inmuebles']} inmuebles en {r['zonas']} zonas de amenaza.",
-        f"Hoy {r['criticos_antes']} inmuebles están en riesgo crítico; en ellos viven "
-        f"{r['personas_en_criticos_antes']} personas.",
-        f"Si se ejecuta el plan, {r['criticos_que_bajan']} de esos {r['criticos_antes']} inmuebles críticos bajan "
-        f"de nivel y quedan {r['conteo_despues']['critico']} en riesgo crítico.",
+        f"Hoy {m['criticos_antes']} inmuebles están en riesgo crítico; en ellos viven {m['personas_en_criticos_antes']} "
+        f"personas: {crit['menores_5']} {'menor' if crit['menores_5'] == 1 else 'menores'} de 5 años, "
+        f"{crit['adultos_mayores']} {'adulto mayor' if crit['adultos_mayores'] == 1 else 'adultos mayores'} y "
+        f"{crit['personas_discapacidad']} {'persona' if crit['personas_discapacidad'] == 1 else 'personas'} con "
+        f"discapacidad.",
+        f"Con el plan, {m['criticos_que_bajan']} de esos {m['criticos_antes']} inmuebles salen de riesgo crítico.",
     ]
     if zonas:
         z = zonas[0]
-        motivo = (f"tiene {z['conteo_antes']['critico']} inmuebles críticos" if z["conteo_antes"]["critico"]
-                  else f"tiene {z['conteo_antes']['alto']} inmuebles en riesgo alto")
-        lineas.append(f"La primera zona a atender es {z['zona']}: se recomienda {z['medida']}, porque {motivo}.")
-    siguientes = [f"{z['zona']} ({z['medida']})" for z in zonas[1:3]]
+        lineas.append(f"La primera zona a atender es {z['id']}: se recomienda {z['medida_nombre'].lower()}, porque "
+                      f"tiene {_minuscula(z['por_que_orden'])}")
+    siguientes = [f"{z['id']} ({z['medida_nombre'].lower()})" for z in zonas[1:3]]
     if siguientes:
         lineas.append("Siguen " + " y ".join(siguientes) + ".")
-    if r.get("reubicados"):
-        lineas.append(f"El plan propone reubicar {r['reubicados']} hogares; las demás zonas se atienden con obras, "
-                      f"vigilancia o comunicación.")
+    lineas.append(f"El plan cuesta {_mm(r['costo_cop'])}, más {_mm(r['costo_anual_cop'])} al año de mantenimiento.")
     return lineas
 
 
 def lineas_zona(z: dict, total_zonas: int) -> list[str]:
+    antes, despues = z["conteo_antes"]["critico"], z["conteo_despues"]["critico"]
     return [
-        f"{z['zona']} es la prioridad {z['orden']} de {total_zonas}: {z['por_que_orden'][0].lower()}"
-        f"{z['por_que_orden'][1:]}",
-        f"Medida recomendada: {z['medida']} ({z['accion']}).",
-        z["por_que"],
-        f"Con esta medida, los inmuebles críticos pasan de {z['conteo_antes']['critico']} a "
-        f"{z['conteo_despues']['critico']} y el riesgo medio baja de {_f(z['riesgo_medio_antes'])} a "
-        f"{_f(z['riesgo_medio_despues'])}.",
+        f"{z['id']} es la prioridad {z['orden']} de {total_zonas} porque tiene {_minuscula(z['por_que_orden'])}",
+        f"Medida principal: {z['medida_nombre'].lower()}. {z['por_que']}",
+        f"Con el plan, los inmuebles críticos de la zona pasan de {antes} a {despues}. Cuesta {_mm(z['costo_cop'])}.",
     ]
 
 
 NOMBRE_NIVEL = {"bajo": "bajo", "medio": "medio", "alto": "alto", "critico": "crítico"}
 
 
-def lineas_inmueble(d: dict, accion: str) -> list[str]:
+def lineas_inmueble(d: dict) -> list[str]:
+    """Texto para la familia (ficha imprimible): sin datos del hogar, solo la vivienda y lo que propone el plan."""
     a, dsp = d["antes"], d["despues"]
-    dom = a["por_tipo"][0]
-    principales = sorted(dom["factores"], key=lambda f: f["aporte"], reverse=True)[:3]
-    factores = "; ".join(f"{f['nombre'].lower()}: {f['valor']}" for f in principales if not f["faltante"])
+    fisicos = [f for f in a["factores"] if f["grupo"] == "fisica" and not f["faltante"] and f["aporte"] >= 1]
+    principales = sorted(fisicos, key=lambda f: f["aporte"], reverse=True)[:3]
     lineas = [
-        f"Tu vivienda está en zona de amenaza {dom['nivel_amenaza']} de {dom['nombre_tipo'].lower()}.",
+        f"Tu vivienda está en zona de amenaza {d['nivel_amenaza']} de {d['nombre_tipo'].lower()}.",
         f"Su riesgo es {NOMBRE_NIVEL[a['nivel']]}: {round(a['puntaje'])} de 100.",
     ]
-    if factores:
-        lineas.append(f"Lo que más lo aumenta: {factores}.")
-    medida = d["medida_zona"]["clave"]
-    lineas.append(f"Para tu zona se recomienda {medida}: {accion}.")
+    if principales:
+        lineas.append("Lo que más lo aumenta en la construcción: "
+                      + "; ".join(f"{f['nombre'].lower()}: {f['valor'].lower()}" for f in principales) + ".")
+    acciones = [c["accion"].lower() for c in d["acciones_plan"] if c["medida"] != "comunicar"]
+    if acciones:
+        lineas.append(f"El plan propone para tu vivienda: {'; '.join(acciones)}.")
     if dsp["reubicado"]:
         lineas.append("Con esa medida, tu hogar sería reasentado fuera de la zona de amenaza.")
     elif dsp["puntaje"] < a["puntaje"]:
-        lineas.append(f"Con esa medida, el riesgo de tu vivienda bajaría a {round(dsp['puntaje'])} de 100 "
+        lineas.append(f"Con esas medidas, el riesgo bajaría a {round(dsp['puntaje'])} de 100 "
                       f"({NOMBRE_NIVEL[dsp['nivel']]}).")
-    else:
-        lineas.append("Esa medida no cambia el riesgo de tu vivienda; atiende a otros inmuebles de la zona.")
     return lineas
 
 
@@ -243,10 +266,11 @@ CONSEJO = {
                    "Si llueve fuerte, no cruces arroyos ni dejes que los niños jueguen cerca del agua."),
     "deslizamiento": ("Si ves grietas nuevas en paredes o suelo, sal y llama a [línea de emergencias].",
                       "Si ves grietas nuevas en paredes o en el suelo, o puertas que se traban, sal de la casa."),
-    "incendio": ("No quemes basura ni maleza; si ves humo llama a [línea de emergencias].",
-                 "No quemes basura ni maleza, y no dejes vidrios o colillas en los lotes."),
+    "incendio_forestal": ("No quemes basura ni maleza; si ves humo llama a [línea de emergencias].",
+                          "No quemes basura ni maleza, y no dejes vidrios o colillas en los lotes."),
 }
-NOMBRE_CORTO_TIPO = {"inundacion": "inundación", "deslizamiento": "deslizamiento", "incendio": "incendio de vegetación"}
+NOMBRE_CORTO_TIPO = {"inundacion": "inundación", "deslizamiento": "deslizamiento",
+                     "incendio_forestal": "incendio forestal"}
 FRASE_MEDIDA = {
     "comunicar": "Participa en el taller de plan familiar de emergencia el [fecha] en [lugar].",
     "vigilar": "Si recibes una alerta, sigue las indicaciones y ve a [punto de encuentro].",
@@ -256,13 +280,13 @@ FRASE_MEDIDA = {
 
 
 def texto_sms(z: dict, nivel_amenaza: str) -> str:
-    return (f"[Entidad]: {z['zona']} tiene amenaza {nivel_amenaza} de {NOMBRE_CORTO_TIPO[z['tipo_dominante']]}. "
-            f"{CONSEJO[z['tipo_dominante']][0]}")
+    return (f"[Entidad]: {z['id']} tiene amenaza {nivel_amenaza} de {NOMBRE_CORTO_TIPO[z['tipo']]}. "
+            f"{CONSEJO[z['tipo']][0]}")
 
 
 def texto_voz(z: dict, nivel_amenaza: str) -> str:
-    return (f"Atención, vecinos de {z['zona']}. Esta zona tiene amenaza {nivel_amenaza} de "
-            f"{NOMBRE_CORTO_TIPO[z['tipo_dominante']]}. {CONSEJO[z['tipo_dominante']][1]} "
+    return (f"Atención, vecinos de {z['id']}. Esta zona tiene amenaza {nivel_amenaza} de "
+            f"{NOMBRE_CORTO_TIPO[z['tipo']]}. {CONSEJO[z['tipo']][1]} "
             f"{FRASE_MEDIDA[z['medida']]} Si tienes dudas, comunícate con [Entidad] al [teléfono].")
 
 
@@ -449,50 +473,3 @@ class MotorQVAC:
         self._loop.call_soon_threadsafe(self._loop.stop)
         if self._hilo:
             self._hilo.join(timeout=5)
-
-
-# --- Asistente de columnas -----------------------------------------------------------------------------------
-
-SISTEMA_COLUMNAS = (
-    "Asocias columnas de un archivo de datos con los campos de un sistema de gestión del riesgo. "
-    "Responde una línea por cada columna, con el formato exacto: columna -> campo. "
-    "Usa solo los campos de la lista. Si ninguno corresponde con seguridad, escribe: columna -> ninguno. "
-    "Sin explicaciones."
-)
-_EJ_COLUMNAS = ("Campos posibles: lat, lon, material, pisos, estado\n"
-                "Columnas (con valores de muestra):\n"
-                "COORD_N: 10.95, 10.96\nCOORD_W: -74.80, -74.79\nMURO_TIPO: ladrillo, madera\nFECHA_ACT: 2024-01-02")
-_EJ_COLUMNAS_SAL = "COORD_N -> lat\nCOORD_W -> lon\nMURO_TIPO -> material\nFECHA_ACT -> ninguno"
-_RE_LINEA_COL = re.compile(r"^\s*[-*•]?\s*`?(.+?)`?\s*(?:->|→|:)\s*`?([a-z_0-9]+)`?\s*$")
-
-
-def interpretar_columnas(texto: str, columnas: list[str], campos: list[str]) -> dict[str, str]:
-    """Solo acepta columnas que existen y campos de la lista; descarta todo lo demás."""
-    validas = {c.lower(): c for c in columnas}
-    sugerencias: dict[str, str] = {}
-    for linea in texto.splitlines():
-        m = _RE_LINEA_COL.match(linea)
-        if not m:
-            continue
-        col, campo = validas.get(m.group(1).strip().lower()), m.group(2).strip().lower()
-        if col and campo in campos and campo not in sugerencias.values():
-            sugerencias[col] = campo
-    return sugerencias
-
-
-async def sugerir_columnas(motor: MotorQVAC, columnas: dict[str, list[str]], campos: list[str]) -> dict[str, Any]:
-    if not columnas:
-        return {"sugerencias": {}, "generado_por": "determinista", "motivo": "no hay columnas sin reconocer"}
-    pedido = ("Campos posibles: " + ", ".join(campos) + "\nColumnas (con valores de muestra):\n"
-              + "\n".join(f"{c}: {', '.join(v[:3])}" for c, v in columnas.items()))
-    mensajes = [
-        {"role": "system", "content": SISTEMA_COLUMNAS},
-        {"role": "user", "content": _EJ_COLUMNAS + "\n/no_think"},
-        {"role": "assistant", "content": _EJ_COLUMNAS_SAL},
-        {"role": "user", "content": pedido + "\n/no_think"},
-    ]
-    texto, fallo, latencia = await motor.completar(mensajes, 200)
-    if texto is None:
-        return {"sugerencias": {}, "generado_por": "determinista", "motivo": fallo}
-    return {"sugerencias": interpretar_columnas(texto, list(columnas), campos), "generado_por": "qvac",
-            "latencia_s": latencia}

@@ -1,0 +1,911 @@
+id_inmueble,codigo_predial,barrio,localidad,latitud,longitud,id_zona,tipo_amenaza,nivel_amenaza,material_predominante,estado_estructural,tipo_ocupacion,num_pisos,anio_construccion_aprox,num_personas,marcas
+INM-00001,99999010137043472,San Isidro,Localidad Suroriente,10.967419,-74.781213,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,2022,3,
+INM-00002,99999010748846924,La Esperanza,Localidad Suroriente,10.957504,-74.770722,ZI-01,inundacion,alta,Madera,Malo,Formal,1,2010,4,sin_visita
+INM-00003,99999010412979735,Villa del Sol,Localidad Suroriente,10.966273,-74.775413,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,2,2022,6,
+INM-00004,,La Esperanza,Localidad Suroriente,10.958041,-74.768245,ZI-01,inundacion,media,Materiales recuperados,Malo,Informal,1,2021,4,
+INM-00005,99999010953989127,Villa del Sol,Localidad Suroriente,10.963705,-74.773611,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,2015,10,sin_visita
+INM-00006,99999010126077225,La Esperanza,Localidad Suroriente,10.957324,-74.770818,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1987,2,
+INM-00007,,La Esperanza,Localidad Suroriente,10.962854,-74.776241,ZI-01,inundacion,media,Madera,Malo,Informal,1,1997,3,
+INM-00008,99999010904978581,Villa del Sol,Localidad Suroriente,10.962579,-74.77357,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1976,3,
+INM-00009,,La Esperanza,Localidad Suroriente,10.966524,-74.776309,ZI-01,inundacion,media,Bahareque,Regular,Informal,1,2002,6,
+INM-00010,99999010182439927,La Esperanza,Localidad Suroriente,10.959008,-74.772024,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1965,10,
+INM-00011,99999010967711444,La Esperanza,Localidad Suroriente,10.959442,-74.770844,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2000,5,sin_visita
+INM-00012,99999010694381720,Villa del Sol,Localidad Suroriente,10.955932,-74.770397,ZI-01,inundacion,media,Bloque/concreto,Bueno,Formal,1,1982,4,sin_visita
+INM-00013,,La Esperanza,Localidad Suroriente,10.957485,-74.77192,ZI-01,inundacion,media,Bloque/concreto,Malo,Informal,3,2022,3,sin_visita
+INM-00014,99999010973521523,La Esperanza,Localidad Suroriente,10.959981,-74.772242,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2003,9,
+INM-00015,99999010818893193,Villa del Sol,Localidad Suroriente,10.966917,-74.781816,ZI-01,inundacion,baja,Bloque/concreto,Bueno,Formal,1,2025,4,
+INM-00016,,Villa del Sol,Localidad Suroriente,10.968248,-74.780188,ZI-01,inundacion,alta,Materiales recuperados,Bueno,Informal,1,2026,0,construccion_nueva|sin_visita
+INM-00017,99999010319761981,La Esperanza,Localidad Suroriente,10.969881,-74.7811,ZI-01,inundacion,alta,Mixto,Malo,Formal,1,2001,3,
+INM-00018,99999010773001676,San Isidro,Localidad Suroriente,10.96615,-74.778254,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2020,4,
+INM-00019,99999010314881268,San Isidro,Localidad Suroriente,10.959062,-74.771846,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1966,9,
+INM-00020,,La Esperanza,Localidad Suroriente,10.963782,-74.775478,ZI-01,inundacion,alta,Materiales recuperados,,Informal,1,2026,9,texto_normalizado|estado_faltante|construccion_nueva
+INM-00021,,La Esperanza,Localidad Suroriente,10.958287,-74.771848,ZI-01,inundacion,media,Bahareque,Malo,Informal,1,1994,5,sin_visita
+INM-00022,99999010815881956,Villa del Sol,Localidad Suroriente,10.964944,-74.774422,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,2015,0,
+INM-00023,99999010406262418,San Isidro,Localidad Suroriente,10.957198,-74.768351,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,2013,4,
+INM-00024,,San Isidro,Localidad Suroriente,10.959645,-74.771206,ZI-01,inundacion,alta,Materiales recuperados,Malo,Informal,1,2025,3,
+INM-00025,99999010551236878,La Esperanza,Localidad Suroriente,10.964805,-74.776131,ZI-01,inundacion,alta,Bahareque,Malo,Formal,1,1973,9,
+INM-00026,99999010591602240,La Esperanza,Localidad Suroriente,10.961167,-74.773018,ZI-01,inundacion,alta,Madera,Regular,Formal,1,1997,3,sin_visita
+INM-00027,,La Esperanza,Localidad Suroriente,10.963952,-74.773771,ZI-01,inundacion,media,Bahareque,Regular,Informal,1,2024,7,
+INM-00028,,San Isidro,Localidad Suroriente,10.964252,-74.777017,ZI-01,inundacion,media,,Regular,Informal,1,1998,3,material_faltante
+INM-00029,,San Isidro,Localidad Suroriente,10.960292,-74.772001,ZI-01,inundacion,alta,Mixto,Malo,Informal,1,1993,4,
+INM-00030,99999010326042868,La Esperanza,Localidad Suroriente,10.96231,-74.77438,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1966,2,
+INM-00031,99999010825485894,Villa del Sol,Localidad Suroriente,10.958797,-74.769974,ZI-01,inundacion,media,Bloque/concreto,Bueno,Formal,1,2022,10,
+INM-00032,,Villa del Sol,Localidad Suroriente,10.95569,-74.769475,ZI-01,inundacion,alta,Bahareque,Regular,Informal,1,2001,4,
+INM-00033,99999010638215143,San Isidro,Localidad Suroriente,10.957749,-74.771039,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1973,3,
+INM-00034,99999010307161371,San Isidro,Localidad Suroriente,10.957477,-74.768132,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,1982,8,sin_visita
+INM-00035,99999010234822336,La Esperanza,Localidad Suroriente,10.960646,-74.773386,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1977,2,
+INM-00036,99999010365262326,La Esperanza,Localidad Suroriente,10.968325,-74.779842,ZI-01,inundacion,alta,Mixto,Regular,Formal,1,2020,3,sin_visita
+INM-00037,99999010754461395,La Esperanza,Localidad Suroriente,10.961215,-74.772068,ZI-01,inundacion,alta,Bloque/concreto,Malo,Formal,2,1984,5,
+INM-00038,,San Isidro,Localidad Suroriente,10.966467,-74.777438,ZI-01,inundacion,alta,Materiales recuperados,Malo,Informal,1,1997,5,sin_visita
+INM-00039,99999010829480712,San Isidro,Localidad Suroriente,10.957619,-74.769895,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2006,11,
+INM-00040,,La Esperanza,Localidad Suroriente,10.966459,-74.77795,ZI-01,inundacion,alta,Mixto,Malo,Informal,1,2017,3,
+INM-00041,99999010917127253,San Isidro,Localidad Suroriente,10.966177,-74.777241,ZI-01,inundacion,alta,Bloque/concreto,Malo,Formal,1,2004,2,
+INM-00042,99999010181252172,Villa del Sol,Localidad Suroriente,10.969173,-74.779568,ZI-01,inundacion,media,Bloque/concreto,Bueno,Formal,1,2011,6,
+INM-00043,99999010826224974,San Isidro,Localidad Suroriente,10.96309,-74.771384,ZI-01,inundacion,baja,,Malo,Formal,1,2004,5,material_faltante
+INM-00044,99999010944425352,Villa del Sol,Localidad Suroriente,10.965261,-74.775183,ZI-01,inundacion,media,Bloque/concreto,Malo,Formal,1,1994,6,
+INM-00045,99999010547263548,Villa del Sol,Localidad Suroriente,10.965883,-74.776895,ZI-01,inundacion,alta,Materiales recuperados,Malo,Formal,1,2011,5,texto_normalizado
+INM-00046,,San Isidro,Localidad Suroriente,10.959034,-74.770953,ZI-01,inundacion,alta,Mixto,Regular,Informal,1,1990,4,
+INM-00047,99999010852431130,Villa del Sol,Localidad Suroriente,10.962447,-74.773014,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1984,4,
+INM-00048,99999010225750812,La Esperanza,Localidad Suroriente,10.95813,-74.773058,ZI-01,inundacion,media,Bloque/concreto,Malo,Formal,1,2021,6,
+INM-00049,99999010901592563,Villa del Sol,Localidad Suroriente,10.965425,-74.775754,ZI-01,inundacion,alta,Mixto,Malo,Formal,1,2006,4,sin_visita
+INM-00050,99999010622494747,La Esperanza,Localidad Suroriente,10.961787,-74.770156,ZI-01,inundacion,baja,Bloque/concreto,Bueno,Formal,2,1989,7,
+INM-00051,,Villa del Sol,Localidad Suroriente,10.967491,-74.778028,ZI-01,inundacion,alta,Madera,Malo,Informal,1,2010,4,
+INM-00052,99999010851479557,La Esperanza,Localidad Suroriente,10.963757,-74.775327,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1965,4,
+INM-00053,99999010685552203,Villa del Sol,Localidad Suroriente,10.969955,-74.77786,ZI-01,inundacion,baja,Bloque/concreto,Bueno,Formal,1,2009,3,
+INM-00054,99999010906286843,La Esperanza,Localidad Suroriente,10.969006,-74.780813,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,2009,5,
+INM-00055,,San Isidro,Localidad Suroriente,10.960877,-74.773727,ZI-01,inundacion,alta,Materiales recuperados,Regular,Informal,1,2014,3,
+INM-00056,99999010444216393,La Esperanza,Localidad Suroriente,10.96801,-74.780857,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1963,14,sin_visita|nivel_distinto_al_mapa
+INM-00057,99999010274269236,San Isidro,Localidad Suroriente,10.967289,-74.776899,ZI-01,inundacion,media,Bloque/concreto,Malo,Formal,1,2015,3,
+INM-00058,99999010929302870,Villa del Sol,Localidad Suroriente,10.963915,-74.774211,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1990,11,
+INM-00059,,La Esperanza,Localidad Suroriente,10.967919,-74.780271,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Informal,1,1993,8,
+INM-00060,,La Esperanza,Localidad Suroriente,10.966153,-74.780407,ZI-01,inundacion,media,Materiales recuperados,Regular,Informal,1,2009,0,
+INM-00061,99999010681381443,Villa del Sol,Localidad Suroriente,10.962577,-74.77346,ZI-01,inundacion,alta,Bloque/concreto,Malo,Formal,1,1968,1,
+INM-00062,99999010726303915,Villa del Sol,Localidad Suroriente,10.965459,-74.776877,ZI-01,inundacion,alta,Madera,Malo,Formal,1,2001,15,sin_visita
+INM-00063,,Villa del Sol,Localidad Suroriente,10.966074,-74.777652,ZI-01,inundacion,alta,Bloque/concreto,Malo,Informal,1,2026,3,construccion_nueva|sin_visita
+INM-00064,99999010554168631,La Esperanza,Localidad Suroriente,10.966062,-74.777332,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,3,2012,2,
+INM-00065,,La Esperanza,Localidad Suroriente,10.959048,-74.77381,ZI-01,inundacion,media,Materiales recuperados,Regular,Informal,1,2013,4,nivel_distinto_al_mapa
+INM-00066,,San Isidro,Localidad Suroriente,10.957155,-74.77018,ZI-01,inundacion,alta,Bahareque,Malo,Informal,1,2022,10,
+INM-00067,99999010565049852,Villa del Sol,Localidad Suroriente,10.963104,-74.773531,ZI-01,inundacion,alta,Mixto,Regular,Formal,1,1969,14,coordenadas_invertidas
+INM-00068,,La Esperanza,Localidad Suroriente,10.963795,-74.776053,ZI-01,inundacion,alta,Bloque/concreto,Regular,Informal,2,1996,4,
+INM-00069,99999010439384520,San Isidro,Localidad Suroriente,10.958579,-74.767566,ZI-01,inundacion,baja,Mixto,Malo,Formal,1,2007,6,sin_visita
+INM-00070,99999010909690529,Villa del Sol,Localidad Suroriente,10.969846,-74.778738,ZI-01,inundacion,media,Bloque/concreto,Bueno,Formal,2,1964,2,sin_visita
+INM-00071,,San Isidro,Localidad Suroriente,10.964076,-74.775271,ZI-01,inundacion,alta,Bloque/concreto,Malo,Informal,1,2011,3,
+INM-00072,99999010515246627,San Isidro,Localidad Suroriente,10.968943,-74.780242,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,2,1981,5,
+INM-00073,99999010773348311,San Isidro,Localidad Suroriente,10.958696,-74.773553,ZI-01,inundacion,baja,Bloque/concreto,Bueno,Formal,1,1985,3,sin_visita
+INM-00074,99999010784877715,Villa del Sol,Localidad Suroriente,10.968196,-74.778979,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,1982,1,
+INM-00075,,La Esperanza,Localidad Suroriente,10.966268,-74.774387,ZI-01,inundacion,baja,Madera,Malo,Informal,1,2013,4,
+INM-00076,,La Esperanza,Localidad Suroriente,10.965789,-74.775529,ZI-01,inundacion,media,Bloque/concreto,Malo,Informal,1,1996,5,
+INM-00077,,Villa del Sol,Localidad Suroriente,10.969021,-74.779939,ZI-01,inundacion,alta,Mixto,Regular,Informal,1,2023,12,
+INM-00078,99999010505813689,San Isidro,Localidad Suroriente,10.960032,-74.772797,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1987,11,sin_visita
+INM-00079,,La Esperanza,Localidad Suroriente,10.967993,-74.780612,ZI-01,inundacion,alta,Materiales recuperados,Malo,Informal,1,2020,2,
+INM-00080,99999010316083287,La Esperanza,Localidad Suroriente,10.963605,-74.774928,ZI-01,inundacion,alta,Mixto,Regular,Formal,1,1985,1,sin_visita
+INM-00081,,San Isidro,Localidad Suroriente,10.956825,-74.769758,ZI-01,inundacion,alta,Materiales recuperados,Bueno,Informal,1,2000,11,
+INM-00082,99999010574800553,La Esperanza,Localidad Suroriente,10.960141,-74.771083,ZI-01,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1965,8,
+INM-00083,99999010691937884,La Esperanza,Localidad Suroriente,10.970474,-74.780298,ZI-01,inundacion,media,Bloque/concreto,Bueno,Formal,1,1995,5,texto_normalizado
+INM-00084,99999010404103963,La Esperanza,Localidad Suroriente,10.963658,-74.775388,ZI-01,inundacion,alta,Bahareque,Malo,Formal,1,1983,12,
+INM-00085,99999010348859484,Villa del Sol,Localidad Suroriente,10.969539,-74.779509,ZI-01,inundacion,media,Bloque/concreto,Bueno,Formal,3,1976,5,
+INM-00086,,San Isidro,Localidad Suroriente,10.956366,-74.770785,ZI-01,inundacion,media,Madera,Bueno,Informal,1,2003,2,
+INM-00087,,La Esperanza,Localidad Suroriente,10.96943,-74.781213,ZI-01,inundacion,alta,Madera,Regular,Informal,1,2020,5,
+INM-00088,99999010704884554,La Esperanza,Localidad Suroriente,10.968862,-74.780081,ZI-01,inundacion,alta,,Malo,Formal,1,1974,7,material_faltante
+INM-00089,99999010563426508,San Isidro,Localidad Suroriente,10.964338,-74.7755,ZI-01,inundacion,alta,Bloque/concreto,Regular,Formal,1,2014,4,
+INM-00090,99999010982592215,San Isidro,Localidad Suroriente,10.960543,-74.773302,ZI-01,inundacion,alta,Mixto,Malo,Formal,1,1994,1,
+INM-00091,,La Esperanza,Localidad Suroriente,10.959236,-74.769835,ZI-01,inundacion,media,Madera,Bueno,Informal,1,2012,3,sin_visita
+INM-00092,,La Esperanza,Localidad Suroriente,10.967021,-74.779595,ZI-01,inundacion,alta,Bloque/concreto,Regular,Informal,1,2014,13,sin_visita
+INM-00093,99999010542031978,Villa del Sol,Localidad Suroriente,10.966007,-74.773845,ZI-01,inundacion,baja,Bloque/concreto,Malo,Formal,1,1968,2,
+INM-00094,99999010943564624,San Isidro,Localidad Suroriente,10.967517,-74.777295,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,2006,4,
+INM-00095,99999010682337450,La Esperanza,Localidad Suroriente,10.962253,-74.772555,ZI-01,inundacion,media,Bloque/concreto,Regular,Formal,1,1987,8,sin_visita
+INM-00096,,El Carmen,Localidad Centro,10.986181,-74.783347,ZI-02,inundacion,alta,Madera,Malo,Informal,1,1993,7,
+INM-00097,,El Carmen,Localidad Centro,10.980251,-74.781681,ZI-02,inundacion,baja,Madera,Malo,Informal,1,2007,9,sin_visita
+INM-00098,,El Carmen,Localidad Centro,10.982043,-74.778205,ZI-02,inundacion,alta,Materiales recuperados,Malo,Informal,1,2016,6,sin_visita
+INM-00099,,El Carmen,Localidad Centro,10.986973,-74.785096,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Informal,1,1993,4,
+INM-00100,,El Carmen,Localidad Centro,10.986198,-74.780728,ZI-02,inundacion,media,Bahareque,Malo,Informal,1,2026,7,construccion_nueva|sin_visita
+INM-00101,99999010974491543,El Carmen,Localidad Centro,10.992522,-74.792373,ZI-02,inundacion,alta,Mixto,Malo,Formal,1,2010,5,sin_visita
+INM-00102,99999010533902229,El Centro,Localidad Centro,10.985092,-74.780917,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,1,1996,7,
+INM-00103,99999010924228509,El Centro,Localidad Centro,10.984892,-74.781651,ZI-02,inundacion,alta,Bloque/concreto,Regular,Formal,1,2005,4,
+INM-00104,99999010291782241,El Carmen,Localidad Centro,10.985024,-74.779888,ZI-02,inundacion,media,Mixto,Malo,Formal,1,2010,8,
+INM-00105,,El Centro,Localidad Centro,10.986402,-74.787239,ZI-02,inundacion,media,Bahareque,Malo,Informal,1,2011,5,sin_visita
+INM-00106,99999010736721903,El Centro,Localidad Centro,10.989069,-74.789529,ZI-02,inundacion,media,Bloque/concreto,Malo,Formal,1,2007,3,sin_visita
+INM-00107,99999010932674551,El Carmen,Localidad Centro,10.985397,-74.782151,ZI-02,inundacion,alta,Bahareque,Regular,Formal,1,1984,2,sin_visita
+INM-00108,99999010695148874,El Carmen,Localidad Centro,10.992401,-74.793053,ZI-02,inundacion,alta,Bloque/concreto,Malo,Formal,2,1965,3,sin_visita
+INM-00109,99999010621239230,El Centro,Localidad Centro,10.980399,-74.777992,ZI-02,inundacion,media,Bloque/concreto,Regular,Formal,1,1985,4,
+INM-00110,,El Centro,Localidad Centro,10.989948,-74.78765,ZI-02,inundacion,alta,Bahareque,Malo,Informal,1,1992,5,sin_visita
+INM-00111,99999010591536594,El Centro,Localidad Centro,10.989833,-74.788762,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1989,6,
+INM-00112,99999010567090287,El Centro,Localidad Centro,10.988894,-74.788282,ZI-02,inundacion,alta,Bahareque,Malo,Formal,1,2022,5,
+INM-00113,99999010684072201,El Centro,Localidad Centro,10.985796,-74.781604,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,1,1974,3,sin_visita
+INM-00114,99999010246914558,El Carmen,Localidad Centro,10.98428,-74.779182,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,3,2004,5,
+INM-00115,99999010554972674,El Centro,Localidad Centro,10.99121,-74.788242,ZI-02,inundacion,media,Bloque/concreto,Malo,Formal,1,1969,2,sin_visita
+INM-00116,99999010268255101,El Carmen,Localidad Centro,10.984361,-74.782216,ZI-02,inundacion,alta,Bahareque,Regular,Formal,1,1981,5,sin_visita
+INM-00117,,El Carmen,Localidad Centro,10.982875,-74.77958,ZI-02,inundacion,alta,,Malo,Informal,1,2018,2,material_faltante|sin_visita
+INM-00118,99999010383463230,El Carmen,Localidad Centro,10.992005,-74.790263,ZI-02,inundacion,media,Bloque/concreto,Regular,Formal,1,2020,4,sin_visita
+INM-00119,,El Carmen,Localidad Centro,10.992773,-74.789766,ZI-02,inundacion,media,Bloque/concreto,Malo,Informal,1,2019,3,
+INM-00120,,El Centro,Localidad Centro,10.986965,-74.783223,ZI-02,inundacion,media,Bloque/concreto,Regular,Informal,1,2026,3,construccion_nueva|sin_visita
+INM-00121,99999010254234510,El Centro,Localidad Centro,10.985991,-74.781904,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,1,2001,2,
+INM-00122,99999010282077221,El Centro,Localidad Centro,10.979972,-74.778211,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,2,1979,4,sin_visita
+INM-00123,,El Carmen,Localidad Centro,10.991742,-74.788348,ZI-02,inundacion,media,Bahareque,Malo,Informal,1,2025,5,
+INM-00124,99999010918963545,El Centro,Localidad Centro,10.987441,-74.783907,ZI-02,inundacion,media,Bahareque,Malo,Formal,1,1986,7,
+INM-00125,99999010877546674,El Centro,Localidad Centro,10.991075,-74.78913,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1972,3,sin_visita
+INM-00126,,El Centro,Localidad Centro,10.991309,-74.788275,ZI-02,inundacion,media,Materiales recuperados,Regular,Informal,1,1994,6,sin_visita
+INM-00127,99999010919640543,El Carmen,Localidad Centro,10.982294,-74.77822,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2023,4,
+INM-00128,99999010906839940,El Centro,Localidad Centro,10.98597,-74.788522,ZI-02,inundacion,baja,Mixto,Regular,Formal,1,2022,5,
+INM-00129,99999010991469967,El Centro,Localidad Centro,10.989738,-74.788102,ZI-02,inundacion,alta,Bahareque,Malo,Formal,1,2021,6,
+INM-00130,99999010607809779,El Centro,Localidad Centro,10.993116,-74.791891,ZI-02,inundacion,alta,,Bueno,Formal,1,2022,8,material_faltante
+INM-00131,99999010198307104,El Centro,Localidad Centro,10.982045,-74.781773,ZI-02,inundacion,baja,Bloque/concreto,Bueno,Formal,1,1998,3,
+INM-00132,,El Carmen,Localidad Centro,10.991547,-74.792233,ZI-02,inundacion,alta,Materiales recuperados,Malo,Informal,1,1992,4,sin_visita
+INM-00133,,El Centro,Localidad Centro,10.983829,-74.779039,ZI-02,inundacion,media,Bloque/concreto,Bueno,Informal,1,2018,3,
+INM-00134,99999010755185736,El Centro,Localidad Centro,10.985627,-74.782948,ZI-02,inundacion,alta,Bloque/concreto,Regular,Formal,1,2018,2,
+INM-00135,99999010325858714,El Centro,Localidad Centro,10.990042,-74.790773,ZI-02,inundacion,media,Bahareque,Malo,Formal,1,2012,5,sin_visita
+INM-00136,99999010292961413,El Centro,Localidad Centro,10.980745,-74.778676,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,1,1965,5,
+INM-00137,,El Carmen,Localidad Centro,10.99224,-74.792572,ZI-02,inundacion,alta,Mixto,Malo,Informal,1,2009,7,
+INM-00138,99999010963910172,El Carmen,Localidad Centro,10.980592,-74.77915,ZI-02,inundacion,media,Bloque/concreto,Bueno,Formal,1,1962,2,
+INM-00139,99999010515889573,El Centro,Localidad Centro,10.991524,-74.786385,ZI-02,inundacion,baja,Bloque/concreto,Regular,Formal,2,1982,7,
+INM-00140,99999010274956367,El Centro,Localidad Centro,10.982478,-74.776577,ZI-02,inundacion,media,Bahareque,Malo,Formal,1,2004,3,sin_visita
+INM-00141,,El Centro,Localidad Centro,10.990551,-74.788922,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Informal,1,2000,3,
+INM-00142,99999010849246143,El Centro,Localidad Centro,10.983567,-74.779526,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1985,1,coordenadas_invertidas|sin_visita
+INM-00143,99999010737280524,El Carmen,Localidad Centro,10.990916,-74.790144,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2010,4,
+INM-00144,,El Carmen,Localidad Centro,10.982141,-74.778137,ZI-02,inundacion,alta,Materiales recuperados,Regular,Informal,1,2003,5,
+INM-00145,99999010988941963,El Centro,Localidad Centro,10.985093,-74.782934,ZI-02,inundacion,alta,,Bueno,Formal,1,1960,5,material_faltante
+INM-00146,99999010294505282,El Carmen,Localidad Centro,10.99104,-74.790888,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1974,9,
+INM-00147,99999010716939813,El Centro,Localidad Centro,10.985347,-74.785563,ZI-02,inundacion,media,Bahareque,Regular,Formal,1,1981,2,
+INM-00148,99999010241924978,El Centro,Localidad Centro,10.987991,-74.788061,ZI-02,inundacion,media,Bahareque,Bueno,Formal,1,1965,6,sin_visita
+INM-00149,99999010562531722,El Centro,Localidad Centro,10.989693,-74.78745,ZI-02,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1986,7,
+INM-00150,,El Centro,Localidad Centro,10.98885,-74.784609,ZI-02,inundacion,media,Materiales recuperados,,Informal,1,2024,4,estado_faltante
+INM-00151,99999010647633827,Santa Inés,Localidad Centro,10.974885,-74.790369,ZI-03,inundacion,alta,Bloque/concreto,Malo,Formal,1,1979,4,
+INM-00152,99999010673315555,Santa Inés,Localidad Centro,10.974705,-74.781176,ZI-03,inundacion,alta,Bloque/concreto,Regular,Formal,1,1983,3,
+INM-00153,99999010402525760,Santa Inés,Localidad Centro,10.974468,-74.787846,ZI-03,inundacion,alta,Bloque/concreto,Malo,Formal,1,1965,4,sin_visita
+INM-00154,99999010405331850,Santa Inés,Localidad Centro,10.975647,-74.781193,ZI-03,inundacion,alta,Mixto,Regular,Formal,1,2010,9,
+INM-00155,,Santa Inés,Localidad Centro,10.972001,-74.788747,ZI-03,inundacion,baja,Bloque/concreto,Regular,Informal,2,2022,3,sin_visita
+INM-00156,99999010363799218,Santa Inés,Localidad Centro,10.977026,-74.78185,ZI-03,inundacion,media,Bloque/concreto,Regular,Formal,1,2021,10,
+INM-00157,99999010244737150,San Rafael,Localidad Centro,10.973767,-74.790424,ZI-03,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1976,14,sin_visita
+INM-00158,99999010688797203,Santa Inés,Localidad Centro,10.97774,-74.795324,ZI-03,inundacion,media,Bloque/concreto,Bueno,Formal,3,1972,2,
+INM-00159,99999010472870782,San Rafael,Localidad Centro,10.976085,-74.784931,ZI-03,inundacion,media,Bahareque,Malo,Formal,1,1973,7,
+INM-00160,,Santa Inés,Localidad Centro,10.973324,-74.785827,ZI-03,inundacion,media,Madera,Malo,Informal,1,2001,11,
+INM-00161,99999010536901254,San Rafael,Localidad Centro,10.974461,-74.792069,ZI-03,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2001,3,sin_visita
+INM-00162,,Santa Inés,Localidad Centro,10.974806,-74.786219,ZI-03,inundacion,alta,Bloque/concreto,Malo,Informal,1,1990,5,
+INM-00163,99999010175243133,Santa Inés,Localidad Centro,10.974658,-74.791131,ZI-03,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1980,12,
+INM-00164,99999010488234235,San Rafael,Localidad Centro,10.973549,-74.782744,ZI-03,inundacion,media,Bloque/concreto,Bueno,Formal,2,2003,5,sin_visita
+INM-00165,99999010618189653,Santa Inés,Localidad Centro,10.975219,-74.786718,ZI-03,inundacion,media,Bloque/concreto,Regular,Formal,1,2015,15,sin_visita
+INM-00166,99999010608854623,Santa Inés,Localidad Centro,10.974111,-74.787307,ZI-03,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1991,7,
+INM-00167,99999010805582895,San Rafael,Localidad Centro,10.973801,-74.781497,ZI-03,inundacion,media,Bloque/concreto,Bueno,Formal,1,1968,5,
+INM-00168,99999010253344572,Santa Inés,Localidad Centro,10.97515,-74.786032,ZI-03,inundacion,media,Bloque/concreto,Regular,Formal,1,1981,4,
+INM-00169,99999010334924913,Santa Inés,Localidad Centro,10.976255,-74.793382,ZI-03,inundacion,alta,Bloque/concreto,Malo,Formal,1,1996,8,
+INM-00170,,San Rafael,Localidad Centro,10.973811,-74.788075,ZI-03,inundacion,alta,Madera,Regular,Informal,1,2026,6,construccion_nueva|sin_visita
+INM-00171,99999010965991107,San Rafael,Localidad Centro,10.97337,-74.788775,ZI-03,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2022,3,
+INM-00172,99999010453520423,San Rafael,Localidad Centro,10.974658,-74.783636,ZI-03,inundacion,alta,Bahareque,Regular,Formal,1,1981,3,
+INM-00173,99999010292721394,San Rafael,Localidad Centro,10.975763,-74.795456,ZI-03,inundacion,media,Bloque/concreto,Regular,Formal,1,1990,9,
+INM-00174,,Santa Inés,Localidad Centro,10.973833,-74.78426,ZI-03,inundacion,alta,Bloque/concreto,Malo,Informal,1,2017,7,sin_visita
+INM-00175,,San Rafael,Localidad Centro,10.97315,-74.78929,ZI-03,inundacion,media,Bahareque,Malo,Informal,1,1999,0,
+INM-00176,,San Rafael,Localidad Centro,10.975658,-74.787939,ZI-03,inundacion,media,Madera,Malo,Informal,1,2019,0,
+INM-00177,99999010256993967,Santa Inés,Localidad Centro,10.97535,-74.781131,ZI-03,inundacion,alta,Bloque/concreto,Regular,Formal,3,2006,3,
+INM-00178,,San Rafael,Localidad Centro,10.975999,-74.795405,ZI-03,inundacion,alta,Bloque/concreto,Malo,Informal,1,2025,12,
+INM-00179,99999010233933116,San Rafael,Localidad Centro,10.97443,-74.782911,ZI-03,inundacion,alta,Mixto,Bueno,Formal,1,1983,2,
+INM-00180,,San Rafael,Localidad Centro,10.975944,-74.783308,ZI-03,inundacion,media,Materiales recuperados,Bueno,Informal,1,1990,2,sin_visita
+INM-00181,,Santa Inés,Localidad Centro,10.973829,-74.780529,ZI-03,inundacion,media,Bahareque,Regular,Informal,1,2026,0,construccion_nueva|sin_visita
+INM-00182,,Santa Inés,Localidad Centro,10.976759,-74.780557,ZI-03,inundacion,media,Materiales recuperados,Malo,Informal,1,2001,6,
+INM-00183,99999010376904706,Santa Inés,Localidad Centro,10.974243,-74.78216,ZI-03,inundacion,media,Bloque/concreto,Regular,Formal,1,2002,5,
+INM-00184,99999010751803883,Santa Inés,Localidad Centro,10.973161,-74.784223,ZI-03,inundacion,media,Bloque/concreto,Bueno,Formal,1,2010,8,
+INM-00185,99999010249305610,San Rafael,Localidad Centro,10.975966,-74.788953,ZI-03,inundacion,media,Mixto,,Formal,1,1982,6,estado_faltante
+INM-00186,99999010321369611,Santa Inés,Localidad Centro,10.974372,-74.786807,ZI-03,inundacion,alta,Madera,Malo,Formal,1,1993,4,
+INM-00187,99999010169744379,San Rafael,Localidad Centro,10.975207,-74.793767,ZI-03,inundacion,alta,Bloque/concreto,Malo,Formal,1,1984,6,sin_visita
+INM-00188,,Santa Inés,Localidad Centro,10.97462,-74.794088,ZI-03,inundacion,media,Bahareque,Regular,Informal,1,2006,7,
+INM-00189,99999010804287121,Santa Inés,Localidad Centro,10.976221,-74.784959,ZI-03,inundacion,media,Mixto,Malo,Formal,1,1969,3,
+INM-00190,99999010789184318,Santa Inés,Localidad Centro,10.97371,-74.788063,ZI-03,inundacion,alta,Bloque/concreto,Regular,Formal,1,2020,5,sin_visita
+INM-00191,99999010924563293,Santa Inés,Localidad Centro,10.975303,-74.782138,ZI-03,inundacion,alta,Mixto,Regular,Formal,1,2014,6,
+INM-00192,99999010386544351,San Rafael,Localidad Centro,10.977551,-74.793498,ZI-03,inundacion,media,Bloque/concreto,Regular,Formal,2,1975,1,
+INM-00193,,Santa Inés,Localidad Centro,10.975773,-74.795079,ZI-03,inundacion,alta,Bahareque,Malo,Informal,1,2010,1,
+INM-00194,99999010602967950,San Rafael,Localidad Centro,10.972671,-74.785175,ZI-03,inundacion,media,Madera,Bueno,Formal,1,2008,6,
+INM-00195,,San Rafael,Localidad Centro,10.974262,-74.782763,ZI-03,inundacion,alta,Bloque/concreto,Bueno,Informal,1,1999,5,
+INM-00196,,San Rafael,Localidad Centro,10.975186,-74.792757,ZI-03,inundacion,alta,Materiales recuperados,Malo,Informal,1,2021,2,sin_visita
+INM-00197,,San Rafael,Localidad Centro,10.974412,-74.791477,ZI-03,inundacion,alta,Bloque/concreto,Malo,Informal,1,2010,5,sin_visita
+INM-00198,99999010843158537,San Rafael,Localidad Centro,10.975029,-74.783084,ZI-03,inundacion,alta,Mixto,Bueno,Formal,1,2000,4,
+INM-00199,,San Rafael,Localidad Centro,10.97627,-74.796017,ZI-03,inundacion,alta,Materiales recuperados,Regular,Informal,1,2020,5,sin_visita
+INM-00200,99999010652223620,San Rafael,Localidad Centro,10.977027,-74.78401,ZI-03,inundacion,baja,Bloque/concreto,Regular,Formal,2,1993,2,sin_visita
+INM-00201,99999010585965989,Brisas del Sur,Localidad Suroccidente,10.945592,-74.814163,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,1975,5,sin_visita
+INM-00202,99999010669032384,Brisas del Sur,Localidad Suroccidente,10.942341,-74.819509,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,2,2010,5,sin_visita
+INM-00203,99999010512393371,Brisas del Sur,Localidad Suroccidente,10.948142,-74.809447,ZI-04,inundacion,alta,Bahareque,Regular,Formal,1,1982,3,
+INM-00204,,Brisas del Sur,Localidad Suroccidente,10.947846,-74.80984,ZI-04,inundacion,alta,Madera,Regular,Informal,1,2010,3,sin_visita
+INM-00205,,Brisas del Sur,Localidad Suroccidente,10.944601,-74.817238,ZI-04,inundacion,media,Bloque/concreto,Malo,Informal,1,2019,19,
+INM-00206,,Brisas del Sur,Localidad Suroccidente,10.943534,-74.822033,ZI-04,inundacion,baja,Materiales recuperados,Malo,Informal,1,2002,5,
+INM-00207,99999010468005276,Brisas del Sur,Localidad Suroccidente,10.944204,-74.817511,ZI-04,inundacion,media,Bloque/concreto,Malo,Formal,2,1966,7,sin_visita
+INM-00208,99999010842657156,Brisas del Sur,Localidad Suroccidente,10.94301,-74.817498,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,3,1961,3,
+INM-00209,99999010622066662,Brisas del Sur,Localidad Suroccidente,10.944067,-74.818333,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,2009,6,sin_visita
+INM-00210,99999010593332707,Los Almendros,Localidad Suroccidente,10.941182,-74.820234,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,2012,4,sin_visita
+INM-00211,99999010679876735,Los Almendros,Localidad Suroccidente,10.946797,-74.809476,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1969,2,sin_visita
+INM-00212,99999010416775500,Brisas del Sur,Localidad Suroccidente,10.946663,-74.809402,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,1968,7,
+INM-00213,99999010895236914,Brisas del Sur,Localidad Suroccidente,10.948623,-74.812276,ZI-04,inundacion,baja,Bloque/concreto,Bueno,Formal,2,2013,14,
+INM-00214,99999010217388255,Los Almendros,Localidad Suroccidente,10.944685,-74.813314,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,2,2012,3,
+INM-00215,,Brisas del Sur,Localidad Suroccidente,10.946037,-74.811911,ZI-04,inundacion,alta,Madera,Malo,Informal,1,2009,3,
+INM-00216,,Brisas del Sur,Localidad Suroccidente,10.942702,-74.816059,ZI-04,inundacion,media,Bahareque,Regular,Informal,1,2010,3,
+INM-00217,,Brisas del Sur,Localidad Suroccidente,10.949871,-74.805304,ZI-04,inundacion,alta,Bloque/concreto,Malo,Informal,2,1994,3,
+INM-00218,99999010892325495,Los Almendros,Localidad Suroccidente,10.949121,-74.805405,ZI-04,inundacion,media,Bahareque,Malo,Formal,1,2007,2,
+INM-00219,,Brisas del Sur,Localidad Suroccidente,10.941998,-74.820557,ZI-04,inundacion,alta,Bloque/concreto,Regular,Informal,1,2012,3,
+INM-00220,99999010802628623,Brisas del Sur,Localidad Suroccidente,10.944101,-74.817434,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2005,8,
+INM-00221,,Los Almendros,Localidad Suroccidente,10.944288,-74.817422,ZI-04,inundacion,media,Materiales recuperados,Regular,Informal,1,2018,3,
+INM-00222,99999010331254731,Los Almendros,Localidad Suroccidente,10.948615,-74.806534,ZI-04,inundacion,alta,Mixto,Regular,Formal,1,2020,2,
+INM-00223,99999010466895205,Brisas del Sur,Localidad Suroccidente,10.942686,-74.820928,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,3,2017,6,
+INM-00224,99999010263693162,Brisas del Sur,Localidad Suroccidente,10.942883,-74.821196,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,2016,6,
+INM-00225,99999010573423370,Los Almendros,Localidad Suroccidente,10.943472,-74.816951,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1984,7,
+INM-00226,99999010412394394,Los Almendros,Localidad Suroccidente,10.947747,-74.811104,ZI-04,inundacion,media,Bahareque,Malo,Formal,1,2016,10,sin_visita
+INM-00227,99999010522487493,Brisas del Sur,Localidad Suroccidente,10.943851,-74.816936,ZI-04,inundacion,alta,Bloque/concreto,Malo,Formal,3,1997,6,
+INM-00228,99999010544187500,Los Almendros,Localidad Suroccidente,10.949487,-74.80462,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,2010,3,
+INM-00229,99999010708049664,Brisas del Sur,Localidad Suroccidente,10.945111,-74.813048,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,2016,4,
+INM-00230,99999010157120949,Los Almendros,Localidad Suroccidente,10.942631,-74.818154,ZI-04,inundacion,alta,Bloque/concreto,Malo,Formal,1,1964,6,
+INM-00231,99999010936750392,Brisas del Sur,Localidad Suroccidente,10.950356,-74.806211,ZI-04,inundacion,alta,Madera,Regular,Formal,1,1977,5,sin_visita
+INM-00232,99999010621149757,Los Almendros,Localidad Suroccidente,10.945225,-74.812084,ZI-04,inundacion,alta,Mixto,Bueno,Formal,1,1970,5,
+INM-00233,99999010897544503,Los Almendros,Localidad Suroccidente,10.948013,-74.811049,ZI-04,inundacion,media,Bloque/concreto,Regular,Formal,1,1960,3,sin_visita
+INM-00234,99999010368206697,Brisas del Sur,Localidad Suroccidente,10.944347,-74.818836,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,2,1972,4,
+INM-00235,99999010738118852,Los Almendros,Localidad Suroccidente,10.943882,-74.820554,ZI-04,inundacion,media,Mixto,Malo,Formal,1,1991,2,sin_visita
+INM-00236,,Los Almendros,Localidad Suroccidente,10.94691,-74.811363,ZI-04,inundacion,alta,Materiales recuperados,Regular,Informal,1,2026,2,construccion_nueva|sin_visita
+INM-00237,99999010414348310,Los Almendros,Localidad Suroccidente,10.941751,-74.820539,ZI-04,inundacion,alta,Mixto,Malo,Formal,1,2025,5,
+INM-00238,,Los Almendros,Localidad Suroccidente,10.941881,-74.820642,ZI-04,inundacion,alta,Bahareque,Bueno,Informal,1,1991,12,
+INM-00239,99999010195011892,Brisas del Sur,Localidad Suroccidente,10.946036,-74.811067,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,3,2021,7,sin_visita
+INM-00240,99999010365214658,Los Almendros,Localidad Suroccidente,10.946853,-74.813795,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,1998,4,
+INM-00241,,Brisas del Sur,Localidad Suroccidente,10.948736,-74.810113,ZI-04,inundacion,media,Bloque/concreto,Bueno,Informal,1,2011,4,
+INM-00242,99999010305273893,Los Almendros,Localidad Suroccidente,10.949136,-74.808392,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1966,6,
+INM-00243,99999010438809769,Los Almendros,Localidad Suroccidente,10.948354,-74.807099,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2016,12,
+INM-00244,,Los Almendros,Localidad Suroccidente,10.942708,-74.815031,ZI-04,inundacion,media,Bahareque,Regular,Informal,1,2014,6,
+INM-00245,99999010707963595,Los Almendros,Localidad Suroccidente,10.944678,-74.813577,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,1993,9,
+INM-00246,99999010782377941,Los Almendros,Localidad Suroccidente,10.941029,-74.820292,ZI-04,inundacion,alta,Bloque/concreto,Malo,Formal,2,2000,0,
+INM-00247,,Brisas del Sur,Localidad Suroccidente,10.94827,-74.807699,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Informal,1,2020,5,
+INM-00248,,Brisas del Sur,Localidad Suroccidente,10.941081,-74.819894,ZI-04,inundacion,media,Materiales recuperados,Malo,Informal,1,1994,3,sin_visita
+INM-00249,,Los Almendros,Localidad Suroccidente,10.945518,-74.8144,ZI-04,inundacion,alta,Materiales recuperados,,Informal,1,2009,2,estado_faltante|sin_visita
+INM-00250,,Brisas del Sur,Localidad Suroccidente,10.952009,-74.807154,ZI-04,inundacion,baja,Mixto,Regular,Informal,1,2014,6,
+INM-00251,99999010892274484,Los Almendros,Localidad Suroccidente,10.942797,-74.817586,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2018,4,sin_visita
+INM-00252,99999010996272867,Brisas del Sur,Localidad Suroccidente,10.947023,-74.810201,ZI-04,inundacion,alta,Madera,Malo,Formal,1,1971,12,
+INM-00253,99999010328429596,Los Almendros,Localidad Suroccidente,10.946826,-74.810167,ZI-04,inundacion,alta,Bloque/concreto,Malo,Formal,1,1993,8,sin_visita
+INM-00254,99999010326390592,Los Almendros,Localidad Suroccidente,10.948817,-74.807638,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1990,5,
+INM-00255,99999010981034262,Los Almendros,Localidad Suroccidente,10.941371,-74.819393,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,2007,4,sin_visita
+INM-00256,,Los Almendros,Localidad Suroccidente,10.945069,-74.815337,ZI-04,inundacion,alta,Bahareque,Regular,Informal,1,2019,4,
+INM-00257,,Brisas del Sur,Localidad Suroccidente,10.944456,-74.814012,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Informal,1,2019,6,
+INM-00258,99999010361034682,Los Almendros,Localidad Suroccidente,10.950715,-74.807095,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,1996,1,
+INM-00259,99999010278595653,Los Almendros,Localidad Suroccidente,10.941408,-74.817184,ZI-04,inundacion,media,Bloque/concreto,Regular,Formal,2,2011,2,coordenadas_invertidas
+INM-00260,,Los Almendros,Localidad Suroccidente,10.9489,-74.808293,ZI-04,inundacion,alta,,Regular,Informal,1,1996,2,material_faltante|sin_visita
+INM-00261,,Los Almendros,Localidad Suroccidente,10.943365,-74.813189,ZI-04,inundacion,media,Bloque/concreto,Malo,Informal,1,2006,3,
+INM-00262,,Los Almendros,Localidad Suroccidente,10.94162,-74.816928,ZI-04,inundacion,media,Materiales recuperados,Bueno,Informal,1,2003,3,
+INM-00263,,Brisas del Sur,Localidad Suroccidente,10.945294,-74.814907,ZI-04,inundacion,alta,Madera,Regular,Informal,1,2025,6,
+INM-00264,99999010977789928,Los Almendros,Localidad Suroccidente,10.948991,-74.806589,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,1975,7,
+INM-00265,99999010784217316,Brisas del Sur,Localidad Suroccidente,10.947423,-74.807553,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,2013,2,sin_visita
+INM-00266,99999010431303191,Los Almendros,Localidad Suroccidente,10.948502,-74.80743,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2008,6,
+INM-00267,,Los Almendros,Localidad Suroccidente,10.946786,-74.811535,ZI-04,inundacion,alta,Materiales recuperados,Regular,Informal,1,2020,5,
+INM-00268,,Los Almendros,Localidad Suroccidente,10.946291,-74.810729,ZI-04,inundacion,alta,Madera,Regular,Informal,1,2020,3,
+INM-00269,99999010142372304,Brisas del Sur,Localidad Suroccidente,10.947339,-74.808943,ZI-04,inundacion,alta,Bloque/concreto,Regular,Formal,1,1987,6,sin_visita
+INM-00270,99999010957261812,Los Almendros,Localidad Suroccidente,10.949805,-74.806706,ZI-04,inundacion,alta,Bloque/concreto,Malo,Formal,1,1972,4,sin_visita
+INM-00271,99999010648650199,Brisas del Sur,Localidad Suroccidente,10.943193,-74.821001,ZI-04,inundacion,media,Madera,Regular,Formal,1,1999,1,
+INM-00272,99999010485415216,Brisas del Sur,Localidad Suroccidente,10.950414,-74.804929,ZI-04,inundacion,alta,Bahareque,Malo,Formal,1,2025,7,sin_visita
+INM-00273,,Brisas del Sur,Localidad Suroccidente,10.943555,-74.814061,ZI-04,inundacion,media,Materiales recuperados,Malo,Informal,1,2011,3,
+INM-00274,99999010816318957,Brisas del Sur,Localidad Suroccidente,10.944481,-74.81826,ZI-04,inundacion,media,Bloque/concreto,Regular,Formal,2,1995,9,
+INM-00275,,Los Almendros,Localidad Suroccidente,10.945897,-74.808441,ZI-04,inundacion,media,Bloque/concreto,Bueno,Informal,2,2020,17,
+INM-00276,99999010794899663,Los Almendros,Localidad Suroccidente,10.945358,-74.811452,ZI-04,inundacion,media,Bloque/concreto,Regular,Formal,2,1994,5,
+INM-00277,,Brisas del Sur,Localidad Suroccidente,10.941792,-74.819176,ZI-04,inundacion,alta,Bloque/concreto,Malo,Informal,1,1994,4,
+INM-00278,99999010763170911,Brisas del Sur,Localidad Suroccidente,10.944807,-74.812893,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,3,2018,6,sin_visita
+INM-00279,99999010318561368,Los Almendros,Localidad Suroccidente,10.951083,-74.805262,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1994,5,
+INM-00280,,Los Almendros,Localidad Suroccidente,10.949104,-74.808533,ZI-04,inundacion,media,Bloque/concreto,Regular,Informal,1,2009,4,
+INM-00281,99999010209143260,Brisas del Sur,Localidad Suroccidente,10.948771,-74.804963,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,1987,9,
+INM-00282,,Los Almendros,Localidad Suroccidente,10.947333,-74.812372,ZI-04,inundacion,media,Bahareque,Regular,Informal,1,2011,2,
+INM-00283,99999010519278866,Brisas del Sur,Localidad Suroccidente,10.945371,-74.809239,ZI-04,inundacion,baja,Bloque/concreto,Malo,Formal,1,1981,4,sin_visita
+INM-00284,99999010838488849,Brisas del Sur,Localidad Suroccidente,10.946656,-74.810742,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2009,6,
+INM-00285,99999010891382274,Brisas del Sur,Localidad Suroccidente,10.944625,-74.81272,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,1971,4,sin_visita
+INM-00286,,Brisas del Sur,Localidad Suroccidente,10.947724,-74.807155,ZI-04,inundacion,media,Materiales recuperados,Bueno,Informal,1,2015,1,
+INM-00287,99999010262296403,Los Almendros,Localidad Suroccidente,10.951311,-74.805059,ZI-04,inundacion,media,Bloque/concreto,Bueno,Formal,1,2019,7,sin_visita
+INM-00288,99999010667551860,Los Almendros,Localidad Suroccidente,10.946513,-74.816717,ZI-04,inundacion,baja,Bloque/concreto,Regular,Formal,2,1961,4,
+INM-00289,99999010367557246,Brisas del Sur,Localidad Suroccidente,10.949107,-74.807409,ZI-04,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1996,4,
+INM-00290,,Los Almendros,Localidad Suroccidente,10.94258,-74.819893,ZI-04,inundacion,alta,Bahareque,Malo,Informal,1,2026,4,construccion_nueva|sin_visita
+INM-00291,,Villa Paraíso,Localidad Suroccidente,10.930513,-74.836041,ZI-05,inundacion,alta,Materiales recuperados,Malo,Informal,1,2020,8,
+INM-00292,99999010264492657,El Porvenir,Localidad Suroccidente,10.938418,-74.82572,ZI-05,inundacion,baja,Bloque/concreto,Bueno,Formal,2,1988,0,
+INM-00293,99999010152588766,Villa Paraíso,Localidad Suroccidente,10.929579,-74.838058,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,1,1981,14,sin_visita
+INM-00294,,El Porvenir,Localidad Suroccidente,10.933324,-74.834073,ZI-05,inundacion,media,Materiales recuperados,Regular,Informal,1,1992,3,
+INM-00295,99999010813837906,El Porvenir,Localidad Suroccidente,10.932343,-74.835202,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2020,8,
+INM-00296,99999010873274230,Villa Paraíso,Localidad Suroccidente,10.932932,-74.831868,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,1,2000,7,texto_normalizado|sin_visita
+INM-00297,99999010567595881,El Porvenir,Localidad Suroccidente,10.937744,-74.820819,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,1,1990,2,sin_visita
+INM-00298,99999010651591403,Villa Paraíso,Localidad Suroccidente,10.933354,-74.834631,ZI-05,inundacion,media,Bloque/concreto,Bueno,Formal,1,1989,4,
+INM-00299,99999010786824529,El Porvenir,Localidad Suroccidente,10.933217,-74.836978,ZI-05,inundacion,baja,Bloque/concreto,Regular,Formal,2,1998,3,sin_visita
+INM-00300,,Villa Paraíso,Localidad Suroccidente,10.937496,-74.821271,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Informal,1,1997,3,
+INM-00301,99999010985893422,Villa Paraíso,Localidad Suroccidente,10.934955,-74.829121,ZI-05,inundacion,alta,Mixto,Malo,Formal,1,1968,7,
+INM-00302,99999010149752512,El Porvenir,Localidad Suroccidente,10.935099,-74.82653,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,1,2006,4,sin_visita
+INM-00303,99999010159336392,Villa Paraíso,Localidad Suroccidente,10.932375,-74.834757,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,2,1964,5,
+INM-00304,99999010322856159,El Porvenir,Localidad Suroccidente,10.933068,-74.833773,ZI-05,inundacion,media,Bloque/concreto,Malo,Formal,3,1963,1,
+INM-00305,99999010647842382,El Porvenir,Localidad Suroccidente,10.935388,-74.824945,ZI-05,inundacion,media,Bloque/concreto,Regular,Formal,2,1995,8,
+INM-00306,99999010799291188,Villa Paraíso,Localidad Suroccidente,10.935817,-74.826313,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,2,2014,6,
+INM-00307,99999010247438115,Villa Paraíso,Localidad Suroccidente,10.932327,-74.831212,ZI-05,inundacion,media,Bahareque,Regular,Formal,1,1996,2,sin_visita
+INM-00308,99999010568020947,Villa Paraíso,Localidad Suroccidente,10.93705,-74.823999,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1994,4,sin_visita
+INM-00309,99999010304234933,Villa Paraíso,Localidad Suroccidente,10.933285,-74.831149,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,2,1976,5,sin_visita
+INM-00310,99999010773291735,Villa Paraíso,Localidad Suroccidente,10.928955,-74.836681,ZI-05,inundacion,media,Bloque/concreto,Regular,Formal,2,2016,9,
+INM-00311,,El Porvenir,Localidad Suroccidente,10.935996,-74.82532,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Informal,1,2003,1,
+INM-00312,,Villa Paraíso,Localidad Suroccidente,10.933292,-74.829162,ZI-05,inundacion,media,Mixto,Regular,Informal,1,2016,1,sin_visita
+INM-00313,,El Porvenir,Localidad Suroccidente,10.935399,-74.825912,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Informal,3,2014,5,sin_visita
+INM-00314,99999010899178142,El Porvenir,Localidad Suroccidente,10.936034,-74.8221,ZI-05,inundacion,media,Bloque/concreto,Bueno,Formal,2,2012,8,
+INM-00315,99999010878590823,Villa Paraíso,Localidad Suroccidente,10.937603,-74.821724,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,1,1967,10,
+INM-00316,99999010526189923,Villa Paraíso,Localidad Suroccidente,10.931842,-74.83176,ZI-05,inundacion,media,Bloque/concreto,Regular,Formal,2,2019,0,
+INM-00317,99999010439638358,Villa Paraíso,Localidad Suroccidente,10.933549,-74.828019,ZI-05,inundacion,media,Bahareque,Malo,Formal,1,2011,4,
+INM-00318,,Villa Paraíso,Localidad Suroccidente,10.937137,-74.826497,ZI-05,inundacion,media,Materiales recuperados,,Informal,1,2022,10,estado_faltante|sin_visita
+INM-00319,99999010733472990,El Porvenir,Localidad Suroccidente,10.935463,-74.828338,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1990,0,sin_visita
+INM-00320,99999010807177334,El Porvenir,Localidad Suroccidente,10.935743,-74.82477,ZI-05,inundacion,alta,Madera,Regular,Formal,1,1995,2,
+INM-00321,,El Porvenir,Localidad Suroccidente,10.931401,-74.836511,ZI-05,inundacion,alta,Bloque/concreto,Regular,Informal,2,2004,1,sin_visita
+INM-00322,99999010298190268,Villa Paraíso,Localidad Suroccidente,10.936311,-74.824832,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,1,2015,7,
+INM-00323,99999010792526873,Villa Paraíso,Localidad Suroccidente,10.934788,-74.82516,ZI-05,inundacion,media,Bloque/concreto,Bueno,Formal,1,1999,3,sin_visita
+INM-00324,99999010272177490,El Porvenir,Localidad Suroccidente,10.937273,-74.823495,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2007,7,
+INM-00325,,El Porvenir,Localidad Suroccidente,10.935635,-74.826843,ZI-05,inundacion,alta,Madera,Malo,Informal,1,2007,5,
+INM-00326,99999010736484109,Villa Paraíso,Localidad Suroccidente,10.937504,-74.824787,ZI-05,inundacion,media,Mixto,Regular,Formal,1,2023,8,
+INM-00327,,Villa Paraíso,Localidad Suroccidente,10.936022,-74.82469,ZI-05,inundacion,alta,Bahareque,Regular,Informal,1,2023,5,sin_visita
+INM-00328,,El Porvenir,Localidad Suroccidente,10.930362,-74.835815,ZI-05,inundacion,alta,Mixto,Regular,Informal,1,2014,6,
+INM-00329,,Villa Paraíso,Localidad Suroccidente,10.932547,-74.833601,ZI-05,inundacion,alta,Mixto,Malo,Informal,1,2026,13,construccion_nueva
+INM-00330,99999010149527173,Villa Paraíso,Localidad Suroccidente,10.929951,-74.833733,ZI-05,inundacion,baja,Bloque/concreto,Regular,Formal,2,1968,4,sin_visita
+INM-00331,99999010336491676,El Porvenir,Localidad Suroccidente,10.934284,-74.830298,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,1,2000,5,
+INM-00332,99999010912471583,El Porvenir,Localidad Suroccidente,10.930815,-74.834201,ZI-05,inundacion,media,Bahareque,Regular,Formal,1,2000,3,
+INM-00333,99999010278586234,El Porvenir,Localidad Suroccidente,10.938637,-74.823827,ZI-05,inundacion,media,Bloque/concreto,Malo,Formal,1,2017,11,
+INM-00334,99999010856601609,Villa Paraíso,Localidad Suroccidente,10.933542,-74.827685,ZI-05,inundacion,media,Madera,Regular,Formal,1,2023,4,sin_visita
+INM-00335,99999010866689685,El Porvenir,Localidad Suroccidente,10.934015,-74.826805,ZI-05,inundacion,media,Bahareque,Malo,Formal,1,1973,6,
+INM-00336,,El Porvenir,Localidad Suroccidente,10.933709,-74.825367,ZI-05,inundacion,baja,Bloque/concreto,Bueno,Informal,2,2017,9,sin_visita
+INM-00337,99999010693977187,El Porvenir,Localidad Suroccidente,10.931946,-74.833682,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2012,5,
+INM-00338,99999010144945311,El Porvenir,Localidad Suroccidente,10.93365,-74.830962,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,3,2025,6,sin_visita
+INM-00339,99999010523974277,Villa Paraíso,Localidad Suroccidente,10.936107,-74.822329,ZI-05,inundacion,media,Bloque/concreto,,Formal,1,1962,15,estado_faltante
+INM-00340,99999010615094243,El Porvenir,Localidad Suroccidente,10.938965,-74.821641,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,1,1985,6,
+INM-00341,,El Porvenir,Localidad Suroccidente,10.928796,-74.837725,ZI-05,inundacion,media,Madera,Regular,Informal,1,1992,3,
+INM-00342,,Villa Paraíso,Localidad Suroccidente,10.929417,-74.833902,ZI-05,inundacion,baja,Mixto,Bueno,Informal,1,2000,5,
+INM-00343,,El Porvenir,Localidad Suroccidente,10.930355,-74.83821,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Informal,1,2014,7,sin_visita
+INM-00344,,El Porvenir,Localidad Suroccidente,10.931366,-74.836261,ZI-05,inundacion,alta,Madera,Bueno,Informal,1,2026,2,construccion_nueva|sin_visita
+INM-00345,99999010565098679,Villa Paraíso,Localidad Suroccidente,10.933954,-74.823935,ZI-05,inundacion,baja,Bloque/concreto,Bueno,Formal,1,1961,4,
+INM-00346,99999010244355697,El Porvenir,Localidad Suroccidente,10.936854,-74.822186,ZI-05,inundacion,media,Bloque/concreto,Bueno,Formal,1,1988,13,
+INM-00347,99999010797144109,Villa Paraíso,Localidad Suroccidente,10.932968,-74.831613,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,1,1995,5,
+INM-00348,99999010779246145,Villa Paraíso,Localidad Suroccidente,10.934169,-74.829769,ZI-05,inundacion,alta,Bloque/concreto,Regular,Formal,2,2014,10,
+INM-00349,,El Porvenir,Localidad Suroccidente,10.930597,-74.834969,ZI-05,inundacion,media,Madera,Regular,Informal,1,2026,10,construccion_nueva|sin_visita
+INM-00350,99999010726453581,El Porvenir,Localidad Suroccidente,10.932864,-74.83444,ZI-05,inundacion,media,Madera,Bueno,Formal,1,1980,5,
+INM-00351,99999010752946410,El Porvenir,Localidad Suroccidente,10.933071,-74.830553,ZI-05,inundacion,alta,Bahareque,Malo,Formal,1,1982,4,
+INM-00352,,El Porvenir,Localidad Suroccidente,10.935751,-74.82501,ZI-05,inundacion,alta,Bahareque,Malo,Informal,1,2022,15,
+INM-00353,99999010864370648,Villa Paraíso,Localidad Suroccidente,10.935258,-74.825058,ZI-05,inundacion,media,Bloque/concreto,,Formal,2,2005,9,estado_faltante|sin_visita
+INM-00354,,Villa Paraíso,Localidad Suroccidente,10.933251,-74.835597,ZI-05,inundacion,media,Madera,Malo,Informal,1,1995,7,sin_visita
+INM-00355,99999010599625216,Villa Paraíso,Localidad Suroccidente,10.934631,-74.834093,ZI-05,inundacion,baja,Bahareque,Malo,Formal,1,1980,13,
+INM-00356,,Villa Paraíso,Localidad Suroccidente,10.930408,-74.835708,ZI-05,inundacion,alta,Materiales recuperados,Bueno,Informal,1,2017,4,
+INM-00357,99999010942330981,El Porvenir,Localidad Suroccidente,10.935646,-74.825556,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,1,2001,6,sin_visita
+INM-00358,99999010763901612,Villa Paraíso,Localidad Suroccidente,10.933321,-74.830618,ZI-05,inundacion,alta,Mixto,Malo,Formal,1,1985,7,
+INM-00359,99999010615511804,Villa Paraíso,Localidad Suroccidente,10.929822,-74.836003,ZI-05,inundacion,media,Bloque/concreto,Regular,Formal,2,1980,11,sin_visita
+INM-00360,,Villa Paraíso,Localidad Suroccidente,10.930253,-74.835428,ZI-05,inundacion,media,Madera,Malo,Informal,1,1991,3,
+INM-00361,99999010772828596,El Porvenir,Localidad Suroccidente,10.933426,-74.833588,ZI-05,inundacion,media,Bloque/concreto,Bueno,Formal,1,2012,6,
+INM-00362,,Villa Paraíso,Localidad Suroccidente,10.928905,-74.836939,ZI-05,inundacion,media,Bloque/concreto,Regular,Informal,2,2007,6,sin_visita
+INM-00363,99999010437927555,El Porvenir,Localidad Suroccidente,10.937929,-74.824357,ZI-05,inundacion,media,Materiales recuperados,Malo,Formal,1,2025,6,
+INM-00364,99999010427390269,El Porvenir,Localidad Suroccidente,10.933837,-74.834304,ZI-05,inundacion,media,Mixto,Malo,Formal,1,2021,7,
+INM-00365,99999010341471953,Villa Paraíso,Localidad Suroccidente,10.935445,-74.827551,ZI-05,inundacion,alta,Bloque/concreto,Malo,Formal,1,1961,2,sin_visita
+INM-00366,99999010828964909,El Porvenir,Localidad Suroccidente,10.930558,-74.835439,ZI-05,inundacion,alta,Bahareque,Malo,Formal,1,2016,5,
+INM-00367,99999010372766766,Villa Paraíso,Localidad Suroccidente,10.934705,-74.827154,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2015,6,sin_visita
+INM-00368,99999010675723541,Villa Paraíso,Localidad Suroccidente,10.93153,-74.834821,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1996,3,
+INM-00369,,El Porvenir,Localidad Suroccidente,10.932381,-74.835369,ZI-05,inundacion,media,Bloque/concreto,Bueno,Informal,1,2007,3,
+INM-00370,99999010465185729,Villa Paraíso,Localidad Suroccidente,10.932928,-74.835386,ZI-05,inundacion,media,Bloque/concreto,Regular,Formal,2,1974,3,sin_visita
+INM-00371,99999010616289680,El Porvenir,Localidad Suroccidente,10.929936,-74.831038,ZI-05,inundacion,baja,Bloque/concreto,Regular,Formal,1,2025,11,
+INM-00372,,Villa Paraíso,Localidad Suroccidente,10.932983,-74.834803,ZI-05,inundacion,media,Materiales recuperados,Regular,Informal,1,2018,4,
+INM-00373,,El Porvenir,Localidad Suroccidente,10.933906,-74.8295,ZI-05,inundacion,alta,Madera,Malo,Informal,1,1999,2,
+INM-00374,99999010218681746,El Porvenir,Localidad Suroccidente,10.93207,-74.830899,ZI-05,inundacion,media,Bahareque,Regular,Formal,1,1966,10,
+INM-00375,99999010954797179,Villa Paraíso,Localidad Suroccidente,10.93843,-74.821913,ZI-05,inundacion,alta,Bloque/concreto,Bueno,Formal,2,2014,3,
+INM-00376,99999010217515357,Puerto Nuevo,Localidad Norte,11.036472,-74.854128,ZI-06,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1974,9,
+INM-00377,99999010772447692,Puerto Nuevo,Localidad Norte,11.02969,-74.860699,ZI-06,inundacion,alta,Mixto,Malo,Formal,1,2002,3,sin_visita
+INM-00378,99999010776578308,Puerto Nuevo,Localidad Norte,11.03484,-74.854868,ZI-06,inundacion,alta,Bloque/concreto,,Formal,1,2012,6,estado_faltante
+INM-00379,99999010461867814,Puerto Nuevo,Localidad Norte,11.035836,-74.854344,ZI-06,inundacion,alta,Bloque/concreto,Regular,Formal,2,1983,13,
+INM-00380,,Puerto Nuevo,Localidad Norte,11.028849,-74.86388,ZI-06,inundacion,alta,Bloque/concreto,,Informal,1,2009,5,estado_faltante
+INM-00381,99999010533976969,Puerto Nuevo,Localidad Norte,11.038401,-74.850507,ZI-06,inundacion,media,Mixto,Malo,Formal,1,1968,5,sin_visita
+INM-00382,99999010874015250,Puerto Nuevo,Localidad Norte,11.039496,-74.849819,ZI-06,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1979,6,
+INM-00383,99999010328400826,Puerto Nuevo,Localidad Norte,11.03717,-74.849904,ZI-06,inundacion,baja,Bloque/concreto,Bueno,Formal,3,2002,1,
+INM-00384,,Puerto Nuevo,Localidad Norte,11.030914,-74.856743,ZI-06,inundacion,baja,Madera,Malo,Informal,1,1991,10,
+INM-00385,,Puerto Nuevo,Localidad Norte,11.039516,-74.850974,ZI-06,inundacion,alta,Materiales recuperados,Regular,Informal,1,2000,2,
+INM-00386,99999010796286344,Puerto Nuevo,Localidad Norte,11.028672,-74.861203,ZI-06,inundacion,media,Bloque/concreto,Regular,Formal,1,2017,2,
+INM-00387,99999010801903533,Puerto Nuevo,Localidad Norte,11.034679,-74.856233,ZI-06,inundacion,alta,Mixto,Malo,Formal,1,1991,6,
+INM-00388,,Puerto Nuevo,Localidad Norte,11.038227,-74.85061,ZI-06,inundacion,media,Mixto,Regular,Informal,1,1992,9,
+INM-00389,99999010653765784,Puerto Nuevo,Localidad Norte,11.030705,-74.859983,ZI-06,inundacion,alta,Bahareque,Malo,Formal,1,2006,4,sin_visita
+INM-00390,99999010348946106,Puerto Nuevo,Localidad Norte,11.028217,-74.864175,ZI-06,inundacion,alta,Bloque/concreto,Malo,Formal,2,1980,3,
+INM-00391,99999010365377383,Puerto Nuevo,Localidad Norte,11.035926,-74.856328,ZI-06,inundacion,media,Bahareque,Regular,Formal,1,1989,4,sin_visita
+INM-00392,,Puerto Nuevo,Localidad Norte,11.031692,-74.858465,ZI-06,inundacion,alta,Madera,Regular,Informal,1,2012,6,
+INM-00393,99999010353515386,Puerto Nuevo,Localidad Norte,11.030875,-74.859182,ZI-06,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1961,3,sin_visita
+INM-00394,,Puerto Nuevo,Localidad Norte,11.037608,-74.855954,ZI-06,inundacion,baja,Bloque/concreto,Malo,Informal,1,1990,2,sin_visita
+INM-00395,99999010177855613,Puerto Nuevo,Localidad Norte,11.038119,-74.84884,ZI-06,inundacion,baja,Bloque/concreto,Bueno,Formal,1,1964,4,
+INM-00396,99999010201758467,Puerto Nuevo,Localidad Norte,11.031313,-74.858732,ZI-06,inundacion,alta,Bloque/concreto,Regular,Formal,1,1966,1,
+INM-00397,99999010198941113,Puerto Nuevo,Localidad Norte,11.03905,-74.849956,ZI-06,inundacion,alta,Bloque/concreto,Malo,Formal,1,1978,7,sin_visita
+INM-00398,99999010595975333,Puerto Nuevo,Localidad Norte,11.03425,-74.854561,ZI-06,inundacion,media,Bloque/concreto,Bueno,Formal,1,1974,3,
+INM-00399,99999010365290937,Puerto Nuevo,Localidad Norte,11.039984,-74.852479,ZI-06,inundacion,media,Bahareque,Bueno,Formal,1,2019,10,
+INM-00400,99999010205508704,Puerto Nuevo,Localidad Norte,11.035288,-74.853301,ZI-06,inundacion,media,Bloque/concreto,Regular,Formal,1,2002,5,
+INM-00401,99999010893429520,Puerto Nuevo,Localidad Norte,11.030213,-74.862318,ZI-06,inundacion,alta,Bahareque,Regular,Formal,1,1970,5,
+INM-00402,99999010243601752,Puerto Nuevo,Localidad Norte,11.033872,-74.855395,ZI-06,inundacion,media,Bloque/concreto,Bueno,Formal,1,1974,5,
+INM-00403,99999010689027649,Puerto Nuevo,Localidad Norte,11.035218,-74.85429,ZI-06,inundacion,alta,Bloque/concreto,Bueno,Formal,1,1974,3,
+INM-00404,,Puerto Nuevo,Localidad Norte,11.034333,-74.857054,ZI-06,inundacion,alta,Bahareque,Regular,Informal,1,2006,5,
+INM-00405,99999010807874412,Puerto Nuevo,Localidad Norte,11.032541,-74.858332,ZI-06,inundacion,alta,Bloque/concreto,Malo,Formal,3,1982,9,sin_visita
+INM-00406,99999010735618751,Puerto Nuevo,Localidad Norte,11.032813,-74.8591,ZI-06,inundacion,alta,Bloque/concreto,Malo,Formal,3,2024,4,
+INM-00407,99999010437653828,Puerto Nuevo,Localidad Norte,11.03254,-74.855258,ZI-06,inundacion,baja,Bloque/concreto,,Formal,1,1971,4,estado_faltante|sin_visita
+INM-00408,99999010304765201,Puerto Nuevo,Localidad Norte,11.032869,-74.859619,ZI-06,inundacion,media,Bloque/concreto,Bueno,Formal,2,1985,4,
+INM-00409,99999010479451365,Puerto Nuevo,Localidad Norte,11.030636,-74.85909,ZI-06,inundacion,media,Mixto,Malo,Formal,1,2016,8,sin_visita
+INM-00410,,Puerto Nuevo,Localidad Norte,11.038248,-74.852027,ZI-06,inundacion,alta,Bahareque,Regular,Informal,1,2026,7,construccion_nueva
+INM-00411,99999010589738670,Puerto Nuevo,Localidad Norte,11.03619,-74.853078,ZI-06,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2025,13,
+INM-00412,,Puerto Nuevo,Localidad Norte,11.034665,-74.857443,ZI-06,inundacion,media,Bloque/concreto,Bueno,Informal,1,2003,6,
+INM-00413,,Puerto Nuevo,Localidad Norte,11.030653,-74.85857,ZI-06,inundacion,media,Bloque/concreto,Bueno,Informal,1,1992,4,
+INM-00414,,Puerto Nuevo,Localidad Norte,11.03844,-74.852261,ZI-06,inundacion,alta,,Regular,Informal,1,2026,5,material_faltante|construccion_nueva
+INM-00415,99999010349689634,Puerto Nuevo,Localidad Norte,11.038183,-74.854005,ZI-06,inundacion,media,Bloque/concreto,Bueno,Formal,1,2001,4,
+INM-00416,,Puerto Nuevo,Localidad Norte,11.035906,-74.853807,ZI-06,inundacion,alta,Materiales recuperados,Regular,Informal,1,1992,4,
+INM-00417,99999010439902699,Puerto Nuevo,Localidad Norte,11.036744,-74.853205,ZI-06,inundacion,alta,Bloque/concreto,,Formal,1,1977,1,estado_faltante
+INM-00418,99999010699044711,Puerto Nuevo,Localidad Norte,11.03418,-74.857799,ZI-06,inundacion,media,Mixto,Regular,Formal,1,2010,13,
+INM-00419,99999010831699303,Puerto Nuevo,Localidad Norte,11.036822,-74.852183,ZI-06,inundacion,media,,Bueno,Formal,1,1993,3,material_faltante
+INM-00420,99999010563898237,Puerto Nuevo,Localidad Norte,11.028086,-74.863068,ZI-06,inundacion,alta,Bloque/concreto,Regular,Formal,1,2017,7,
+INM-00421,99999010938921614,Las Garzas,Localidad Norte,11.030611,-74.81765,ZI-07,inundacion,alta,Bloque/concreto,Malo,Formal,3,1986,13,
+INM-00422,99999010629398332,Las Garzas,Localidad Norte,11.043049,-74.822134,ZI-07,inundacion,alta,Materiales recuperados,Bueno,Formal,1,1979,6,nivel_distinto_al_mapa
+INM-00423,,Las Garzas,Localidad Norte,11.03807,-74.820616,ZI-07,inundacion,alta,Mixto,Bueno,Informal,1,1990,6,sin_visita
+INM-00424,99999010203090949,Las Garzas,Localidad Norte,11.032697,-74.817898,ZI-07,inundacion,alta,Bloque/concreto,Regular,Formal,2,2020,6,
+INM-00425,99999010555149506,Las Garzas,Localidad Norte,11.041285,-74.825206,ZI-07,inundacion,baja,Bloque/concreto,Bueno,Formal,1,1986,2,
+INM-00426,99999010514780963,Las Garzas,Localidad Norte,11.037811,-74.820951,ZI-07,inundacion,alta,Bloque/concreto,Malo,Formal,1,1996,1,
+INM-00427,,Las Garzas,Localidad Norte,11.030689,-74.817401,ZI-07,inundacion,alta,Bloque/concreto,Malo,Informal,1,1995,10,
+INM-00428,99999010442845510,Las Garzas,Localidad Norte,11.042599,-74.821784,ZI-07,inundacion,media,Madera,Regular,Formal,1,2017,4,
+INM-00429,99999010254849524,Las Garzas,Localidad Norte,11.038509,-74.822338,ZI-07,inundacion,media,Bloque/concreto,Bueno,Formal,1,1991,3,
+INM-00430,,Las Garzas,Localidad Norte,11.038771,-74.821775,ZI-07,inundacion,alta,Bloque/concreto,Malo,Informal,1,2010,8,
+INM-00431,,Las Garzas,Localidad Norte,11.039711,-74.822388,ZI-07,inundacion,alta,Mixto,Regular,Informal,1,2008,3,sin_visita
+INM-00432,,Las Garzas,Localidad Norte,11.031404,-74.819038,ZI-07,inundacion,media,Bloque/concreto,Regular,Informal,1,2001,3,
+INM-00433,,Las Garzas,Localidad Norte,11.039422,-74.821694,ZI-07,inundacion,alta,Materiales recuperados,Malo,Informal,1,2009,2,sin_visita
+INM-00434,99999010551112866,Las Garzas,Localidad Norte,11.030437,-74.817421,ZI-07,inundacion,alta,Bloque/concreto,Regular,Formal,1,2019,3,
+INM-00435,99999010163997894,Las Garzas,Localidad Norte,11.03623,-74.820857,ZI-07,inundacion,alta,Materiales recuperados,Malo,Formal,1,2000,4,sin_visita
+INM-00436,,Las Garzas,Localidad Norte,11.038773,-74.81977,ZI-07,inundacion,media,Madera,Malo,Informal,1,2010,1,sin_visita
+INM-00437,,Las Garzas,Localidad Norte,11.030626,-74.818413,ZI-07,inundacion,alta,Bahareque,Malo,Informal,1,2002,2,sin_visita
+INM-00438,,Las Garzas,Localidad Norte,11.033072,-74.81899,ZI-07,inundacion,alta,Bahareque,Regular,Informal,1,2000,3,
+INM-00439,,Las Garzas,Localidad Norte,11.034431,-74.819227,ZI-07,inundacion,alta,Materiales recuperados,Malo,Informal,1,2012,4,
+INM-00440,,Las Garzas,Localidad Norte,11.036816,-74.821137,ZI-07,inundacion,alta,Mixto,Regular,Informal,1,2026,12,construccion_nueva|sin_visita
+INM-00441,99999010564628439,Las Garzas,Localidad Norte,11.04258,-74.822668,ZI-07,inundacion,alta,Bloque/concreto,Bueno,Formal,2,1972,6,sin_visita
+INM-00442,99999010272615133,Las Garzas,Localidad Norte,11.03815,-74.820961,ZI-07,inundacion,alta,Mixto,Malo,Formal,1,1987,3,
+INM-00443,,Las Garzas,Localidad Norte,11.040366,-74.822128,ZI-07,inundacion,alta,Mixto,Malo,Informal,1,2026,12,construccion_nueva
+INM-00444,99999010881078329,Las Garzas,Localidad Norte,11.040133,-74.820686,ZI-07,inundacion,media,Bloque/concreto,Bueno,Formal,1,2003,6,sin_visita
+INM-00445,99999010631598790,Las Garzas,Localidad Norte,11.036737,-74.8215,ZI-07,inundacion,media,Mixto,Malo,Formal,1,1984,3,
+INM-00446,99999010433048927,Las Garzas,Localidad Norte,11.040882,-74.818406,ZI-07,inundacion,baja,Bahareque,Malo,Formal,1,1996,6,
+INM-00447,99999010128525720,Las Garzas,Localidad Norte,11.041408,-74.823224,ZI-07,inundacion,alta,Materiales recuperados,Regular,Formal,1,2014,6,sin_visita
+INM-00448,,Las Garzas,Localidad Norte,11.030299,-74.819315,ZI-07,inundacion,media,Materiales recuperados,Malo,Informal,1,1995,3,
+INM-00449,99999010871626430,Las Garzas,Localidad Norte,11.032596,-74.818897,ZI-07,inundacion,alta,Bloque/concreto,Malo,Formal,1,1970,2,sin_visita
+INM-00450,,Las Garzas,Localidad Norte,11.042625,-74.822023,ZI-07,inundacion,alta,Bahareque,Malo,Informal,1,2007,3,sin_visita
+INM-00451,,Las Garzas,Localidad Norte,11.0308,-74.817424,ZI-07,inundacion,alta,Materiales recuperados,Regular,Informal,1,2026,4,construccion_nueva|sin_visita
+INM-00452,99999010585022595,Las Garzas,Localidad Norte,11.039064,-74.82144,ZI-07,inundacion,alta,Bloque/concreto,Regular,Formal,1,1978,4,
+INM-00453,99999010336028219,Las Garzas,Localidad Norte,11.036828,-74.82107,ZI-07,inundacion,alta,Bloque/concreto,Regular,Formal,2,2013,3,
+INM-00454,,Las Garzas,Localidad Norte,11.033904,-74.819167,ZI-07,inundacion,alta,Bloque/concreto,Bueno,Informal,1,1991,2,
+INM-00455,99999010944052734,Las Garzas,Localidad Norte,11.036305,-74.819842,ZI-07,inundacion,alta,Bahareque,Bueno,Formal,1,2025,6,
+INM-00456,,Las Garzas,Localidad Norte,11.039011,-74.822555,ZI-07,inundacion,media,Madera,Regular,Informal,1,2000,7,
+INM-00457,,Las Garzas,Localidad Norte,11.040674,-74.821945,ZI-07,inundacion,alta,Materiales recuperados,Regular,Informal,1,2017,2,
+INM-00458,99999010171277773,Las Garzas,Localidad Norte,11.039292,-74.821549,ZI-07,inundacion,alta,Mixto,Regular,Formal,1,1989,6,sin_visita
+INM-00459,99999010257813939,Las Garzas,Localidad Norte,11.03994,-74.823922,ZI-07,inundacion,media,Bloque/concreto,Regular,Formal,2,2000,3,
+INM-00460,99999010569213908,Las Garzas,Localidad Norte,11.036474,-74.818536,ZI-07,inundacion,media,Bloque/concreto,Regular,Formal,2,2004,4,sin_visita
+INM-00461,99999010434169841,Las Garzas,Localidad Norte,11.036357,-74.821559,ZI-07,inundacion,media,Bahareque,Regular,Formal,1,2007,5,
+INM-00462,,Las Garzas,Localidad Norte,11.02998,-74.819884,ZI-07,inundacion,baja,Bahareque,Regular,Informal,1,2018,10,sin_visita
+INM-00463,99999010718815499,Las Garzas,Localidad Norte,11.037449,-74.821896,ZI-07,inundacion,media,Bloque/concreto,Bueno,Formal,2,2012,4,sin_visita
+INM-00464,99999010266257116,Las Garzas,Localidad Norte,11.035984,-74.820134,ZI-07,inundacion,alta,Bloque/concreto,Regular,Formal,2,1960,9,
+INM-00465,99999010368529344,Las Garzas,Localidad Norte,11.041535,-74.822727,ZI-07,inundacion,alta,Mixto,Bueno,Formal,1,2016,2,
+INM-00466,,Las Garzas,Localidad Norte,11.037621,-74.821955,ZI-07,inundacion,media,Madera,Malo,Informal,1,2019,6,
+INM-00467,99999010463886600,Las Garzas,Localidad Norte,11.037593,-74.819527,ZI-07,inundacion,media,Bahareque,Regular,Formal,1,2015,3,
+INM-00468,99999010458951785,Las Garzas,Localidad Norte,11.031455,-74.819292,ZI-07,inundacion,media,Bloque/concreto,Regular,Formal,1,2003,1,
+INM-00469,99999010295416458,Las Garzas,Localidad Norte,11.037767,-74.82056,ZI-07,inundacion,alta,Bloque/concreto,Regular,Formal,1,2017,3,
+INM-00470,,Las Garzas,Localidad Norte,11.033005,-74.818694,ZI-07,inundacion,alta,Bahareque,Malo,Informal,1,2000,3,
+INM-00471,,Las Garzas,Localidad Norte,11.032757,-74.817656,ZI-07,inundacion,media,Madera,Regular,Informal,1,2003,4,
+INM-00472,,Las Garzas,Localidad Norte,11.039608,-74.822049,ZI-07,inundacion,alta,Materiales recuperados,Bueno,Informal,1,2018,5,sin_visita
+INM-00473,,Las Garzas,Localidad Norte,11.03624,-74.820391,ZI-07,inundacion,alta,Madera,Malo,Informal,1,2004,12,sin_visita
+INM-00474,,Las Garzas,Localidad Norte,11.042812,-74.820484,ZI-07,inundacion,baja,Madera,Malo,Informal,1,2017,2,
+INM-00475,,Las Garzas,Localidad Norte,11.036802,-74.820712,ZI-07,inundacion,alta,Madera,Malo,Informal,1,2006,4,
+INM-00476,99999010731305711,Las Garzas,Localidad Norte,11.036714,-74.821054,ZI-07,inundacion,alta,Bloque/concreto,Malo,Formal,1,1970,4,
+INM-00477,99999010387115983,Las Garzas,Localidad Norte,11.030122,-74.81783,ZI-07,inundacion,alta,Bloque/concreto,Bueno,Formal,1,2001,9,
+INM-00478,,Las Garzas,Localidad Norte,11.035319,-74.819562,ZI-07,inundacion,alta,,Bueno,Informal,1,2018,5,material_faltante|sin_visita
+INM-00479,99999010122256953,Las Garzas,Localidad Norte,11.039775,-74.821209,ZI-07,inundacion,alta,,Malo,Formal,1,1972,2,material_faltante
+INM-00480,99999010969793741,Las Garzas,Localidad Norte,11.034929,-74.821356,ZI-07,inundacion,media,Mixto,Regular,Formal,1,2024,4,
+INM-00481,99999010937578365,Alto Bonito,Localidad Occidente,10.975714,-74.832139,ZD-01,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1998,3,sin_visita|nivel_distinto_al_mapa
+INM-00482,,Alto Bonito,Localidad Occidente,10.977538,-74.826484,ZD-01,deslizamiento,media,Materiales recuperados,Regular,Informal,1,1990,5,
+INM-00483,99999010173803325,Alto Bonito,Localidad Occidente,10.976762,-74.82863,ZD-01,deslizamiento,alta,Madera,Malo,Formal,1,1990,11,texto_normalizado|sin_visita
+INM-00484,99999010407075752,Alto Bonito,Localidad Occidente,10.977546,-74.831268,ZD-01,deslizamiento,media,Bloque/concreto,Bueno,Formal,2,2004,5,
+INM-00485,,Alto Bonito,Localidad Occidente,10.974592,-74.833558,ZD-01,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2026,0,construccion_nueva
+INM-00486,,Alto Bonito,Localidad Occidente,10.977251,-74.830521,ZD-01,deslizamiento,alta,Bloque/concreto,Bueno,Informal,1,2016,4,
+INM-00487,,Alto Bonito,Localidad Occidente,10.976201,-74.828827,ZD-01,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2021,6,
+INM-00488,,Alto Bonito,Localidad Occidente,10.978083,-74.827727,ZD-01,deslizamiento,media,Bloque/concreto,Bueno,Informal,3,2003,11,
+INM-00489,99999010173849405,Alto Bonito,Localidad Occidente,10.978071,-74.830647,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Formal,2,1986,0,
+INM-00490,,Alto Bonito,Localidad Occidente,10.978383,-74.829912,ZD-01,deslizamiento,media,Bloque/concreto,Malo,Informal,1,2004,2,
+INM-00491,,Alto Bonito,Localidad Occidente,10.972454,-74.829184,ZD-01,deslizamiento,baja,Bloque/concreto,Regular,Informal,1,1999,7,
+INM-00492,99999010211919936,Alto Bonito,Localidad Occidente,10.976623,-74.825614,ZD-01,deslizamiento,baja,Bloque/concreto,Regular,Formal,2,2017,7,sin_visita
+INM-00493,99999010474538445,Alto Bonito,Localidad Occidente,10.97637,-74.829698,ZD-01,deslizamiento,alta,Bloque/concreto,Malo,Formal,1,2025,9,
+INM-00494,,Alto Bonito,Localidad Occidente,10.977159,-74.828513,ZD-01,deslizamiento,alta,Mixto,Malo,Informal,1,2019,2,
+INM-00495,,Alto Bonito,Localidad Occidente,10.979411,-74.827748,ZD-01,deslizamiento,baja,Mixto,Malo,Informal,1,1998,2,sin_visita
+INM-00496,,Alto Bonito,Localidad Occidente,10.977897,-74.826107,ZD-01,deslizamiento,baja,Materiales recuperados,Malo,Informal,1,2011,0,
+INM-00497,99999010842428948,Alto Bonito,Localidad Occidente,10.974285,-74.834472,ZD-01,deslizamiento,baja,Mixto,Malo,Formal,1,1985,11,
+INM-00498,,Alto Bonito,Localidad Occidente,10.975592,-74.833631,ZD-01,deslizamiento,media,Madera,Malo,Informal,1,2003,11,
+INM-00499,99999010107354846,Alto Bonito,Localidad Occidente,10.976203,-74.829779,ZD-01,deslizamiento,alta,Bloque/concreto,Malo,Formal,1,2004,5,sin_visita
+INM-00500,99999010373515114,Alto Bonito,Localidad Occidente,10.974019,-74.826687,ZD-01,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1966,5,
+INM-00501,,Alto Bonito,Localidad Occidente,10.979637,-74.82829,ZD-01,deslizamiento,baja,,Regular,Informal,1,1996,1,material_faltante
+INM-00502,,Alto Bonito,Localidad Occidente,10.978319,-74.82921,ZD-01,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,2025,2,
+INM-00503,99999010468626520,Alto Bonito,Localidad Occidente,10.975646,-74.82526,ZD-01,deslizamiento,baja,Bahareque,Regular,Formal,1,2002,5,
+INM-00504,99999010448198673,Alto Bonito,Localidad Occidente,10.975743,-74.831083,ZD-01,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,2014,4,
+INM-00505,,Alto Bonito,Localidad Occidente,10.978315,-74.825995,ZD-01,deslizamiento,baja,Bloque/concreto,Malo,Informal,1,2018,2,
+INM-00506,,Alto Bonito,Localidad Occidente,10.974208,-74.829478,ZD-01,deslizamiento,media,Materiales recuperados,Malo,Informal,1,1993,6,sin_visita
+INM-00507,,Alto Bonito,Localidad Occidente,10.978314,-74.830023,ZD-01,deslizamiento,media,Bahareque,Regular,Informal,1,1992,4,
+INM-00508,99999010108610696,Alto Bonito,Localidad Occidente,10.974354,-74.829509,ZD-01,deslizamiento,alta,Mixto,Malo,Formal,1,2023,8,
+INM-00509,,Alto Bonito,Localidad Occidente,10.973976,-74.830016,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Informal,1,2021,7,
+INM-00510,,Alto Bonito,Localidad Occidente,10.975755,-74.831309,ZD-01,deslizamiento,alta,Materiales recuperados,Regular,Informal,1,2017,5,
+INM-00511,,Alto Bonito,Localidad Occidente,10.972354,-74.828269,ZD-01,deslizamiento,baja,Bloque/concreto,Regular,Informal,1,2005,4,sin_visita
+INM-00512,99999010272902328,Alto Bonito,Localidad Occidente,10.972986,-74.832283,ZD-01,deslizamiento,baja,Bloque/concreto,Malo,Formal,2,1960,4,
+INM-00513,,Alto Bonito,Localidad Occidente,10.976589,-74.826189,ZD-01,deslizamiento,media,Madera,Malo,Informal,1,1999,2,
+INM-00514,99999010789524838,Alto Bonito,Localidad Occidente,10.973354,-74.833109,ZD-01,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1976,5,sin_visita
+INM-00515,99999010266822418,Alto Bonito,Localidad Occidente,10.974439,-74.82628,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Formal,1,2020,3,
+INM-00516,99999010515137143,Alto Bonito,Localidad Occidente,10.974879,-74.833116,ZD-01,deslizamiento,media,,Malo,Formal,1,1967,7,material_faltante
+INM-00517,,Alto Bonito,Localidad Occidente,10.97475,-74.830155,ZD-01,deslizamiento,alta,Bloque/concreto,Bueno,Informal,1,2002,2,sin_visita
+INM-00518,,Alto Bonito,Localidad Occidente,10.978562,-74.826453,ZD-01,deslizamiento,baja,Madera,Malo,Informal,1,2013,4,
+INM-00519,,Alto Bonito,Localidad Occidente,10.976996,-74.825472,ZD-01,deslizamiento,baja,Bloque/concreto,Bueno,Informal,1,2010,7,
+INM-00520,,Alto Bonito,Localidad Occidente,10.975986,-74.827453,ZD-01,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2010,4,sin_visita
+INM-00521,99999010815742730,Alto Bonito,Localidad Occidente,10.974236,-74.828154,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Formal,1,1988,6,sin_visita
+INM-00522,99999010697408424,Alto Bonito,Localidad Occidente,10.974893,-74.828881,ZD-01,deslizamiento,alta,Bloque/concreto,Malo,Formal,1,1971,3,
+INM-00523,99999010944746613,Alto Bonito,Localidad Occidente,10.97844,-74.828921,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Formal,1,1962,5,
+INM-00524,,Alto Bonito,Localidad Occidente,10.976176,-74.831204,ZD-01,deslizamiento,alta,Materiales recuperados,Regular,Informal,1,2011,10,
+INM-00525,99999010162147666,Alto Bonito,Localidad Occidente,10.978002,-74.825865,ZD-01,deslizamiento,baja,Bloque/concreto,Bueno,Formal,2,2010,1,sin_visita
+INM-00526,,Alto Bonito,Localidad Occidente,10.978414,-74.828151,ZD-01,deslizamiento,media,Mixto,Regular,Informal,1,2004,4,
+INM-00527,99999010458088771,Alto Bonito,Localidad Occidente,10.977812,-74.833238,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Formal,2,2023,8,sin_visita
+INM-00528,99999010468335543,Alto Bonito,Localidad Occidente,10.975357,-74.827965,ZD-01,deslizamiento,media,Bloque/concreto,,Formal,1,2005,9,estado_faltante
+INM-00529,,Alto Bonito,Localidad Occidente,10.976294,-74.828949,ZD-01,deslizamiento,alta,Bloque/concreto,Regular,Informal,1,1993,5,
+INM-00530,99999010114732435,Alto Bonito,Localidad Occidente,10.976307,-74.832354,ZD-01,deslizamiento,media,Bloque/concreto,Malo,Formal,1,2017,4,sin_visita
+INM-00531,99999010169447338,Alto Bonito,Localidad Occidente,10.972849,-74.830242,ZD-01,deslizamiento,media,Mixto,Regular,Formal,1,1982,9,
+INM-00532,,Alto Bonito,Localidad Occidente,10.974327,-74.831912,ZD-01,deslizamiento,media,Madera,Malo,Informal,1,2012,8,sin_visita
+INM-00533,99999010199370485,Alto Bonito,Localidad Occidente,10.977957,-74.829526,ZD-01,deslizamiento,media,Bloque/concreto,,Formal,1,1997,3,estado_faltante
+INM-00534,,Alto Bonito,Localidad Occidente,10.975986,-74.834065,ZD-01,deslizamiento,media,Madera,Bueno,Informal,1,2004,9,
+INM-00535,,Alto Bonito,Localidad Occidente,10.976126,-74.831186,ZD-01,deslizamiento,alta,Bahareque,Regular,Informal,1,2026,3,construccion_nueva|sin_visita
+INM-00536,99999010659446286,Alto Bonito,Localidad Occidente,10.978035,-74.833814,ZD-01,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1971,3,sin_visita
+INM-00537,99999010826561893,Alto Bonito,Localidad Occidente,10.977204,-74.833838,ZD-01,deslizamiento,media,Mixto,Regular,Formal,1,2002,4,
+INM-00538,99999010228746567,Alto Bonito,Localidad Occidente,10.975924,-74.825585,ZD-01,deslizamiento,baja,Bahareque,Bueno,Formal,1,1987,5,
+INM-00539,99999010789687807,Alto Bonito,Localidad Occidente,10.975502,-74.829059,ZD-01,deslizamiento,alta,Madera,Malo,Formal,1,2004,8,
+INM-00540,99999010994308539,Alto Bonito,Localidad Occidente,10.976418,-74.827543,ZD-01,deslizamiento,media,Bloque/concreto,Regular,Formal,1,1990,5,sin_visita
+INM-00541,,Alto Bonito,Localidad Occidente,10.975488,-74.833189,ZD-01,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2012,2,sin_visita
+INM-00542,99999010584868555,Alto Bonito,Localidad Occidente,10.976974,-74.830094,ZD-01,deslizamiento,alta,Bloque/concreto,Regular,Formal,1,1962,4,
+INM-00543,99999010594624538,Alto Bonito,Localidad Occidente,10.974238,-74.83233,ZD-01,deslizamiento,media,Bloque/concreto,Bueno,Formal,2,2015,4,sin_visita
+INM-00544,99999010888614235,Alto Bonito,Localidad Occidente,10.976097,-74.829153,ZD-01,deslizamiento,alta,Mixto,Malo,Formal,1,1998,9,
+INM-00545,,Alto Bonito,Localidad Occidente,10.979183,-74.831704,ZD-01,deslizamiento,baja,,Regular,Informal,1,2026,6,material_faltante|construccion_nueva|sin_visita
+INM-00546,,Alto Bonito,Localidad Occidente,10.977684,-74.825788,ZD-01,deslizamiento,baja,Madera,Malo,Informal,1,2021,3,sin_visita
+INM-00547,,Alto Bonito,Localidad Occidente,10.977499,-74.830309,ZD-01,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2026,3,construccion_nueva|sin_visita
+INM-00548,,Alto Bonito,Localidad Occidente,10.975681,-74.831667,ZD-01,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2022,8,sin_visita
+INM-00549,,Alto Bonito,Localidad Occidente,10.97434,-74.827789,ZD-01,deslizamiento,media,Bahareque,Regular,Informal,1,2026,6,construccion_nueva|sin_visita
+INM-00550,,Alto Bonito,Localidad Occidente,10.976354,-74.831287,ZD-01,deslizamiento,alta,Bloque/concreto,Malo,Informal,2,1992,11,
+INM-00551,99999010413922471,Loma Verde,Localidad Suroccidente,10.959003,-74.822506,ZD-02,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,1963,2,
+INM-00552,,Loma Verde,Localidad Suroccidente,10.953984,-74.816626,ZD-02,deslizamiento,baja,Materiales recuperados,Malo,Informal,1,2021,6,
+INM-00553,,Loma Verde,Localidad Suroccidente,10.95838,-74.819735,ZD-02,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2012,5,
+INM-00554,99999010723905758,Loma Verde,Localidad Suroccidente,10.958962,-74.815485,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,2002,3,
+INM-00555,,Loma Verde,Localidad Suroccidente,10.959121,-74.815233,ZD-02,deslizamiento,baja,Madera,Regular,Informal,1,2016,4,
+INM-00556,,Loma Verde,Localidad Suroccidente,10.956382,-74.820029,ZD-02,deslizamiento,alta,Bloque/concreto,Bueno,Informal,1,1996,4,sin_visita
+INM-00557,99999010818136245,Loma Verde,Localidad Suroccidente,10.958848,-74.818448,ZD-02,deslizamiento,media,Bloque/concreto,Regular,Formal,2,1972,7,
+INM-00558,,Loma Verde,Localidad Suroccidente,10.956088,-74.821993,ZD-02,deslizamiento,alta,Materiales recuperados,Regular,Informal,1,2006,4,
+INM-00559,,Loma Verde,Localidad Suroccidente,10.960588,-74.816982,ZD-02,deslizamiento,baja,Madera,Malo,Informal,1,2000,1,
+INM-00560,,Loma Verde,Localidad Suroccidente,10.958497,-74.815223,ZD-02,deslizamiento,baja,Bahareque,Regular,Informal,1,1993,6,
+INM-00561,99999010668857989,Loma Verde,Localidad Suroccidente,10.960789,-74.819291,ZD-02,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1995,3,
+INM-00562,,Loma Verde,Localidad Suroccidente,10.954304,-74.816971,ZD-02,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2026,1,construccion_nueva|sin_visita
+INM-00563,,Loma Verde,Localidad Suroccidente,10.957657,-74.824359,ZD-02,deslizamiento,media,Bloque/concreto,,Informal,1,2021,7,estado_faltante|sin_visita
+INM-00564,99999010845691894,Loma Verde,Localidad Suroccidente,10.958935,-74.815697,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1971,6,
+INM-00565,,Loma Verde,Localidad Suroccidente,10.956332,-74.820032,ZD-02,deslizamiento,alta,Mixto,Malo,Informal,1,1998,6,sin_visita
+INM-00566,99999010605029275,Loma Verde,Localidad Suroccidente,10.955787,-74.816058,ZD-02,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1966,8,
+INM-00567,,Loma Verde,Localidad Suroccidente,10.960914,-74.819397,ZD-02,deslizamiento,baja,Mixto,Bueno,Informal,1,1997,4,sin_visita
+INM-00568,,Loma Verde,Localidad Suroccidente,10.957613,-74.824663,ZD-02,deslizamiento,media,Materiales recuperados,Bueno,Informal,1,2016,11,
+INM-00569,,Loma Verde,Localidad Suroccidente,10.958974,-74.824734,ZD-02,deslizamiento,baja,Materiales recuperados,Regular,Informal,1,2014,0,
+INM-00570,,Loma Verde,Localidad Suroccidente,10.959312,-74.822882,ZD-02,deslizamiento,media,Madera,Malo,Informal,1,2019,3,sin_visita
+INM-00571,,Loma Verde,Localidad Suroccidente,10.957654,-74.820638,ZD-02,deslizamiento,alta,Madera,Malo,Informal,1,2024,6,
+INM-00572,99999010361459499,Loma Verde,Localidad Suroccidente,10.959256,-74.821046,ZD-02,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,2020,1,sin_visita
+INM-00573,,Loma Verde,Localidad Suroccidente,10.955718,-74.822254,ZD-02,deslizamiento,media,Materiales recuperados,Malo,Informal,1,1991,3,
+INM-00574,99999010789697837,Loma Verde,Localidad Suroccidente,10.956409,-74.81952,ZD-02,deslizamiento,alta,Bloque/concreto,Regular,Formal,2,2002,3,
+INM-00575,,Loma Verde,Localidad Suroccidente,10.957524,-74.823605,ZD-02,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2000,5,sin_visita
+INM-00576,,Loma Verde,Localidad Suroccidente,10.956742,-74.82266,ZD-02,deslizamiento,media,Bahareque,Bueno,Informal,1,2002,2,
+INM-00577,99999010595047852,Loma Verde,Localidad Suroccidente,10.958933,-74.816898,ZD-02,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,2023,3,
+INM-00578,,Loma Verde,Localidad Suroccidente,10.959312,-74.823154,ZD-02,deslizamiento,media,Bahareque,Malo,Informal,1,2016,3,
+INM-00579,,Loma Verde,Localidad Suroccidente,10.955288,-74.822163,ZD-02,deslizamiento,media,Bloque/concreto,,Informal,2,2007,2,estado_faltante
+INM-00580,,Loma Verde,Localidad Suroccidente,10.957522,-74.81655,ZD-02,deslizamiento,media,Mixto,Bueno,Informal,1,2012,4,
+INM-00581,99999010348140569,Loma Verde,Localidad Suroccidente,10.953666,-74.817051,ZD-02,deslizamiento,baja,Bloque/concreto,Bueno,Formal,2,1992,10,sin_visita
+INM-00582,,Loma Verde,Localidad Suroccidente,10.960367,-74.81881,ZD-02,deslizamiento,media,Madera,Malo,Informal,1,2018,2,
+INM-00583,,Loma Verde,Localidad Suroccidente,10.956314,-74.816926,ZD-02,deslizamiento,media,Madera,Malo,Informal,1,2020,3,sin_visita
+INM-00584,,Loma Verde,Localidad Suroccidente,10.960745,-74.821542,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Informal,2,1998,9,
+INM-00585,99999010638616270,Loma Verde,Localidad Suroccidente,10.955452,-74.817693,ZD-02,deslizamiento,media,Bahareque,Malo,Formal,1,1967,5,sin_visita
+INM-00586,,Loma Verde,Localidad Suroccidente,10.95286,-74.820445,ZD-02,deslizamiento,baja,Materiales recuperados,Regular,Informal,1,2014,5,
+INM-00587,99999010682191672,Loma Verde,Localidad Suroccidente,10.954703,-74.81596,ZD-02,deslizamiento,baja,Mixto,Malo,Formal,1,1960,3,
+INM-00588,99999010939066683,Loma Verde,Localidad Suroccidente,10.956583,-74.823729,ZD-02,deslizamiento,media,Bloque/concreto,Regular,Formal,1,1963,5,sin_visita
+INM-00589,99999010337693271,Loma Verde,Localidad Suroccidente,10.955922,-74.814866,ZD-02,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1980,2,
+INM-00590,,Loma Verde,Localidad Suroccidente,10.960346,-74.818836,ZD-02,deslizamiento,media,Bloque/concreto,Regular,Informal,2,2026,4,texto_normalizado|construccion_nueva|sin_visita
+INM-00591,,Loma Verde,Localidad Suroccidente,10.959545,-74.819062,ZD-02,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,2013,8,
+INM-00592,99999010975174692,Loma Verde,Localidad Suroccidente,10.959044,-74.81514,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Formal,3,2016,2,
+INM-00593,,Loma Verde,Localidad Suroccidente,10.959651,-74.819286,ZD-02,deslizamiento,media,Mixto,Regular,Informal,1,2026,5,construccion_nueva
+INM-00594,99999010214663696,Loma Verde,Localidad Suroccidente,10.959583,-74.822488,ZD-02,deslizamiento,media,Bahareque,Regular,Formal,1,2010,9,
+INM-00595,99999010665893538,Loma Verde,Localidad Suroccidente,10.96081,-74.81791,ZD-02,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1965,4,sin_visita
+INM-00596,99999010959502942,Loma Verde,Localidad Suroccidente,10.956204,-74.820743,ZD-02,deslizamiento,alta,Madera,Malo,Formal,1,2011,3,
+INM-00597,99999010373607868,Loma Verde,Localidad Suroccidente,10.959631,-74.824148,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,2006,5,
+INM-00598,99999010848723781,Loma Verde,Localidad Suroccidente,10.96063,-74.820016,ZD-02,deslizamiento,media,Mixto,Malo,Formal,1,2008,9,
+INM-00599,99999010617069308,Loma Verde,Localidad Suroccidente,10.956669,-74.82377,ZD-02,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,1991,7,
+INM-00600,99999010985060271,Loma Verde,Localidad Suroccidente,10.956723,-74.814897,ZD-02,deslizamiento,baja,Bloque/concreto,Malo,Formal,1,1965,9,
+INM-00601,,Loma Verde,Localidad Suroccidente,10.959542,-74.815954,ZD-02,deslizamiento,baja,Madera,Malo,Informal,1,2007,2,
+INM-00602,99999010849402350,Loma Verde,Localidad Suroccidente,10.958949,-74.824821,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,2010,4,
+INM-00603,,Loma Verde,Localidad Suroccidente,10.954289,-74.819159,ZD-02,deslizamiento,media,Bahareque,Malo,Informal,1,2018,7,
+INM-00604,,Loma Verde,Localidad Suroccidente,10.958399,-74.824941,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Informal,1,2013,1,
+INM-00605,,Loma Verde,Localidad Suroccidente,10.95695,-74.816054,ZD-02,deslizamiento,media,Madera,Malo,Informal,1,1994,5,
+INM-00606,,Loma Verde,Localidad Suroccidente,10.9597,-74.8169,ZD-02,deslizamiento,media,Bahareque,Regular,Informal,1,2004,5,sin_visita
+INM-00607,99999010764534799,Loma Verde,Localidad Suroccidente,10.960469,-74.823029,ZD-02,deslizamiento,baja,Bloque/concreto,,Formal,1,2001,5,estado_faltante
+INM-00608,,Loma Verde,Localidad Suroccidente,10.95836,-74.815016,ZD-02,deslizamiento,baja,Materiales recuperados,Regular,Informal,1,2000,6,
+INM-00609,,Loma Verde,Localidad Suroccidente,10.960058,-74.8201,ZD-02,deslizamiento,media,Mixto,Regular,Informal,1,1994,4,
+INM-00610,,Loma Verde,Localidad Suroccidente,10.960835,-74.818203,ZD-02,deslizamiento,baja,Bahareque,,Informal,1,2015,4,estado_faltante
+INM-00611,99999010898908132,Loma Verde,Localidad Suroccidente,10.954007,-74.819443,ZD-02,deslizamiento,media,Mixto,Regular,Formal,1,1990,4,
+INM-00612,,Loma Verde,Localidad Suroccidente,10.958995,-74.819062,ZD-02,deslizamiento,media,Madera,Regular,Informal,1,2023,3,sin_visita
+INM-00613,99999010197650134,Loma Verde,Localidad Suroccidente,10.95814,-74.822725,ZD-02,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1998,4,
+INM-00614,,Loma Verde,Localidad Suroccidente,10.95671,-74.820211,ZD-02,deslizamiento,alta,Madera,Regular,Informal,1,2007,0,sin_visita
+INM-00615,99999010699252540,Loma Verde,Localidad Suroccidente,10.958703,-74.820459,ZD-02,deslizamiento,alta,Bloque/concreto,Bueno,Formal,2,1981,1,sin_visita
+INM-00616,99999010713144482,Loma Verde,Localidad Suroccidente,10.957938,-74.825186,ZD-02,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1996,11,
+INM-00617,,Loma Verde,Localidad Suroccidente,10.95656,-74.817472,ZD-02,deslizamiento,media,Madera,Malo,Informal,1,2026,1,construccion_nueva|sin_visita
+INM-00618,99999010842644268,Loma Verde,Localidad Suroccidente,10.952704,-74.820794,ZD-02,deslizamiento,baja,Bloque/concreto,Malo,Formal,2,1981,4,
+INM-00619,,Loma Verde,Localidad Suroccidente,10.959516,-74.823512,ZD-02,deslizamiento,media,Madera,Regular,Informal,1,2011,5,
+INM-00620,99999010778919502,Loma Verde,Localidad Suroccidente,10.958903,-74.816559,ZD-02,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,2025,6,
+INM-00621,,Loma Verde,Localidad Suroccidente,10.956841,-74.819106,ZD-02,deslizamiento,alta,Mixto,Malo,Informal,1,2026,6,construccion_nueva|sin_visita
+INM-00622,99999010328015121,Loma Verde,Localidad Suroccidente,10.9567,-74.824257,ZD-02,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1988,4,sin_visita
+INM-00623,,Loma Verde,Localidad Suroccidente,10.960811,-74.821475,ZD-02,deslizamiento,baja,Madera,Regular,Informal,1,2010,10,sin_visita
+INM-00624,99999010983885934,Loma Verde,Localidad Suroccidente,10.956164,-74.818158,ZD-02,deslizamiento,alta,Bloque/concreto,Regular,Formal,1,2003,3,sin_visita
+INM-00625,,Loma Verde,Localidad Suroccidente,10.95313,-74.820143,ZD-02,deslizamiento,baja,Bloque/concreto,Bueno,Informal,3,2002,5,sin_visita
+INM-00626,,La Colina,Localidad Suroccidente,10.946537,-74.841962,ZD-03,deslizamiento,media,Materiales recuperados,Bueno,Informal,1,2026,9,construccion_nueva|sin_visita
+INM-00627,99999010738642651,Los Pinos,Localidad Suroccidente,10.94408,-74.84038,ZD-03,deslizamiento,media,Bloque/concreto,Malo,Formal,2,1991,6,sin_visita
+INM-00628,,Los Pinos,Localidad Suroccidente,10.943571,-74.846251,ZD-03,deslizamiento,media,Mixto,Bueno,Informal,1,1992,4,
+INM-00629,,Los Pinos,Localidad Suroccidente,10.940966,-74.837769,ZD-03,deslizamiento,baja,Madera,Regular,Informal,1,2011,9,
+INM-00630,99999010715490779,La Colina,Localidad Suroccidente,10.943732,-74.837395,ZD-03,deslizamiento,baja,Bloque/concreto,Malo,Formal,1,1998,11,
+INM-00631,99999010287493840,Los Pinos,Localidad Suroccidente,10.945998,-74.838498,ZD-03,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1996,1,sin_visita
+INM-00632,99999010747399686,La Colina,Localidad Suroccidente,10.942828,-74.838007,ZD-03,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,2004,6,
+INM-00633,99999010908604631,Los Pinos,Localidad Suroccidente,10.938527,-74.84137,ZD-03,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1998,4,sin_visita
+INM-00634,,La Colina,Localidad Suroccidente,10.940274,-74.843017,ZD-03,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2001,4,
+INM-00635,99999010608491150,Los Pinos,Localidad Suroccidente,10.947242,-74.843411,ZD-03,deslizamiento,baja,Mixto,Malo,Formal,1,2009,6,
+INM-00636,99999010214211236,Los Pinos,Localidad Suroccidente,10.944242,-74.848324,ZD-03,deslizamiento,baja,Bahareque,Malo,Formal,1,1985,4,sin_visita
+INM-00637,,Los Pinos,Localidad Suroccidente,10.945438,-74.845521,ZD-03,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2025,1,
+INM-00638,99999010688031133,La Colina,Localidad Suroccidente,10.940094,-74.842355,ZD-03,deslizamiento,media,Bloque/concreto,Regular,Formal,1,2020,5,sin_visita
+INM-00639,,Los Pinos,Localidad Suroccidente,10.94419,-74.848368,ZD-03,deslizamiento,baja,Bahareque,Malo,Informal,1,2007,6,sin_visita
+INM-00640,,La Colina,Localidad Suroccidente,10.942484,-74.837824,ZD-03,deslizamiento,baja,Bloque/concreto,Malo,Informal,3,2007,3,sin_visita
+INM-00641,99999010144725667,La Colina,Localidad Suroccidente,10.947377,-74.84446,ZD-03,deslizamiento,baja,Bloque/concreto,Regular,Formal,3,2016,3,
+INM-00642,,La Colina,Localidad Suroccidente,10.941777,-74.846092,ZD-03,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,2008,3,
+INM-00643,,La Colina,Localidad Suroccidente,10.944983,-74.839582,ZD-03,deslizamiento,media,Mixto,Malo,Informal,1,1991,1,
+INM-00644,99999010318379300,La Colina,Localidad Suroccidente,10.942799,-74.843231,ZD-03,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,2001,2,
+INM-00645,,La Colina,Localidad Suroccidente,10.940409,-74.841188,ZD-03,deslizamiento,media,Mixto,Malo,Informal,1,2018,8,
+INM-00646,99999010768613415,La Colina,Localidad Suroccidente,10.943484,-74.837185,ZD-03,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1960,4,sin_visita
+INM-00647,,La Colina,Localidad Suroccidente,10.941402,-74.838,ZD-03,deslizamiento,baja,Madera,Regular,Informal,1,2015,4,
+INM-00648,,La Colina,Localidad Suroccidente,10.944406,-74.839211,ZD-03,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,2000,3,
+INM-00649,,La Colina,Localidad Suroccidente,10.943309,-74.842657,ZD-03,deslizamiento,alta,Bloque/concreto,Regular,Informal,2,2005,4,
+INM-00650,99999010432896124,La Colina,Localidad Suroccidente,10.942903,-74.838463,ZD-03,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1968,3,sin_visita
+INM-00651,,La Colina,Localidad Suroccidente,10.946548,-74.841895,ZD-03,deslizamiento,media,Materiales recuperados,Malo,Informal,1,1993,6,
+INM-00652,,Los Pinos,Localidad Suroccidente,10.941419,-74.839116,ZD-03,deslizamiento,media,Mixto,Malo,Informal,1,1996,1,
+INM-00653,99999010961622747,Los Pinos,Localidad Suroccidente,10.944319,-74.837888,ZD-03,deslizamiento,baja,Bloque/concreto,Regular,Formal,3,1982,5,
+INM-00654,99999010704887581,La Colina,Localidad Suroccidente,10.942792,-74.839336,ZD-03,deslizamiento,media,Bloque/concreto,Malo,Formal,1,2022,2,sin_visita
+INM-00655,99999010824659472,La Colina,Localidad Suroccidente,10.938984,-74.845836,ZD-03,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1984,2,
+INM-00656,,Los Pinos,Localidad Suroccidente,10.942712,-74.841531,ZD-03,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2006,4,
+INM-00657,,Los Pinos,Localidad Suroccidente,10.946819,-74.839874,ZD-03,deslizamiento,baja,Bloque/concreto,Bueno,Informal,1,2026,5,construccion_nueva
+INM-00658,,Los Pinos,Localidad Suroccidente,10.946403,-74.841147,ZD-03,deslizamiento,media,Madera,Bueno,Informal,1,2009,1,
+INM-00659,,La Colina,Localidad Suroccidente,10.945129,-74.844697,ZD-03,deslizamiento,media,Madera,Malo,Informal,1,1994,4,
+INM-00660,,La Colina,Localidad Suroccidente,10.942134,-74.848629,ZD-03,deslizamiento,baja,Madera,Malo,Informal,1,2004,4,sin_visita
+INM-00661,99999010254085576,La Colina,Localidad Suroccidente,10.941562,-74.840623,ZD-03,deslizamiento,media,Bahareque,Regular,Formal,1,1986,2,
+INM-00662,,La Colina,Localidad Suroccidente,10.945911,-74.842564,ZD-03,deslizamiento,media,Madera,Malo,Informal,1,2023,10,
+INM-00663,,La Colina,Localidad Suroccidente,10.944916,-74.83929,ZD-03,deslizamiento,media,Mixto,Bueno,Informal,1,1994,5,sin_visita
+INM-00664,99999010842762621,La Colina,Localidad Suroccidente,10.943403,-74.843101,ZD-03,deslizamiento,alta,Bahareque,Regular,Formal,1,1974,7,sin_visita
+INM-00665,,Los Pinos,Localidad Suroccidente,10.940677,-74.845893,ZD-03,deslizamiento,media,Mixto,Bueno,Informal,1,2022,15,
+INM-00666,,La Colina,Localidad Suroccidente,10.945137,-74.842749,ZD-03,deslizamiento,media,Bloque/concreto,Regular,Informal,1,1999,5,
+INM-00667,,La Colina,Localidad Suroccidente,10.940335,-74.843683,ZD-03,deslizamiento,media,Madera,Regular,Informal,1,1992,5,sin_visita
+INM-00668,99999010106022785,La Colina,Localidad Suroccidente,10.94351,-74.848086,ZD-03,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,2016,1,sin_visita
+INM-00669,99999010352575780,La Colina,Localidad Suroccidente,10.944795,-74.841579,ZD-03,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1993,6,
+INM-00670,,La Colina,Localidad Suroccidente,10.945617,-74.840775,ZD-03,deslizamiento,media,Madera,Regular,Informal,1,2011,3,sin_visita
+INM-00671,99999010722587347,Los Pinos,Localidad Suroccidente,10.94209,-74.843023,ZD-03,deslizamiento,alta,Bloque/concreto,Malo,Formal,2,1997,5,
+INM-00672,99999010176093255,La Colina,Localidad Suroccidente,10.944954,-74.838414,ZD-03,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,2009,5,
+INM-00673,,Los Pinos,Localidad Suroccidente,10.941755,-74.848493,ZD-03,deslizamiento,baja,Bloque/concreto,Regular,Informal,2,1990,7,
+INM-00674,99999010702593819,La Colina,Localidad Suroccidente,10.943117,-74.844125,ZD-03,deslizamiento,alta,Mixto,Malo,Formal,1,2019,6,
+INM-00675,99999010495053492,Los Pinos,Localidad Suroccidente,10.944372,-74.843427,ZD-03,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,1998,6,
+INM-00676,99999010211001715,La Colina,Localidad Suroccidente,10.939513,-74.843646,ZD-03,deslizamiento,media,Bloque/concreto,Regular,Formal,1,2002,2,
+INM-00677,99999010921194513,Los Pinos,Localidad Suroccidente,10.941806,-74.843454,ZD-03,deslizamiento,alta,Bahareque,Malo,Formal,1,1994,1,
+INM-00678,,Los Pinos,Localidad Suroccidente,10.947034,-74.842782,ZD-03,deslizamiento,media,Madera,Malo,Informal,1,2019,9,
+INM-00679,,Los Pinos,Localidad Suroccidente,10.944349,-74.843334,ZD-03,deslizamiento,alta,Madera,Regular,Informal,1,2006,4,
+INM-00680,99999010798941388,Los Pinos,Localidad Suroccidente,10.942958,-74.843722,ZD-03,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,2006,1,sin_visita
+INM-00681,99999010966155285,Los Pinos,Localidad Suroccidente,10.9436,-74.838656,ZD-03,deslizamiento,media,Bloque/concreto,Malo,Formal,1,2013,6,
+INM-00682,,Los Pinos,Localidad Suroccidente,10.943622,-74.840444,ZD-03,deslizamiento,media,Madera,Regular,Informal,1,2025,6,
+INM-00683,,Los Pinos,Localidad Suroccidente,10.944373,-74.841691,ZD-03,deslizamiento,alta,Bloque/concreto,Regular,Informal,1,1998,9,sin_visita
+INM-00684,99999010163143103,La Colina,Localidad Suroccidente,10.941475,-74.843975,ZD-03,deslizamiento,alta,Bloque/concreto,Regular,Formal,2,2020,2,sin_visita
+INM-00685,,La Colina,Localidad Suroccidente,10.944334,-74.839456,ZD-03,deslizamiento,media,Bahareque,Regular,Informal,1,2018,10,
+INM-00686,99999010754697504,Los Pinos,Localidad Suroccidente,10.944499,-74.842826,ZD-03,deslizamiento,alta,Bloque/concreto,Bueno,Formal,2,1975,4,sin_visita
+INM-00687,99999010638077789,Los Pinos,Localidad Suroccidente,10.946095,-74.845264,ZD-03,deslizamiento,media,Bloque/concreto,Bueno,Formal,2,1967,5,sin_visita
+INM-00688,,La Colina,Localidad Suroccidente,10.941197,-74.841655,ZD-03,deslizamiento,media,Bahareque,Regular,Informal,1,1990,3,
+INM-00689,99999010776974364,Los Pinos,Localidad Suroccidente,10.945734,-74.842914,ZD-03,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1967,3,
+INM-00690,99999010499583169,La Colina,Localidad Suroccidente,10.940277,-74.841968,ZD-03,deslizamiento,media,Materiales recuperados,Regular,Formal,1,1966,7,sin_visita
+INM-00691,,La Colina,Localidad Suroccidente,10.943341,-74.839091,ZD-03,deslizamiento,media,Madera,Regular,Informal,1,2004,2,sin_visita
+INM-00692,99999010853762425,Los Pinos,Localidad Suroccidente,10.94123,-74.845873,ZD-03,deslizamiento,media,Materiales recuperados,Regular,Formal,1,2017,2,
+INM-00693,,Los Pinos,Localidad Suroccidente,10.943706,-74.84341,ZD-03,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2002,3,sin_visita
+INM-00694,,Los Pinos,Localidad Suroccidente,10.941668,-74.845297,ZD-03,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,2026,9,construccion_nueva
+INM-00695,,La Colina,Localidad Suroccidente,10.945927,-74.839958,ZD-03,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2020,3,sin_visita
+INM-00696,,Los Pinos,Localidad Suroccidente,10.938639,-74.84236,ZD-03,deslizamiento,baja,Bahareque,Regular,Informal,1,2011,3,
+INM-00697,,La Colina,Localidad Suroccidente,10.947496,-74.843641,ZD-03,deslizamiento,baja,Madera,Malo,Informal,1,2026,5,construccion_nueva|sin_visita
+INM-00698,,Los Pinos,Localidad Suroccidente,10.941809,-74.843849,ZD-03,deslizamiento,alta,Bloque/concreto,Bueno,Informal,3,2026,5,construccion_nueva|sin_visita
+INM-00699,,Los Pinos,Localidad Suroccidente,10.942392,-74.844036,ZD-03,deslizamiento,alta,Bloque/concreto,Malo,Informal,1,2000,3,
+INM-00700,99999010259182577,Los Pinos,Localidad Suroccidente,10.942272,-74.838772,ZD-03,deslizamiento,media,Bloque/concreto,Regular,Formal,2,1998,2,sin_visita
+INM-00701,,La Colina,Localidad Suroccidente,10.945502,-74.842884,ZD-03,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2019,9,
+INM-00702,99999010348938112,La Colina,Localidad Suroccidente,10.942832,-74.843644,ZD-03,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,1983,4,
+INM-00703,,La Colina,Localidad Suroccidente,10.942471,-74.839454,ZD-03,deslizamiento,media,Bahareque,Malo,Informal,1,1992,4,
+INM-00704,,La Colina,Localidad Suroccidente,10.940995,-74.843014,ZD-03,deslizamiento,media,Bahareque,Regular,Informal,1,2025,0,sin_visita|nivel_distinto_al_mapa
+INM-00705,,Los Pinos,Localidad Suroccidente,10.945334,-74.847159,ZD-03,deslizamiento,media,Bloque/concreto,Regular,Informal,1,2022,7,
+INM-00706,99999010607728346,El Mirador,Localidad Suroccidente,10.939589,-74.81698,ZD-04,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1961,2,
+INM-00707,,El Mirador,Localidad Suroccidente,10.939122,-74.820067,ZD-04,deslizamiento,media,Madera,Regular,Informal,1,2008,9,
+INM-00708,,Nueva Vida,Localidad Suroccidente,10.938536,-74.820164,ZD-04,deslizamiento,media,Bloque/concreto,Bueno,Informal,3,1999,4,
+INM-00709,,El Mirador,Localidad Suroccidente,10.934109,-74.822137,ZD-04,deslizamiento,baja,Materiales recuperados,Bueno,Informal,1,2003,7,
+INM-00710,,Nueva Vida,Localidad Suroccidente,10.936548,-74.815663,ZD-04,deslizamiento,media,Bloque/concreto,Regular,Informal,1,2019,6,
+INM-00711,,El Mirador,Localidad Suroccidente,10.934171,-74.815549,ZD-04,deslizamiento,media,Bahareque,Malo,Informal,1,2003,4,
+INM-00712,,El Mirador,Localidad Suroccidente,10.940039,-74.818825,ZD-04,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2024,1,
+INM-00713,,El Mirador,Localidad Suroccidente,10.936051,-74.814489,ZD-04,deslizamiento,media,Madera,Regular,Informal,1,2000,4,sin_visita
+INM-00714,99999010265220471,El Mirador,Localidad Suroccidente,10.935684,-74.82303,ZD-04,deslizamiento,baja,Bahareque,Malo,Formal,1,2007,6,
+INM-00715,,El Mirador,Localidad Suroccidente,10.937504,-74.823423,ZD-04,deslizamiento,baja,Bloque/concreto,Malo,Informal,1,2024,4,
+INM-00716,99999010297726531,El Mirador,Localidad Suroccidente,10.936725,-74.819953,ZD-04,deslizamiento,alta,Bloque/concreto,Regular,Formal,3,1963,2,
+INM-00717,,El Mirador,Localidad Suroccidente,10.937465,-74.813812,ZD-04,deslizamiento,baja,Madera,Bueno,Informal,1,2012,7,
+INM-00718,99999010155433944,Nueva Vida,Localidad Suroccidente,10.93724,-74.818937,ZD-04,deslizamiento,alta,Materiales recuperados,Malo,Formal,1,2006,3,
+INM-00719,,El Mirador,Localidad Suroccidente,10.934242,-74.817787,ZD-04,deslizamiento,media,Mixto,Malo,Informal,1,2007,5,
+INM-00720,,El Mirador,Localidad Suroccidente,10.936489,-74.817295,ZD-04,deslizamiento,alta,Bahareque,Regular,Informal,1,2021,1,sin_visita
+INM-00721,,Nueva Vida,Localidad Suroccidente,10.935898,-74.819826,ZD-04,deslizamiento,alta,Bloque/concreto,Regular,Informal,1,2001,5,
+INM-00722,99999010106015461,Nueva Vida,Localidad Suroccidente,10.933241,-74.821203,ZD-04,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1999,9,sin_visita
+INM-00723,,El Mirador,Localidad Suroccidente,10.935261,-74.813727,ZD-04,deslizamiento,baja,Bloque/concreto,Malo,Informal,1,1991,0,sin_visita
+INM-00724,,Nueva Vida,Localidad Suroccidente,10.938734,-74.82002,ZD-04,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2022,2,sin_visita
+INM-00725,,El Mirador,Localidad Suroccidente,10.937704,-74.816898,ZD-04,deslizamiento,alta,Bahareque,Malo,Informal,1,2002,5,
+INM-00726,99999010327558872,Nueva Vida,Localidad Suroccidente,10.934827,-74.814403,ZD-04,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1979,3,sin_visita
+INM-00727,99999010161849485,El Mirador,Localidad Suroccidente,10.936188,-74.823398,ZD-04,deslizamiento,baja,Bloque/concreto,Bueno,Formal,2,1989,4,
+INM-00728,99999010201062288,Nueva Vida,Localidad Suroccidente,10.935515,-74.818216,ZD-04,deslizamiento,alta,Bloque/concreto,Regular,Formal,1,1981,2,sin_visita
+INM-00729,,Nueva Vida,Localidad Suroccidente,10.940074,-74.817222,ZD-04,deslizamiento,baja,Bloque/concreto,Malo,Informal,1,2010,2,
+INM-00730,,El Mirador,Localidad Suroccidente,10.93566,-74.819784,ZD-04,deslizamiento,alta,Mixto,Malo,Informal,1,2023,7,
+INM-00731,99999010976353989,Nueva Vida,Localidad Suroccidente,10.936874,-74.816383,ZD-04,deslizamiento,alta,Mixto,Bueno,Formal,1,2023,6,
+INM-00732,,El Mirador,Localidad Suroccidente,10.934408,-74.814565,ZD-04,deslizamiento,baja,Bloque/concreto,Regular,Informal,1,1999,3,
+INM-00733,99999010808722251,Nueva Vida,Localidad Suroccidente,10.938021,-74.816129,ZD-04,deslizamiento,media,Bloque/concreto,Malo,Formal,1,1988,12,
+INM-00734,,Nueva Vida,Localidad Suroccidente,10.939316,-74.815918,ZD-04,deslizamiento,media,Madera,Malo,Informal,1,1995,4,
+INM-00735,,El Mirador,Localidad Suroccidente,10.939189,-74.817527,ZD-04,deslizamiento,media,Mixto,Bueno,Informal,1,1993,13,
+INM-00736,99999010979482594,Nueva Vida,Localidad Suroccidente,10.939422,-74.82188,ZD-04,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,2001,2,
+INM-00737,,El Mirador,Localidad Suroccidente,10.937188,-74.814054,ZD-04,deslizamiento,media,Madera,Malo,Informal,1,1998,5,
+INM-00738,,El Mirador,Localidad Suroccidente,10.938028,-74.823397,ZD-04,deslizamiento,baja,Materiales recuperados,Bueno,Informal,1,1994,11,
+INM-00739,99999010198614653,Nueva Vida,Localidad Suroccidente,10.933492,-74.814927,ZD-04,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1970,4,
+INM-00740,99999010336392748,El Mirador,Localidad Suroccidente,10.93903,-74.81644,ZD-04,deslizamiento,media,Bloque/concreto,Bueno,Formal,2,1999,11,
+INM-00741,99999010786448555,El Mirador,Localidad Suroccidente,10.939457,-74.819864,ZD-04,deslizamiento,media,Bloque/concreto,Malo,Formal,2,1966,14,
+INM-00742,,Nueva Vida,Localidad Suroccidente,10.937219,-74.817195,ZD-04,deslizamiento,alta,Madera,Regular,Informal,1,2013,3,sin_visita
+INM-00743,,Nueva Vida,Localidad Suroccidente,10.934423,-74.816862,ZD-04,deslizamiento,media,Materiales recuperados,Malo,Informal,1,1999,4,
+INM-00744,99999010955726300,El Mirador,Localidad Suroccidente,10.938004,-74.81704,ZD-04,deslizamiento,media,Materiales recuperados,Bueno,Formal,1,2016,6,
+INM-00745,,Nueva Vida,Localidad Suroccidente,10.934269,-74.815164,ZD-04,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2026,14,construccion_nueva
+INM-00746,,El Mirador,Localidad Suroccidente,10.939928,-74.819272,ZD-04,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,2005,12,
+INM-00747,99999010697057464,Nueva Vida,Localidad Suroccidente,10.937248,-74.821231,ZD-04,deslizamiento,media,Bahareque,Bueno,Formal,1,2004,9,
+INM-00748,,Nueva Vida,Localidad Suroccidente,10.939306,-74.821576,ZD-04,deslizamiento,baja,Materiales recuperados,Regular,Informal,1,2003,3,
+INM-00749,,Nueva Vida,Localidad Suroccidente,10.934872,-74.81445,ZD-04,deslizamiento,media,Materiales recuperados,Malo,Informal,1,1991,3,sin_visita
+INM-00750,,El Mirador,Localidad Suroccidente,10.938039,-74.821487,ZD-04,deslizamiento,media,Mixto,Regular,Informal,1,2011,2,
+INM-00751,99999010943440921,El Mirador,Localidad Suroccidente,10.937283,-74.816528,ZD-04,deslizamiento,alta,Bloque/concreto,Malo,Formal,1,2004,3,
+INM-00752,,El Mirador,Localidad Suroccidente,10.937787,-74.819878,ZD-04,deslizamiento,alta,Mixto,Regular,Informal,1,2000,4,sin_visita
+INM-00753,,El Mirador,Localidad Suroccidente,10.938834,-74.816181,ZD-04,deslizamiento,media,Madera,Malo,Informal,1,2000,7,
+INM-00754,99999010866616833,El Mirador,Localidad Suroccidente,10.936531,-74.816941,ZD-04,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,1961,0,
+INM-00755,99999010721314284,El Mirador,Localidad Suroccidente,10.935906,-74.822449,ZD-04,deslizamiento,media,Bloque/concreto,Malo,Formal,1,2008,5,
+INM-00756,,El Mirador,Localidad Suroccidente,10.935641,-74.816935,ZD-04,deslizamiento,alta,Mixto,Malo,Informal,1,1998,6,
+INM-00757,99999010943709413,El Mirador,Localidad Suroccidente,10.932816,-74.817966,ZD-04,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,2006,7,sin_visita
+INM-00758,,El Mirador,Localidad Suroccidente,10.93928,-74.818318,ZD-04,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2026,9,construccion_nueva|sin_visita
+INM-00759,,El Mirador,Localidad Suroccidente,10.938942,-74.818499,ZD-04,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2026,4,construccion_nueva|sin_visita
+INM-00760,99999010598973313,El Mirador,Localidad Suroccidente,10.937942,-74.814132,ZD-04,deslizamiento,baja,Bloque/concreto,Regular,Formal,1,1978,6,
+INM-00761,99999010332474935,El Mirador,Localidad Suroccidente,10.936639,-74.822507,ZD-04,deslizamiento,media,Bloque/concreto,Malo,Formal,2,1975,10,sin_visita
+INM-00762,,Nueva Vida,Localidad Suroccidente,10.936865,-74.81685,ZD-04,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2021,3,
+INM-00763,,El Mirador,Localidad Suroccidente,10.933052,-74.819854,ZD-04,deslizamiento,baja,Materiales recuperados,Regular,Informal,1,2026,0,construccion_nueva|sin_visita
+INM-00764,,Nueva Vida,Localidad Suroccidente,10.937058,-74.819747,ZD-04,deslizamiento,alta,Bloque/concreto,Bueno,Informal,2,1995,2,
+INM-00765,99999010567413444,Nueva Vida,Localidad Suroccidente,10.935835,-74.819315,ZD-04,deslizamiento,alta,Bahareque,Malo,Formal,1,1993,2,
+INM-00766,99999010862504224,El Mirador,Localidad Suroccidente,10.932523,-74.818648,ZD-04,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1960,6,sin_visita
+INM-00767,99999010753033156,El Mirador,Localidad Suroccidente,10.933913,-74.821722,ZD-04,deslizamiento,baja,Bahareque,Regular,Formal,1,2004,14,
+INM-00768,99999010546041154,El Mirador,Localidad Suroccidente,10.93807,-74.818264,ZD-04,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,2022,7,
+INM-00769,99999010196231757,El Mirador,Localidad Suroccidente,10.937783,-74.818914,ZD-04,deslizamiento,alta,Bloque/concreto,,Formal,1,1964,3,estado_faltante|sin_visita
+INM-00770,,El Mirador,Localidad Suroccidente,10.939311,-74.820077,ZD-04,deslizamiento,media,Materiales recuperados,Malo,Informal,1,1997,5,sin_visita
+INM-00771,99999010118365657,El Mirador,Localidad Suroccidente,10.937325,-74.820631,ZD-04,deslizamiento,media,Bahareque,Bueno,Formal,1,1961,4,sin_visita
+INM-00772,,Nueva Vida,Localidad Suroccidente,10.934748,-74.81531,ZD-04,deslizamiento,media,,Malo,Informal,1,2023,7,material_faltante|sin_visita
+INM-00773,,El Mirador,Localidad Suroccidente,10.937604,-74.817011,ZD-04,deslizamiento,alta,Materiales recuperados,Regular,Informal,1,1994,8,
+INM-00774,99999010869295262,El Mirador,Localidad Suroccidente,10.938614,-74.816098,ZD-04,deslizamiento,media,Bloque/concreto,Malo,Formal,2,2018,3,
+INM-00775,,Nueva Vida,Localidad Suroccidente,10.934629,-74.819725,ZD-04,deslizamiento,media,Bloque/concreto,Bueno,Informal,2,1993,0,
+INM-00776,99999010935256592,Las Palmas,Localidad Suroccidente,10.95422,-74.83384,ZD-05,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,2013,7,
+INM-00777,,Las Palmas,Localidad Suroccidente,10.953136,-74.83197,ZD-05,deslizamiento,alta,Mixto,Malo,Informal,1,2026,4,construccion_nueva|sin_visita
+INM-00778,99999010127716697,Las Palmas,Localidad Suroccidente,10.951341,-74.834688,ZD-05,deslizamiento,media,Bloque/concreto,Regular,Formal,1,2008,4,sin_visita
+INM-00779,99999010465428585,Las Palmas,Localidad Suroccidente,10.95106,-74.834681,ZD-05,deslizamiento,media,Bloque/concreto,Malo,Formal,1,2025,5,
+INM-00780,,Las Palmas,Localidad Suroccidente,10.955319,-74.836346,ZD-05,deslizamiento,baja,Madera,Malo,Informal,1,2023,3,
+INM-00781,,Las Palmas,Localidad Suroccidente,10.953496,-74.835957,ZD-05,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2003,3,
+INM-00782,99999010399650142,Las Palmas,Localidad Suroccidente,10.950021,-74.834789,ZD-05,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,2022,8,
+INM-00783,99999010117660921,Las Palmas,Localidad Suroccidente,10.955121,-74.83672,ZD-05,deslizamiento,baja,Bahareque,Regular,Formal,1,1975,11,sin_visita
+INM-00784,,Las Palmas,Localidad Suroccidente,10.952446,-74.830611,ZD-05,deslizamiento,media,Bloque/concreto,Bueno,Informal,2,1997,4,sin_visita
+INM-00785,99999010464564217,Las Palmas,Localidad Suroccidente,10.956199,-74.831618,ZD-05,deslizamiento,baja,Mixto,Regular,Formal,1,2003,3,sin_visita
+INM-00786,,Las Palmas,Localidad Suroccidente,10.951871,-74.832235,ZD-05,deslizamiento,alta,Madera,Malo,Informal,1,2013,10,
+INM-00787,99999010103034329,Las Palmas,Localidad Suroccidente,10.956065,-74.834391,ZD-05,deslizamiento,baja,Bloque/concreto,Bueno,Formal,1,1975,4,
+INM-00788,99999010243677496,Las Palmas,Localidad Suroccidente,10.955713,-74.83489,ZD-05,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,2021,13,
+INM-00789,,Las Palmas,Localidad Suroccidente,10.95345,-74.832601,ZD-05,deslizamiento,alta,Mixto,Regular,Informal,1,1993,4,
+INM-00790,99999010627009821,Las Palmas,Localidad Suroccidente,10.952869,-74.834435,ZD-05,deslizamiento,alta,Mixto,,Formal,1,2006,1,estado_faltante
+INM-00791,99999010918124523,Las Palmas,Localidad Suroccidente,10.954691,-74.836146,ZD-05,deslizamiento,media,Bahareque,Bueno,Formal,1,2024,3,
+INM-00792,99999010564774766,Las Palmas,Localidad Suroccidente,10.954265,-74.835846,ZD-05,deslizamiento,media,Madera,Malo,Formal,1,2009,5,
+INM-00793,99999010605300908,Las Palmas,Localidad Suroccidente,10.954558,-74.829093,ZD-05,deslizamiento,baja,Bloque/concreto,Bueno,Formal,3,2010,6,
+INM-00794,99999010107647510,Las Palmas,Localidad Suroccidente,10.952295,-74.836939,ZD-05,deslizamiento,baja,Bloque/concreto,Bueno,Formal,2,1996,8,
+INM-00795,,Las Palmas,Localidad Suroccidente,10.954561,-74.833422,ZD-05,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2000,1,sin_visita
+INM-00796,,Las Palmas,Localidad Suroccidente,10.952361,-74.831776,ZD-05,deslizamiento,alta,Bloque/concreto,Bueno,Informal,1,1993,8,sin_visita
+INM-00797,99999010193253871,Las Palmas,Localidad Suroccidente,10.953516,-74.829468,ZD-05,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,1974,5,
+INM-00798,,Las Palmas,Localidad Suroccidente,10.956033,-74.831751,ZD-05,deslizamiento,baja,Madera,Bueno,Informal,1,2004,4,
+INM-00799,,Las Palmas,Localidad Suroccidente,10.955247,-74.831665,ZD-05,deslizamiento,media,Materiales recuperados,Regular,Informal,1,2005,0,
+INM-00800,,Las Palmas,Localidad Suroccidente,10.94986,-74.830807,ZD-05,deslizamiento,baja,Materiales recuperados,Regular,Informal,1,2021,7,
+INM-00801,,Las Palmas,Localidad Suroccidente,10.951977,-74.832636,ZD-05,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2026,2,construccion_nueva|sin_visita
+INM-00802,99999010817471300,Las Palmas,Localidad Suroccidente,10.951204,-74.833477,ZD-05,deslizamiento,media,Mixto,Bueno,Formal,1,2006,3,sin_visita
+INM-00803,,Las Palmas,Localidad Suroccidente,10.951756,-74.831137,ZD-05,deslizamiento,media,Bahareque,Malo,Informal,1,2016,3,
+INM-00804,99999010261272223,Las Palmas,Localidad Suroccidente,10.951856,-74.836028,ZD-05,deslizamiento,media,Bloque/concreto,,Formal,2,1964,2,estado_faltante|sin_visita
+INM-00805,,Las Palmas,Localidad Suroccidente,10.951958,-74.831151,ZD-05,deslizamiento,media,Madera,Regular,Informal,1,1991,2,
+INM-00806,,Las Palmas,Localidad Suroccidente,10.953824,-74.834806,ZD-05,deslizamiento,media,Bloque/concreto,Bueno,Informal,1,1995,3,
+INM-00807,99999010885773354,Las Palmas,Localidad Suroccidente,10.953403,-74.834937,ZD-05,deslizamiento,media,Bloque/concreto,Malo,Formal,2,2023,6,
+INM-00808,99999010689528140,Las Palmas,Localidad Suroccidente,10.954591,-74.834313,ZD-05,deslizamiento,media,Bloque/concreto,Malo,Formal,3,1985,5,
+INM-00809,99999010895426507,Las Palmas,Localidad Suroccidente,10.953372,-74.834163,ZD-05,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,2014,3,
+INM-00810,,Las Palmas,Localidad Suroccidente,10.953506,-74.835255,ZD-05,deslizamiento,media,Madera,Regular,Informal,1,2008,4,
+INM-00811,,Las Palmas,Localidad Suroccidente,10.954454,-74.83279,ZD-05,deslizamiento,alta,Materiales recuperados,Malo,Informal,1,2026,1,construccion_nueva
+INM-00812,,Las Palmas,Localidad Suroccidente,10.953133,-74.835603,ZD-05,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2014,3,
+INM-00813,99999010576565105,Las Palmas,Localidad Suroccidente,10.954482,-74.829844,ZD-05,deslizamiento,media,Bloque/concreto,Bueno,Formal,1,1991,1,
+INM-00814,99999010828116282,Las Palmas,Localidad Suroccidente,10.956059,-74.834485,ZD-05,deslizamiento,baja,Mixto,Regular,Formal,1,1988,1,
+INM-00815,99999010332482600,Las Palmas,Localidad Suroccidente,10.952866,-74.834517,ZD-05,deslizamiento,alta,Bloque/concreto,Bueno,Formal,1,1996,7,
+INM-00816,99999010935223464,Las Palmas,Localidad Suroccidente,10.951991,-74.830302,ZD-05,deslizamiento,media,Bahareque,Malo,Formal,1,1995,3,
+INM-00817,,Las Palmas,Localidad Suroccidente,10.955965,-74.832438,ZD-05,deslizamiento,media,Madera,Bueno,Informal,1,2016,2,sin_visita
+INM-00818,99999010863992923,Las Palmas,Localidad Suroccidente,10.953659,-74.83564,ZD-05,deslizamiento,media,Bloque/concreto,Malo,Formal,1,2004,2,
+INM-00819,,Las Palmas,Localidad Suroccidente,10.952003,-74.831253,ZD-05,deslizamiento,media,Materiales recuperados,Malo,Informal,1,2008,3,sin_visita
+INM-00820,,Las Palmas,Localidad Suroccidente,10.953924,-74.829046,ZD-05,deslizamiento,baja,Materiales recuperados,Malo,Informal,1,2015,4,
+INM-00821,,Villa Linda,Localidad Suroccidente,10.922075,-74.848772,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Informal,1,2011,10,sin_visita
+INM-00822,99999010658868460,Villa Linda,Localidad Suroccidente,10.9233,-74.845166,ZF-01,incendio_forestal,media,Madera,Malo,Formal,1,2007,2,sin_visita
+INM-00823,99999010938290676,Villa Linda,Localidad Suroccidente,10.922511,-74.850876,ZF-01,incendio_forestal,baja,Bloque/concreto,Bueno,Formal,2,2000,5,sin_visita
+INM-00824,99999010541422281,Villa Linda,Localidad Suroccidente,10.925983,-74.85212,ZF-01,incendio_forestal,baja,Bloque/concreto,Bueno,Formal,2,2023,5,sin_visita
+INM-00825,99999010598636435,Villa Linda,Localidad Suroccidente,10.925001,-74.844894,ZF-01,incendio_forestal,alta,Bloque/concreto,Bueno,Formal,1,1967,1,
+INM-00826,99999010677928560,Villa Linda,Localidad Suroccidente,10.922465,-74.850326,ZF-01,incendio_forestal,media,Bloque/concreto,Bueno,Formal,2,1968,8,
+INM-00827,99999010703306841,Villa Linda,Localidad Suroccidente,10.926389,-74.850888,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,3,1995,6,
+INM-00828,99999010108968549,Villa Linda,Localidad Suroccidente,10.92755,-74.848926,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,2019,7,
+INM-00829,,Villa Linda,Localidad Suroccidente,10.925293,-74.846743,ZF-01,incendio_forestal,alta,Madera,Regular,Informal,1,2013,4,sin_visita
+INM-00830,99999010923951656,Villa Linda,Localidad Suroccidente,10.924489,-74.848444,ZF-01,incendio_forestal,alta,Bloque/concreto,,Formal,3,1981,4,estado_faltante
+INM-00831,,Villa Linda,Localidad Suroccidente,10.927341,-74.844192,ZF-01,incendio_forestal,media,Materiales recuperados,Malo,Informal,1,2026,6,construccion_nueva|sin_visita
+INM-00832,99999010135264863,Villa Linda,Localidad Suroccidente,10.925329,-74.851132,ZF-01,incendio_forestal,media,Bloque/concreto,Malo,Formal,1,2001,3,
+INM-00833,99999010168097720,Villa Linda,Localidad Suroccidente,10.927396,-74.84655,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,1984,3,
+INM-00834,99999010413419210,Villa Linda,Localidad Suroccidente,10.926126,-74.843996,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,1983,5,
+INM-00835,99999010949363765,Villa Linda,Localidad Suroccidente,10.924729,-74.846936,ZF-01,incendio_forestal,alta,Bloque/concreto,Bueno,Formal,1,1985,5,
+INM-00836,,Villa Linda,Localidad Suroccidente,10.923622,-74.849862,ZF-01,incendio_forestal,media,Madera,Bueno,Informal,1,2015,3,
+INM-00837,99999010386946336,Villa Linda,Localidad Suroccidente,10.921814,-74.848595,ZF-01,incendio_forestal,media,Mixto,Bueno,Formal,1,2011,3,sin_visita
+INM-00838,99999010539902527,Villa Linda,Localidad Suroccidente,10.922843,-74.845709,ZF-01,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,2008,2,
+INM-00839,,Villa Linda,Localidad Suroccidente,10.927106,-74.842212,ZF-01,incendio_forestal,baja,Materiales recuperados,Malo,Informal,1,2001,5,
+INM-00840,,Villa Linda,Localidad Suroccidente,10.926222,-74.842636,ZF-01,incendio_forestal,media,Bloque/concreto,,Informal,2,2003,3,estado_faltante|sin_visita
+INM-00841,,Villa Linda,Localidad Suroccidente,10.924687,-74.847179,ZF-01,incendio_forestal,alta,Bloque/concreto,Bueno,Informal,1,2013,10,
+INM-00842,99999010903620801,Villa Linda,Localidad Suroccidente,10.924332,-74.850732,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,2005,8,
+INM-00843,99999010998120936,Villa Linda,Localidad Suroccidente,10.926292,-74.844296,ZF-01,incendio_forestal,media,Bloque/concreto,Malo,Formal,1,1993,4,sin_visita
+INM-00844,99999010943532438,Villa Linda,Localidad Suroccidente,10.924707,-74.849356,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,2006,5,sin_visita|nivel_distinto_al_mapa
+INM-00845,99999010683304596,Villa Linda,Localidad Suroccidente,10.923536,-74.850937,ZF-01,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,2021,0,
+INM-00846,99999010708811596,Villa Linda,Localidad Suroccidente,10.924045,-74.842085,ZF-01,incendio_forestal,baja,Bloque/concreto,Regular,Formal,1,2023,3,sin_visita
+INM-00847,99999010385453400,Villa Linda,Localidad Suroccidente,10.927669,-74.845111,ZF-01,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,2009,3,sin_visita
+INM-00848,,Villa Linda,Localidad Suroccidente,10.927955,-74.850361,ZF-01,incendio_forestal,baja,Materiales recuperados,Regular,Informal,1,2020,2,
+INM-00849,,Villa Linda,Localidad Suroccidente,10.927796,-74.846853,ZF-01,incendio_forestal,media,Materiales recuperados,Regular,Informal,1,2001,5,sin_visita
+INM-00850,,Villa Linda,Localidad Suroccidente,10.925178,-74.849071,ZF-01,incendio_forestal,alta,Madera,Regular,Informal,1,2013,5,sin_visita
+INM-00851,99999010113986174,Villa Linda,Localidad Suroccidente,10.925375,-74.847777,ZF-01,incendio_forestal,alta,Bloque/concreto,Regular,Formal,2,1985,6,
+INM-00852,99999010612950160,Villa Linda,Localidad Suroccidente,10.924754,-74.844658,ZF-01,incendio_forestal,alta,Bloque/concreto,Regular,Formal,1,1990,3,
+INM-00853,,Villa Linda,Localidad Suroccidente,10.926266,-74.849554,ZF-01,incendio_forestal,media,Materiales recuperados,Regular,Informal,1,2019,9,
+INM-00854,99999010359686453,Villa Linda,Localidad Suroccidente,10.923071,-74.850136,ZF-01,incendio_forestal,media,Bloque/concreto,Malo,Formal,1,2024,3,
+INM-00855,,Villa Linda,Localidad Suroccidente,10.922005,-74.844539,ZF-01,incendio_forestal,media,Materiales recuperados,Regular,Informal,1,2013,2,
+INM-00856,99999010916162420,Villa Linda,Localidad Suroccidente,10.926947,-74.847127,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,1998,4,
+INM-00857,99999010467042567,Villa Linda,Localidad Suroccidente,10.924976,-74.852063,ZF-01,incendio_forestal,baja,Mixto,Regular,Formal,1,1980,10,
+INM-00858,99999010624928104,Villa Linda,Localidad Suroccidente,10.926711,-74.846461,ZF-01,incendio_forestal,alta,Bloque/concreto,Bueno,Formal,1,2006,2,
+INM-00859,,Villa Linda,Localidad Suroccidente,10.927182,-74.846575,ZF-01,incendio_forestal,media,Bloque/concreto,Malo,Informal,2,1999,7,
+INM-00860,99999010497151912,Villa Linda,Localidad Suroccidente,10.921893,-74.849723,ZF-01,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,1981,3,nivel_distinto_al_mapa
+INM-00861,99999010481145660,Villa Linda,Localidad Suroccidente,10.927414,-74.844965,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,1977,10,
+INM-00862,,Villa Linda,Localidad Suroccidente,10.92556,-74.852469,ZF-01,incendio_forestal,baja,Bloque/concreto,Bueno,Informal,1,2019,7,
+INM-00863,99999010915647516,Villa Linda,Localidad Suroccidente,10.923936,-74.847722,ZF-01,incendio_forestal,alta,Bloque/concreto,Bueno,Formal,1,1980,7,
+INM-00864,99999010235183740,Villa Linda,Localidad Suroccidente,10.927461,-74.844058,ZF-01,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,1968,4,sin_visita
+INM-00865,99999010325104811,Villa Linda,Localidad Suroccidente,10.92404,-74.849785,ZF-01,incendio_forestal,media,Bloque/concreto,Malo,Formal,2,1963,0,
+INM-00866,99999010529937854,Villa Linda,Localidad Suroccidente,10.924234,-74.845724,ZF-01,incendio_forestal,alta,Bloque/concreto,Bueno,Formal,2,2008,1,sin_visita
+INM-00867,99999010968947414,Villa Linda,Localidad Suroccidente,10.926806,-74.851884,ZF-01,incendio_forestal,baja,Bloque/concreto,Regular,Formal,1,2000,1,
+INM-00868,99999010416557741,Villa Linda,Localidad Suroccidente,10.926879,-74.84669,ZF-01,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,2001,7,
+INM-00869,99999010197746327,Villa Linda,Localidad Suroccidente,10.92846,-74.846135,ZF-01,incendio_forestal,media,Bloque/concreto,Malo,Formal,1,1997,8,
+INM-00870,99999010375403587,Villa Linda,Localidad Suroccidente,10.925381,-74.845661,ZF-01,incendio_forestal,alta,Mixto,Malo,Formal,1,1977,2,sin_visita
+INM-00871,99999010417454382,Las Garzas,Localidad Norte,11.045291,-74.840466,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,1988,1,
+INM-00872,99999010144196515,Las Garzas,Localidad Norte,11.047559,-74.833486,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,2013,2,sin_visita
+INM-00873,,Las Garzas,Localidad Norte,11.051556,-74.836315,ZF-02,incendio_forestal,baja,Madera,Malo,Informal,1,2000,4,
+INM-00874,99999010771178950,Las Garzas,Localidad Norte,11.044509,-74.832874,ZF-02,incendio_forestal,baja,Bloque/concreto,Bueno,Formal,2,2019,4,
+INM-00875,,Puerto Nuevo,Localidad Norte,11.044633,-74.838138,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Informal,1,1999,6,
+INM-00876,,Las Garzas,Localidad Norte,11.045493,-74.832415,ZF-02,incendio_forestal,baja,Materiales recuperados,Regular,Informal,1,2021,12,
+INM-00877,,Puerto Nuevo,Localidad Norte,11.045541,-74.833533,ZF-02,incendio_forestal,media,Bloque/concreto,Malo,Informal,1,2011,1,sin_visita
+INM-00878,99999010361817456,Puerto Nuevo,Localidad Norte,11.043698,-74.835677,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,1963,1,sin_visita
+INM-00879,99999010218929918,Puerto Nuevo,Localidad Norte,11.045222,-74.841708,ZF-02,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,2021,2,
+INM-00880,,Las Garzas,Localidad Norte,11.047824,-74.834795,ZF-02,incendio_forestal,media,Bloque/concreto,Regular,Informal,1,1995,10,
+INM-00881,99999010971289219,Las Garzas,Localidad Norte,11.048826,-74.839363,ZF-02,incendio_forestal,alta,Bahareque,Malo,Formal,1,2005,2,
+INM-00882,99999010569192876,Puerto Nuevo,Localidad Norte,11.04546,-74.841289,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,1998,4,
+INM-00883,99999010437833311,Puerto Nuevo,Localidad Norte,11.047847,-74.841347,ZF-02,incendio_forestal,media,Madera,Bueno,Formal,1,1989,6,sin_visita
+INM-00884,99999010208816424,Las Garzas,Localidad Norte,11.049147,-74.843668,ZF-02,incendio_forestal,baja,Mixto,Bueno,Formal,1,1986,2,
+INM-00885,99999010188913781,Puerto Nuevo,Localidad Norte,11.049412,-74.8401,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,1965,4,
+INM-00886,99999010793401780,Las Garzas,Localidad Norte,11.044921,-74.833103,ZF-02,incendio_forestal,baja,Bloque/concreto,Regular,Formal,1,1963,12,sin_visita
+INM-00887,,Puerto Nuevo,Localidad Norte,11.044112,-74.841152,ZF-02,incendio_forestal,media,Bahareque,Malo,Informal,1,2010,9,
+INM-00888,99999010942399396,Puerto Nuevo,Localidad Norte,11.045233,-74.842342,ZF-02,incendio_forestal,media,Bloque/concreto,Regular,Formal,1,2009,6,
+INM-00889,,Las Garzas,Localidad Norte,11.046621,-74.836518,ZF-02,incendio_forestal,alta,Madera,Bueno,Informal,1,2026,4,construccion_nueva|sin_visita
+INM-00890,99999010754813780,Las Garzas,Localidad Norte,11.048181,-74.834084,ZF-02,incendio_forestal,media,Bloque/concreto,Bueno,Formal,1,2012,5,
+INM-00891,99999010804445960,Las Garzas,Localidad Norte,11.048082,-74.83928,ZF-02,incendio_forestal,alta,Bloque/concreto,Regular,Formal,2,2023,5,
+INM-00892,,Puerto Nuevo,Localidad Norte,11.048678,-74.833732,ZF-02,incendio_forestal,media,Materiales recuperados,Regular,Informal,1,2001,4,
+INM-00893,99999010812165601,Las Garzas,Localidad Norte,11.047746,-74.842198,ZF-02,incendio_forestal,media,Bloque/concreto,Malo,Formal,2,2003,6,
+INM-00894,99999010736067470,Puerto Nuevo,Localidad Norte,11.050656,-74.839267,ZF-02,incendio_forestal,media,Madera,Malo,Formal,1,2009,7,sin_visita
+INM-00895,99999010827951285,Puerto Nuevo,Localidad Norte,11.045522,-74.834006,ZF-02,incendio_forestal,media,Bloque/concreto,Malo,Formal,1,1964,6,
+INM-00896,,Puerto Nuevo,Localidad Norte,11.044701,-74.839979,ZF-02,incendio_forestal,media,Bloque/concreto,Regular,Informal,1,2015,7,
+INM-00897,99999010919178215,Las Garzas,Localidad Norte,11.049121,-74.840942,ZF-02,incendio_forestal,media,Mixto,Bueno,Formal,1,1971,6,
+INM-00898,99999010665438287,Puerto Nuevo,Localidad Norte,11.049907,-74.842626,ZF-02,incendio_forestal,baja,Bloque/concreto,Bueno,Formal,2,1988,3,sin_visita
+INM-00899,,Puerto Nuevo,Localidad Norte,11.042071,-74.83825,ZF-02,incendio_forestal,baja,Bloque/concreto,Malo,Informal,3,2009,4,
+INM-00900,99999010392624705,Las Garzas,Localidad Norte,11.044999,-74.832905,ZF-02,incendio_forestal,baja,Bloque/concreto,Regular,Formal,1,1967,11,
+INM-00901,,Las Garzas,Localidad Norte,11.049053,-74.843521,ZF-02,incendio_forestal,baja,Bloque/concreto,Malo,Informal,1,2008,4,sin_visita
+INM-00902,,Puerto Nuevo,Localidad Norte,11.045306,-74.839754,ZF-02,incendio_forestal,media,Mixto,Regular,Informal,1,2010,5,sin_visita
+INM-00903,,Las Garzas,Localidad Norte,11.044831,-74.839851,ZF-02,incendio_forestal,media,Materiales recuperados,Malo,Informal,1,2024,1,
+INM-00904,99999010827855279,Puerto Nuevo,Localidad Norte,11.049703,-74.833828,ZF-02,incendio_forestal,media,Mixto,Malo,Formal,1,2020,3,
+INM-00905,99999010975632869,Las Garzas,Localidad Norte,11.04774,-74.832271,ZF-02,incendio_forestal,baja,Bloque/concreto,Bueno,Formal,2,1965,2,
+INM-00906,99999010419848571,Las Garzas,Localidad Norte,11.048087,-74.843459,ZF-02,incendio_forestal,baja,Bahareque,Bueno,Formal,1,1973,2,sin_visita
+INM-00907,,Las Garzas,Localidad Norte,11.049134,-74.838803,ZF-02,incendio_forestal,media,Materiales recuperados,Regular,Informal,1,1999,5,
+INM-00908,99999010625403374,Las Garzas,Localidad Norte,11.046646,-74.836445,ZF-02,incendio_forestal,alta,Bloque/concreto,Bueno,Formal,2,1989,10,sin_visita
+INM-00909,,Las Garzas,Localidad Norte,11.048031,-74.841293,ZF-02,incendio_forestal,media,Bloque/concreto,Regular,Informal,1,2003,4,
+INM-00910,99999010285551165,Puerto Nuevo,Localidad Norte,11.042421,-74.836529,ZF-02,incendio_forestal,baja,Materiales recuperados,Regular,Formal,1,1963,7,

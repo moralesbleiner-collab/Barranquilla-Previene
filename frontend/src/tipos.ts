@@ -1,20 +1,22 @@
 export type Nivel = "bajo" | "medio" | "alto" | "critico";
-export type TipoAmenaza = "inundacion" | "deslizamiento" | "incendio";
+export type TipoAmenaza = "inundacion" | "deslizamiento" | "incendio_forestal";
+export type NivelAmenaza = "baja" | "media" | "alta";
 export type Medida = "mitigar" | "reubicar" | "vigilar" | "comunicar";
 export type Conteo = Record<Nivel, number>;
 
 export const NIVELES: Nivel[] = ["bajo", "medio", "alto", "critico"];
 export const NOMBRE_NIVEL: Record<Nivel, string> = { bajo: "Bajo", medio: "Medio", alto: "Alto", critico: "Crítico" };
+export const TIPOS: TipoAmenaza[] = ["inundacion", "deslizamiento", "incendio_forestal"];
 export const NOMBRE_TIPO: Record<TipoAmenaza, string> = {
   inundacion: "Inundación",
   deslizamiento: "Deslizamiento",
-  incendio: "Incendio de cobertura vegetal",
+  incendio_forestal: "Incendio forestal",
 };
 export const NOMBRE_MEDIDA: Record<Medida, string> = {
   mitigar: "Mitigar",
   reubicar: "Reubicar",
-  vigilar: "Vigilar",
-  comunicar: "Comunicar",
+  vigilar: "Vigilar y controlar la ocupación",
+  comunicar: "Comunicar a las familias",
 };
 
 export interface EstadoQvac {
@@ -40,37 +42,64 @@ export interface Mensajes {
   voz: Narracion;
 }
 
-export interface EstadoDatos {
-  origen: string;
-  es_demo: boolean;
-  parcial: boolean;
-  titulo: string | null;
-  nota: string | null;
-  generado_en: string | null;
-  zonas_amenaza: number;
-  inmuebles: number;
-  fuera_de_amenaza: number;
+export interface ResumenLimpieza {
+  filas_leidas: number;
+  inmuebles_validos: number;
   hogares: number;
-  avisos: string[];
+  personas: number;
+  correcciones: number;
+  excluidos: number;
+  vacios_marcados: number;
+}
+
+export interface EstadoDatos {
+  titulo: string;
+  nota: string;
+  sintetico: boolean;
+  fecha_corte: string;
+  inmuebles: number;
+  hogares: number;
+  personas: number;
+  zonas: number;
+  limpieza: ResumenLimpieza;
+  modelo: string;
+  roles: Record<string, string>;
+  clave_demo: boolean;
   qvac: EstadoQvac;
 }
 
-/** Lista compacta para el mapa: p/n = hoy, pd/nd = con el plan, r = reubicado. */
+export interface Sesion {
+  token: string;
+  rol: "funcionario";
+  expira: string;
+}
+
+/** Lista compacta: p/n hoy, pd/nd con el plan, r reubicado, vul menores de 5 + mayores + discapacidad. */
 export interface PuntoInmueble {
   id: string;
   lat: number;
   lon: number;
-  zona: string;
+  b: string;
+  l: string;
+  z: string;
   t: TipoAmenaza;
+  na: NivelAmenaza;
   p: number;
   n: Nivel;
+  pos: number;
+  per: number;
+  vul: number;
   pd: number;
   nd: Nivel;
   r: boolean;
+  nueva: boolean;
+  sv: boolean;
+  f: boolean;
+  m: Medida | null;
 }
 
 export interface Factor {
-  grupo: "fisica" | "social";
+  grupo: "amenaza" | "exposicion" | "fisica" | "social";
   clave: string;
   nombre: string;
   valor: string;
@@ -80,121 +109,326 @@ export interface Factor {
   faltante: boolean;
 }
 
-export interface Evaluacion {
+export interface EvRiesgo {
   puntaje: number;
   nivel: Nivel;
-  tipo_dominante: TipoAmenaza;
+  posicion: number | null;
   reubicado: boolean;
+  a: number;
+  e: number;
+  vf: number;
+  vs: number;
   explicacion: string;
-  por_tipo: {
-    tipo: TipoAmenaza;
-    nombre_tipo: string;
-    nivel_amenaza: string;
-    a: number;
-    vf: number;
-    vs: number;
-    puntaje: number;
-    factores: Factor[];
-  }[];
+  amenaza: Factor[];
+  exposicion: Factor;
+  factores: Factor[];
+  faltantes: string[];
+}
+
+export interface Visita {
+  id: number;
+  id_inmueble: string;
+  fecha: string;
+  estado_estructural: string | null;
+  material: string | null;
+  muro_contencion: boolean | null;
+  senales: string[];
+  notas: string;
+  datos_retirados: number;
+  puntaje_antes: number;
+  nivel_antes: Nivel;
+  creada_en: string;
 }
 
 export interface DetalleInmueble {
   id: string;
-  zona: string;
-  uso: string;
-  material: string | null;
-  estado: string | null;
-  pisos: number | null;
-  ocupacion_informal: boolean | null;
-  amenazas: { tipo: TipoAmenaza; nombre_tipo: string; nivel: string; zona_amenaza: string }[];
-  hogares: {
-    personas: number | null;
-    menores_5: number | null;
-    mayores_65: number | null;
-    personas_discapacidad: number | null;
-    pobreza: boolean | null;
-  }[];
-  antes: Evaluacion;
-  medida_zona: { clave: Medida; nombre: string };
-  despues: Evaluacion;
-}
-
-export interface ComparacionMedida {
-  medida: Medida;
-  nombre: string;
-  aplicable: boolean;
-  nota: string;
-  criticos_que_bajan: number | null;
-  criticos_siguen_altos: number | null;
-  inmuebles_que_bajan: number | null;
-  riesgo_medio_despues: number | null;
-  reubicados: number | null;
-}
-
-export interface ZonaPlan {
-  orden: number;
-  zona: string;
-  tipo_dominante: TipoAmenaza;
+  codigo_predial: string;
+  direccion_aprox: string;
+  barrio: string;
+  localidad: string;
+  lat: number;
+  lon: number;
+  id_zona: string;
+  nombre_zona: string;
+  tipo: TipoAmenaza;
   nombre_tipo: string;
-  inmuebles: number;
+  nivel_amenaza: NivelAmenaza;
+  fuente_amenaza: string;
+  uso: string;
+  estrato: number | null;
+  tipo_ocupacion: string | null;
+  material: string | null;
+  estado_estructural: string | null;
+  num_pisos: number | null;
+  anio_construccion: number | null;
+  area_m2: number | null;
+  alcantarillado: boolean | null;
+  muro_contencion: boolean | null;
+  eventos_previos: number;
+  fecha_ultimo_evento: string | null;
+  fecha_ultima_visita: string | null;
   personas: number;
-  conteo_antes: Conteo;
-  conteo_despues: Conteo;
-  riesgo_medio_antes: number;
-  riesgo_medio_despues: number;
+  menores_5: number;
+  adultos_mayores: number;
+  personas_discapacidad: number;
+  marcas: string[];
+  hogares: {
+    id: string;
+    num_personas: number;
+    menores_5: number;
+    adultos_mayores: number;
+    personas_discapacidad: number;
+    grupo_sisben: string | null;
+    tenencia: string | null;
+    canal: string | null;
+    telefono: string | null;
+    acepta_notificaciones: boolean;
+  }[];
+  antes: EvRiesgo;
+  despues: EvRiesgo;
+  total: number;
+  zona: { id: string; orden: number; medida: Medida; medida_nombre: string };
+  acciones_plan: { medida: Medida; medida_nombre: string; accion: string }[];
+  visitas: Visita[];
+}
+
+export interface Componente {
   medida: Medida;
   medida_nombre: string;
   accion: string;
+  regla: string;
+  inmuebles: number | null;
+  hogares: number | null;
+  personas: number | null;
+  vulnerables: number | null;
+  costo_cop: number;
+  costo_anual_cop: number;
+  detalle_costo: string;
+  ids?: string[];
+}
+
+export interface Alternativa {
+  clave: string;
+  nombre: string;
+  costo_cop: number;
+  criticos_que_bajan?: number;
+  personas_que_salen_de_critico?: number;
+  vulnerables_que_salen_de_critico?: number;
+  reubicados?: number;
+}
+
+export interface Meta {
+  criticos_antes: number;
+  criticos_que_bajan: number;
+  criticos_despues: number;
+  personas_en_criticos_antes: number;
+  personas_que_salen_de_critico: number;
+  menores_5_que_salen_de_critico: number;
+  adultos_mayores_que_salen_de_critico: number;
+  discapacidad_que_salen_de_critico: number;
+  inmuebles_que_bajan_de_nivel: number;
+  personas_que_bajan_de_nivel: number;
+  reubicados: number;
+  riesgo_medio_antes: number;
+  riesgo_medio_despues: number;
+}
+
+export type ConteoNulo = Record<Nivel | "reubicado", number | null>;
+
+export interface ZonaPlan {
+  orden: number;
+  id: string;
+  nombre: string;
+  tipo: TipoAmenaza;
+  nombre_tipo: string;
+  localidad: string;
+  barrios: string[];
+  umbral_mm_h: number | null;
+  medida: Medida;
+  medida_nombre: string;
+  inmuebles: number;
+  hogares: number;
+  personas: number;
+  conteo_antes: ConteoNulo;
+  conteo_despues: ConteoNulo;
+  componentes: Componente[];
+  costo_cop: number;
+  costo_anual_cop: number;
   por_que: string;
   por_que_orden: string;
-  criticos_que_bajan: number;
-  inmuebles_que_bajan: number;
-  reubicados: number;
-  comparacion: ComparacionMedida[];
-  criticos_que_bajan_acumulado: number;
+  meta: Partial<Meta>;
+  vulnerables_en_criticos?: number;
+  alternativas: Alternativa[];
 }
+
+export interface FilaIndicador {
+  inmuebles: number;
+  personas: number;
+  menores_5: number;
+  adultos_mayores: number;
+  personas_discapacidad: number;
+}
+export type Indicadores = Record<Nivel | "reubicado", FilaIndicador>;
 
 export interface Plan {
   resumen: {
     inmuebles: number;
     zonas: number;
-    conteo_antes: Conteo;
-    conteo_despues: Conteo;
-    criticos_antes: number;
-    criticos_que_bajan: number;
-    reubicados: number;
-    personas_en_criticos_antes: number;
-    personas_en_criticos_despues: number;
-    riesgo_medio_antes: number;
-    riesgo_medio_despues: number;
-    medidas: Partial<Record<Medida, number>>;
+    meta: Meta;
+    indicadores: { antes: Indicadores; despues: Indicadores };
+    costo_cop: number;
+    costo_anual_cop: number;
+    medidas: Record<string, number>;
+    curva: { orden: number; zona: string; costo_acumulado_cop: number; criticos_que_bajan_acumulado: number;
+      personas_que_salen_acumulado: number }[];
+    costos_referencia: Record<string, { nombre: string; unidad: string; valor_cop: number }>;
   };
   zonas: ZonaPlan[];
 }
 
-export interface Supuestos {
+export interface Correccion {
+  clave: string;
+  titulo: string;
+  accion: string;
+  cantidad: number;
+  detalle: string[];
+  ids?: string[];
+}
+
+export interface Limpieza {
+  resumen: ResumenLimpieza;
+  correcciones: Correccion[];
+  markdown?: string;
+}
+
+export interface ConstruccionNueva {
+  id: string;
+  barrio: string;
+  localidad: string;
+  zona: string;
+  tipo: TipoAmenaza;
+  nivel_amenaza: NivelAmenaza;
+  tipo_ocupacion: string | null;
+  anio: number;
+  puntaje: number;
+  nivel: Nivel;
+  personas: number;
+  fecha_ultima_visita: string | null;
+  lat: number;
+  lon: number;
+}
+
+export interface EntradaBitacora {
+  id: number;
+  fecha: string;
+  rol: string;
+  accion: string;
+  recurso: string;
+}
+
+export interface Notificacion {
+  simulacion: boolean;
+  aviso: string;
+  zona: { id: string; nombre: string; umbral_mm_h: number | null };
+  alerta_general: { texto: string; alcance: string };
+  directos: { id_hogar: string; id_inmueble: string; nivel: Nivel; canal: string | null; telefono: string | null;
+    mensaje: string }[];
+  por_canal: Record<string, number>;
+  hogares_sin_consentimiento: number;
+  visitas_prioritarias: string[];
+  regla: string;
+}
+
+export interface RegistroNotificacion {
+  id: number;
+  fecha: string;
+  zona: string;
+  motivo: string;
+  directos: number;
+  sin_consentimiento: number;
+  por_canal: string;
+}
+
+export interface Modelo {
+  version: string;
   formula: string;
-  valor_amenaza: Record<string, number>;
-  valor_material: Record<string, number>;
-  valor_estado: Record<string, number>;
-  valor_pisos: Record<string, number>;
-  valor_informal: Record<string, number>;
-  valor_faltante: number;
-  pesos_fisica: Record<TipoAmenaza, Record<string, number>>;
-  pesos_social: Record<string, number>;
   umbrales: Record<string, number>;
-  umbral_no_mitigable: number;
-  medidas: Record<Medida, { nombre: string; descripcion: string; efecto: string; factor_amenaza?: Record<string, number>; factor_social?: number }>;
+  valor_faltante: number;
+  amenaza: { pesos: Record<string, number>; valor_nivel: Record<string, number>;
+    cercania: Record<string, { variable: string; valor_0_en: number; valor_1_en: number; nombre: string }>;
+    historial: string };
+  vulnerabilidad_fisica: { pesos: Record<TipoAmenaza, Record<string, number>> } & Record<string, unknown>;
+  vulnerabilidad_social: { pesos: Record<string, number> } & Record<string, unknown>;
+  exposicion: { formula: string };
+  medidas: Record<Medida, string>;
+}
+
+// --- Lluvia ---------------------------------------------------------------------------------------------------
+
+export type EstadoLluvia = "normal" | "preaviso" | "alerta" | "sin_umbral" | "sin_dato";
+
+export interface Episodio {
+  zona: string;
+  estacion: string;
+  inicio: string;
+  fin: string;
+  horas: number;
+  pico_mm: number;
+  pico_hora: string;
+  lluvia_total_mm: number;
+  expuestos: { inmuebles: number; personas: number; menores_5: number; adultos_mayores: number;
+    personas_discapacidad: number };
+}
+
+export interface ValidacionLluvia {
+  periodo: { desde: string; hasta: string };
+  eventos: number;
+  eventos_con_alerta: number;
+  personas_afectadas_con_alerta: number;
+  personas_afectadas_total: number;
+  episodios_de_alerta: number;
+  episodios_con_evento: number;
+  eventos_estacion_no_representa: number;
+  hallazgo: string;
+  nota: string;
+  detalle: { id_evento: string; fecha: string; zona: string; tipo_evento: string; personas_afectadas: number;
+    umbral_mm_h: number; pico_mm_h: number | null; estacion: string | null; lluvia_evento_24h: number | null;
+    lluvia_estacion_dia: number | null; estacion_no_representa: boolean; alerta_a_tiempo: boolean }[];
+}
+
+export interface InfoLluvia {
+  periodo: { desde: string | null; hasta: string | null };
+  estaciones: { id: string; nombre: string; lat: number; lon: number; zonas: string[] }[];
+  umbrales: Record<string, number | null>;
+  regla: Record<string, string>;
+  episodios: Episodio[];
+  validacion: ValidacionLluvia;
+}
+
+export interface EstadoZonaLluvia {
+  zona: string;
+  nombre: string;
+  tipo: TipoAmenaza;
+  umbral_mm_h: number | null;
+  estacion: string | null;
+  mm: number | null;
+  acumulado_3h: number | null;
+  acumulado_24h: number | null;
+  estado: EstadoLluvia;
+  inmuebles: number;
+  personas: number;
 }
 
 export type GeoJSONAmenazas = GeoJSON.FeatureCollection<
-  GeoJSON.Polygon | GeoJSON.MultiPolygon,
-  { id: string; nombre: string; tipo: TipoAmenaza; nombre_tipo: string; nivel: "baja" | "media" | "alta" }
+  GeoJSON.Polygon | GeoJSON.MultiPolygon | GeoJSON.LineString,
+  { id: string; id_zona: string; nombre: string; tipo: TipoAmenaza; nombre_tipo: string; localidad: string;
+    umbral_mm_h: number | null; nivel: NivelAmenaza | null; elemento: "zona" | "cauce" }
 >;
 
 // --- Vista ciudadana -------------------------------------------------------------------------------------------
 
 export interface Sector {
+  id: string;
   nombre: string;
   lat: number;
   lon: number;
@@ -208,30 +442,33 @@ export interface ConsejosTipo {
   durante: string[];
 }
 
-/** Sin datos de hogares: la vista ciudadana es pública. */
+export type ConteoPublico = Record<Nivel, number | null>;
+
+/** Solo agregados por zona y barrio: la vista ciudadana es pública. */
 export interface Consulta {
   lat: number;
   lon: number;
-  amenazas: { tipo: TipoAmenaza; nombre_tipo: string; nivel: "baja" | "media" | "alta"; zona: string }[];
-  inmueble: null | {
-    distancia_m: number;
-    nivel: Nivel;
-    puntaje: number;
-    tipo_dominante: TipoAmenaza;
-    pisos: number | null;
-    material: string | null;
-    estado: string | null;
-    factores_construccion: { nombre: string; valor: string; faltante: boolean }[];
-    con_propuesta: { nivel: Nivel; puntaje: number; reasentamiento: boolean };
-  };
+  amenazas: { tipo: TipoAmenaza; nombre_tipo: string; nivel: NivelAmenaza; zona: string; nombre_zona: string }[];
   sector: null | {
+    id: string;
     nombre: string;
-    prioridad: number;
+    tipo: TipoAmenaza;
+    nombre_tipo: string;
+    localidad: string;
+    barrios: string[];
+    orden: number;
+    total_zonas: number;
     medida: Medida;
     medida_nombre: string;
     accion: string;
+    por_que: string;
+    umbral_mm_h: number | null;
+    inmuebles: number;
+    personas: number;
+    conteo: ConteoPublico;
     aviso: string;
   };
+  barrio: null | { barrio: string; localidad: string; inmuebles: number; personas: number; conteo: ConteoPublico };
   consejos: ConsejosTipo[];
   consejos_generales: string[];
 }
@@ -299,3 +536,87 @@ export const TIPOS_REPORTE: Record<string, string> = {
   humo: "Quema, humo o fuego en un lote",
   otro: "Otro problema de riesgo",
 };
+
+// --- Avisos preventivos por arroyos ---------------------------------------------------------------------------
+
+export type EstadoAviso = "verde" | "amarillo" | "naranja" | "rojo" | "gris";
+
+/** Guardado solo en el celular (localStorage). */
+export interface LugarGuardado {
+  id: string;
+  nombre: string;
+  lat: number;
+  lon: number;
+}
+
+export interface HoraLluvia {
+  hora: string;
+  mm: number;
+  prob: number | null;
+}
+
+export interface Aviso {
+  id: string | null;
+  nombre: string;
+  lat: number;
+  lon: number;
+  estado: EstadoAviso;
+  color: string;
+  titulo: string;
+  motivo: string;
+  accion: string;
+  recomendaciones: string[];
+  ventana: null | { desde: string; hasta: string; texto: string };
+  arroyo: null | {
+    nombre: string;
+    distancia_m: number;
+    tramo: string;
+    canalizacion_osm: string;
+    canalizacion_osm_nombre: string;
+    canalizacion_verificada: string;
+  };
+  exposicion: null | {
+    amenaza_inundacion: NivelAmenaza | null;
+    cerca_de_arroyo: boolean;
+    expuesto: boolean;
+    zona: string | null;
+    nombre_zona: string | null;
+    amenaza_tipo: TipoAmenaza | null;
+    amenaza_nivel: NivelAmenaza | null;
+    umbral_mm_h: number | null;
+    fuente_amenaza: string;
+  };
+  lluvia: null | { lugar: HoraLluvia[] | null; aguas_arriba: HoraLluvia[] | null };
+  alerta_oficial: null | { emisor: string; nivel: string; texto: string; alcance: string; simulada: boolean };
+  fuentes: { nombre: string; actualizado_en: string | null }[];
+  datos_insuficientes: boolean;
+}
+
+export interface EscenarioInfo {
+  clave: string;
+  nombre: string;
+  descripcion: string;
+}
+
+export interface Evaluacion {
+  avisos: Aviso[];
+  generado_en: string;
+  reglas: { version: string; modo: string; nota: string } & Record<string, unknown>;
+  escenario: EscenarioInfo | null;
+  error_pronostico: string | null;
+}
+
+export interface Escenarios {
+  activo: string | null;
+  escenarios: EscenarioInfo[];
+}
+
+export interface GeoJSONArroyos {
+  type: "FeatureCollection";
+  features: {
+    type: "Feature";
+    geometry: { type: "LineString"; coordinates: [number, number][] };
+    properties: { id: string; nombre: string; canalizacion_osm: string; canalizacion_verificada: string };
+  }[];
+  metadatos: { atribucion?: string; licencia?: string; fecha_datos_osm?: string; nota?: string };
+}

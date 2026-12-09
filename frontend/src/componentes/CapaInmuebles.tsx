@@ -31,7 +31,7 @@ export default function CapaInmuebles({ puntos, vista, zonaSel, inmuebleSel, onI
     for (const p of ordenados) {
       const n = nivelDe(p);
       const reubicado = vista === "plan" && p.r;
-      const atenuado = zonaSel !== null && p.zona !== zonaSel;
+      const atenuado = zonaSel !== null && p.z !== zonaSel;
       const sel = p.id === inmuebleSel;
       const m = L.circleMarker([p.lat, p.lon], {
         renderer: lienzo.current,
@@ -45,8 +45,8 @@ export default function CapaInmuebles({ puntos, vista, zonaSel, inmuebleSel, onI
       m.on("click", () => alTocar.current(p.id));
       m.on("mouseover", () => {
         m.bindTooltip(
-          `<b>${p.id}</b> · ${p.zona}<br>${reubicado ? "Reubicado con el plan"
-            : `Riesgo ${NOMBRE_NIVEL[n].toLowerCase()} · ${num(vista === "hoy" ? p.p : p.pd)}/100`}`,
+          `<b>${p.id}</b> · ${p.b} · ${p.z}<br>${reubicado ? "Reubicado con el plan"
+            : `Riesgo ${NOMBRE_NIVEL[n].toLowerCase()} · ${num(vista === "hoy" ? p.p : p.pd)}/100${vista === "hoy" ? ` · puesto ${p.pos}` : ""}`}`,
           { direction: "top", offset: [0, -6] },
         ).openTooltip();
       });

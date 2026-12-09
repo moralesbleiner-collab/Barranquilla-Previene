@@ -1,0 +1,1221 @@
+id_hogar,id_inmueble,num_personas,menores_5,adultos_mayores,personas_discapacidad,jefe_hogar_sexo,jefe_hogar_rango_edad,grupo_sisben,tenencia,canal_contacto_preferido,telefono_enmascarado,acepta_notificaciones
+HOG-00001,INM-00001,3,2,0,0,M,46-60,Sin encuesta,Arriendo,Visita presencial,314***6696,True
+HOG-00002,INM-00002,4,0,0,0,F,46-60,B,Arriendo,SMS,307***4750,False
+HOG-00003,INM-00003,6,1,0,0,F,46-60,B,Propia,WhatsApp,304***9166,True
+HOG-00004,INM-00004,4,1,0,0,F,29-45,A,Posesión sin título,WhatsApp,318***7750,True
+HOG-00005,INM-00005,3,1,0,0,F,18-28,B,Posesión sin título,Llamada,323***8927,True
+HOG-00006,INM-00005,7,2,0,0,M,46-60,C,Propia,WhatsApp,318***8897,False
+HOG-00007,INM-00006,2,1,1,0,F,29-45,B,Propia,WhatsApp,301***9300,True
+HOG-00008,INM-00007,3,0,1,0,F,29-45,B,Posesión sin título,WhatsApp,304***7826,True
+HOG-00009,INM-00008,3,2,0,0,F,60+,B,Arriendo,Visita presencial,315***3271,False
+HOG-00010,INM-00009,6,2,0,1,M,18-28,C,Familiar/cedida,WhatsApp,301***5899,True
+HOG-00011,INM-00010,4,0,1,0,M,29-45,A,Posesión sin título,WhatsApp,322***9457,True
+HOG-00012,INM-00010,6,2,0,0,M,46-60,B,Posesión sin título,WhatsApp,321***7245,True
+HOG-00013,INM-00011,5,0,1,0,M,29-45,Sin encuesta,Arriendo,WhatsApp,314***3381,True
+HOG-00014,INM-00012,4,0,1,0,M,46-60,B,Arriendo,SMS,310***4427,True
+HOG-00015,INM-00013,3,0,0,0,M,29-45,A,Arriendo,SMS,315***5159,True
+HOG-00016,INM-00014,7,1,0,0,M,29-45,B,Arriendo,Llamada,327***3239,True
+HOG-00017,INM-00014,2,0,0,0,F,29-45,A,Posesión sin título,SMS,329***2000,True
+HOG-00018,INM-00015,4,1,1,0,M,29-45,A,Familiar/cedida,Llamada,303***4680,True
+HOG-00019,INM-00017,3,0,2,0,M,46-60,C,Familiar/cedida,Llamada,308***8412,True
+HOG-00020,INM-00018,4,0,0,0,F,29-45,C,Propia,WhatsApp,307***4580,False
+HOG-00021,INM-00019,3,1,0,0,M,60+,B,Posesión sin título,WhatsApp,318***1582,False
+HOG-00022,INM-00019,6,2,2,0,F,29-45,A,Propia,WhatsApp,308***3745,True
+HOG-00023,INM-00020,6,3,1,0,F,46-60,A,Posesión sin título,WhatsApp,318***6832,True
+HOG-00024,INM-00020,3,0,0,0,F,46-60,C,Posesión sin título,Llamada,322***8506,False
+HOG-00025,INM-00021,5,0,1,0,M,29-45,A,Posesión sin título,Visita presencial,326***4683,True
+HOG-00026,INM-00023,4,1,0,0,F,29-45,Sin encuesta,Propia,WhatsApp,306***9405,True
+HOG-00027,INM-00024,3,1,1,0,M,29-45,Sin encuesta,Posesión sin título,WhatsApp,312***2493,True
+HOG-00028,INM-00025,6,1,0,0,M,29-45,D,Arriendo,WhatsApp,318***8538,True
+HOG-00029,INM-00025,3,0,0,0,M,46-60,B,Arriendo,Llamada,315***3011,True
+HOG-00030,INM-00026,3,0,1,0,F,29-45,A,Propia,WhatsApp,305***9842,True
+HOG-00031,INM-00027,7,3,0,0,M,18-28,A,Posesión sin título,SMS,305***3608,True
+HOG-00032,INM-00028,3,0,0,0,F,60+,B,Arriendo,SMS,322***5701,True
+HOG-00033,INM-00029,4,1,0,0,F,18-28,C,Posesión sin título,SMS,315***9857,True
+HOG-00034,INM-00030,2,0,0,0,M,60+,A,Propia,Visita presencial,303***5559,False
+HOG-00035,INM-00031,6,3,0,0,M,46-60,B,Propia,Visita presencial,310***5491,False
+HOG-00036,INM-00031,4,1,1,0,F,29-45,B,Arriendo,WhatsApp,311***1903,True
+HOG-00037,INM-00032,4,3,0,0,F,46-60,B,Posesión sin título,WhatsApp,322***1305,True
+HOG-00038,INM-00033,3,1,1,0,M,60+,C,Arriendo,WhatsApp,312***7390,True
+HOG-00039,INM-00034,5,2,0,0,M,60+,B,Arriendo,Visita presencial,302***2739,True
+HOG-00040,INM-00034,3,1,0,0,M,46-60,A,Arriendo,WhatsApp,316***9490,True
+HOG-00041,INM-00035,2,1,0,0,F,60+,B,Arriendo,WhatsApp,329***6977,True
+HOG-00042,INM-00036,3,2,0,0,M,29-45,B,Propia,WhatsApp,302***2537,True
+HOG-00043,INM-00037,1,0,0,0,F,29-45,B,Propia,Llamada,313***4857,False
+HOG-00044,INM-00037,4,2,2,0,F,29-45,B,Propia,WhatsApp,320***3370,True
+HOG-00045,INM-00038,5,0,1,0,M,29-45,A,Posesión sin título,WhatsApp,304***7348,True
+HOG-00046,INM-00039,4,1,0,0,F,46-60,D,Propia,WhatsApp,318***8932,True
+HOG-00047,INM-00039,3,1,0,0,M,60+,C,Arriendo,SMS,323***3088,True
+HOG-00048,INM-00039,4,1,1,0,F,18-28,B,Posesión sin título,WhatsApp,309***8057,True
+HOG-00049,INM-00040,3,1,0,0,M,29-45,D,Posesión sin título,SMS,313***2027,True
+HOG-00050,INM-00041,2,1,0,0,F,29-45,A,Posesión sin título,WhatsApp,322***3725,True
+HOG-00051,INM-00042,3,0,1,0,M,29-45,C,Propia,Visita presencial,310***8047,True
+HOG-00052,INM-00042,3,1,2,0,M,46-60,A,Arriendo,WhatsApp,301***7109,True
+HOG-00053,INM-00043,5,3,0,0,F,29-45,B,Propia,Llamada,321***9258,True
+HOG-00054,INM-00044,6,0,0,1,M,46-60,A,Arriendo,WhatsApp,316***2333,True
+HOG-00055,INM-00045,5,2,1,0,F,18-28,A,Posesión sin título,WhatsApp,319***6144,True
+HOG-00056,INM-00046,4,0,0,0,M,46-60,B,Posesión sin título,WhatsApp,316***9468,True
+HOG-00057,INM-00047,4,0,2,0,F,46-60,B,Propia,Llamada,312***3257,True
+HOG-00058,INM-00048,2,1,0,0,M,46-60,C,Familiar/cedida,WhatsApp,327***4097,True
+HOG-00059,INM-00048,3,2,0,0,F,29-45,B,Propia,WhatsApp,308***8995,False
+HOG-00060,INM-00048,1,0,1,0,F,60+,D,Posesión sin título,WhatsApp,312***9518,True
+HOG-00061,INM-00049,3,2,0,0,M,29-45,B,Posesión sin título,WhatsApp,326***3947,True
+HOG-00062,INM-00049,1,0,1,0,M,29-45,B,Propia,SMS,312***9832,True
+HOG-00063,INM-00050,4,2,0,0,F,60+,A,Posesión sin título,Llamada,319***1048,True
+HOG-00064,INM-00050,3,0,0,0,M,46-60,A,Arriendo,Visita presencial,329***6235,True
+HOG-00065,INM-00051,4,1,0,0,F,29-45,C,Posesión sin título,WhatsApp,305***8751,True
+HOG-00066,INM-00052,4,1,1,0,F,60+,A,Arriendo,Llamada,317***6877,False
+HOG-00067,INM-00053,3,0,1,0,M,60+,B,Familiar/cedida,WhatsApp,304***3054,True
+HOG-00068,INM-00054,3,1,0,0,F,46-60,C,Propia,WhatsApp,322***1856,True
+HOG-00069,INM-00054,2,1,0,0,F,60+,B,Propia,Llamada,324***5295,True
+HOG-00070,INM-00055,3,0,0,0,F,46-60,B,Familiar/cedida,WhatsApp,301***8033,True
+HOG-00071,INM-00056,7,0,1,0,F,29-45,A,Posesión sin título,Llamada,305***2815,True
+HOG-00072,INM-00056,3,1,0,0,F,60+,C,Propia,WhatsApp,319***2738,True
+HOG-00073,INM-00056,4,1,0,0,F,18-28,Sin encuesta,Propia,Llamada,308***5294,True
+HOG-00074,INM-00057,3,0,1,1,M,60+,B,Propia,SMS,329***9044,True
+HOG-00075,INM-00058,4,1,0,1,M,60+,A,Propia,WhatsApp,308***2565,False
+HOG-00076,INM-00058,1,1,0,0,M,18-28,C,Arriendo,WhatsApp,300***7213,False
+HOG-00077,INM-00058,6,0,1,0,F,29-45,B,Propia,WhatsApp,315***3202,True
+HOG-00078,INM-00059,2,1,0,0,F,60+,C,Posesión sin título,WhatsApp,317***3505,True
+HOG-00079,INM-00059,5,1,0,0,M,29-45,B,Posesión sin título,SMS,321***2349,True
+HOG-00080,INM-00059,1,0,0,0,F,46-60,D,Propia,WhatsApp,306***2809,False
+HOG-00081,INM-00061,1,0,0,0,M,29-45,A,Propia,WhatsApp,312***1962,True
+HOG-00082,INM-00062,5,0,2,0,M,46-60,C,Propia,SMS,302***5957,True
+HOG-00083,INM-00062,5,2,0,0,M,46-60,B,Posesión sin título,WhatsApp,308***2897,False
+HOG-00084,INM-00062,5,2,0,0,M,46-60,B,Propia,Llamada,327***6890,True
+HOG-00085,INM-00063,3,0,1,0,M,60+,A,Posesión sin título,WhatsApp,321***1576,True
+HOG-00086,INM-00064,2,0,0,0,F,29-45,A,Propia,SMS,317***7199,True
+HOG-00087,INM-00065,4,1,0,0,M,46-60,A,Posesión sin título,WhatsApp,321***4860,True
+HOG-00088,INM-00066,6,1,1,0,M,46-60,A,Posesión sin título,WhatsApp,306***3643,False
+HOG-00089,INM-00066,4,0,0,0,F,29-45,C,Posesión sin título,Visita presencial,316***3487,True
+HOG-00090,INM-00067,5,0,1,0,M,18-28,C,Arriendo,WhatsApp,319***8050,True
+HOG-00091,INM-00067,4,2,1,0,M,46-60,A,Propia,Llamada,300***6373,True
+HOG-00092,INM-00067,5,2,3,0,M,18-28,D,Propia,Visita presencial,314***5656,True
+HOG-00093,INM-00068,4,4,0,0,F,18-28,A,Arriendo,WhatsApp,319***1239,True
+HOG-00094,INM-00069,1,0,0,0,F,46-60,A,Propia,WhatsApp,327***6594,False
+HOG-00095,INM-00069,5,0,0,0,M,60+,A,Propia,SMS,313***2874,True
+HOG-00096,INM-00070,2,0,0,0,M,46-60,C,Propia,WhatsApp,309***3397,False
+HOG-00097,INM-00071,3,2,0,0,M,60+,B,Posesión sin título,WhatsApp,320***6830,True
+HOG-00098,INM-00072,5,0,1,0,F,29-45,B,Propia,Llamada,311***3773,True
+HOG-00099,INM-00073,3,1,0,0,M,29-45,B,Posesión sin título,WhatsApp,304***2786,True
+HOG-00100,INM-00074,1,0,0,0,F,46-60,B,Propia,WhatsApp,315***3634,True
+HOG-00101,INM-00075,4,0,1,0,M,29-45,B,Posesión sin título,Visita presencial,316***1851,True
+HOG-00102,INM-00076,5,2,0,0,M,29-45,B,Propia,Llamada,313***3707,True
+HOG-00103,INM-00077,5,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,316***2233,True
+HOG-00104,INM-00077,5,2,0,0,F,29-45,C,Posesión sin título,WhatsApp,327***8187,True
+HOG-00105,INM-00077,2,0,0,1,M,29-45,A,Arriendo,SMS,326***4801,True
+HOG-00106,INM-00078,5,0,0,0,F,29-45,A,Arriendo,WhatsApp,306***4277,True
+HOG-00107,INM-00078,6,0,0,0,M,18-28,B,Propia,Visita presencial,302***9399,True
+HOG-00108,INM-00079,2,0,0,0,F,60+,B,Propia,Visita presencial,328***2070,False
+HOG-00109,INM-00080,1,0,0,0,M,18-28,C,Propia,WhatsApp,318***4258,False
+HOG-00110,INM-00081,4,0,0,0,M,29-45,B,Propia,WhatsApp,307***8611,True
+HOG-00111,INM-00081,7,2,0,0,F,60+,B,Posesión sin título,Llamada,304***1205,True
+HOG-00112,INM-00082,4,1,0,0,M,29-45,B,Arriendo,WhatsApp,316***4627,False
+HOG-00113,INM-00082,4,1,1,0,F,29-45,C,Propia,WhatsApp,310***8599,True
+HOG-00114,INM-00083,5,2,1,0,M,29-45,B,Arriendo,WhatsApp,320***2520,True
+HOG-00115,INM-00084,5,0,0,0,M,29-45,C,Posesión sin título,Visita presencial,310***5576,False
+HOG-00116,INM-00084,7,2,0,0,M,46-60,B,Arriendo,SMS,302***3474,True
+HOG-00117,INM-00085,3,0,0,0,M,29-45,C,Posesión sin título,WhatsApp,316***8550,True
+HOG-00118,INM-00085,2,1,0,0,M,29-45,B,Propia,WhatsApp,303***6239,False
+HOG-00119,INM-00086,2,0,0,0,M,29-45,C,Posesión sin título,WhatsApp,326***2883,False
+HOG-00120,INM-00087,5,3,1,0,M,29-45,B,Posesión sin título,WhatsApp,304***6824,True
+HOG-00121,INM-00088,7,1,0,0,M,29-45,C,Propia,WhatsApp,317***3796,False
+HOG-00122,INM-00089,4,1,1,1,F,60+,B,Propia,WhatsApp,321***3351,True
+HOG-00123,INM-00090,1,1,0,0,M,46-60,B,Arriendo,SMS,315***3992,True
+HOG-00124,INM-00091,3,0,1,0,F,18-28,A,Posesión sin título,WhatsApp,315***5366,True
+HOG-00125,INM-00092,5,0,1,0,F,46-60,C,Propia,Llamada,319***3940,True
+HOG-00126,INM-00092,4,1,1,0,F,18-28,B,Familiar/cedida,Visita presencial,312***9463,True
+HOG-00127,INM-00092,4,1,0,0,F,29-45,D,Familiar/cedida,WhatsApp,307***5293,True
+HOG-00128,INM-00093,2,0,1,0,M,60+,B,Posesión sin título,WhatsApp,323***5833,True
+HOG-00129,INM-00094,4,2,0,0,F,29-45,B,Propia,WhatsApp,314***6409,True
+HOG-00130,INM-00095,3,0,1,0,F,29-45,B,Arriendo,WhatsApp,319***2248,True
+HOG-00131,INM-00095,5,0,2,0,F,29-45,C,Propia,Llamada,310***6019,True
+HOG-00132,INM-00096,4,1,0,1,F,18-28,B,Posesión sin título,WhatsApp,308***7800,True
+HOG-00133,INM-00096,3,0,0,0,F,46-60,A,Posesión sin título,Llamada,325***2144,True
+HOG-00134,INM-00097,5,0,0,0,F,29-45,B,Posesión sin título,Llamada,319***3156,True
+HOG-00135,INM-00097,4,0,0,0,F,60+,B,Posesión sin título,Visita presencial,301***2303,True
+HOG-00136,INM-00098,6,2,0,0,M,29-45,B,Posesión sin título,Visita presencial,315***5426,True
+HOG-00137,INM-00099,4,0,1,0,F,46-60,C,Posesión sin título,WhatsApp,310***8841,True
+HOG-00138,INM-00100,6,1,0,1,F,29-45,A,Arriendo,Llamada,329***8395,True
+HOG-00139,INM-00100,1,1,0,0,F,29-45,B,Posesión sin título,SMS,327***2773,False
+HOG-00140,INM-00101,5,1,0,0,F,29-45,B,Posesión sin título,WhatsApp,311***1717,True
+HOG-00141,INM-00102,7,2,1,0,F,60+,A,Propia,Visita presencial,325***9648,True
+HOG-00142,INM-00103,4,1,0,0,M,29-45,C,Propia,WhatsApp,304***4243,True
+HOG-00143,INM-00104,3,1,0,1,F,18-28,C,Posesión sin título,SMS,306***8457,True
+HOG-00144,INM-00104,5,1,0,0,M,18-28,A,Propia,WhatsApp,314***1104,True
+HOG-00145,INM-00105,5,0,2,0,F,46-60,C,Arriendo,SMS,309***4750,True
+HOG-00146,INM-00106,3,0,0,0,M,29-45,C,Arriendo,WhatsApp,315***3082,True
+HOG-00147,INM-00107,2,0,0,0,M,18-28,C,Arriendo,Visita presencial,310***5081,True
+HOG-00148,INM-00108,3,0,0,0,F,46-60,B,Arriendo,Visita presencial,316***1994,True
+HOG-00149,INM-00109,4,2,0,0,F,60+,B,Propia,SMS,309***7790,True
+HOG-00150,INM-00110,4,1,0,1,F,29-45,C,Posesión sin título,WhatsApp,317***6174,True
+HOG-00151,INM-00110,1,1,0,0,M,18-28,B,Propia,SMS,313***7032,True
+HOG-00152,INM-00111,2,0,1,0,F,29-45,C,Familiar/cedida,SMS,308***4372,True
+HOG-00153,INM-00111,4,0,0,0,F,60+,C,Posesión sin título,WhatsApp,320***6868,False
+HOG-00154,INM-00112,2,0,0,0,M,29-45,B,Arriendo,Visita presencial,315***1550,True
+HOG-00155,INM-00112,3,0,0,0,F,18-28,B,Propia,Visita presencial,325***5986,False
+HOG-00156,INM-00113,3,0,0,0,F,29-45,A,Arriendo,SMS,313***4783,True
+HOG-00157,INM-00114,5,1,1,0,M,46-60,A,Posesión sin título,SMS,312***9780,True
+HOG-00158,INM-00115,2,1,0,0,F,29-45,B,Propia,Visita presencial,307***6039,True
+HOG-00159,INM-00116,5,0,0,0,F,29-45,C,Posesión sin título,Visita presencial,300***7899,True
+HOG-00160,INM-00117,2,0,0,0,F,60+,B,Posesión sin título,SMS,321***8951,False
+HOG-00161,INM-00118,4,1,1,0,F,29-45,A,Arriendo,Visita presencial,311***8618,True
+HOG-00162,INM-00119,3,0,0,0,F,60+,B,Propia,SMS,306***3161,True
+HOG-00163,INM-00120,3,1,0,0,M,46-60,B,Posesión sin título,WhatsApp,304***5152,True
+HOG-00164,INM-00121,2,2,0,0,F,29-45,C,Posesión sin título,SMS,307***3027,True
+HOG-00165,INM-00122,4,1,1,0,M,29-45,Sin encuesta,Arriendo,WhatsApp,321***4802,True
+HOG-00166,INM-00123,5,0,0,0,M,29-45,D,Posesión sin título,WhatsApp,329***2121,True
+HOG-00167,INM-00124,3,1,0,0,F,18-28,C,Posesión sin título,WhatsApp,321***2615,True
+HOG-00168,INM-00124,4,1,1,0,F,29-45,B,Arriendo,Llamada,319***7572,False
+HOG-00169,INM-00125,3,0,2,0,F,18-28,C,Propia,WhatsApp,324***5352,True
+HOG-00170,INM-00126,6,1,0,0,F,18-28,A,Familiar/cedida,Visita presencial,315***9097,True
+HOG-00171,INM-00127,4,2,0,0,M,29-45,A,Propia,Visita presencial,328***5849,True
+HOG-00172,INM-00128,5,2,1,0,F,18-28,A,Posesión sin título,Llamada,302***5550,False
+HOG-00173,INM-00129,6,0,0,0,F,60+,B,Arriendo,SMS,320***4999,True
+HOG-00174,INM-00130,5,1,1,0,F,29-45,B,Propia,WhatsApp,306***2968,False
+HOG-00175,INM-00130,3,1,0,0,F,18-28,A,Propia,Llamada,325***8660,True
+HOG-00176,INM-00131,3,1,1,0,F,46-60,C,Propia,WhatsApp,319***8946,True
+HOG-00177,INM-00132,4,1,0,0,M,29-45,B,Propia,Visita presencial,303***2774,True
+HOG-00178,INM-00133,3,0,1,0,F,46-60,B,Posesión sin título,Visita presencial,315***5419,False
+HOG-00179,INM-00134,2,1,0,0,F,29-45,B,Propia,WhatsApp,328***5551,False
+HOG-00180,INM-00135,5,0,0,0,M,29-45,B,Arriendo,Llamada,300***3382,True
+HOG-00181,INM-00136,5,1,0,0,F,60+,C,Propia,WhatsApp,311***4577,True
+HOG-00182,INM-00137,4,1,0,0,F,18-28,B,Posesión sin título,WhatsApp,319***9907,True
+HOG-00183,INM-00137,3,0,1,0,M,29-45,B,Posesión sin título,SMS,309***1415,True
+HOG-00184,INM-00138,2,0,0,0,M,29-45,B,Arriendo,WhatsApp,300***9085,True
+HOG-00185,INM-00139,7,2,1,0,F,46-60,A,Posesión sin título,WhatsApp,326***5994,True
+HOG-00186,INM-00140,3,0,0,0,M,60+,B,Arriendo,WhatsApp,320***4108,False
+HOG-00187,INM-00141,3,1,0,0,M,29-45,B,Propia,WhatsApp,309***6809,True
+HOG-00188,INM-00142,1,0,0,0,F,18-28,C,Arriendo,Visita presencial,315***1541,True
+HOG-00189,INM-00143,4,2,1,0,F,29-45,B,Arriendo,Llamada,318***4637,True
+HOG-00190,INM-00144,4,2,0,0,F,46-60,B,Arriendo,SMS,326***9354,False
+HOG-00191,INM-00144,1,1,0,0,M,29-45,B,Arriendo,WhatsApp,309***4635,False
+HOG-00192,INM-00145,5,1,1,0,M,60+,Sin encuesta,Arriendo,WhatsApp,314***4375,False
+HOG-00193,INM-00146,7,0,1,0,M,60+,B,Propia,WhatsApp,306***1184,True
+HOG-00194,INM-00146,2,0,0,0,M,29-45,C,Propia,WhatsApp,324***5847,True
+HOG-00195,INM-00147,2,1,0,0,F,60+,B,Arriendo,WhatsApp,324***8963,True
+HOG-00196,INM-00148,2,0,0,0,M,46-60,B,Arriendo,SMS,324***1621,True
+HOG-00197,INM-00148,4,0,0,0,M,60+,C,Propia,WhatsApp,322***8417,False
+HOG-00198,INM-00149,7,3,0,1,F,46-60,A,Propia,WhatsApp,305***3318,True
+HOG-00199,INM-00150,4,1,0,0,F,18-28,A,Posesión sin título,SMS,311***3784,True
+HOG-00200,INM-00151,4,1,0,0,M,18-28,B,Posesión sin título,SMS,320***2592,False
+HOG-00201,INM-00152,3,1,1,0,M,60+,B,Arriendo,Visita presencial,321***4175,True
+HOG-00202,INM-00153,1,1,0,0,M,46-60,A,Arriendo,Llamada,329***6238,False
+HOG-00203,INM-00153,3,0,0,0,F,29-45,A,Propia,WhatsApp,301***6088,False
+HOG-00204,INM-00154,4,1,0,0,M,29-45,A,Propia,Visita presencial,325***7423,True
+HOG-00205,INM-00154,5,1,1,0,M,29-45,B,Arriendo,Llamada,307***4397,True
+HOG-00206,INM-00155,3,1,0,0,M,29-45,A,Posesión sin título,WhatsApp,306***7759,True
+HOG-00207,INM-00156,4,0,1,0,M,60+,B,Propia,WhatsApp,300***8610,True
+HOG-00208,INM-00156,3,0,0,0,M,60+,C,Familiar/cedida,WhatsApp,323***9892,True
+HOG-00209,INM-00156,3,0,0,0,F,29-45,C,Propia,WhatsApp,313***3012,True
+HOG-00210,INM-00157,6,2,1,0,F,18-28,B,Arriendo,SMS,326***4780,True
+HOG-00211,INM-00157,5,1,0,0,F,29-45,C,Propia,WhatsApp,326***6052,True
+HOG-00212,INM-00157,3,0,0,0,F,29-45,B,Propia,Llamada,324***8733,False
+HOG-00213,INM-00158,2,0,1,0,M,60+,D,Propia,WhatsApp,316***2509,True
+HOG-00214,INM-00159,4,1,1,0,M,29-45,B,Arriendo,WhatsApp,300***1365,True
+HOG-00215,INM-00159,3,1,0,0,M,29-45,A,Propia,WhatsApp,325***7946,True
+HOG-00216,INM-00160,6,0,0,0,M,46-60,Sin encuesta,Propia,WhatsApp,320***9253,True
+HOG-00217,INM-00160,5,0,1,0,M,46-60,A,Posesión sin título,WhatsApp,328***7972,False
+HOG-00218,INM-00161,3,0,1,0,F,29-45,B,Arriendo,Visita presencial,300***9869,True
+HOG-00219,INM-00162,5,1,0,0,F,29-45,D,Posesión sin título,Llamada,325***8479,True
+HOG-00220,INM-00163,5,1,1,0,M,46-60,A,Arriendo,Visita presencial,325***1584,False
+HOG-00221,INM-00163,4,0,1,0,F,46-60,B,Arriendo,WhatsApp,312***2246,False
+HOG-00222,INM-00163,3,0,0,0,M,29-45,B,Familiar/cedida,SMS,323***8551,True
+HOG-00223,INM-00164,5,2,0,0,F,29-45,B,Arriendo,Visita presencial,325***9129,True
+HOG-00224,INM-00165,5,0,0,0,M,29-45,A,Posesión sin título,WhatsApp,321***9159,True
+HOG-00225,INM-00165,7,1,1,0,M,46-60,B,Propia,SMS,310***4342,False
+HOG-00226,INM-00165,3,1,0,0,M,60+,B,Posesión sin título,SMS,306***3098,True
+HOG-00227,INM-00166,7,3,0,0,M,18-28,B,Propia,SMS,328***5071,True
+HOG-00228,INM-00167,5,2,1,1,F,29-45,C,Propia,WhatsApp,314***3216,True
+HOG-00229,INM-00168,4,1,0,0,M,29-45,C,Propia,WhatsApp,317***5130,True
+HOG-00230,INM-00169,2,0,0,0,F,29-45,B,Propia,WhatsApp,317***3317,True
+HOG-00231,INM-00169,6,2,0,0,M,29-45,B,Posesión sin título,WhatsApp,324***6829,True
+HOG-00232,INM-00170,6,1,0,0,F,46-60,A,Arriendo,WhatsApp,323***3871,True
+HOG-00233,INM-00171,3,1,1,0,M,29-45,A,Posesión sin título,WhatsApp,307***7372,True
+HOG-00234,INM-00172,3,2,0,0,F,29-45,B,Posesión sin título,Visita presencial,301***5049,False
+HOG-00235,INM-00173,1,0,1,0,M,29-45,C,Posesión sin título,WhatsApp,302***6416,False
+HOG-00236,INM-00173,4,0,1,0,F,29-45,A,Propia,WhatsApp,322***6848,False
+HOG-00237,INM-00173,4,0,0,0,F,29-45,A,Propia,WhatsApp,328***5087,False
+HOG-00238,INM-00174,7,1,1,0,F,29-45,B,Posesión sin título,WhatsApp,301***7818,True
+HOG-00239,INM-00177,3,0,1,0,F,46-60,C,Propia,Visita presencial,320***9551,False
+HOG-00240,INM-00178,6,0,1,0,M,29-45,B,Posesión sin título,SMS,315***7832,True
+HOG-00241,INM-00178,4,0,2,0,F,46-60,Sin encuesta,Posesión sin título,WhatsApp,301***4204,True
+HOG-00242,INM-00178,2,1,0,0,M,29-45,B,Propia,SMS,323***3410,False
+HOG-00243,INM-00179,2,1,0,0,F,18-28,C,Propia,Llamada,308***1171,False
+HOG-00244,INM-00180,2,1,0,0,F,29-45,A,Arriendo,Visita presencial,311***6600,True
+HOG-00245,INM-00182,6,0,1,0,F,29-45,A,Posesión sin título,WhatsApp,327***3178,True
+HOG-00246,INM-00183,5,0,0,0,F,60+,B,Propia,Visita presencial,305***1487,True
+HOG-00247,INM-00184,4,0,0,0,F,46-60,D,Posesión sin título,WhatsApp,313***9935,True
+HOG-00248,INM-00184,4,0,0,0,M,46-60,B,Propia,SMS,322***1934,True
+HOG-00249,INM-00185,6,1,0,0,M,29-45,Sin encuesta,Propia,Llamada,314***5962,True
+HOG-00250,INM-00186,4,1,0,0,M,29-45,C,Propia,SMS,313***1277,True
+HOG-00251,INM-00187,4,0,0,0,M,18-28,C,Familiar/cedida,WhatsApp,316***9308,True
+HOG-00252,INM-00187,2,1,0,0,M,29-45,B,Familiar/cedida,WhatsApp,307***8812,True
+HOG-00253,INM-00188,7,0,1,0,F,29-45,A,Familiar/cedida,Llamada,304***3510,True
+HOG-00254,INM-00189,3,0,1,0,F,29-45,B,Arriendo,Visita presencial,308***8168,True
+HOG-00255,INM-00190,5,1,1,0,M,46-60,C,Propia,SMS,304***5319,True
+HOG-00256,INM-00191,3,0,1,0,F,29-45,D,Arriendo,WhatsApp,310***1893,True
+HOG-00257,INM-00191,3,0,1,0,M,46-60,C,Posesión sin título,SMS,313***1111,True
+HOG-00258,INM-00192,1,0,0,0,M,18-28,B,Propia,Llamada,313***5626,True
+HOG-00259,INM-00193,1,0,0,0,F,18-28,C,Posesión sin título,Visita presencial,310***3857,True
+HOG-00260,INM-00194,4,2,0,0,M,29-45,C,Propia,WhatsApp,306***3580,True
+HOG-00261,INM-00194,2,0,1,0,F,29-45,B,Propia,WhatsApp,311***8989,True
+HOG-00262,INM-00195,5,1,1,0,M,46-60,A,Familiar/cedida,Llamada,312***4345,True
+HOG-00263,INM-00196,2,0,0,0,F,46-60,Sin encuesta,Posesión sin título,WhatsApp,310***9942,True
+HOG-00264,INM-00197,5,1,0,0,F,60+,B,Posesión sin título,WhatsApp,303***5555,False
+HOG-00265,INM-00198,4,0,0,0,F,29-45,A,Propia,WhatsApp,328***6082,True
+HOG-00266,INM-00199,5,3,0,0,F,46-60,A,Propia,WhatsApp,329***4256,True
+HOG-00267,INM-00200,2,1,0,0,F,46-60,C,Arriendo,SMS,322***4216,True
+HOG-00268,INM-00201,5,2,0,0,M,29-45,B,Arriendo,WhatsApp,314***4365,False
+HOG-00269,INM-00202,5,0,0,0,M,60+,B,Posesión sin título,WhatsApp,311***8296,True
+HOG-00270,INM-00203,3,1,0,0,F,46-60,B,Arriendo,SMS,314***9819,True
+HOG-00271,INM-00204,3,0,1,0,M,46-60,B,Posesión sin título,Llamada,322***7090,True
+HOG-00272,INM-00205,5,0,0,0,M,18-28,B,Posesión sin título,WhatsApp,321***5351,False
+HOG-00273,INM-00205,7,1,0,0,M,18-28,C,Posesión sin título,Llamada,313***8048,True
+HOG-00274,INM-00205,7,0,1,1,F,29-45,B,Posesión sin título,Llamada,329***5066,True
+HOG-00275,INM-00206,4,1,0,0,M,46-60,A,Arriendo,Visita presencial,306***4094,True
+HOG-00276,INM-00206,1,0,1,0,M,60+,A,Familiar/cedida,Llamada,324***6535,True
+HOG-00277,INM-00207,7,1,0,0,F,18-28,A,Propia,Visita presencial,313***4004,True
+HOG-00278,INM-00208,3,0,0,0,M,46-60,B,Arriendo,Llamada,312***9190,False
+HOG-00279,INM-00209,1,0,0,0,F,29-45,B,Posesión sin título,Visita presencial,322***2383,True
+HOG-00280,INM-00209,5,0,0,0,F,29-45,A,Propia,WhatsApp,305***7391,True
+HOG-00281,INM-00210,4,0,0,0,M,46-60,D,Arriendo,WhatsApp,327***2537,True
+HOG-00282,INM-00211,2,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,301***4725,True
+HOG-00283,INM-00212,7,0,0,0,M,29-45,A,Arriendo,WhatsApp,305***6636,True
+HOG-00284,INM-00213,5,1,0,0,M,46-60,B,Arriendo,WhatsApp,319***7027,True
+HOG-00285,INM-00213,5,1,2,0,F,18-28,A,Posesión sin título,WhatsApp,304***5714,True
+HOG-00286,INM-00213,4,3,0,0,M,46-60,C,Arriendo,WhatsApp,325***5070,True
+HOG-00287,INM-00214,3,1,0,0,F,18-28,A,Propia,Llamada,323***5882,True
+HOG-00288,INM-00215,3,1,0,0,F,18-28,B,Posesión sin título,Visita presencial,322***1767,True
+HOG-00289,INM-00216,3,0,1,0,M,29-45,B,Propia,SMS,314***2857,True
+HOG-00290,INM-00217,3,0,1,0,F,29-45,B,Propia,WhatsApp,315***6050,True
+HOG-00291,INM-00218,2,0,1,0,M,46-60,B,Arriendo,WhatsApp,310***4666,True
+HOG-00292,INM-00219,3,1,0,0,F,18-28,B,Propia,Llamada,325***9716,True
+HOG-00293,INM-00220,3,0,0,0,M,29-45,A,Propia,Llamada,318***6483,False
+HOG-00294,INM-00220,5,0,1,0,M,29-45,A,Propia,Llamada,317***8357,True
+HOG-00295,INM-00221,3,0,0,0,M,29-45,C,Arriendo,WhatsApp,302***2789,False
+HOG-00296,INM-00222,2,0,0,0,M,18-28,B,Familiar/cedida,SMS,301***7251,False
+HOG-00297,INM-00223,6,1,1,0,F,46-60,B,Propia,WhatsApp,302***5539,False
+HOG-00298,INM-00224,2,0,0,1,M,18-28,A,Propia,WhatsApp,308***4356,True
+HOG-00299,INM-00224,4,0,0,0,F,18-28,A,Arriendo,Visita presencial,321***7494,True
+HOG-00300,INM-00225,7,0,2,1,M,60+,B,Arriendo,WhatsApp,329***7338,True
+HOG-00301,INM-00226,4,2,0,0,F,46-60,A,Propia,WhatsApp,305***6114,True
+HOG-00302,INM-00226,4,1,0,0,M,29-45,B,Propia,Visita presencial,314***2691,True
+HOG-00303,INM-00226,2,0,0,1,M,29-45,B,Posesión sin título,WhatsApp,311***3505,True
+HOG-00304,INM-00227,6,0,1,0,M,29-45,A,Posesión sin título,Visita presencial,321***1239,True
+HOG-00305,INM-00228,3,3,0,0,F,29-45,A,Familiar/cedida,WhatsApp,303***1770,True
+HOG-00306,INM-00229,4,1,1,0,M,46-60,A,Propia,WhatsApp,302***6972,True
+HOG-00307,INM-00230,6,2,0,0,F,46-60,A,Arriendo,WhatsApp,320***8029,True
+HOG-00308,INM-00231,5,1,0,0,M,29-45,B,Arriendo,WhatsApp,326***8378,True
+HOG-00309,INM-00232,2,0,1,0,M,46-60,C,Propia,WhatsApp,324***7171,True
+HOG-00310,INM-00232,3,1,0,0,F,60+,Sin encuesta,Propia,Visita presencial,323***9101,True
+HOG-00311,INM-00233,3,1,0,0,F,46-60,B,Propia,Visita presencial,321***9878,False
+HOG-00312,INM-00234,4,3,0,0,F,29-45,B,Propia,WhatsApp,305***5562,True
+HOG-00313,INM-00235,2,0,0,1,F,46-60,B,Arriendo,WhatsApp,314***9542,True
+HOG-00314,INM-00236,2,0,0,0,F,60+,B,Arriendo,Visita presencial,323***8795,True
+HOG-00315,INM-00237,2,0,0,0,M,29-45,B,Arriendo,WhatsApp,323***2062,True
+HOG-00316,INM-00237,1,0,0,0,M,29-45,A,Arriendo,Visita presencial,319***1544,True
+HOG-00317,INM-00237,2,0,0,0,M,18-28,A,Arriendo,Visita presencial,318***1664,False
+HOG-00318,INM-00238,3,0,0,0,M,29-45,B,Propia,Llamada,312***6793,True
+HOG-00319,INM-00238,2,0,2,1,F,46-60,Sin encuesta,Posesión sin título,Llamada,316***9477,True
+HOG-00320,INM-00238,7,1,1,0,M,46-60,B,Propia,WhatsApp,317***3207,True
+HOG-00321,INM-00239,5,0,0,0,F,46-60,B,Propia,Llamada,329***9035,True
+HOG-00322,INM-00239,2,2,0,0,M,60+,B,Propia,Visita presencial,304***8114,True
+HOG-00323,INM-00240,1,1,0,0,F,29-45,A,Propia,WhatsApp,327***1828,True
+HOG-00324,INM-00240,3,2,1,0,F,46-60,A,Arriendo,WhatsApp,311***7128,True
+HOG-00325,INM-00241,4,1,0,0,M,29-45,C,Familiar/cedida,WhatsApp,325***6820,True
+HOG-00326,INM-00242,6,1,0,0,F,18-28,B,Propia,WhatsApp,321***5631,True
+HOG-00327,INM-00243,7,1,1,0,F,29-45,C,Propia,Llamada,308***5956,True
+HOG-00328,INM-00243,5,0,0,0,F,46-60,B,Propia,WhatsApp,304***4945,False
+HOG-00329,INM-00244,3,1,1,0,F,46-60,A,Posesión sin título,WhatsApp,301***7827,False
+HOG-00330,INM-00244,3,0,0,0,F,29-45,A,Posesión sin título,WhatsApp,311***9430,True
+HOG-00331,INM-00245,2,0,1,0,F,29-45,A,Arriendo,WhatsApp,327***6225,True
+HOG-00332,INM-00245,3,1,0,1,F,46-60,B,Propia,WhatsApp,322***6333,True
+HOG-00333,INM-00245,4,1,0,0,F,60+,B,Posesión sin título,Visita presencial,305***2281,False
+HOG-00334,INM-00247,5,1,0,0,F,18-28,A,Propia,SMS,328***3837,True
+HOG-00335,INM-00248,3,1,0,0,F,60+,A,Posesión sin título,WhatsApp,316***7722,True
+HOG-00336,INM-00249,2,1,1,0,F,46-60,A,Posesión sin título,Llamada,318***6397,False
+HOG-00337,INM-00250,6,2,0,1,M,29-45,B,Propia,Visita presencial,327***3744,False
+HOG-00338,INM-00251,4,0,0,0,M,18-28,A,Familiar/cedida,SMS,304***8429,False
+HOG-00339,INM-00252,7,0,2,0,F,18-28,Sin encuesta,Propia,Visita presencial,307***1961,True
+HOG-00340,INM-00252,5,0,1,1,M,46-60,A,Propia,WhatsApp,327***8276,True
+HOG-00341,INM-00253,4,1,1,0,F,29-45,C,Propia,WhatsApp,320***9313,False
+HOG-00342,INM-00253,4,1,0,0,M,60+,A,Posesión sin título,WhatsApp,303***6977,True
+HOG-00343,INM-00254,5,1,0,0,F,60+,C,Propia,SMS,329***5414,True
+HOG-00344,INM-00255,4,2,1,0,M,46-60,A,Propia,Llamada,300***5722,True
+HOG-00345,INM-00256,4,1,0,0,F,46-60,C,Posesión sin título,WhatsApp,304***8072,False
+HOG-00346,INM-00257,6,1,0,0,F,46-60,C,Arriendo,Visita presencial,312***2927,True
+HOG-00347,INM-00258,1,0,0,0,F,60+,A,Propia,Visita presencial,315***2984,True
+HOG-00348,INM-00259,2,0,0,1,F,29-45,C,Arriendo,WhatsApp,323***9880,True
+HOG-00349,INM-00260,2,1,0,0,M,46-60,A,Propia,WhatsApp,323***7327,True
+HOG-00350,INM-00261,3,0,0,0,F,60+,B,Propia,SMS,302***9750,False
+HOG-00351,INM-00262,3,1,0,0,M,46-60,A,Propia,Llamada,323***2392,True
+HOG-00352,INM-00263,6,1,0,0,F,29-45,A,Posesión sin título,WhatsApp,316***7680,True
+HOG-00353,INM-00264,4,1,0,0,F,18-28,C,Posesión sin título,WhatsApp,316***2193,True
+HOG-00354,INM-00264,3,2,0,0,F,46-60,B,Posesión sin título,WhatsApp,322***9250,False
+HOG-00355,INM-00265,2,0,0,0,M,46-60,B,Propia,WhatsApp,313***9704,True
+HOG-00356,INM-00266,6,0,0,0,M,29-45,A,Propia,SMS,319***6243,True
+HOG-00357,INM-00267,5,0,0,0,M,46-60,B,Posesión sin título,Llamada,327***3783,True
+HOG-00358,INM-00268,3,1,0,1,F,46-60,B,Posesión sin título,Llamada,319***9620,True
+HOG-00359,INM-00269,6,4,1,0,M,29-45,A,Arriendo,WhatsApp,319***5781,False
+HOG-00360,INM-00270,4,0,0,0,M,46-60,B,Familiar/cedida,WhatsApp,325***4718,True
+HOG-00361,INM-00271,1,0,1,0,F,46-60,C,Propia,Visita presencial,325***6837,True
+HOG-00362,INM-00272,7,1,1,0,F,46-60,B,Propia,Visita presencial,302***6600,True
+HOG-00363,INM-00273,3,1,0,0,M,46-60,B,Propia,WhatsApp,300***1129,True
+HOG-00364,INM-00274,3,1,0,0,M,46-60,A,Propia,Llamada,319***2437,False
+HOG-00365,INM-00274,3,2,0,0,M,18-28,C,Familiar/cedida,WhatsApp,309***9448,True
+HOG-00366,INM-00274,3,1,0,0,M,46-60,A,Propia,Visita presencial,323***5055,True
+HOG-00367,INM-00275,4,1,0,0,F,46-60,C,Posesión sin título,WhatsApp,318***1529,True
+HOG-00368,INM-00275,7,3,0,0,M,60+,C,Posesión sin título,WhatsApp,311***7439,True
+HOG-00369,INM-00275,6,2,1,0,M,46-60,B,Arriendo,WhatsApp,324***6501,False
+HOG-00370,INM-00276,5,1,0,0,F,46-60,A,Arriendo,WhatsApp,301***7956,True
+HOG-00371,INM-00277,4,0,1,0,M,29-45,C,Arriendo,Llamada,315***3092,True
+HOG-00372,INM-00278,2,2,0,0,F,29-45,C,Propia,WhatsApp,320***3621,True
+HOG-00373,INM-00278,3,0,0,0,F,18-28,C,Arriendo,WhatsApp,305***9646,True
+HOG-00374,INM-00278,1,0,1,0,M,18-28,C,Propia,Visita presencial,327***3020,True
+HOG-00375,INM-00279,5,2,0,0,M,29-45,A,Propia,Visita presencial,315***3266,True
+HOG-00376,INM-00280,3,2,0,0,F,18-28,A,Arriendo,WhatsApp,326***1220,True
+HOG-00377,INM-00280,1,0,0,1,F,29-45,A,Arriendo,Visita presencial,321***5038,True
+HOG-00378,INM-00281,4,1,1,0,M,46-60,B,Propia,WhatsApp,317***2675,True
+HOG-00379,INM-00281,5,2,1,0,M,46-60,A,Propia,Llamada,309***1356,False
+HOG-00380,INM-00282,2,0,1,1,M,46-60,B,Posesión sin título,Llamada,320***8653,True
+HOG-00381,INM-00283,4,0,0,1,F,18-28,C,Arriendo,WhatsApp,312***4747,True
+HOG-00382,INM-00284,6,1,1,0,F,29-45,B,Arriendo,WhatsApp,312***1878,True
+HOG-00383,INM-00285,4,0,0,1,F,46-60,A,Posesión sin título,WhatsApp,325***9093,False
+HOG-00384,INM-00286,1,1,0,0,M,46-60,B,Propia,SMS,321***4104,True
+HOG-00385,INM-00287,4,0,0,0,F,46-60,A,Propia,Llamada,324***4516,True
+HOG-00386,INM-00287,3,2,1,1,M,29-45,A,Posesión sin título,SMS,325***9797,False
+HOG-00387,INM-00288,4,2,0,0,F,60+,A,Arriendo,SMS,324***5335,True
+HOG-00388,INM-00289,4,1,0,1,F,46-60,A,Posesión sin título,Visita presencial,328***2204,False
+HOG-00389,INM-00290,4,1,0,0,F,29-45,A,Posesión sin título,WhatsApp,308***3565,True
+HOG-00390,INM-00291,3,0,0,0,M,29-45,B,Posesión sin título,Llamada,323***1717,True
+HOG-00391,INM-00291,3,2,0,0,M,18-28,A,Arriendo,Llamada,314***4964,False
+HOG-00392,INM-00291,2,1,1,0,F,29-45,B,Posesión sin título,Llamada,319***3970,True
+HOG-00393,INM-00293,5,1,0,0,F,18-28,A,Propia,WhatsApp,306***5592,True
+HOG-00394,INM-00293,6,0,1,0,F,29-45,B,Propia,WhatsApp,325***5928,True
+HOG-00395,INM-00293,3,0,0,0,M,29-45,C,Posesión sin título,WhatsApp,320***9574,False
+HOG-00396,INM-00294,3,1,0,0,F,46-60,A,Posesión sin título,Visita presencial,309***6944,True
+HOG-00397,INM-00295,6,0,1,0,M,29-45,B,Propia,Visita presencial,307***5267,False
+HOG-00398,INM-00295,2,0,1,0,F,18-28,B,Propia,Visita presencial,328***5150,False
+HOG-00399,INM-00296,7,2,1,0,F,29-45,A,Propia,Llamada,310***2484,True
+HOG-00400,INM-00297,2,1,0,0,F,60+,B,Posesión sin título,WhatsApp,305***3950,True
+HOG-00401,INM-00298,4,0,1,0,F,60+,C,Posesión sin título,SMS,302***2516,True
+HOG-00402,INM-00299,3,0,0,0,M,29-45,A,Posesión sin título,SMS,328***9318,True
+HOG-00403,INM-00300,1,0,0,0,M,29-45,B,Arriendo,Visita presencial,316***1675,True
+HOG-00404,INM-00300,2,0,1,0,F,29-45,C,Posesión sin título,Llamada,317***5277,True
+HOG-00405,INM-00301,3,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,318***1496,True
+HOG-00406,INM-00301,4,0,0,0,F,29-45,A,Arriendo,Llamada,309***7602,True
+HOG-00407,INM-00302,4,1,0,0,F,29-45,C,Propia,WhatsApp,313***9603,False
+HOG-00408,INM-00303,5,1,0,0,F,46-60,B,Propia,Llamada,308***8830,True
+HOG-00409,INM-00304,1,1,0,0,M,60+,A,Propia,Llamada,300***8716,True
+HOG-00410,INM-00305,4,2,0,0,F,29-45,B,Propia,Visita presencial,316***7233,False
+HOG-00411,INM-00305,4,0,1,0,F,29-45,A,Arriendo,SMS,327***2117,True
+HOG-00412,INM-00306,6,0,0,0,M,29-45,A,Arriendo,WhatsApp,320***6231,True
+HOG-00413,INM-00307,2,0,0,1,M,46-60,A,Familiar/cedida,Visita presencial,311***9334,True
+HOG-00414,INM-00308,4,1,2,0,M,29-45,C,Propia,WhatsApp,328***8528,True
+HOG-00415,INM-00309,5,1,0,0,F,46-60,B,Arriendo,Llamada,327***4405,True
+HOG-00416,INM-00310,3,0,1,0,M,46-60,Sin encuesta,Propia,Llamada,310***2168,True
+HOG-00417,INM-00310,6,2,0,0,M,60+,A,Arriendo,Visita presencial,315***4367,True
+HOG-00418,INM-00311,1,0,0,0,F,29-45,A,Posesión sin título,WhatsApp,304***3731,True
+HOG-00419,INM-00312,1,0,0,0,M,29-45,B,Familiar/cedida,Visita presencial,329***8464,True
+HOG-00420,INM-00313,5,0,2,0,F,29-45,B,Posesión sin título,WhatsApp,305***7946,True
+HOG-00421,INM-00314,5,0,1,0,F,18-28,B,Propia,Visita presencial,312***2225,True
+HOG-00422,INM-00314,3,0,0,0,M,29-45,B,Familiar/cedida,Visita presencial,318***1028,False
+HOG-00423,INM-00315,7,2,1,0,M,46-60,A,Posesión sin título,WhatsApp,305***1244,True
+HOG-00424,INM-00315,3,0,0,0,M,29-45,A,Arriendo,Llamada,305***3143,False
+HOG-00425,INM-00317,4,0,0,0,M,18-28,C,Propia,SMS,320***5267,True
+HOG-00426,INM-00318,4,0,0,0,M,46-60,C,Posesión sin título,WhatsApp,307***3863,True
+HOG-00427,INM-00318,3,1,0,0,M,46-60,A,Posesión sin título,WhatsApp,313***5039,True
+HOG-00428,INM-00318,3,1,0,1,M,29-45,C,Posesión sin título,WhatsApp,314***8409,True
+HOG-00429,INM-00320,2,1,0,0,M,18-28,C,Arriendo,WhatsApp,329***6229,False
+HOG-00430,INM-00321,1,0,0,0,M,46-60,B,Arriendo,Visita presencial,312***5448,True
+HOG-00431,INM-00322,2,0,1,0,F,29-45,C,Arriendo,Visita presencial,310***2932,False
+HOG-00432,INM-00322,5,0,0,0,M,60+,Sin encuesta,Propia,WhatsApp,326***3130,True
+HOG-00433,INM-00323,3,1,0,0,M,46-60,C,Propia,WhatsApp,307***7988,True
+HOG-00434,INM-00324,7,0,1,0,M,29-45,B,Posesión sin título,Llamada,307***3693,True
+HOG-00435,INM-00325,5,1,1,0,M,46-60,B,Arriendo,WhatsApp,313***7427,True
+HOG-00436,INM-00326,3,1,0,0,M,60+,B,Propia,SMS,302***2466,True
+HOG-00437,INM-00326,4,4,0,1,F,29-45,A,Arriendo,WhatsApp,303***4988,True
+HOG-00438,INM-00326,1,0,1,0,M,29-45,A,Arriendo,Visita presencial,320***4228,True
+HOG-00439,INM-00327,5,2,0,0,F,46-60,A,Arriendo,Llamada,328***4662,True
+HOG-00440,INM-00328,6,1,1,0,F,60+,D,Posesión sin título,Visita presencial,329***3692,True
+HOG-00441,INM-00329,2,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,305***1553,True
+HOG-00442,INM-00329,5,0,1,0,M,46-60,D,Familiar/cedida,Visita presencial,304***8331,True
+HOG-00443,INM-00329,6,0,2,0,M,60+,B,Posesión sin título,Visita presencial,302***9381,True
+HOG-00444,INM-00330,4,0,0,0,F,60+,A,Propia,Visita presencial,315***3540,True
+HOG-00445,INM-00331,5,1,1,0,M,18-28,C,Arriendo,WhatsApp,309***8865,True
+HOG-00446,INM-00332,3,1,0,0,M,29-45,C,Propia,WhatsApp,308***4803,True
+HOG-00447,INM-00333,5,0,1,0,M,60+,D,Posesión sin título,SMS,321***7314,False
+HOG-00448,INM-00333,5,2,0,0,F,29-45,C,Arriendo,WhatsApp,312***1725,True
+HOG-00449,INM-00333,1,0,0,0,M,29-45,C,Arriendo,SMS,329***7651,True
+HOG-00450,INM-00334,4,2,0,0,M,46-60,B,Propia,Visita presencial,322***2616,True
+HOG-00451,INM-00335,2,0,0,0,F,46-60,A,Propia,WhatsApp,318***1725,True
+HOG-00452,INM-00335,4,1,0,0,F,29-45,A,Propia,WhatsApp,317***2692,False
+HOG-00453,INM-00336,3,0,0,0,M,46-60,C,Posesión sin título,Visita presencial,310***8088,True
+HOG-00454,INM-00336,6,1,0,0,M,29-45,A,Propia,WhatsApp,300***4222,True
+HOG-00455,INM-00337,5,0,0,0,F,18-28,A,Propia,WhatsApp,316***5342,False
+HOG-00456,INM-00338,6,1,0,0,M,60+,B,Propia,Llamada,327***7058,True
+HOG-00457,INM-00339,6,3,1,0,M,29-45,A,Arriendo,WhatsApp,303***3761,True
+HOG-00458,INM-00339,3,1,0,0,F,18-28,C,Arriendo,WhatsApp,325***8532,False
+HOG-00459,INM-00339,6,0,1,0,M,29-45,A,Propia,WhatsApp,303***8532,True
+HOG-00460,INM-00340,4,0,1,0,F,46-60,A,Propia,WhatsApp,310***2469,True
+HOG-00461,INM-00340,2,0,0,0,F,18-28,B,Arriendo,Llamada,307***4269,True
+HOG-00462,INM-00341,3,0,0,0,F,29-45,B,Posesión sin título,SMS,318***1118,True
+HOG-00463,INM-00342,2,0,0,0,M,46-60,A,Posesión sin título,Visita presencial,308***5760,False
+HOG-00464,INM-00342,3,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,315***2423,False
+HOG-00465,INM-00343,7,2,0,0,F,18-28,A,Posesión sin título,WhatsApp,324***2020,False
+HOG-00466,INM-00344,2,0,1,1,M,46-60,B,Posesión sin título,Visita presencial,303***3943,True
+HOG-00467,INM-00345,4,2,0,0,F,60+,D,Posesión sin título,WhatsApp,321***9794,True
+HOG-00468,INM-00346,2,0,0,0,F,60+,B,Propia,WhatsApp,313***1337,True
+HOG-00469,INM-00346,6,0,0,0,F,60+,A,Arriendo,Visita presencial,303***2801,True
+HOG-00470,INM-00346,5,1,1,0,M,46-60,A,Propia,WhatsApp,327***4712,True
+HOG-00471,INM-00347,5,1,1,0,F,29-45,C,Propia,WhatsApp,306***4973,True
+HOG-00472,INM-00348,7,1,0,0,M,46-60,A,Arriendo,WhatsApp,309***7781,True
+HOG-00473,INM-00348,3,0,0,0,F,29-45,C,Arriendo,SMS,319***2407,True
+HOG-00474,INM-00349,6,0,1,0,M,46-60,B,Posesión sin título,WhatsApp,306***9900,True
+HOG-00475,INM-00349,4,1,0,0,F,29-45,A,Posesión sin título,WhatsApp,304***6701,True
+HOG-00476,INM-00350,5,1,1,0,F,60+,B,Arriendo,WhatsApp,322***3725,False
+HOG-00477,INM-00351,4,2,0,0,F,46-60,C,Propia,WhatsApp,304***9815,True
+HOG-00478,INM-00352,4,1,1,0,F,29-45,B,Arriendo,Llamada,329***8864,True
+HOG-00479,INM-00352,4,0,0,0,F,29-45,A,Posesión sin título,WhatsApp,302***9705,True
+HOG-00480,INM-00352,7,2,0,0,F,60+,A,Posesión sin título,WhatsApp,305***3329,True
+HOG-00481,INM-00353,5,1,0,0,F,29-45,B,Arriendo,WhatsApp,328***9693,True
+HOG-00482,INM-00353,4,1,0,0,M,18-28,C,Posesión sin título,Llamada,303***9929,False
+HOG-00483,INM-00354,7,2,0,0,M,18-28,C,Arriendo,Llamada,329***4746,True
+HOG-00484,INM-00355,6,3,0,0,F,60+,B,Propia,WhatsApp,326***6213,True
+HOG-00485,INM-00355,7,0,0,0,F,18-28,Sin encuesta,Propia,Llamada,316***8804,True
+HOG-00486,INM-00356,4,1,1,0,F,60+,C,Posesión sin título,WhatsApp,312***9209,True
+HOG-00487,INM-00357,6,0,2,0,F,29-45,B,Propia,WhatsApp,323***1052,True
+HOG-00488,INM-00358,4,0,1,0,F,29-45,B,Posesión sin título,Llamada,307***8742,False
+HOG-00489,INM-00358,3,1,0,0,F,46-60,A,Arriendo,Llamada,319***6499,True
+HOG-00490,INM-00359,4,0,1,0,F,60+,B,Propia,WhatsApp,325***3196,True
+HOG-00491,INM-00359,3,0,0,0,M,46-60,B,Propia,WhatsApp,326***6817,True
+HOG-00492,INM-00359,4,1,1,0,M,29-45,C,Familiar/cedida,WhatsApp,324***9222,True
+HOG-00493,INM-00360,3,1,1,0,M,29-45,C,Posesión sin título,WhatsApp,308***3954,True
+HOG-00494,INM-00361,2,1,0,0,F,46-60,D,Propia,WhatsApp,317***5250,True
+HOG-00495,INM-00361,4,0,2,0,M,29-45,A,Propia,WhatsApp,329***1936,True
+HOG-00496,INM-00362,6,1,0,0,F,46-60,A,Posesión sin título,SMS,320***1867,False
+HOG-00497,INM-00363,3,1,0,0,M,46-60,C,Posesión sin título,SMS,318***8654,True
+HOG-00498,INM-00363,3,0,0,0,F,29-45,B,Arriendo,Visita presencial,305***2996,False
+HOG-00499,INM-00364,7,1,1,0,F,18-28,B,Propia,Visita presencial,319***4821,True
+HOG-00500,INM-00365,1,0,0,0,F,46-60,A,Arriendo,Llamada,301***4259,True
+HOG-00501,INM-00365,1,0,0,0,F,29-45,B,Arriendo,WhatsApp,327***3044,True
+HOG-00502,INM-00366,5,2,0,0,F,18-28,A,Posesión sin título,SMS,327***7083,True
+HOG-00503,INM-00367,6,0,0,0,F,46-60,B,Propia,WhatsApp,300***3417,True
+HOG-00504,INM-00368,3,1,2,0,M,18-28,C,Familiar/cedida,WhatsApp,321***2463,True
+HOG-00505,INM-00369,3,1,0,0,F,46-60,B,Posesión sin título,Visita presencial,327***8513,True
+HOG-00506,INM-00370,3,0,0,0,F,29-45,A,Propia,Visita presencial,312***4057,False
+HOG-00507,INM-00371,3,0,1,0,F,29-45,B,Propia,WhatsApp,319***7257,True
+HOG-00508,INM-00371,3,0,0,0,M,29-45,A,Arriendo,Llamada,312***1314,True
+HOG-00509,INM-00371,5,2,1,0,M,18-28,A,Propia,SMS,328***4585,True
+HOG-00510,INM-00372,4,2,0,0,F,29-45,A,Arriendo,Visita presencial,310***2629,True
+HOG-00511,INM-00373,2,1,0,0,M,18-28,B,Propia,SMS,308***3605,False
+HOG-00512,INM-00374,7,2,0,0,M,60+,B,Propia,WhatsApp,310***8639,True
+HOG-00513,INM-00374,3,0,0,0,F,18-28,B,Propia,WhatsApp,306***6867,True
+HOG-00514,INM-00375,3,1,0,0,F,46-60,A,Posesión sin título,SMS,310***7486,True
+HOG-00515,INM-00376,4,0,0,0,F,18-28,C,Arriendo,SMS,328***7105,True
+HOG-00516,INM-00376,5,0,0,0,M,60+,B,Posesión sin título,Llamada,308***9383,True
+HOG-00517,INM-00377,3,2,0,0,F,29-45,B,Posesión sin título,SMS,308***9197,True
+HOG-00518,INM-00378,6,1,1,0,F,46-60,B,Arriendo,WhatsApp,313***8691,True
+HOG-00519,INM-00379,5,2,1,0,M,18-28,B,Posesión sin título,SMS,312***4377,False
+HOG-00520,INM-00379,5,0,0,0,M,46-60,B,Posesión sin título,WhatsApp,329***8552,True
+HOG-00521,INM-00379,3,0,0,0,M,29-45,B,Arriendo,WhatsApp,329***6907,True
+HOG-00522,INM-00380,5,2,0,0,F,29-45,B,Posesión sin título,WhatsApp,303***7619,False
+HOG-00523,INM-00381,5,1,0,0,F,60+,B,Arriendo,WhatsApp,317***3159,True
+HOG-00524,INM-00382,6,1,0,0,M,60+,C,Arriendo,Visita presencial,325***8482,True
+HOG-00525,INM-00383,1,0,0,0,F,60+,B,Propia,Llamada,311***3753,False
+HOG-00526,INM-00384,6,1,1,0,M,29-45,A,Familiar/cedida,WhatsApp,324***3259,True
+HOG-00527,INM-00384,4,0,0,0,F,18-28,A,Posesión sin título,WhatsApp,301***3452,True
+HOG-00528,INM-00385,2,1,0,0,M,46-60,B,Arriendo,WhatsApp,316***3819,True
+HOG-00529,INM-00386,2,1,1,0,F,46-60,D,Posesión sin título,WhatsApp,327***2275,True
+HOG-00530,INM-00387,6,2,0,0,M,46-60,C,Propia,Llamada,301***5223,True
+HOG-00531,INM-00388,4,0,0,0,M,29-45,A,Posesión sin título,WhatsApp,315***4414,True
+HOG-00532,INM-00388,5,1,1,0,M,46-60,C,Posesión sin título,WhatsApp,308***3827,True
+HOG-00533,INM-00389,4,0,1,0,M,29-45,B,Posesión sin título,Visita presencial,326***5327,True
+HOG-00534,INM-00390,3,0,1,0,M,46-60,B,Arriendo,WhatsApp,314***3961,True
+HOG-00535,INM-00391,4,0,1,0,F,18-28,A,Propia,SMS,318***9262,True
+HOG-00536,INM-00392,6,1,0,0,M,29-45,C,Propia,Llamada,315***3355,False
+HOG-00537,INM-00393,3,1,1,0,M,60+,C,Arriendo,WhatsApp,314***7080,True
+HOG-00538,INM-00394,2,2,0,0,F,46-60,C,Posesión sin título,WhatsApp,320***8146,False
+HOG-00539,INM-00395,4,1,1,1,M,60+,A,Arriendo,WhatsApp,315***6906,True
+HOG-00540,INM-00396,1,0,0,0,F,46-60,C,Propia,WhatsApp,308***8790,True
+HOG-00541,INM-00397,7,3,0,0,M,46-60,A,Propia,WhatsApp,304***4218,True
+HOG-00542,INM-00398,3,0,1,0,F,29-45,B,Arriendo,WhatsApp,327***5661,True
+HOG-00543,INM-00399,4,0,1,0,M,29-45,A,Propia,Llamada,317***3626,True
+HOG-00544,INM-00399,6,0,1,0,F,29-45,A,Posesión sin título,Llamada,303***8987,True
+HOG-00545,INM-00400,5,2,0,0,F,29-45,B,Familiar/cedida,WhatsApp,323***9388,True
+HOG-00546,INM-00401,5,1,0,0,F,60+,B,Posesión sin título,WhatsApp,318***3347,False
+HOG-00547,INM-00402,5,1,0,0,M,60+,Sin encuesta,Familiar/cedida,WhatsApp,328***4609,True
+HOG-00548,INM-00403,3,0,0,0,F,46-60,B,Posesión sin título,WhatsApp,312***1837,True
+HOG-00549,INM-00404,5,0,0,0,M,46-60,B,Arriendo,WhatsApp,312***8459,True
+HOG-00550,INM-00405,5,2,0,0,F,60+,B,Propia,Llamada,315***7505,True
+HOG-00551,INM-00405,4,0,1,0,F,29-45,A,Arriendo,WhatsApp,314***4190,True
+HOG-00552,INM-00406,4,1,0,0,M,29-45,C,Propia,WhatsApp,301***6252,True
+HOG-00553,INM-00407,4,1,0,0,F,18-28,Sin encuesta,Posesión sin título,Visita presencial,312***8880,True
+HOG-00554,INM-00408,4,1,2,0,F,46-60,B,Propia,WhatsApp,329***2756,True
+HOG-00555,INM-00409,4,2,0,0,F,29-45,Sin encuesta,Propia,SMS,320***7682,True
+HOG-00556,INM-00409,4,0,1,0,M,29-45,A,Propia,Visita presencial,315***6389,True
+HOG-00557,INM-00410,4,0,0,0,F,60+,A,Arriendo,Llamada,321***9091,True
+HOG-00558,INM-00410,1,0,0,0,F,29-45,A,Posesión sin título,WhatsApp,313***1660,True
+HOG-00559,INM-00410,2,0,0,1,F,29-45,A,Posesión sin título,Llamada,319***1514,True
+HOG-00560,INM-00411,4,2,1,0,F,46-60,A,Posesión sin título,WhatsApp,329***1689,True
+HOG-00561,INM-00411,7,0,1,0,M,60+,C,Familiar/cedida,WhatsApp,305***5680,True
+HOG-00562,INM-00411,2,0,0,0,M,60+,B,Posesión sin título,Llamada,320***8319,True
+HOG-00563,INM-00412,6,1,1,0,M,60+,A,Posesión sin título,WhatsApp,324***8971,True
+HOG-00564,INM-00413,4,1,0,0,M,29-45,B,Posesión sin título,WhatsApp,310***2558,True
+HOG-00565,INM-00414,5,1,0,0,F,60+,A,Familiar/cedida,WhatsApp,302***1481,True
+HOG-00566,INM-00415,4,1,0,0,F,29-45,B,Arriendo,Visita presencial,302***4224,True
+HOG-00567,INM-00416,4,1,0,0,F,18-28,C,Arriendo,WhatsApp,314***1818,True
+HOG-00568,INM-00417,1,0,0,0,F,60+,B,Propia,SMS,313***7007,True
+HOG-00569,INM-00418,5,0,2,0,F,29-45,A,Posesión sin título,WhatsApp,300***5444,True
+HOG-00570,INM-00418,4,3,0,0,M,29-45,B,Posesión sin título,Visita presencial,302***2033,True
+HOG-00571,INM-00418,4,1,0,0,M,46-60,A,Arriendo,WhatsApp,315***5293,True
+HOG-00572,INM-00419,3,0,1,0,M,29-45,A,Arriendo,WhatsApp,323***7406,True
+HOG-00573,INM-00420,7,1,1,0,M,18-28,A,Propia,Llamada,318***4286,False
+HOG-00574,INM-00421,4,0,1,0,M,29-45,A,Propia,WhatsApp,327***2964,True
+HOG-00575,INM-00421,3,0,0,1,M,18-28,C,Arriendo,WhatsApp,318***6630,False
+HOG-00576,INM-00421,6,0,1,0,M,18-28,B,Propia,Visita presencial,306***7995,True
+HOG-00577,INM-00422,4,0,0,0,M,18-28,A,Propia,WhatsApp,323***1755,True
+HOG-00578,INM-00422,2,0,0,0,F,29-45,D,Posesión sin título,WhatsApp,313***7994,True
+HOG-00579,INM-00423,6,2,0,0,F,29-45,B,Posesión sin título,Llamada,309***6207,True
+HOG-00580,INM-00424,6,1,0,0,F,29-45,B,Propia,SMS,307***9680,False
+HOG-00581,INM-00425,2,1,0,0,M,46-60,B,Propia,WhatsApp,306***6033,True
+HOG-00582,INM-00426,1,0,0,0,F,29-45,A,Propia,WhatsApp,302***1595,True
+HOG-00583,INM-00427,4,0,1,0,F,29-45,A,Posesión sin título,WhatsApp,326***5728,True
+HOG-00584,INM-00427,6,0,0,0,M,46-60,B,Arriendo,WhatsApp,302***7385,True
+HOG-00585,INM-00428,4,1,1,0,M,60+,C,Propia,WhatsApp,315***1439,True
+HOG-00586,INM-00429,3,1,1,0,M,29-45,B,Propia,WhatsApp,314***6844,True
+HOG-00587,INM-00430,3,1,1,0,F,29-45,B,Posesión sin título,Visita presencial,308***1123,True
+HOG-00588,INM-00430,5,1,0,0,F,60+,B,Posesión sin título,WhatsApp,308***4815,True
+HOG-00589,INM-00431,3,0,0,0,F,46-60,B,Propia,Visita presencial,311***3993,True
+HOG-00590,INM-00432,3,3,0,0,M,46-60,C,Posesión sin título,WhatsApp,323***1388,True
+HOG-00591,INM-00433,2,0,0,0,M,29-45,A,Posesión sin título,WhatsApp,322***3313,True
+HOG-00592,INM-00434,3,0,1,0,F,46-60,A,Propia,WhatsApp,322***4588,False
+HOG-00593,INM-00435,4,1,0,0,F,29-45,A,Propia,WhatsApp,310***5892,True
+HOG-00594,INM-00436,1,1,0,0,F,60+,A,Posesión sin título,SMS,328***6315,True
+HOG-00595,INM-00437,2,0,0,1,F,29-45,B,Posesión sin título,Llamada,306***1962,True
+HOG-00596,INM-00438,3,1,1,0,M,29-45,B,Posesión sin título,WhatsApp,327***7524,True
+HOG-00597,INM-00439,4,0,1,0,M,29-45,Sin encuesta,Propia,WhatsApp,301***2085,True
+HOG-00598,INM-00440,3,0,0,0,F,29-45,A,Posesión sin título,WhatsApp,319***2521,True
+HOG-00599,INM-00440,4,0,1,0,F,29-45,B,Posesión sin título,Llamada,312***8368,True
+HOG-00600,INM-00440,5,1,2,0,M,18-28,B,Posesión sin título,Llamada,303***7518,True
+HOG-00601,INM-00441,4,0,2,1,F,18-28,A,Arriendo,Llamada,321***7432,True
+HOG-00602,INM-00441,2,0,1,0,F,29-45,A,Propia,WhatsApp,312***8558,True
+HOG-00603,INM-00442,3,0,0,0,F,29-45,B,Propia,SMS,319***6040,True
+HOG-00604,INM-00443,6,3,0,0,F,29-45,A,Posesión sin título,Visita presencial,303***7806,True
+HOG-00605,INM-00443,6,0,0,0,M,18-28,B,Arriendo,SMS,319***8641,True
+HOG-00606,INM-00444,5,2,0,0,M,46-60,A,Posesión sin título,Visita presencial,323***2295,False
+HOG-00607,INM-00444,1,0,0,0,F,29-45,A,Arriendo,Llamada,303***1324,True
+HOG-00608,INM-00445,3,0,0,0,M,29-45,D,Propia,WhatsApp,310***7778,True
+HOG-00609,INM-00446,6,3,0,0,F,60+,C,Posesión sin título,WhatsApp,321***6709,True
+HOG-00610,INM-00447,2,1,1,0,M,46-60,B,Posesión sin título,SMS,317***6919,True
+HOG-00611,INM-00447,4,2,1,0,M,18-28,B,Propia,WhatsApp,326***9222,True
+HOG-00612,INM-00448,3,2,1,0,F,29-45,A,Arriendo,WhatsApp,302***3753,True
+HOG-00613,INM-00449,2,1,0,0,F,29-45,B,Propia,Llamada,324***9540,True
+HOG-00614,INM-00450,3,0,1,0,M,18-28,B,Posesión sin título,Llamada,327***1564,True
+HOG-00615,INM-00451,4,1,1,0,M,29-45,C,Posesión sin título,WhatsApp,316***5422,True
+HOG-00616,INM-00452,4,0,0,0,M,29-45,B,Arriendo,SMS,304***8360,True
+HOG-00617,INM-00453,3,1,0,0,M,29-45,B,Propia,WhatsApp,320***5268,True
+HOG-00618,INM-00454,2,1,1,0,F,29-45,B,Posesión sin título,SMS,307***7396,True
+HOG-00619,INM-00455,5,0,2,0,F,60+,C,Posesión sin título,WhatsApp,320***1277,False
+HOG-00620,INM-00455,1,0,0,0,F,60+,A,Posesión sin título,SMS,328***1563,True
+HOG-00621,INM-00456,7,1,1,0,M,46-60,C,Propia,Visita presencial,313***4256,True
+HOG-00622,INM-00457,2,0,0,0,M,46-60,B,Arriendo,WhatsApp,323***6759,True
+HOG-00623,INM-00458,6,3,0,0,F,29-45,A,Propia,WhatsApp,313***4999,True
+HOG-00624,INM-00459,3,0,0,0,F,60+,B,Posesión sin título,Llamada,302***6387,True
+HOG-00625,INM-00460,4,2,0,1,F,29-45,A,Arriendo,WhatsApp,317***9983,True
+HOG-00626,INM-00461,5,1,0,1,F,29-45,D,Propia,WhatsApp,304***4914,True
+HOG-00627,INM-00462,7,1,0,0,F,29-45,B,Arriendo,WhatsApp,317***9195,True
+HOG-00628,INM-00462,3,0,0,0,F,60+,B,Propia,Visita presencial,322***3411,True
+HOG-00629,INM-00463,4,0,0,0,F,60+,A,Propia,Llamada,313***6740,True
+HOG-00630,INM-00464,4,2,0,0,F,18-28,C,Propia,WhatsApp,323***8574,True
+HOG-00631,INM-00464,5,1,0,0,F,29-45,B,Propia,SMS,329***5871,False
+HOG-00632,INM-00465,2,0,0,0,M,60+,A,Propia,Llamada,302***5653,True
+HOG-00633,INM-00466,6,1,0,0,F,18-28,A,Propia,Llamada,318***7436,True
+HOG-00634,INM-00467,3,0,0,1,M,18-28,B,Familiar/cedida,WhatsApp,310***1581,False
+HOG-00635,INM-00468,1,0,0,0,F,46-60,A,Propia,WhatsApp,300***7682,True
+HOG-00636,INM-00469,3,1,0,0,F,18-28,C,Posesión sin título,Llamada,329***9379,False
+HOG-00637,INM-00470,3,0,2,0,F,29-45,A,Arriendo,SMS,310***8170,True
+HOG-00638,INM-00471,4,0,0,0,M,29-45,B,Arriendo,SMS,309***1879,True
+HOG-00639,INM-00472,5,1,0,0,F,29-45,B,Propia,WhatsApp,307***8601,True
+HOG-00640,INM-00473,7,2,2,0,F,29-45,C,Posesión sin título,WhatsApp,315***8037,True
+HOG-00641,INM-00473,5,1,1,0,M,18-28,B,Familiar/cedida,WhatsApp,319***4918,True
+HOG-00642,INM-00474,2,0,0,0,F,46-60,D,Familiar/cedida,Llamada,313***1154,True
+HOG-00643,INM-00475,4,1,1,0,F,29-45,B,Posesión sin título,Llamada,308***1928,True
+HOG-00644,INM-00476,4,0,0,0,F,46-60,C,Posesión sin título,WhatsApp,314***2328,False
+HOG-00645,INM-00477,5,1,1,0,M,46-60,B,Propia,Llamada,304***9055,True
+HOG-00646,INM-00477,4,1,0,0,F,29-45,A,Propia,WhatsApp,313***7009,True
+HOG-00647,INM-00478,5,0,1,0,F,29-45,A,Posesión sin título,WhatsApp,314***6706,True
+HOG-00648,INM-00479,2,0,1,1,M,18-28,A,Arriendo,WhatsApp,312***3696,False
+HOG-00649,INM-00480,4,1,0,0,F,29-45,A,Posesión sin título,WhatsApp,310***1227,True
+HOG-00650,INM-00481,3,0,0,1,F,46-60,A,Familiar/cedida,WhatsApp,312***2706,True
+HOG-00651,INM-00482,5,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,314***9943,True
+HOG-00652,INM-00483,5,1,1,0,M,18-28,A,Propia,WhatsApp,321***2246,True
+HOG-00653,INM-00483,6,3,1,1,M,18-28,C,Arriendo,WhatsApp,329***1337,True
+HOG-00654,INM-00484,5,1,0,0,M,18-28,C,Arriendo,WhatsApp,304***2861,True
+HOG-00655,INM-00486,4,0,0,0,F,29-45,D,Posesión sin título,WhatsApp,314***7374,False
+HOG-00656,INM-00487,6,0,1,0,M,46-60,B,Posesión sin título,WhatsApp,312***7528,True
+HOG-00657,INM-00488,4,1,0,0,F,18-28,B,Posesión sin título,Llamada,301***2772,False
+HOG-00658,INM-00488,7,1,0,0,F,29-45,B,Arriendo,WhatsApp,329***1109,True
+HOG-00659,INM-00490,2,1,0,0,F,29-45,B,Familiar/cedida,SMS,325***5597,True
+HOG-00660,INM-00491,7,1,1,0,F,29-45,A,Posesión sin título,WhatsApp,306***6243,True
+HOG-00661,INM-00492,5,0,0,0,M,18-28,C,Arriendo,Visita presencial,301***8469,False
+HOG-00662,INM-00492,2,1,1,0,M,29-45,B,Propia,WhatsApp,304***4806,True
+HOG-00663,INM-00493,5,1,0,0,F,29-45,A,Propia,Llamada,312***5843,True
+HOG-00664,INM-00493,4,0,1,0,F,46-60,A,Arriendo,SMS,304***4212,True
+HOG-00665,INM-00494,2,0,1,0,F,29-45,B,Arriendo,Llamada,314***7884,True
+HOG-00666,INM-00495,2,1,1,0,F,29-45,A,Posesión sin título,WhatsApp,312***1641,False
+HOG-00667,INM-00497,6,0,3,0,F,29-45,D,Propia,WhatsApp,309***9795,True
+HOG-00668,INM-00497,5,2,0,0,M,29-45,B,Propia,WhatsApp,328***2563,False
+HOG-00669,INM-00498,4,1,0,0,F,60+,A,Familiar/cedida,SMS,304***4321,True
+HOG-00670,INM-00498,1,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,325***8042,True
+HOG-00671,INM-00498,6,2,1,0,M,46-60,B,Propia,Llamada,304***8879,True
+HOG-00672,INM-00499,5,1,0,0,F,29-45,B,Arriendo,Llamada,324***5873,True
+HOG-00673,INM-00500,5,1,0,0,F,60+,C,Arriendo,Visita presencial,308***3959,True
+HOG-00674,INM-00501,1,0,0,0,M,46-60,A,Propia,Llamada,303***1898,True
+HOG-00675,INM-00502,2,1,1,0,M,29-45,C,Posesión sin título,WhatsApp,324***1459,True
+HOG-00676,INM-00503,5,0,1,0,F,29-45,C,Familiar/cedida,WhatsApp,302***8934,False
+HOG-00677,INM-00504,4,1,0,0,F,18-28,D,Arriendo,WhatsApp,325***2638,False
+HOG-00678,INM-00505,2,1,0,0,F,60+,B,Posesión sin título,WhatsApp,300***5332,False
+HOG-00679,INM-00506,6,0,1,0,M,18-28,C,Posesión sin título,Visita presencial,317***8354,False
+HOG-00680,INM-00507,4,0,1,0,M,29-45,A,Posesión sin título,WhatsApp,316***7920,True
+HOG-00681,INM-00508,2,2,0,0,F,29-45,B,Propia,Llamada,315***5741,True
+HOG-00682,INM-00508,2,0,0,0,M,46-60,D,Arriendo,Visita presencial,300***2242,True
+HOG-00683,INM-00508,4,2,0,0,F,18-28,B,Familiar/cedida,WhatsApp,300***3494,True
+HOG-00684,INM-00509,2,0,1,0,M,46-60,C,Posesión sin título,Visita presencial,323***7158,True
+HOG-00685,INM-00509,2,0,1,0,M,60+,B,Propia,WhatsApp,311***4250,True
+HOG-00686,INM-00509,3,0,1,0,M,46-60,A,Posesión sin título,SMS,301***7452,True
+HOG-00687,INM-00510,5,1,1,0,F,60+,B,Posesión sin título,WhatsApp,316***5034,True
+HOG-00688,INM-00511,4,0,0,0,F,29-45,A,Posesión sin título,Visita presencial,307***6909,True
+HOG-00689,INM-00512,4,0,1,0,M,29-45,B,Arriendo,Llamada,302***1698,True
+HOG-00690,INM-00513,2,0,0,0,F,60+,C,Posesión sin título,Visita presencial,325***2438,True
+HOG-00691,INM-00514,5,1,2,0,M,60+,A,Posesión sin título,WhatsApp,310***8300,True
+HOG-00692,INM-00515,3,1,0,1,M,29-45,A,Posesión sin título,WhatsApp,318***3065,True
+HOG-00693,INM-00516,3,0,1,0,F,18-28,B,Posesión sin título,WhatsApp,300***4963,True
+HOG-00694,INM-00516,4,2,0,0,M,29-45,B,Posesión sin título,SMS,312***1368,True
+HOG-00695,INM-00517,2,0,1,1,F,60+,B,Arriendo,SMS,320***3365,True
+HOG-00696,INM-00518,4,2,0,0,M,60+,B,Posesión sin título,Llamada,307***2170,True
+HOG-00697,INM-00519,4,0,0,0,M,46-60,B,Arriendo,WhatsApp,310***6923,True
+HOG-00698,INM-00519,3,0,1,0,F,29-45,B,Posesión sin título,SMS,302***9126,False
+HOG-00699,INM-00520,4,0,0,0,M,18-28,D,Posesión sin título,WhatsApp,325***7616,True
+HOG-00700,INM-00521,6,1,0,0,M,29-45,B,Arriendo,WhatsApp,328***1234,True
+HOG-00701,INM-00522,3,2,0,0,M,29-45,A,Propia,SMS,314***9519,True
+HOG-00702,INM-00523,5,1,1,1,M,46-60,Sin encuesta,Propia,Visita presencial,315***4531,True
+HOG-00703,INM-00524,4,0,0,0,F,46-60,B,Posesión sin título,Llamada,329***4216,True
+HOG-00704,INM-00524,6,0,0,0,F,46-60,B,Propia,WhatsApp,300***9224,True
+HOG-00705,INM-00525,1,1,0,0,F,18-28,Sin encuesta,Arriendo,Visita presencial,317***3535,True
+HOG-00706,INM-00526,4,0,1,0,M,46-60,B,Familiar/cedida,WhatsApp,324***8305,True
+HOG-00707,INM-00527,3,1,0,0,M,18-28,A,Propia,SMS,325***2554,True
+HOG-00708,INM-00527,5,0,1,0,F,46-60,A,Propia,WhatsApp,316***4081,True
+HOG-00709,INM-00528,5,1,2,0,F,29-45,B,Arriendo,WhatsApp,311***7573,True
+HOG-00710,INM-00528,4,1,0,0,F,60+,B,Arriendo,Visita presencial,300***8829,True
+HOG-00711,INM-00529,5,0,1,0,F,29-45,B,Posesión sin título,WhatsApp,329***3361,True
+HOG-00712,INM-00530,1,0,0,0,M,60+,B,Propia,WhatsApp,320***5224,False
+HOG-00713,INM-00530,3,0,0,0,F,29-45,A,Familiar/cedida,WhatsApp,304***8783,True
+HOG-00714,INM-00531,7,0,0,0,F,29-45,C,Arriendo,WhatsApp,326***2944,True
+HOG-00715,INM-00531,2,1,0,0,M,46-60,B,Arriendo,WhatsApp,316***2460,True
+HOG-00716,INM-00532,5,0,0,0,F,46-60,A,Arriendo,WhatsApp,317***1668,False
+HOG-00717,INM-00532,3,1,2,0,F,46-60,B,Posesión sin título,WhatsApp,300***8383,True
+HOG-00718,INM-00533,3,0,1,0,M,18-28,A,Arriendo,Llamada,324***2161,True
+HOG-00719,INM-00534,3,0,2,0,M,29-45,A,Posesión sin título,Llamada,303***1473,True
+HOG-00720,INM-00534,6,1,0,0,F,29-45,C,Posesión sin título,WhatsApp,305***4216,False
+HOG-00721,INM-00535,3,0,0,0,M,29-45,B,Arriendo,WhatsApp,310***3498,False
+HOG-00722,INM-00536,3,0,1,0,M,46-60,C,Posesión sin título,WhatsApp,316***7690,False
+HOG-00723,INM-00537,4,1,0,0,F,29-45,C,Propia,WhatsApp,326***5115,True
+HOG-00724,INM-00538,5,1,1,0,F,60+,A,Posesión sin título,WhatsApp,306***9360,True
+HOG-00725,INM-00539,4,1,1,0,M,29-45,B,Propia,Llamada,318***9337,False
+HOG-00726,INM-00539,1,1,0,0,F,46-60,C,Arriendo,Llamada,302***1769,True
+HOG-00727,INM-00539,3,1,0,1,F,46-60,A,Arriendo,WhatsApp,303***7120,True
+HOG-00728,INM-00540,3,0,1,0,F,18-28,B,Propia,WhatsApp,321***1121,True
+HOG-00729,INM-00540,2,0,0,0,M,29-45,B,Propia,WhatsApp,318***1049,True
+HOG-00730,INM-00541,2,0,1,0,F,29-45,C,Familiar/cedida,WhatsApp,329***4312,True
+HOG-00731,INM-00542,2,0,1,0,F,60+,B,Propia,WhatsApp,305***8253,False
+HOG-00732,INM-00542,2,0,0,0,F,29-45,C,Posesión sin título,SMS,300***3008,True
+HOG-00733,INM-00543,4,1,1,0,F,29-45,B,Posesión sin título,WhatsApp,321***2993,True
+HOG-00734,INM-00544,3,1,1,0,F,29-45,A,Propia,WhatsApp,310***7466,False
+HOG-00735,INM-00544,6,1,1,1,F,29-45,A,Posesión sin título,Llamada,308***3508,True
+HOG-00736,INM-00545,6,3,0,0,F,46-60,A,Posesión sin título,SMS,320***6595,True
+HOG-00737,INM-00546,3,2,0,0,F,29-45,A,Posesión sin título,WhatsApp,316***6256,False
+HOG-00738,INM-00547,3,0,0,0,M,29-45,A,Propia,Llamada,316***6009,True
+HOG-00739,INM-00548,4,1,0,0,M,18-28,C,Posesión sin título,WhatsApp,310***6140,True
+HOG-00740,INM-00548,4,1,0,0,M,60+,B,Propia,WhatsApp,309***6100,True
+HOG-00741,INM-00549,6,1,0,0,M,46-60,B,Arriendo,Visita presencial,302***9883,True
+HOG-00742,INM-00550,7,1,1,0,M,29-45,A,Arriendo,Llamada,309***4570,True
+HOG-00743,INM-00550,4,0,0,0,F,60+,C,Posesión sin título,Llamada,319***1520,False
+HOG-00744,INM-00551,2,1,0,0,F,18-28,B,Posesión sin título,Llamada,310***6755,False
+HOG-00745,INM-00552,6,1,0,0,M,60+,B,Posesión sin título,WhatsApp,313***7279,True
+HOG-00746,INM-00553,2,0,1,0,M,60+,A,Familiar/cedida,Llamada,329***2302,False
+HOG-00747,INM-00553,3,0,1,0,F,18-28,Sin encuesta,Posesión sin título,WhatsApp,313***3745,True
+HOG-00748,INM-00554,3,1,0,0,F,46-60,C,Propia,Visita presencial,302***6570,True
+HOG-00749,INM-00555,3,2,0,0,F,46-60,B,Posesión sin título,Visita presencial,315***2130,True
+HOG-00750,INM-00555,1,0,0,1,F,29-45,A,Propia,Visita presencial,314***6363,True
+HOG-00751,INM-00556,4,0,0,0,F,29-45,D,Posesión sin título,WhatsApp,320***2676,True
+HOG-00752,INM-00557,7,0,0,0,F,46-60,B,Propia,WhatsApp,312***6254,True
+HOG-00753,INM-00558,4,1,0,0,F,60+,D,Posesión sin título,WhatsApp,314***9756,True
+HOG-00754,INM-00559,1,0,0,0,F,46-60,A,Propia,WhatsApp,329***9373,True
+HOG-00755,INM-00560,3,1,0,0,M,29-45,B,Posesión sin título,SMS,308***2291,False
+HOG-00756,INM-00560,3,1,1,0,M,60+,B,Posesión sin título,WhatsApp,324***3379,False
+HOG-00757,INM-00561,3,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,319***7332,True
+HOG-00758,INM-00562,1,1,0,0,F,46-60,A,Familiar/cedida,Llamada,319***9172,True
+HOG-00759,INM-00563,7,0,2,0,M,18-28,C,Propia,SMS,304***4269,True
+HOG-00760,INM-00564,3,0,0,1,F,29-45,C,Propia,WhatsApp,308***2146,True
+HOG-00761,INM-00564,1,0,0,0,M,60+,A,Familiar/cedida,WhatsApp,319***9007,False
+HOG-00762,INM-00564,2,1,0,0,F,18-28,C,Propia,WhatsApp,320***7843,True
+HOG-00763,INM-00565,3,0,0,0,F,46-60,B,Arriendo,Visita presencial,301***2626,False
+HOG-00764,INM-00565,3,2,0,0,M,29-45,B,Arriendo,WhatsApp,301***7488,False
+HOG-00765,INM-00566,2,0,1,0,M,60+,D,Propia,WhatsApp,301***1178,False
+HOG-00766,INM-00566,6,1,1,0,F,60+,C,Posesión sin título,Llamada,300***2007,True
+HOG-00767,INM-00567,4,1,0,1,F,29-45,A,Posesión sin título,Visita presencial,317***3028,True
+HOG-00768,INM-00568,3,1,0,0,M,29-45,A,Arriendo,SMS,318***1094,True
+HOG-00769,INM-00568,4,0,1,0,F,29-45,B,Posesión sin título,WhatsApp,310***6287,True
+HOG-00770,INM-00568,4,1,0,0,M,18-28,A,Propia,Llamada,307***5992,True
+HOG-00771,INM-00570,3,0,0,0,F,46-60,B,Familiar/cedida,SMS,304***9357,True
+HOG-00772,INM-00571,6,1,0,0,F,29-45,B,Posesión sin título,Visita presencial,317***1868,True
+HOG-00773,INM-00572,1,1,0,0,M,46-60,B,Propia,WhatsApp,324***6269,False
+HOG-00774,INM-00573,3,1,0,0,F,60+,A,Posesión sin título,WhatsApp,314***6680,True
+HOG-00775,INM-00574,3,0,0,0,F,60+,C,Posesión sin título,WhatsApp,311***5455,True
+HOG-00776,INM-00575,5,1,0,0,F,60+,C,Posesión sin título,WhatsApp,311***2659,True
+HOG-00777,INM-00576,2,0,0,0,M,18-28,A,Posesión sin título,SMS,317***2610,True
+HOG-00778,INM-00577,3,1,0,0,F,29-45,B,Propia,SMS,303***9045,True
+HOG-00779,INM-00578,3,0,2,0,M,46-60,A,Posesión sin título,WhatsApp,309***5196,False
+HOG-00780,INM-00579,2,0,0,0,F,60+,A,Posesión sin título,Visita presencial,310***2149,True
+HOG-00781,INM-00580,4,0,0,0,M,46-60,A,Posesión sin título,WhatsApp,329***8653,False
+HOG-00782,INM-00581,4,1,0,0,F,29-45,A,Propia,SMS,312***9955,True
+HOG-00783,INM-00581,3,0,0,0,F,29-45,B,Arriendo,Llamada,310***6913,True
+HOG-00784,INM-00581,3,0,0,1,M,46-60,A,Posesión sin título,Visita presencial,327***5765,True
+HOG-00785,INM-00582,2,0,1,0,M,29-45,C,Propia,SMS,301***5154,True
+HOG-00786,INM-00583,1,0,0,0,M,46-60,A,Posesión sin título,SMS,324***2936,True
+HOG-00787,INM-00583,2,0,0,0,M,46-60,A,Posesión sin título,WhatsApp,325***5157,True
+HOG-00788,INM-00584,3,2,0,0,F,46-60,A,Arriendo,WhatsApp,305***5575,True
+HOG-00789,INM-00584,4,2,0,0,M,46-60,B,Posesión sin título,WhatsApp,313***1098,False
+HOG-00790,INM-00584,2,1,0,0,M,18-28,B,Posesión sin título,WhatsApp,329***8324,True
+HOG-00791,INM-00585,5,1,0,0,M,29-45,C,Propia,WhatsApp,303***3956,True
+HOG-00792,INM-00586,5,1,0,0,M,29-45,B,Posesión sin título,WhatsApp,309***7216,True
+HOG-00793,INM-00587,3,2,0,0,F,46-60,C,Propia,WhatsApp,329***5728,True
+HOG-00794,INM-00588,5,1,0,0,M,46-60,A,Arriendo,SMS,302***4732,False
+HOG-00795,INM-00589,2,1,0,0,F,60+,B,Propia,WhatsApp,302***4611,True
+HOG-00796,INM-00590,4,2,0,0,M,29-45,A,Arriendo,Llamada,321***6088,True
+HOG-00797,INM-00591,2,1,0,0,M,18-28,C,Posesión sin título,SMS,314***9162,True
+HOG-00798,INM-00591,1,0,0,0,M,60+,A,Posesión sin título,SMS,304***7190,True
+HOG-00799,INM-00591,5,0,0,0,M,29-45,C,Posesión sin título,Visita presencial,313***8990,True
+HOG-00800,INM-00592,2,1,0,0,F,46-60,A,Propia,WhatsApp,310***6914,True
+HOG-00801,INM-00593,5,0,0,0,M,29-45,C,Posesión sin título,WhatsApp,305***3343,False
+HOG-00802,INM-00594,4,0,0,0,M,46-60,B,Posesión sin título,WhatsApp,313***7292,True
+HOG-00803,INM-00594,1,1,0,0,F,46-60,B,Propia,SMS,325***9996,True
+HOG-00804,INM-00594,4,0,0,0,F,18-28,C,Arriendo,WhatsApp,328***6648,True
+HOG-00805,INM-00595,4,0,1,0,M,29-45,C,Propia,Visita presencial,301***5974,True
+HOG-00806,INM-00596,3,0,0,0,F,18-28,C,Arriendo,Llamada,307***1597,False
+HOG-00807,INM-00597,5,0,0,0,M,46-60,C,Familiar/cedida,WhatsApp,325***7107,True
+HOG-00808,INM-00598,3,1,1,0,F,60+,B,Posesión sin título,WhatsApp,307***6809,True
+HOG-00809,INM-00598,6,2,0,0,M,46-60,B,Posesión sin título,WhatsApp,324***5644,True
+HOG-00810,INM-00599,7,1,0,0,F,29-45,A,Propia,SMS,311***5044,True
+HOG-00811,INM-00600,4,0,1,0,M,60+,B,Arriendo,Llamada,307***2889,True
+HOG-00812,INM-00600,5,2,1,0,M,29-45,C,Propia,WhatsApp,320***8652,True
+HOG-00813,INM-00601,2,0,0,0,M,29-45,C,Posesión sin título,WhatsApp,308***5620,True
+HOG-00814,INM-00602,4,2,0,0,F,46-60,A,Arriendo,WhatsApp,320***4469,True
+HOG-00815,INM-00603,3,0,1,0,F,46-60,C,Propia,WhatsApp,309***7181,True
+HOG-00816,INM-00603,4,0,1,0,F,60+,A,Posesión sin título,WhatsApp,318***9718,True
+HOG-00817,INM-00604,1,0,0,0,M,29-45,B,Arriendo,WhatsApp,308***8462,True
+HOG-00818,INM-00605,5,0,0,0,F,46-60,B,Posesión sin título,WhatsApp,305***3786,True
+HOG-00819,INM-00606,1,0,0,0,F,29-45,C,Arriendo,WhatsApp,325***9591,False
+HOG-00820,INM-00606,4,1,0,0,M,60+,B,Arriendo,Visita presencial,320***4310,True
+HOG-00821,INM-00607,5,3,0,0,F,18-28,C,Propia,WhatsApp,308***4599,True
+HOG-00822,INM-00608,6,1,0,0,M,46-60,B,Posesión sin título,WhatsApp,304***9888,True
+HOG-00823,INM-00609,1,0,0,0,F,46-60,A,Posesión sin título,WhatsApp,307***1763,True
+HOG-00824,INM-00609,3,0,0,0,F,18-28,B,Arriendo,Llamada,310***9412,True
+HOG-00825,INM-00610,4,1,1,0,F,29-45,B,Posesión sin título,WhatsApp,315***3348,False
+HOG-00826,INM-00611,4,1,1,0,M,29-45,C,Arriendo,WhatsApp,325***9943,True
+HOG-00827,INM-00612,3,0,0,0,M,46-60,C,Arriendo,SMS,327***7866,True
+HOG-00828,INM-00613,4,1,0,0,M,46-60,A,Familiar/cedida,WhatsApp,313***8768,True
+HOG-00829,INM-00615,1,0,0,0,M,18-28,B,Propia,WhatsApp,305***3665,True
+HOG-00830,INM-00616,4,1,0,1,F,60+,C,Propia,SMS,303***9873,True
+HOG-00831,INM-00616,7,2,1,0,F,29-45,Sin encuesta,Arriendo,WhatsApp,328***1488,False
+HOG-00832,INM-00617,1,0,1,1,M,29-45,B,Arriendo,WhatsApp,315***2101,True
+HOG-00833,INM-00618,4,0,1,0,F,60+,B,Posesión sin título,WhatsApp,314***7270,False
+HOG-00834,INM-00619,5,3,0,0,M,29-45,C,Posesión sin título,WhatsApp,316***2477,True
+HOG-00835,INM-00620,6,1,1,0,M,46-60,A,Arriendo,SMS,311***2968,False
+HOG-00836,INM-00621,6,0,1,0,F,60+,A,Posesión sin título,WhatsApp,325***6707,True
+HOG-00837,INM-00622,4,1,1,0,M,29-45,A,Propia,WhatsApp,306***4942,True
+HOG-00838,INM-00623,3,0,1,0,M,29-45,B,Posesión sin título,Llamada,312***4088,True
+HOG-00839,INM-00623,3,0,0,0,F,60+,B,Posesión sin título,WhatsApp,303***4410,True
+HOG-00840,INM-00623,4,0,1,0,M,29-45,A,Posesión sin título,WhatsApp,304***1126,True
+HOG-00841,INM-00624,3,3,0,0,F,29-45,A,Propia,WhatsApp,326***8137,True
+HOG-00842,INM-00625,5,0,1,0,F,29-45,C,Posesión sin título,Visita presencial,328***3627,True
+HOG-00843,INM-00626,4,0,0,1,F,60+,C,Arriendo,Llamada,325***2361,True
+HOG-00844,INM-00626,5,1,0,0,F,29-45,B,Posesión sin título,SMS,304***2432,True
+HOG-00845,INM-00627,2,0,0,0,M,60+,C,Propia,Visita presencial,310***5573,True
+HOG-00846,INM-00627,4,0,0,0,M,60+,C,Posesión sin título,Llamada,306***5870,False
+HOG-00847,INM-00628,4,0,0,0,M,29-45,B,Posesión sin título,SMS,306***1895,True
+HOG-00848,INM-00629,2,1,0,0,M,29-45,C,Posesión sin título,Visita presencial,306***3767,True
+HOG-00849,INM-00629,3,0,0,0,F,46-60,C,Arriendo,WhatsApp,329***7627,True
+HOG-00850,INM-00629,4,0,1,0,M,60+,A,Arriendo,WhatsApp,306***9069,False
+HOG-00851,INM-00630,5,1,1,0,F,18-28,A,Familiar/cedida,Llamada,308***5442,False
+HOG-00852,INM-00630,6,2,0,0,F,29-45,D,Arriendo,WhatsApp,327***3192,True
+HOG-00853,INM-00631,1,0,0,0,M,29-45,C,Posesión sin título,WhatsApp,328***8819,False
+HOG-00854,INM-00632,5,0,0,0,F,46-60,B,Arriendo,Llamada,320***6926,True
+HOG-00855,INM-00632,1,1,0,1,F,29-45,A,Arriendo,WhatsApp,324***5898,False
+HOG-00856,INM-00633,4,0,0,0,M,29-45,Sin encuesta,Propia,Llamada,320***9425,True
+HOG-00857,INM-00634,3,0,0,0,M,46-60,C,Posesión sin título,WhatsApp,315***7026,True
+HOG-00858,INM-00634,1,0,0,0,F,46-60,B,Posesión sin título,Visita presencial,321***1526,True
+HOG-00859,INM-00635,1,0,0,0,M,60+,B,Propia,SMS,320***5299,True
+HOG-00860,INM-00635,5,1,0,0,M,18-28,A,Propia,WhatsApp,314***9578,True
+HOG-00861,INM-00636,4,0,0,0,F,46-60,A,Posesión sin título,WhatsApp,309***5889,True
+HOG-00862,INM-00637,1,0,0,1,F,29-45,A,Posesión sin título,WhatsApp,310***2960,True
+HOG-00863,INM-00638,2,0,0,0,M,29-45,B,Propia,Visita presencial,324***1014,True
+HOG-00864,INM-00638,3,0,0,0,M,29-45,B,Propia,Visita presencial,301***4255,True
+HOG-00865,INM-00639,6,0,2,0,F,46-60,D,Posesión sin título,WhatsApp,316***7682,True
+HOG-00866,INM-00640,3,2,1,0,F,29-45,A,Familiar/cedida,Llamada,318***6429,True
+HOG-00867,INM-00641,3,0,0,0,M,46-60,B,Propia,Llamada,301***5984,True
+HOG-00868,INM-00642,3,1,0,0,M,18-28,B,Posesión sin título,WhatsApp,310***2068,True
+HOG-00869,INM-00643,1,0,0,0,M,46-60,C,Arriendo,SMS,319***2408,True
+HOG-00870,INM-00644,2,0,1,0,M,46-60,C,Propia,WhatsApp,317***2107,True
+HOG-00871,INM-00645,5,2,0,0,F,46-60,A,Posesión sin título,Llamada,300***1331,True
+HOG-00872,INM-00645,3,0,1,0,F,29-45,C,Posesión sin título,WhatsApp,317***6490,False
+HOG-00873,INM-00646,1,0,0,0,F,18-28,A,Posesión sin título,WhatsApp,324***3235,True
+HOG-00874,INM-00646,3,2,0,1,F,46-60,A,Familiar/cedida,WhatsApp,301***4272,True
+HOG-00875,INM-00647,4,0,0,0,F,18-28,B,Arriendo,WhatsApp,324***7198,True
+HOG-00876,INM-00648,1,0,0,0,M,60+,A,Arriendo,WhatsApp,312***6206,True
+HOG-00877,INM-00648,2,2,0,1,F,60+,C,Propia,WhatsApp,301***7869,True
+HOG-00878,INM-00649,3,1,0,0,F,46-60,B,Posesión sin título,SMS,325***3856,True
+HOG-00879,INM-00649,1,0,0,0,M,60+,A,Arriendo,WhatsApp,319***2883,True
+HOG-00880,INM-00650,3,1,0,0,F,29-45,B,Propia,Llamada,305***1059,True
+HOG-00881,INM-00651,3,1,0,0,M,29-45,A,Posesión sin título,WhatsApp,313***6237,False
+HOG-00882,INM-00651,3,0,0,1,M,46-60,C,Posesión sin título,Llamada,325***2811,True
+HOG-00883,INM-00652,1,0,0,0,M,60+,C,Arriendo,WhatsApp,303***5610,True
+HOG-00884,INM-00653,5,0,0,0,M,46-60,C,Arriendo,Visita presencial,327***8967,False
+HOG-00885,INM-00654,1,0,0,0,M,46-60,A,Propia,WhatsApp,325***2127,True
+HOG-00886,INM-00654,1,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,303***1277,True
+HOG-00887,INM-00655,2,0,1,0,F,29-45,C,Arriendo,Visita presencial,318***9810,True
+HOG-00888,INM-00656,4,1,1,0,F,46-60,A,Arriendo,WhatsApp,311***4737,True
+HOG-00889,INM-00657,2,0,0,0,M,46-60,B,Propia,Visita presencial,303***5743,True
+HOG-00890,INM-00657,3,0,2,0,F,29-45,B,Propia,Visita presencial,324***5151,True
+HOG-00891,INM-00658,1,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,313***9053,True
+HOG-00892,INM-00659,4,1,0,0,M,46-60,A,Propia,WhatsApp,314***7825,True
+HOG-00893,INM-00660,4,1,0,0,M,29-45,A,Propia,WhatsApp,313***4640,True
+HOG-00894,INM-00661,2,1,0,0,F,29-45,C,Propia,WhatsApp,318***6128,True
+HOG-00895,INM-00662,4,1,0,1,M,18-28,C,Propia,Llamada,318***8914,True
+HOG-00896,INM-00662,6,0,0,0,F,18-28,C,Posesión sin título,WhatsApp,302***9131,True
+HOG-00897,INM-00663,3,0,0,1,F,29-45,C,Arriendo,WhatsApp,318***8339,False
+HOG-00898,INM-00663,2,2,0,0,M,18-28,B,Posesión sin título,WhatsApp,307***2486,True
+HOG-00899,INM-00664,7,0,1,0,F,18-28,A,Posesión sin título,Visita presencial,324***7764,False
+HOG-00900,INM-00665,7,1,0,0,F,29-45,D,Posesión sin título,Visita presencial,322***3285,True
+HOG-00901,INM-00665,6,1,2,0,F,29-45,C,Arriendo,Llamada,301***8607,True
+HOG-00902,INM-00665,2,0,1,0,M,29-45,A,Posesión sin título,WhatsApp,302***5185,False
+HOG-00903,INM-00666,5,0,3,0,F,60+,C,Arriendo,Visita presencial,325***4988,False
+HOG-00904,INM-00667,5,0,2,0,M,46-60,C,Arriendo,WhatsApp,323***9619,True
+HOG-00905,INM-00668,1,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,305***4486,True
+HOG-00906,INM-00669,6,0,1,0,F,18-28,B,Familiar/cedida,WhatsApp,312***4255,True
+HOG-00907,INM-00670,3,1,0,0,F,29-45,B,Arriendo,Llamada,303***6036,False
+HOG-00908,INM-00671,5,3,0,0,M,29-45,A,Arriendo,Llamada,325***2266,False
+HOG-00909,INM-00672,5,2,0,0,F,18-28,B,Posesión sin título,Visita presencial,312***2786,True
+HOG-00910,INM-00673,7,1,1,0,F,29-45,B,Propia,Visita presencial,328***7922,True
+HOG-00911,INM-00674,6,2,0,1,M,29-45,B,Propia,WhatsApp,315***8651,True
+HOG-00912,INM-00675,6,0,0,0,F,29-45,B,Propia,Visita presencial,329***3184,True
+HOG-00913,INM-00676,2,0,0,0,F,29-45,B,Propia,WhatsApp,324***7228,False
+HOG-00914,INM-00677,1,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,319***6565,False
+HOG-00915,INM-00678,3,1,1,0,F,18-28,A,Posesión sin título,Llamada,306***8390,True
+HOG-00916,INM-00678,6,1,1,0,M,46-60,B,Arriendo,Llamada,317***3591,True
+HOG-00917,INM-00679,4,2,1,0,M,29-45,B,Posesión sin título,WhatsApp,302***8441,True
+HOG-00918,INM-00680,1,0,0,0,M,46-60,C,Posesión sin título,SMS,329***8981,True
+HOG-00919,INM-00681,6,0,2,0,F,60+,B,Posesión sin título,Llamada,318***4928,True
+HOG-00920,INM-00682,6,1,0,0,M,18-28,B,Posesión sin título,WhatsApp,318***6560,False
+HOG-00921,INM-00683,5,0,0,0,F,46-60,C,Arriendo,WhatsApp,303***7353,True
+HOG-00922,INM-00683,4,0,1,0,M,60+,C,Arriendo,SMS,322***8919,True
+HOG-00923,INM-00684,1,0,0,0,F,29-45,D,Propia,Llamada,320***2562,True
+HOG-00924,INM-00684,1,0,1,1,M,60+,A,Posesión sin título,WhatsApp,300***7385,True
+HOG-00925,INM-00685,3,1,0,0,F,46-60,C,Posesión sin título,SMS,328***8484,True
+HOG-00926,INM-00685,3,2,0,0,M,46-60,A,Propia,WhatsApp,301***1150,True
+HOG-00927,INM-00685,4,1,0,0,F,29-45,A,Posesión sin título,Visita presencial,302***5440,True
+HOG-00928,INM-00686,4,0,1,0,F,29-45,A,Propia,WhatsApp,313***5709,True
+HOG-00929,INM-00687,2,0,0,0,M,46-60,C,Propia,WhatsApp,319***1588,True
+HOG-00930,INM-00687,3,1,0,0,F,29-45,B,Propia,Llamada,315***5551,True
+HOG-00931,INM-00688,3,1,1,0,M,29-45,A,Posesión sin título,Llamada,326***4863,False
+HOG-00932,INM-00689,3,0,0,0,F,46-60,B,Propia,Llamada,301***8631,True
+HOG-00933,INM-00690,7,2,1,0,F,60+,C,Arriendo,SMS,319***5501,True
+HOG-00934,INM-00691,2,0,0,0,M,46-60,B,Arriendo,WhatsApp,319***3270,True
+HOG-00935,INM-00692,2,0,0,0,M,60+,C,Posesión sin título,WhatsApp,321***5948,True
+HOG-00936,INM-00693,3,2,1,0,M,29-45,B,Posesión sin título,Llamada,310***7027,False
+HOG-00937,INM-00694,4,1,0,0,M,18-28,C,Posesión sin título,Visita presencial,312***9171,True
+HOG-00938,INM-00694,5,0,0,0,F,29-45,D,Posesión sin título,SMS,305***4307,True
+HOG-00939,INM-00695,3,0,1,0,M,46-60,Sin encuesta,Propia,SMS,314***4735,True
+HOG-00940,INM-00696,3,1,0,0,F,18-28,B,Posesión sin título,SMS,324***5554,True
+HOG-00941,INM-00697,5,1,0,0,M,29-45,C,Familiar/cedida,SMS,315***8421,True
+HOG-00942,INM-00698,5,2,0,0,M,29-45,A,Posesión sin título,Visita presencial,311***7628,True
+HOG-00943,INM-00699,3,0,0,0,F,46-60,C,Posesión sin título,Visita presencial,317***9932,True
+HOG-00944,INM-00700,2,0,0,0,M,46-60,B,Posesión sin título,WhatsApp,320***9639,True
+HOG-00945,INM-00701,3,0,0,0,M,29-45,B,Arriendo,WhatsApp,322***5995,True
+HOG-00946,INM-00701,6,0,1,0,F,46-60,B,Arriendo,WhatsApp,329***7223,False
+HOG-00947,INM-00702,4,1,1,0,M,60+,A,Posesión sin título,Visita presencial,326***2381,True
+HOG-00948,INM-00703,4,0,0,0,M,29-45,C,Propia,WhatsApp,317***4174,True
+HOG-00949,INM-00705,3,0,0,0,M,60+,C,Posesión sin título,WhatsApp,314***1817,True
+HOG-00950,INM-00705,4,2,0,0,M,18-28,C,Posesión sin título,WhatsApp,321***1314,True
+HOG-00951,INM-00706,2,0,0,0,F,29-45,C,Propia,WhatsApp,322***2384,False
+HOG-00952,INM-00707,2,1,0,0,M,29-45,A,Arriendo,Llamada,323***5634,False
+HOG-00953,INM-00707,7,3,1,0,M,29-45,A,Posesión sin título,WhatsApp,306***6138,False
+HOG-00954,INM-00708,4,1,0,0,M,29-45,B,Arriendo,WhatsApp,310***7676,False
+HOG-00955,INM-00709,7,1,0,1,M,46-60,C,Posesión sin título,Visita presencial,305***2743,True
+HOG-00956,INM-00710,3,0,0,0,M,29-45,A,Propia,WhatsApp,303***5772,True
+HOG-00957,INM-00710,3,1,0,0,M,29-45,B,Posesión sin título,WhatsApp,320***3725,True
+HOG-00958,INM-00711,4,0,0,0,F,46-60,A,Posesión sin título,SMS,310***8528,True
+HOG-00959,INM-00712,1,1,0,0,F,46-60,D,Posesión sin título,Llamada,314***3727,True
+HOG-00960,INM-00713,4,1,0,0,F,29-45,B,Propia,Visita presencial,309***9506,True
+HOG-00961,INM-00714,2,0,0,0,M,29-45,C,Arriendo,SMS,322***8737,True
+HOG-00962,INM-00714,4,1,0,0,F,29-45,B,Arriendo,WhatsApp,327***5068,True
+HOG-00963,INM-00715,4,1,0,0,F,60+,B,Posesión sin título,Visita presencial,315***3602,False
+HOG-00964,INM-00716,2,0,0,0,F,60+,A,Arriendo,WhatsApp,319***6308,True
+HOG-00965,INM-00717,7,2,0,0,M,46-60,C,Posesión sin título,SMS,321***5978,True
+HOG-00966,INM-00718,3,0,0,0,F,29-45,C,Propia,WhatsApp,307***9393,False
+HOG-00967,INM-00719,5,1,1,0,M,18-28,B,Propia,Llamada,316***4688,True
+HOG-00968,INM-00720,1,1,0,0,M,29-45,C,Posesión sin título,WhatsApp,319***6745,True
+HOG-00969,INM-00721,5,4,1,0,M,46-60,C,Arriendo,SMS,322***2274,False
+HOG-00970,INM-00722,6,2,1,0,M,46-60,A,Propia,Visita presencial,309***4483,False
+HOG-00971,INM-00722,3,1,0,1,M,18-28,A,Familiar/cedida,WhatsApp,322***1593,True
+HOG-00972,INM-00724,2,1,0,0,F,29-45,B,Familiar/cedida,SMS,309***1582,True
+HOG-00973,INM-00725,1,0,0,0,M,29-45,A,Familiar/cedida,Visita presencial,319***2676,True
+HOG-00974,INM-00725,4,1,0,0,F,29-45,A,Propia,WhatsApp,327***5435,True
+HOG-00975,INM-00726,3,0,0,0,M,18-28,A,Propia,WhatsApp,306***1660,True
+HOG-00976,INM-00727,4,2,0,0,M,60+,C,Propia,WhatsApp,308***7413,True
+HOG-00977,INM-00728,2,1,0,0,M,29-45,B,Propia,WhatsApp,307***6001,False
+HOG-00978,INM-00729,2,0,1,0,M,29-45,Sin encuesta,Posesión sin título,Visita presencial,310***5414,True
+HOG-00979,INM-00730,3,0,0,0,M,46-60,A,Posesión sin título,Llamada,316***2285,True
+HOG-00980,INM-00730,4,1,1,0,F,29-45,D,Posesión sin título,Llamada,304***5330,False
+HOG-00981,INM-00731,6,2,1,0,M,29-45,A,Posesión sin título,SMS,302***2269,True
+HOG-00982,INM-00732,3,0,0,0,M,18-28,B,Propia,Visita presencial,325***3638,False
+HOG-00983,INM-00733,4,1,1,1,M,46-60,B,Propia,WhatsApp,301***4569,True
+HOG-00984,INM-00733,4,1,1,0,F,18-28,B,Propia,Visita presencial,322***9363,True
+HOG-00985,INM-00733,4,1,0,0,M,46-60,B,Propia,WhatsApp,322***7783,True
+HOG-00986,INM-00734,4,2,1,0,M,46-60,C,Arriendo,WhatsApp,310***6353,True
+HOG-00987,INM-00735,6,0,0,1,F,29-45,D,Posesión sin título,WhatsApp,316***9942,True
+HOG-00988,INM-00735,7,1,0,0,M,29-45,B,Posesión sin título,WhatsApp,301***1282,False
+HOG-00989,INM-00736,2,1,1,0,M,60+,C,Arriendo,Visita presencial,328***7930,True
+HOG-00990,INM-00737,5,3,0,0,M,60+,B,Posesión sin título,Visita presencial,325***1311,True
+HOG-00991,INM-00738,6,1,0,0,M,29-45,A,Propia,WhatsApp,319***8826,True
+HOG-00992,INM-00738,5,1,0,0,M,29-45,B,Arriendo,WhatsApp,313***3043,True
+HOG-00993,INM-00739,4,0,0,0,F,29-45,B,Propia,WhatsApp,309***1308,True
+HOG-00994,INM-00740,2,0,0,0,F,29-45,C,Arriendo,SMS,306***1721,True
+HOG-00995,INM-00740,5,0,0,0,M,29-45,A,Propia,Llamada,321***9472,True
+HOG-00996,INM-00740,4,1,0,0,M,29-45,A,Posesión sin título,SMS,309***4080,True
+HOG-00997,INM-00741,5,1,0,0,M,29-45,C,Arriendo,SMS,304***6912,True
+HOG-00998,INM-00741,3,1,0,0,F,29-45,B,Propia,WhatsApp,319***6444,True
+HOG-00999,INM-00741,6,0,0,0,M,46-60,A,Propia,WhatsApp,318***2291,True
+HOG-01000,INM-00742,3,1,0,0,M,29-45,B,Propia,WhatsApp,317***3203,True
+HOG-01001,INM-00743,4,0,0,0,M,60+,B,Posesión sin título,WhatsApp,306***4059,True
+HOG-01002,INM-00744,6,1,0,1,M,29-45,B,Arriendo,WhatsApp,328***3960,True
+HOG-01003,INM-00745,7,2,0,0,M,29-45,B,Familiar/cedida,WhatsApp,322***6116,False
+HOG-01004,INM-00745,7,1,0,0,M,46-60,Sin encuesta,Arriendo,WhatsApp,322***8702,True
+HOG-01005,INM-00746,3,1,0,0,F,18-28,C,Posesión sin título,Llamada,329***4359,True
+HOG-01006,INM-00746,5,2,0,0,F,29-45,B,Posesión sin título,Llamada,318***9753,True
+HOG-01007,INM-00746,4,0,1,0,M,29-45,B,Posesión sin título,WhatsApp,305***3279,True
+HOG-01008,INM-00747,1,0,1,0,M,46-60,Sin encuesta,Arriendo,WhatsApp,327***1037,True
+HOG-01009,INM-00747,4,0,2,0,M,18-28,B,Propia,WhatsApp,318***8873,True
+HOG-01010,INM-00747,4,1,0,1,F,46-60,A,Arriendo,SMS,326***2406,True
+HOG-01011,INM-00748,3,0,0,0,F,60+,A,Propia,WhatsApp,321***3504,True
+HOG-01012,INM-00749,3,0,0,0,M,60+,A,Posesión sin título,SMS,320***9983,True
+HOG-01013,INM-00750,2,0,0,0,M,60+,A,Posesión sin título,WhatsApp,329***6766,True
+HOG-01014,INM-00751,3,0,0,0,M,29-45,A,Propia,Llamada,306***7335,True
+HOG-01015,INM-00752,4,1,0,0,M,18-28,A,Posesión sin título,Llamada,328***1787,True
+HOG-01016,INM-00753,7,1,1,0,M,29-45,A,Propia,WhatsApp,305***5761,True
+HOG-01017,INM-00755,5,1,0,0,M,29-45,D,Posesión sin título,WhatsApp,324***8306,True
+HOG-01018,INM-00756,3,0,0,0,F,29-45,C,Posesión sin título,WhatsApp,319***9584,True
+HOG-01019,INM-00756,3,0,0,0,M,60+,B,Posesión sin título,WhatsApp,320***5071,True
+HOG-01020,INM-00757,5,1,2,0,M,46-60,A,Propia,Visita presencial,328***2949,True
+HOG-01021,INM-00757,2,0,0,0,M,29-45,Sin encuesta,Propia,WhatsApp,324***8526,True
+HOG-01022,INM-00758,7,0,1,0,M,29-45,B,Propia,WhatsApp,317***8570,True
+HOG-01023,INM-00758,2,1,0,0,M,46-60,A,Posesión sin título,WhatsApp,321***3097,True
+HOG-01024,INM-00759,4,1,0,0,F,29-45,A,Posesión sin título,Llamada,318***8357,True
+HOG-01025,INM-00760,6,2,0,0,M,46-60,A,Propia,WhatsApp,306***3469,True
+HOG-01026,INM-00761,5,2,2,0,M,46-60,C,Arriendo,Llamada,305***2395,True
+HOG-01027,INM-00761,5,2,0,0,M,46-60,C,Propia,Llamada,321***3955,True
+HOG-01028,INM-00762,3,0,0,0,F,46-60,B,Posesión sin título,WhatsApp,309***6625,True
+HOG-01029,INM-00764,2,1,0,0,M,29-45,B,Propia,Llamada,306***7954,False
+HOG-01030,INM-00765,2,1,0,0,F,29-45,A,Propia,SMS,319***9166,True
+HOG-01031,INM-00766,3,0,0,0,F,46-60,C,Propia,WhatsApp,304***7063,True
+HOG-01032,INM-00766,3,0,0,0,M,29-45,B,Propia,SMS,312***3009,True
+HOG-01033,INM-00767,7,1,1,0,M,46-60,B,Arriendo,Llamada,325***4384,True
+HOG-01034,INM-00767,6,0,1,0,M,46-60,A,Arriendo,WhatsApp,323***9322,True
+HOG-01035,INM-00767,1,0,0,0,M,18-28,B,Arriendo,SMS,305***8830,True
+HOG-01036,INM-00768,2,1,0,0,F,46-60,B,Propia,WhatsApp,307***5645,False
+HOG-01037,INM-00768,5,0,0,0,F,60+,C,Propia,WhatsApp,317***1884,True
+HOG-01038,INM-00769,3,0,0,1,F,60+,C,Propia,Llamada,316***1430,True
+HOG-01039,INM-00770,3,1,0,0,M,18-28,B,Propia,WhatsApp,309***2160,True
+HOG-01040,INM-00770,2,2,0,0,F,29-45,A,Posesión sin título,WhatsApp,312***4641,True
+HOG-01041,INM-00771,4,2,0,0,F,46-60,B,Arriendo,Llamada,308***3646,True
+HOG-01042,INM-00772,4,2,0,0,M,46-60,B,Posesión sin título,Llamada,322***4524,True
+HOG-01043,INM-00772,3,0,0,0,M,60+,C,Posesión sin título,Llamada,313***7482,True
+HOG-01044,INM-00773,2,1,0,0,F,46-60,B,Posesión sin título,WhatsApp,324***3516,True
+HOG-01045,INM-00773,6,1,1,0,F,46-60,C,Propia,Llamada,301***8979,False
+HOG-01046,INM-00774,3,1,0,0,F,46-60,B,Arriendo,Llamada,311***2014,True
+HOG-01047,INM-00776,7,2,1,1,F,46-60,B,Posesión sin título,WhatsApp,306***8134,True
+HOG-01048,INM-00777,4,2,0,0,F,46-60,Sin encuesta,Arriendo,Llamada,314***1653,False
+HOG-01049,INM-00778,4,0,0,1,M,18-28,B,Propia,Llamada,320***4285,True
+HOG-01050,INM-00779,5,1,0,0,F,29-45,A,Propia,SMS,319***4022,True
+HOG-01051,INM-00780,3,0,1,0,M,29-45,A,Posesión sin título,Visita presencial,322***7229,True
+HOG-01052,INM-00781,1,0,0,0,F,46-60,B,Posesión sin título,WhatsApp,324***1209,True
+HOG-01053,INM-00781,2,1,0,0,F,29-45,C,Propia,Visita presencial,328***4424,True
+HOG-01054,INM-00782,5,1,0,0,F,46-60,A,Familiar/cedida,Visita presencial,327***2613,True
+HOG-01055,INM-00782,3,1,0,0,F,18-28,B,Posesión sin título,WhatsApp,325***3072,True
+HOG-01056,INM-00783,3,0,1,0,M,29-45,D,Propia,Llamada,320***8282,True
+HOG-01057,INM-00783,4,0,0,0,F,29-45,B,Arriendo,Visita presencial,300***5364,True
+HOG-01058,INM-00783,4,2,0,0,F,46-60,B,Propia,SMS,314***5769,True
+HOG-01059,INM-00784,4,0,1,0,M,60+,B,Posesión sin título,SMS,315***3535,True
+HOG-01060,INM-00785,3,2,0,0,F,60+,B,Posesión sin título,WhatsApp,304***1824,True
+HOG-01061,INM-00786,4,0,1,0,M,60+,A,Posesión sin título,SMS,322***9076,True
+HOG-01062,INM-00786,1,0,0,0,M,60+,C,Arriendo,WhatsApp,306***4732,False
+HOG-01063,INM-00786,5,0,1,0,M,29-45,B,Arriendo,WhatsApp,304***4339,True
+HOG-01064,INM-00787,4,1,0,0,M,29-45,C,Posesión sin título,Llamada,308***7876,True
+HOG-01065,INM-00788,7,1,1,0,F,29-45,A,Propia,WhatsApp,312***9393,True
+HOG-01066,INM-00788,6,1,0,0,F,46-60,C,Propia,WhatsApp,303***6933,True
+HOG-01067,INM-00789,4,1,0,0,F,60+,C,Posesión sin título,WhatsApp,309***7351,True
+HOG-01068,INM-00790,1,0,0,0,F,18-28,B,Posesión sin título,Visita presencial,306***3102,True
+HOG-01069,INM-00791,3,1,0,0,M,29-45,B,Propia,WhatsApp,314***3583,True
+HOG-01070,INM-00792,5,1,0,0,M,18-28,A,Arriendo,SMS,317***4740,True
+HOG-01071,INM-00793,6,1,0,0,F,29-45,B,Propia,Llamada,318***1139,False
+HOG-01072,INM-00794,5,1,1,0,M,29-45,A,Propia,WhatsApp,306***5391,True
+HOG-01073,INM-00794,3,0,2,0,F,18-28,B,Propia,WhatsApp,315***4842,True
+HOG-01074,INM-00795,1,1,0,0,M,18-28,B,Posesión sin título,Llamada,328***1546,False
+HOG-01075,INM-00796,3,0,0,0,F,18-28,C,Posesión sin título,WhatsApp,307***2271,True
+HOG-01076,INM-00796,5,0,0,0,M,60+,C,Posesión sin título,Llamada,329***9318,False
+HOG-01077,INM-00797,5,1,0,0,F,46-60,B,Arriendo,Llamada,310***8078,True
+HOG-01078,INM-00798,4,2,0,0,F,46-60,B,Posesión sin título,Visita presencial,319***8541,True
+HOG-01079,INM-00800,3,1,1,0,F,29-45,B,Posesión sin título,SMS,315***2884,True
+HOG-01080,INM-00800,4,1,0,0,F,60+,A,Arriendo,SMS,308***8738,False
+HOG-01081,INM-00801,2,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,329***9395,True
+HOG-01082,INM-00802,3,0,1,1,F,46-60,A,Propia,WhatsApp,312***8154,True
+HOG-01083,INM-00803,3,0,0,0,F,46-60,C,Arriendo,WhatsApp,302***8436,False
+HOG-01084,INM-00804,2,0,0,1,M,60+,A,Propia,WhatsApp,306***2027,True
+HOG-01085,INM-00805,2,1,0,0,M,18-28,B,Arriendo,Visita presencial,318***5347,True
+HOG-01086,INM-00806,3,0,0,0,F,18-28,A,Posesión sin título,WhatsApp,305***4346,True
+HOG-01087,INM-00807,6,0,0,0,F,60+,B,Posesión sin título,WhatsApp,324***2916,True
+HOG-01088,INM-00808,5,0,1,0,F,29-45,Sin encuesta,Propia,SMS,329***3220,True
+HOG-01089,INM-00809,3,0,0,0,F,29-45,C,Propia,WhatsApp,312***1063,False
+HOG-01090,INM-00810,4,1,1,0,M,60+,B,Arriendo,Visita presencial,307***3360,True
+HOG-01091,INM-00811,1,0,0,0,F,18-28,B,Posesión sin título,WhatsApp,315***4283,False
+HOG-01092,INM-00812,1,0,0,0,F,29-45,B,Posesión sin título,WhatsApp,308***3237,False
+HOG-01093,INM-00812,2,1,1,1,M,29-45,C,Propia,WhatsApp,306***5271,False
+HOG-01094,INM-00813,1,1,0,0,M,29-45,A,Propia,WhatsApp,311***8198,False
+HOG-01095,INM-00814,1,0,0,0,F,18-28,B,Posesión sin título,SMS,313***3997,False
+HOG-01096,INM-00815,4,1,0,0,M,46-60,D,Propia,Visita presencial,309***4851,True
+HOG-01097,INM-00815,3,1,0,0,F,60+,B,Propia,SMS,302***1727,True
+HOG-01098,INM-00816,3,0,0,0,M,18-28,A,Arriendo,Visita presencial,317***4688,True
+HOG-01099,INM-00817,2,0,1,0,M,46-60,A,Arriendo,WhatsApp,324***5232,False
+HOG-01100,INM-00818,2,1,0,0,M,29-45,A,Propia,WhatsApp,309***5539,False
+HOG-01101,INM-00819,3,0,0,0,M,29-45,B,Arriendo,WhatsApp,312***2085,True
+HOG-01102,INM-00820,4,1,0,0,M,29-45,A,Posesión sin título,Visita presencial,317***3968,True
+HOG-01103,INM-00821,3,1,0,0,F,29-45,B,Arriendo,WhatsApp,324***9494,False
+HOG-01104,INM-00821,6,0,2,0,F,46-60,A,Posesión sin título,SMS,310***3325,True
+HOG-01105,INM-00821,1,0,0,0,F,60+,A,Posesión sin título,Llamada,326***2602,True
+HOG-01106,INM-00822,2,0,1,0,M,29-45,C,Propia,SMS,318***9275,True
+HOG-01107,INM-00823,3,0,2,0,M,46-60,Sin encuesta,Arriendo,WhatsApp,311***3096,True
+HOG-01108,INM-00823,2,0,0,0,M,18-28,B,Arriendo,WhatsApp,325***6006,True
+HOG-01109,INM-00824,5,0,0,0,M,60+,C,Propia,Llamada,326***3226,True
+HOG-01110,INM-00825,1,0,0,0,M,29-45,C,Propia,WhatsApp,321***9286,True
+HOG-01111,INM-00826,6,0,0,0,F,29-45,C,Propia,WhatsApp,319***9606,True
+HOG-01112,INM-00826,2,1,0,0,F,60+,C,Propia,WhatsApp,312***4951,False
+HOG-01113,INM-00827,1,0,0,0,M,29-45,B,Propia,Visita presencial,311***4717,True
+HOG-01114,INM-00827,5,0,0,0,M,60+,Sin encuesta,Propia,Llamada,310***4001,False
+HOG-01115,INM-00828,7,0,1,0,F,46-60,B,Familiar/cedida,WhatsApp,300***6998,True
+HOG-01116,INM-00829,4,1,0,0,F,18-28,B,Posesión sin título,Visita presencial,300***3711,True
+HOG-01117,INM-00830,4,1,0,0,M,29-45,Sin encuesta,Propia,WhatsApp,306***7424,True
+HOG-01118,INM-00831,3,1,0,0,M,29-45,D,Posesión sin título,Visita presencial,315***1906,True
+HOG-01119,INM-00831,3,2,0,0,F,60+,A,Arriendo,WhatsApp,315***7602,True
+HOG-01120,INM-00832,2,0,1,0,M,46-60,C,Propia,WhatsApp,310***3950,True
+HOG-01121,INM-00832,1,0,0,0,M,29-45,B,Propia,WhatsApp,328***1930,False
+HOG-01122,INM-00833,3,0,0,0,M,60+,A,Propia,WhatsApp,300***1024,False
+HOG-01123,INM-00834,5,1,0,0,M,60+,A,Propia,Llamada,323***4582,True
+HOG-01124,INM-00835,5,0,1,0,F,46-60,A,Propia,WhatsApp,326***4242,True
+HOG-01125,INM-00836,3,0,0,0,F,60+,B,Posesión sin título,Visita presencial,328***6366,True
+HOG-01126,INM-00837,3,1,0,0,M,46-60,A,Arriendo,WhatsApp,315***4296,True
+HOG-01127,INM-00838,2,0,0,0,F,46-60,B,Propia,WhatsApp,322***2235,True
+HOG-01128,INM-00839,3,1,0,0,F,29-45,B,Posesión sin título,WhatsApp,309***9042,True
+HOG-01129,INM-00839,2,0,1,0,M,29-45,B,Posesión sin título,WhatsApp,318***6640,True
+HOG-01130,INM-00840,3,1,1,0,M,46-60,A,Familiar/cedida,WhatsApp,318***7229,True
+HOG-01131,INM-00841,6,1,0,0,M,18-28,B,Posesión sin título,Llamada,312***4746,True
+HOG-01132,INM-00841,4,0,1,0,F,29-45,B,Posesión sin título,WhatsApp,300***1824,True
+HOG-01133,INM-00842,7,1,1,0,M,29-45,B,Posesión sin título,WhatsApp,300***3703,True
+HOG-01134,INM-00842,1,0,0,1,M,18-28,C,Posesión sin título,Visita presencial,316***2521,True
+HOG-01135,INM-00843,4,1,0,0,F,29-45,A,Posesión sin título,Llamada,329***9041,True
+HOG-01136,INM-00844,5,1,1,0,F,18-28,B,Propia,SMS,306***9455,False
+HOG-01137,INM-00846,3,1,0,0,M,18-28,A,Propia,WhatsApp,329***5039,True
+HOG-01138,INM-00847,3,0,0,0,F,29-45,B,Arriendo,WhatsApp,326***6844,True
+HOG-01139,INM-00848,2,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,323***6665,True
+HOG-01140,INM-00849,1,1,0,0,F,18-28,C,Posesión sin título,WhatsApp,326***3973,True
+HOG-01141,INM-00849,4,0,0,0,M,18-28,D,Posesión sin título,SMS,307***9856,True
+HOG-01142,INM-00850,5,0,2,0,M,29-45,D,Posesión sin título,Visita presencial,301***2847,True
+HOG-01143,INM-00851,6,1,1,0,M,46-60,C,Familiar/cedida,SMS,304***7057,True
+HOG-01144,INM-00852,3,1,0,0,F,18-28,C,Arriendo,WhatsApp,328***2065,False
+HOG-01145,INM-00853,1,1,0,0,F,29-45,Sin encuesta,Posesión sin título,SMS,313***4581,False
+HOG-01146,INM-00853,4,2,1,0,M,29-45,C,Arriendo,WhatsApp,327***7355,False
+HOG-01147,INM-00853,4,1,0,0,M,18-28,C,Posesión sin título,WhatsApp,312***5758,True
+HOG-01148,INM-00854,3,1,0,0,M,29-45,B,Propia,WhatsApp,306***2535,False
+HOG-01149,INM-00855,2,1,0,0,M,18-28,A,Posesión sin título,Llamada,326***8211,True
+HOG-01150,INM-00856,2,0,1,0,M,29-45,Sin encuesta,Arriendo,WhatsApp,315***2960,True
+HOG-01151,INM-00856,2,0,0,0,M,18-28,A,Posesión sin título,WhatsApp,304***1327,True
+HOG-01152,INM-00857,4,0,0,0,F,29-45,C,Posesión sin título,WhatsApp,326***9271,True
+HOG-01153,INM-00857,6,0,1,0,M,18-28,C,Posesión sin título,SMS,326***4053,True
+HOG-01154,INM-00858,2,1,0,0,M,46-60,B,Propia,Visita presencial,305***4413,True
+HOG-01155,INM-00859,7,0,0,0,F,60+,C,Posesión sin título,Visita presencial,304***7258,True
+HOG-01156,INM-00860,3,0,0,0,M,29-45,B,Posesión sin título,WhatsApp,306***3152,False
+HOG-01157,INM-00861,4,0,0,0,M,60+,Sin encuesta,Propia,Visita presencial,315***6732,True
+HOG-01158,INM-00861,2,0,0,0,M,60+,B,Propia,Visita presencial,305***8789,True
+HOG-01159,INM-00861,4,2,0,0,M,29-45,B,Posesión sin título,Visita presencial,325***3368,True
+HOG-01160,INM-00862,7,0,1,0,M,29-45,A,Posesión sin título,Visita presencial,312***8879,True
+HOG-01161,INM-00863,7,1,0,0,M,18-28,B,Arriendo,Visita presencial,301***2303,True
+HOG-01162,INM-00864,4,0,0,0,M,60+,B,Propia,WhatsApp,325***2120,True
+HOG-01163,INM-00866,1,0,0,0,M,46-60,C,Propia,SMS,307***3856,True
+HOG-01164,INM-00867,1,0,0,0,F,18-28,A,Arriendo,WhatsApp,303***7711,True
+HOG-01165,INM-00868,4,0,0,0,F,60+,B,Propia,Llamada,311***6353,True
+HOG-01166,INM-00868,3,1,0,0,F,29-45,Sin encuesta,Propia,WhatsApp,325***8477,False
+HOG-01167,INM-00869,4,1,0,0,M,29-45,B,Posesión sin título,WhatsApp,317***7276,True
+HOG-01168,INM-00869,4,2,0,0,F,18-28,C,Posesión sin título,WhatsApp,329***4957,True
+HOG-01169,INM-00870,2,0,0,0,F,46-60,B,Arriendo,Llamada,300***6792,True
+HOG-01170,INM-00871,1,1,0,0,F,29-45,C,Arriendo,WhatsApp,311***2326,True
+HOG-01171,INM-00872,2,1,0,0,F,60+,D,Posesión sin título,WhatsApp,309***6356,True
+HOG-01172,INM-00873,4,1,0,0,F,29-45,B,Posesión sin título,SMS,301***7760,True
+HOG-01173,INM-00874,4,1,1,0,F,29-45,C,Arriendo,Visita presencial,323***8877,True
+HOG-01174,INM-00875,6,2,0,0,F,29-45,A,Posesión sin título,Llamada,317***7871,True
+HOG-01175,INM-00876,4,1,0,0,F,60+,A,Posesión sin título,SMS,320***1936,True
+HOG-01176,INM-00876,4,1,0,0,M,46-60,A,Posesión sin título,SMS,306***4742,True
+HOG-01177,INM-00876,4,1,0,1,F,29-45,A,Posesión sin título,Visita presencial,326***7282,True
+HOG-01178,INM-00877,1,0,0,0,M,29-45,D,Posesión sin título,WhatsApp,326***2152,True
+HOG-01179,INM-00878,1,0,0,0,M,60+,A,Posesión sin título,WhatsApp,317***6929,False
+HOG-01180,INM-00879,2,1,0,0,F,46-60,B,Propia,Visita presencial,313***3934,True
+HOG-01181,INM-00880,4,1,1,0,M,29-45,B,Arriendo,Llamada,325***4089,True
+HOG-01182,INM-00880,6,0,0,0,F,46-60,B,Posesión sin título,WhatsApp,312***3727,True
+HOG-01183,INM-00881,2,0,1,0,M,18-28,Sin encuesta,Arriendo,WhatsApp,329***8124,True
+HOG-01184,INM-00882,4,1,0,0,F,46-60,A,Propia,WhatsApp,300***3074,True
+HOG-01185,INM-00883,6,3,0,0,M,60+,D,Familiar/cedida,WhatsApp,302***7470,True
+HOG-01186,INM-00884,2,0,1,0,M,60+,A,Propia,Llamada,329***4054,True
+HOG-01187,INM-00885,4,0,0,0,F,46-60,B,Arriendo,WhatsApp,302***6508,True
+HOG-01188,INM-00886,4,0,1,0,M,29-45,B,Propia,WhatsApp,329***5984,True
+HOG-01189,INM-00886,3,0,0,1,M,29-45,B,Propia,WhatsApp,323***5960,True
+HOG-01190,INM-00886,5,1,1,0,F,18-28,A,Arriendo,WhatsApp,314***5552,True
+HOG-01191,INM-00887,5,2,1,0,M,46-60,A,Posesión sin título,Visita presencial,320***5144,True
+HOG-01192,INM-00887,4,2,0,0,F,60+,C,Posesión sin título,WhatsApp,303***1435,True
+HOG-01193,INM-00888,6,1,0,0,M,29-45,A,Arriendo,Visita presencial,301***1068,False
+HOG-01194,INM-00889,4,0,0,0,M,29-45,A,Posesión sin título,WhatsApp,329***5320,True
+HOG-01195,INM-00890,5,1,0,0,F,46-60,A,Arriendo,SMS,317***8087,True
+HOG-01196,INM-00891,5,0,0,0,M,18-28,A,Arriendo,Visita presencial,311***4328,True
+HOG-01197,INM-00892,4,0,0,0,F,46-60,B,Posesión sin título,WhatsApp,323***5984,True
+HOG-01198,INM-00893,6,1,0,0,M,29-45,C,Arriendo,WhatsApp,308***9889,True
+HOG-01199,INM-00894,1,0,0,0,F,18-28,B,Arriendo,Llamada,310***1419,True
+HOG-01200,INM-00894,6,2,0,0,M,60+,C,Posesión sin título,WhatsApp,308***7737,True
+HOG-01201,INM-00895,4,0,0,0,F,18-28,A,Propia,WhatsApp,320***5578,True
+HOG-01202,INM-00895,2,1,0,0,F,60+,B,Propia,WhatsApp,304***1099,True
+HOG-01203,INM-00896,7,2,1,0,M,60+,Sin encuesta,Propia,Llamada,316***8777,True
+HOG-01204,INM-00897,6,1,1,0,M,18-28,A,Propia,Visita presencial,313***1268,True
+HOG-01205,INM-00898,3,0,1,1,M,18-28,A,Propia,WhatsApp,303***5046,True
+HOG-01206,INM-00899,4,0,1,0,M,29-45,A,Posesión sin título,WhatsApp,311***4051,True
+HOG-01207,INM-00900,4,1,0,1,F,18-28,A,Propia,WhatsApp,329***2756,True
+HOG-01208,INM-00900,4,3,0,0,M,60+,C,Propia,SMS,322***1633,True
+HOG-01209,INM-00900,3,1,0,0,F,29-45,C,Posesión sin título,WhatsApp,304***7448,True
+HOG-01210,INM-00901,4,1,0,0,M,29-45,C,Posesión sin título,WhatsApp,329***8899,True
+HOG-01211,INM-00902,5,1,0,0,M,46-60,A,Posesión sin título,Llamada,316***4111,True
+HOG-01212,INM-00903,1,0,0,1,M,29-45,C,Posesión sin título,WhatsApp,314***4448,True
+HOG-01213,INM-00904,3,1,0,0,F,29-45,C,Posesión sin título,WhatsApp,313***6882,True
+HOG-01214,INM-00905,2,1,0,0,F,29-45,C,Posesión sin título,WhatsApp,319***9748,False
+HOG-01215,INM-00906,2,0,0,0,M,60+,B,Propia,WhatsApp,313***3343,True
+HOG-01216,INM-00907,5,1,1,1,M,29-45,B,Arriendo,WhatsApp,306***3233,True
+HOG-01217,INM-00908,7,3,0,0,M,60+,B,Arriendo,WhatsApp,319***8553,True
+HOG-01218,INM-00908,3,1,0,0,F,29-45,B,Posesión sin título,SMS,303***7742,True
+HOG-01219,INM-00909,4,1,0,1,F,46-60,Sin encuesta,Posesión sin título,WhatsApp,325***7300,True
+HOG-01220,INM-00910,7,0,1,0,M,29-45,C,Propia,WhatsApp,314***6003,True

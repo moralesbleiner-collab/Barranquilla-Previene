@@ -1,0 +1,55 @@
+archivo,campo,tipo,descripcion,ejemplo
+inmuebles.csv,id_inmueble,texto,Identificador único del inmueble (llave primaria).,INM-00001
+inmuebles.csv,codigo_predial,texto,Código catastral ficticio. Vacío si la ocupación es informal (sin predio legalizado).,9999901045 1234567
+inmuebles.csv,direccion_aprox,texto,Dirección aproximada ficticia.,Calle 45 # 12-30
+inmuebles.csv,barrio,texto,Barrio (nombre ficticio). Algunos vienen en MAYÚSCULAS (error intencional).,San Isidro
+inmuebles.csv,localidad,texto,Localidad (división territorial ficticia).,Localidad Suroriente
+inmuebles.csv,latitud / longitud,decimal,Coordenadas WGS84 (EPSG:4326). Hay 3 filas con lat/lon invertidas (error intencional).,10.9655 / -74.7765
+inmuebles.csv,id_zona,texto,Zona de amenaza a la que pertenece (ver zonas_amenaza.geojson).,ZI-01
+inmuebles.csv,tipo_amenaza,categoría,inundacion | deslizamiento | incendio_forestal,inundacion
+inmuebles.csv,fuente_amenaza,texto,"Origen de la amenaza: desbordamiento de cauce, desbordamiento del río, ladera o incendio de cobertura vegetal.",Desbordamiento de cauce
+inmuebles.csv,nivel_amenaza,categoría,Nivel de AMENAZA del sitio (no es el riesgo): alta | media | baja.,alta
+inmuebles.csv,distancia_cauce_m,entero,Distancia en metros al cauce o cuerpo de agua. Solo zonas de inundación.,45
+inmuebles.csv,distancia_vegetacion_m,entero,Distancia en metros al borde de la cobertura vegetal. Solo zonas de incendio forestal.,30
+inmuebles.csv,pendiente_terreno_pct,decimal,Pendiente del terreno en %. Clave para deslizamiento.,38.5
+inmuebles.csv,uso,categoría,Residencial | Mixto | Comercial,Residencial
+inmuebles.csv,estrato,entero,Estrato socioeconómico 1 a 3.,1
+inmuebles.csv,tipo_ocupacion,categoría,Formal | Informal (invasión o sin legalizar).,Informal
+inmuebles.csv,material_predominante,categoría,Bloque/concreto | Bahareque | Madera | Materiales recuperados | Mixto. Tiene vacíos.,Madera
+inmuebles.csv,num_pisos,entero,Número de pisos.,1
+inmuebles.csv,anio_construccion_aprox,entero,Año aproximado de construcción. 2026 = construcción nueva detectada este año.,2026
+inmuebles.csv,estado_estructural,categoría,Bueno | Regular | Malo. Tiene vacíos.,Malo
+inmuebles.csv,area_construida_m2,entero,Área construida aproximada en m².,42
+inmuebles.csv,tiene_alcantarillado,booleano,Si el inmueble tiene conexión a alcantarillado.,False
+inmuebles.csv,tiene_muro_contencion,booleano,Solo zonas de deslizamiento: si hay muro de contención.,False
+inmuebles.csv,eventos_previos,entero,"Número de eventos (inundación, deslizamiento) registrados en el inmueble.",2
+inmuebles.csv,fecha_ultimo_evento,fecha,Fecha del último evento (AAAA-MM-DD).,2022-10-14
+inmuebles.csv,num_hogares,entero,Hogares que viven en el inmueble. Coincide con hogares.csv.,2
+inmuebles.csv,num_personas,entero,Total de personas (suma de hogares).,7
+inmuebles.csv,menores_5,entero,Niños menores de 5 años.,1
+inmuebles.csv,adultos_mayores,entero,Personas mayores de 60 años.,1
+inmuebles.csv,personas_discapacidad,entero,Personas con discapacidad.,0
+inmuebles.csv,avaluo_catastral_cop,entero,Avalúo ficticio en pesos. Vacío si es informal.,48000000
+inmuebles.csv,fecha_ultima_visita,fecha,Última visita técnica de Gestión del Riesgo. Vacío = nunca visitado.,2024-03-02
+hogares.csv,id_hogar,texto,Identificador del hogar (llave primaria).,HOG-00001
+hogares.csv,id_inmueble,texto,Llave foránea hacia inmuebles.csv.,INM-00001
+hogares.csv,num_personas / menores_5 / adultos_mayores / personas_discapacidad,entero,Composición del hogar.,4 / 1 / 0 / 0
+hogares.csv,jefe_hogar_sexo,categoría,F | M,F
+hogares.csv,jefe_hogar_rango_edad,categoría,18-28 | 29-45 | 46-60 | 60+,29-45
+hogares.csv,grupo_sisben,categoría,A (pobreza extrema) | B | C | D | Sin encuesta,A
+hogares.csv,tenencia,categoría,Propia | Arriendo | Posesión sin título | Familiar/cedida,Arriendo
+hogares.csv,canal_contacto_preferido,categoría,WhatsApp | Llamada | SMS | Visita presencial,WhatsApp
+hogares.csv,telefono_enmascarado,texto,Teléfono ficticio y enmascarado. No hay nombres ni documentos.,300***1234
+hogares.csv,acepta_notificaciones,booleano,Si el hogar autorizó recibir mensajes (habeas data).,True
+zonas_amenaza.geojson,id_zona / nombre_zona,texto,"Zona de amenaza. ZI = inundación, ZD = deslizamiento, ZF = incendio forestal.",ZI-01
+zonas_amenaza.geojson,elemento,categoría,zona (polígono) | cauce (línea del cuerpo de agua que se desborda).,zona
+zonas_amenaza.geojson,nivel_amenaza,categoría,alta (polígono interior) | media (polígono exterior). Vacío en cauces.,alta
+zonas_amenaza.geojson,tipo_amenaza / fuente / localidad / barrios,texto,Atributos descriptivos de la zona.,inundacion
+zonas_amenaza.geojson,umbral_lluvia_mm_h,entero,Lluvia (mm en una hora) a partir de la cual la zona se considera en peligro. Vacío en zonas de incendio. Para el bonus de alerta.,25
+eventos_historicos.csv,"id_evento, fecha, tipo_evento, id_zona, barrio, latitud, longitud",varios,"Eventos de emergencia 2015-2026 por zona (inundación, deslizamiento, incendio).",EVT-0001
+eventos_historicos.csv,lluvia_mm_24h,decimal,Lluvia acumulada en 24 h el día del evento (0 en incendios).,62.4
+eventos_historicos.csv,viviendas_afectadas / viviendas_destruidas / personas_afectadas / personas_heridas,entero,Impacto del evento.,8 / 1 / 30 / 0
+eventos_historicos.csv,atendido_por,categoría,Entidad que atendió.,Bomberos
+estaciones_lluvia.csv,"id_estacion, nombre, latitud, longitud, zonas_cubiertas",varios,Estaciones pluviométricas ficticias y las zonas que cubren. Bonus.,EST-01
+lluvia_horaria_sep2026.csv,"id_estacion, fecha_hora, lluvia_mm",varios,"Lluvia hora a hora por estación, septiembre 2026. Bonus de alerta temprana.","EST-01, 2026-09-03 15:00, 18.2"
+costos_referencia.csv,"intervencion, unidad, costo_referencia_cop",varios,Costos de referencia FICTICIOS para comparar mitigar vs. reubicar. Bonus.,"Reubicación de vivienda, vivienda, 135000000"

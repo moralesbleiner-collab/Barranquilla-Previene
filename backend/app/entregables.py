@@ -1,0 +1,112 @@
+"""Archivos de resultados que pide el reto: priorización, plan por zona, indicadores y reporte de limpieza."""
+from __future__ import annotations
+
+import csv
+import io
+from pathlib import Path
+
+from .carga import NOMBRE_TIPO, Datos
+from .modelo import NOMBRE_NIVEL, Evaluacion
+from .plan import MEDIDAS, Plan, conteo, meta
+
+COLUMNAS_PRIORIZACION = ("id_inmueble", "puntaje", "nivel", "posicion", "id_zona", "barrio", "localidad",
+                         "tipo_amenaza", "nivel_amenaza", "personas", "menores_5", "adultos_mayores",
+                         "personas_discapacidad", "medida_zona", "puntaje_con_plan", "nivel_con_plan")
+COLUMNAS_PLAN = ("orden", "id_zona", "nombre_zona", "tipo_amenaza", "medida", "inmuebles", "hogares", "personas",
+                 "criticos_antes", "criticos_despues", "personas_en_criticos_antes", "personas_que_salen_de_critico",
+                 "costo_cop", "costo_anual_cop", "justificacion_medida", "justificacion_orden")
+
+
+def filtrar(d: Datos, orden: list[Evaluacion], localidad: str | None = None, barrio: str | None = None,
+            zona: str | None = None, tipo: str | None = None, nivel: str | None = None) -> list[Evaluacion]:
+    por_id = d.por_id
+    out = []
+    for e in orden:
+        i = por_id[e.id]
+        if (localidad and i.localidad != localidad) or (barrio and i.barrio != barrio) or \
+                (zona and i.id_zona != zona) or (tipo and i.tipo_amenaza != tipo) or (nivel and e.nivel != nivel):
+            continue
+        out.append(e)
+    return out
+
+
+def filas_priorizacion(d: Datos, evs: list[Evaluacion], plan: Plan) -> list[dict]:
+    por_id = d.por_id
+    medida = {z.zona.id: z.medida for z in plan.zonas}
+    filas = []
+    for e in evs:
+        i = por_id[e.id]
+        dsp = plan.despues[e.id]
+        filas.append({
+            "id_inmueble": e.id, "puntaje": f"{e.puntaje:.1f}", "nivel": e.nivel, "posicion": e.posicion,
+            "id_zona": i.id_zona, "barrio": i.barrio, "localidad": i.localidad, "tipo_amenaza": i.tipo_amenaza,
+            "nivel_amenaza": i.nivel_amenaza, "personas": i.num_personas, "menores_5": i.menores_5,
+            "adultos_mayores": i.adultos_mayores, "personas_discapacidad": i.personas_discapacidad,
+            "medida_zona": medida.get(i.id_zona, ""), "puntaje_con_plan": f"{dsp.puntaje:.1f}",
+            "nivel_con_plan": "reubicado" if dsp.reubicado else dsp.nivel,
+        })
+    return filas
+
+
+def filas_plan(plan: Plan, d: Datos) -> list[dict]:
+    por_id = d.por_id
+    filas = []
+    for z in plan.zonas:
+        m = meta(z.antes, z.despues, por_id)
+        hogares = sum(len(por_id[k].hogares) for k in z.inmuebles)
+        filas.append({
+            "orden": z.orden, "id_zona": z.zona.id, "nombre_zona": z.zona.nombre, "tipo_amenaza": z.zona.tipo,
+            "medida": MEDIDAS[z.medida], "inmuebles": len(z.inmuebles), "hogares": hogares,
+            "personas": sum(por_id[k].num_personas for k in z.inmuebles),
+            "criticos_antes": m["criticos_antes"], "criticos_despues": m["criticos_despues"],
+            "personas_en_criticos_antes": m["personas_en_criticos_antes"],
+            "personas_que_salen_de_critico": m["personas_que_salen_de_critico"],
+            "costo_cop": round(z.costo_cop), "costo_anual_cop": round(z.costo_anual_cop),
+            "justificacion_medida": z.por_que, "justificacion_orden": z.por_que_orden,
+        })
+    return filas
+
+
+def csv_texto(filas: list[dict], columnas: tuple[str, ...]) -> str:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(columnas), extrasaction="ignore", lineterminator="\n")
+    w.writeheader()
+    w.writerows(filas)
+    return buf.getvalue()
+
+
+def reporte_limpieza_md(d: Datos) -> str:
+    r = d.resumen_limpieza
+    lineas = [
+        "# Reporte de limpieza de datos",
+        "",
+        f"Fuente: `backend/data/{Path(d.origen).name}` (datos sintéticos del reto). Fecha de corte del análisis: "
+        f"{d.metadatos['fecha_corte']}.",
+        "",
+        f"- Filas leídas en inmuebles.csv: {r['filas_leidas']}",
+        f"- Inmuebles válidos después de limpiar: {r['inmuebles_validos']}",
+        f"- Hogares: {r['hogares']} · Personas: {r['personas']}",
+        f"- Correcciones aplicadas: {r['correcciones']} · Excluidos: {r['excluidos']} · "
+        f"Vacíos marcados: {r['vacios_marcados']}",
+        "",
+        "| Revisión | Casos | Qué se hizo | Ids |",
+        "|---|---:|---|---|",
+    ]
+    for c in d.limpieza:
+        ids = ", ".join(c.ids[:12]) + (f" y {len(c.ids) - 12} más" if len(c.ids) > 12 else "")
+        detalle = f" ({'; '.join(c.detalle)})" if c.detalle else ""
+        lineas.append(f"| {c.titulo} | {c.cantidad} | {c.accion}{detalle} | {ids or '—'} |")
+    lineas += ["", "La limpieza no inventa datos: los vacíos se dejan vacíos, se marcan y el inmueble entra a la lista "
+                   "de visitas técnicas. El código está en `backend/app/carga.py`.", ""]
+    return "\n".join(lineas)
+
+
+def indicadores(plan: Plan, d: Datos) -> dict:
+    por_id = d.por_id
+    return {
+        "antes": conteo(plan.antes, por_id),
+        "despues": conteo(plan.despues, por_id),
+        "meta": meta(plan.antes, plan.despues, por_id),
+        "por_tipo": {NOMBRE_TIPO[t]: sum(1 for i in d.inmuebles if i.tipo_amenaza == t) for t in NOMBRE_TIPO},
+        "niveles": {n: NOMBRE_NIVEL[n] for n in NOMBRE_NIVEL},
+    }

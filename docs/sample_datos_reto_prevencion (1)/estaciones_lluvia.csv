@@ -1,0 +1,5 @@
+id_estacion,nombre,latitud,longitud,zonas_cubiertas
+EST-01,Estación Suroccidente,10.945,-74.825,"ZI-04, ZI-05, ZD-02, ZD-03, ZD-04, ZD-05, ZF-01"
+EST-02,Estación Suroriente,10.962,-74.776,ZI-01
+EST-03,Estación Centro,10.983,-74.788,"ZI-02, ZI-03, ZD-01"
+EST-04,Estación Norte,11.035,-74.84,"ZI-06, ZI-07, ZF-02"

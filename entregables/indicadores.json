@@ -1,0 +1,259 @@
+{
+  "antes": {
+    "bajo": {
+      "inmuebles": 258,
+      "personas": 952,
+      "menores_5": 158,
+      "adultos_mayores": 79,
+      "personas_discapacidad": 11
+    },
+    "medio": {
+      "inmuebles": 386,
+      "personas": 1897,
+      "menores_5": 353,
+      "adultos_mayores": 180,
+      "personas_discapacidad": 35
+    },
+    "alto": {
+      "inmuebles": 206,
+      "personas": 1236,
+      "menores_5": 262,
+      "adultos_mayores": 109,
+      "personas_discapacidad": 26
+    },
+    "critico": {
+      "inmuebles": 60,
+      "personas": 475,
+      "menores_5": 92,
+      "adultos_mayores": 63,
+      "personas_discapacidad": 13
+    },
+    "reubicado": {
+      "inmuebles": 0,
+      "personas": 0,
+      "menores_5": 0,
+      "adultos_mayores": 0,
+      "personas_discapacidad": 0
+    }
+  },
+  "despues": {
+    "bajo": {
+      "inmuebles": 304,
+      "personas": 1127,
+      "menores_5": 199,
+      "adultos_mayores": 95,
+      "personas_discapacidad": 16
+    },
+    "medio": {
+      "inmuebles": 535,
+      "personas": 2854,
+      "menores_5": 546,
+      "adultos_mayores": 263,
+      "personas_discapacidad": 51
+    },
+    "alto": {
+      "inmuebles": 69,
+      "personas": 558,
+      "menores_5": 116,
+      "adultos_mayores": 71,
+      "personas_discapacidad": 16
+    },
+    "critico": {
+      "inmuebles": 0,
+      "personas": 0,
+      "menores_5": 0,
+      "adultos_mayores": 0,
+      "personas_discapacidad": 0
+    },
+    "reubicado": {
+      "inmuebles": 2,
+      "personas": 21,
+      "menores_5": 4,
+      "adultos_mayores": 2,
+      "personas_discapacidad": 2
+    }
+  },
+  "meta": {
+    "criticos_antes": 60,
+    "criticos_que_bajan": 60,
+    "criticos_despues": 0,
+    "personas_en_criticos_antes": 475,
+    "personas_que_salen_de_critico": 475,
+    "menores_5_que_salen_de_critico": 92,
+    "adultos_mayores_que_salen_de_critico": 63,
+    "discapacidad_que_salen_de_critico": 13,
+    "inmuebles_que_bajan_de_nivel": 275,
+    "personas_que_bajan_de_nivel": 1614,
+    "reubicados": 2,
+    "riesgo_medio_antes": 28.5,
+    "riesgo_medio_despues": 23.4
+  },
+  "por_tipo": {
+    "Inundación": 480,
+    "Deslizamiento": 340,
+    "Incendio forestal": 90
+  },
+  "niveles": {
+    "bajo": "Bajo",
+    "medio": "Medio",
+    "alto": "Alto",
+    "critico": "Crítico"
+  },
+  "modelo": {
+    "version": "2.0",
+    "formula": "Riesgo = 100 × A × E × (0,5 × Vf + 0,5 × Vs)",
+    "peso_vf": 0.5,
+    "peso_vs": 0.5,
+    "amenaza": {
+      "pesos": {
+        "nivel": 0.55,
+        "cercania": 0.25,
+        "historial": 0.2
+      },
+      "valor_nivel": {
+        "baja": 0.3,
+        "media": 0.6,
+        "alta": 1.0
+      },
+      "cercania": {
+        "inundacion": {
+          "variable": "distancia_cauce_m",
+          "valor_0_en": 300.0,
+          "valor_1_en": 0.0,
+          "nombre": "Cercanía al cauce"
+        },
+        "deslizamiento": {
+          "variable": "pendiente_pct",
+          "valor_0_en": 5.0,
+          "valor_1_en": 45.0,
+          "nombre": "Pendiente del terreno"
+        },
+        "incendio_forestal": {
+          "variable": "distancia_vegetacion_m",
+          "valor_0_en": 200.0,
+          "valor_1_en": 0.0,
+          "nombre": "Cercanía a la vegetación"
+        }
+      },
+      "historial": "eventos de la zona ÷ eventos de la zona con más eventos"
+    },
+    "vulnerabilidad_fisica": {
+      "pesos": {
+        "inundacion": {
+          "material": 0.2,
+          "estado": 0.2,
+          "ocupacion": 0.1,
+          "alcantarillado": 0.15,
+          "pisos": 0.15,
+          "eventos": 0.2
+        },
+        "deslizamiento": {
+          "material": 0.2,
+          "estado": 0.2,
+          "ocupacion": 0.15,
+          "muro": 0.2,
+          "alcantarillado": 0.05,
+          "eventos": 0.2
+        },
+        "incendio_forestal": {
+          "material": 0.4,
+          "estado": 0.15,
+          "ocupacion": 0.2,
+          "eventos": 0.25
+        }
+      },
+      "material": {
+        "Materiales recuperados": 1.0,
+        "Madera": 0.85,
+        "Bahareque": 0.7,
+        "Mixto": 0.5,
+        "Bloque/concreto": 0.15
+      },
+      "material_incendio": {
+        "Materiales recuperados": 1.0,
+        "Madera": 1.0,
+        "Bahareque": 0.6,
+        "Mixto": 0.5,
+        "Bloque/concreto": 0.1
+      },
+      "estado": {
+        "Malo": 1.0,
+        "Regular": 0.55,
+        "Bueno": 0.1
+      },
+      "ocupacion": {
+        "Informal": 1.0,
+        "Formal": 0.2
+      },
+      "alcantarillado": {
+        "no": 1.0,
+        "sí": 0.2
+      },
+      "muro": {
+        "no": 1.0,
+        "sí": 0.25
+      },
+      "pisos": {
+        "1": 1.0,
+        "2": 0.5,
+        "3 o más": 0.2
+      },
+      "eventos_previos": "eventos ÷ 4 (máximo 1)"
+    },
+    "vulnerabilidad_social": {
+      "pesos": {
+        "dependientes": 0.25,
+        "discapacidad": 0.2,
+        "sisben": 0.35,
+        "tenencia": 0.2
+      },
+      "sisben": {
+        "A": 1.0,
+        "B": 0.75,
+        "C": 0.45,
+        "D": 0.1
+      },
+      "tenencia": {
+        "Posesión sin título": 1.0,
+        "Arriendo": 0.7,
+        "Familiar/cedida": 0.6,
+        "Propia": 0.2
+      },
+      "dependientes": "2 × (menores de 5 + adultos mayores) ÷ personas (máximo 1)",
+      "discapacidad": "1 si hay al menos una persona con discapacidad"
+    },
+    "exposicion": {
+      "formula": "E = 0.5 + 0.5 × mín(1, personas ÷ 8)",
+      "reubicado": 0
+    },
+    "valor_faltante": 0.5,
+    "umbrales": {
+      "medio": 20.0,
+      "alto": 35.0,
+      "critico": 50.0
+    },
+    "niveles": [
+      "bajo",
+      "medio",
+      "alto",
+      "critico"
+    ]
+  },
+  "costo_plan_cop": 10217400000,
+  "costo_anual_cop": 1684941617,
+  "validacion_lluvia": {
+    "periodo": {
+      "desde": "2026-09-01T00:00:00",
+      "hasta": "2026-09-30T23:00:00"
+    },
+    "eventos": 5,
+    "eventos_con_alerta": 1,
+    "personas_afectadas_con_alerta": 20,
+    "personas_afectadas_total": 118,
+    "episodios_de_alerta": 23,
+    "episodios_con_evento": 1,
+    "eventos_estacion_no_representa": 4,
+    "hallazgo": "Los eventos que la regla no detecta reportan mucha lluvia en su propio registro (lluvia_mm_24h), pero la estación asignada a la zona casi no registró lluvia ese día: la estación no representa esa zona. Recomendación: un pluviómetro en cada zona de ladera y una regla de lluvia acumulada para deslizamientos, que responden a la lluvia de varios días.",
+    "nota": "Validación con datos sintéticos de un solo mes: sirve para mostrar el método, no para calibrar umbrales reales. Un episodio sin evento registrado no es necesariamente una falsa alarma."
+  }
+}

@@ -16,8 +16,8 @@ Los reportes llegan a la bandeja de la alcaldía, con su sector y las amenazas d
 
 | Riesgo | Decisión |
 |---|---|
-| Cualquiera puede consultar la casa de otra persona | La vista pública no devuelve datos de hogares (personas, pobreza, discapacidad, edades). Hay una prueba que lo verifica recorriendo todas las claves de la respuesta (`test_consulta_en_inmueble_sin_datos_de_hogar`) |
-| Señalar a un barrio o a una vivienda | No hay capa con el riesgo de todas las casas. Solo se ve la construcción más cercana al punto consultado, a menos de 40 m |
+| Cualquiera puede consultar la casa de otra persona | La vista pública no devuelve datos de hogares (SISBÉN, discapacidad, edades, teléfonos) ni el puntaje de ningún inmueble. Hay una prueba que lo verifica recorriendo todas las claves de la respuesta (`test_consulta_publica_solo_agregados`) |
+| Señalar a un barrio o a una vivienda | La consulta solo devuelve agregados de la zona de amenaza y del barrio: inmuebles por nivel, con los conteos de 1 a 4 ocultos («menos de 5») |
 | «Reubicar» leído como orden de desalojo | El texto dice «la herramienta propone que la alcaldía estudie el reasentamiento» y siempre aclara que es una propuesta de análisis, no una decisión. La pregunta frecuente «¿Me van a sacar de mi casa?» lo explica |
 | Datos personales en los reportes | No se pide nombre ni teléfono. Antes de guardar, se borran de la descripción los correos, celulares (3XX…), fijos (60X…) y números de cédula |
 | Rastreo de reportes ajenos | El código es aleatorio (6 caracteres sin ambigüedad), no consecutivo. El seguimiento público no muestra ni la ubicación ni la descripción |
@@ -74,5 +74,5 @@ Son muestras pequeñas: sirven para comparar variantes, no para prometer una tas
 
 - **Velocidad.** QVAC atiende una solicitud a la vez. Con muchas personas al mismo tiempo, la espera de «Explícamelo fácil» crece. Para producción haría falta una cola con límite o un modelo en un servidor con GPU.
 - **Ubicación.** «Usar mi ubicación» necesita HTTPS (o `localhost`). En la demo desde un celular por la red local, se usa «elige tu sector» o se toca el mapa.
-- **Bandeja.** Su clave es opcional (`PREVIENE_CLAVE_ALCALDIA`) y no hay límite de reportes por minuto. Sirve para la demo, no para producción.
+- **Bandeja.** Exige la sesión de funcionario (`PREVIENE_CLAVE_FUNCIONARIO`), pero no hay límite de reportes por minuto.
 - **Consejos.** Son recomendaciones generales de preparación ante inundación, deslizamiento e incendio de vegetación. La Oficina de Gestión del Riesgo debería revisarlos y ajustarlos (puntos de encuentro reales, líneas locales).

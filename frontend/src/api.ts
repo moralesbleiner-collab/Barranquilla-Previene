@@ -1,13 +1,34 @@
 import type {
-  Bandeja, Consulta, DetalleInmueble, EstadoDatos, EstadoQvac, EstadoReporte, GeoJSONAmenazas, Mensajes,
-  Narracion, Plan, PreguntaFrecuente, PuntoInmueble, Reporte, ReporteCreado, Respuesta, Sector, Seguimiento,
-  Supuestos,
+  Bandeja, ConstruccionNueva, Consulta, DetalleInmueble, EntradaBitacora, Escenarios, EstadoDatos, EstadoQvac,
+  EstadoReporte, EstadoZonaLluvia, Evaluacion, GeoJSONAmenazas, GeoJSONArroyos, InfoLluvia, Limpieza, LugarGuardado,
+  Mensajes, Modelo, Narracion, Notificacion, Plan, PreguntaFrecuente, PuntoInmueble, RegistroNotificacion, Reporte,
+  ReporteCreado, Respuesta, Sector, Seguimiento, Sesion, Visita,
 } from "./tipos";
 
+const CLAVE_SESION = "previene.sesion";
+
+/** Token de la sesión de funcionario (solo en esta pestaña: sessionStorage). */
+export const sesion = {
+  token: () => sessionStorage.getItem(CLAVE_SESION),
+  guardar: (t: string) => sessionStorage.setItem(CLAVE_SESION, t),
+  borrar: () => sessionStorage.removeItem(CLAVE_SESION),
+};
+
+/** Se llama cuando el servidor responde 401 a una ruta de funcionario (sesión vencida o inválida). */
+let alExpirar: (() => void) | null = null;
+export const alExpirarSesion = (f: () => void) => {
+  alExpirar = f;
+};
+
+const autorizacion = (): Record<string, string> => {
+  const t = sesion.token();
+  return t ? { Authorization: `Bearer ${t}` } : {};
+};
+
 /** Error con el mensaje que devuelve la API (campo `detail`), para mostrarlo tal cual a la persona. */
-async function pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(ruta, init);
+async function respuesta(r: Response): Promise<Response> {
   if (!r.ok) {
+    if (r.status === 401 && sesion.token() && alExpirar) alExpirar();
     let detalle = `${r.status}`;
     try {
       const j = await r.json();
@@ -17,36 +38,81 @@ async function pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
     }
     throw new Error(detalle);
   }
+  return r;
+}
+
+async function pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
+  const r = await respuesta(await fetch(ruta, { ...init, headers: { ...autorizacion(), ...(init?.headers ?? {}) } }));
   return r.json() as Promise<T>;
 }
 
-const enviar = <T>(ruta: string, metodo: string, cuerpo: unknown, cabeceras: Record<string, string> = {}) =>
-  pedir<T>(ruta, {
-    method: metodo,
-    headers: { "Content-Type": "application/json", ...cabeceras },
-    body: JSON.stringify(cuerpo),
-  });
+const enviar = <T>(ruta: string, metodo: string, cuerpo: unknown) =>
+  pedir<T>(ruta, { method: metodo, headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
 
 const punto = (lat: number, lon: number) => `lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`;
 
-/** Clave opcional de la bandeja (si el servidor define PREVIENE_CLAVE_ALCALDIA). */
-const claveAlcaldia = (): Record<string, string> => {
-  const c = sessionStorage.getItem("clave-alcaldia");
-  return c ? { "X-Clave": c } : {};
+/** Descarga un archivo de una ruta protegida (el token va en la cabecera, no en la URL). */
+async function descargar(ruta: string, nombre: string) {
+  const r = await respuesta(await fetch(ruta, { headers: autorizacion() }));
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombre;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export type FiltrosPriorizacion = Partial<Record<"localidad" | "barrio" | "zona" | "tipo" | "nivel", string>>;
+
+const consulta = (f: Record<string, string | undefined>) => {
+  const p = new URLSearchParams();
+  Object.entries(f).forEach(([k, v]) => v && p.set(k, v));
+  const s = p.toString();
+  return s ? `?${s}` : "";
 };
 
 export const api = {
+  // Público
   estado: () => pedir<EstadoDatos>("/api/estado"),
   amenazas: () => pedir<GeoJSONAmenazas>("/api/amenazas"),
-  inmuebles: () => pedir<PuntoInmueble[]>("/api/inmuebles"),
-  inmueble: (id: string) => pedir<DetalleInmueble>(`/api/inmuebles/${encodeURIComponent(id)}`),
-  plan: () => pedir<Plan>("/api/plan"),
-  supuestos: () => pedir<Supuestos>("/api/supuestos"),
+  modelo: () => pedir<Modelo>("/api/modelo"),
+  planPublico: () => pedir<Plan>("/api/publico/plan"),
+  limpiezaPublica: () => pedir<Limpieza>("/api/publico/limpieza"),
+  lluvia: () => pedir<InfoLluvia>("/api/lluvia"),
+  lluviaEstado: (hora: string) =>
+    pedir<{ hora: string; zonas: EstadoZonaLluvia[] }>(`/api/lluvia/estado?hora=${encodeURIComponent(hora)}`),
+  serieLluvia: (estacion: string) =>
+    pedir<{ hora: string; mm: number }[]>(`/api/lluvia/serie?estacion=${encodeURIComponent(estacion)}`),
   qvac: () => pedir<EstadoQvac>("/api/qvac"),
+
+  // Sesión
+  ingresar: (clave: string) => enviar<Sesion>("/api/sesion", "POST", { clave }),
+  salir: () => pedir<{ rol: string }>("/api/sesion", { method: "DELETE" }),
+
+  // Funcionario
+  inmuebles: () => pedir<PuntoInmueble[]>("/api/funcionario/inmuebles"),
+  inmueble: (id: string) => pedir<DetalleInmueble>(`/api/funcionario/inmuebles/${encodeURIComponent(id)}`),
+  plan: () => pedir<Plan>("/api/funcionario/plan"),
+  limpieza: () => pedir<Limpieza>("/api/funcionario/limpieza"),
+  nuevas: () => pedir<ConstruccionNueva[]>("/api/funcionario/construcciones-nuevas"),
+  visitas: () => pedir<Visita[]>("/api/funcionario/visitas"),
+  registrarVisita: (v: Record<string, unknown>) =>
+    enviar<{ visita: Visita; datos_retirados: number; antes: { puntaje: number; nivel: string; posicion: number };
+      despues: { puntaje: number; nivel: string; posicion: number } }>("/api/funcionario/visitas", "POST", v),
+  notificar: (zona: string, mm?: number | null) =>
+    enviar<Notificacion>("/api/funcionario/notificaciones", "POST", { zona, mm: mm ?? null }),
+  notificaciones: () => pedir<RegistroNotificacion[]>("/api/funcionario/notificaciones"),
+  bitacora: () => pedir<EntradaBitacora[]>("/api/funcionario/bitacora"),
+  descargarPriorizacion: (f: FiltrosPriorizacion) =>
+    descargar(`/api/funcionario/priorizacion.csv${consulta(f)}`, "resultados_priorizacion.csv"),
+  descargarPlan: () => descargar("/api/funcionario/plan.csv", "plan_por_zona.csv"),
   narrarPlan: () => pedir<Narracion>("/api/narrar/plan"),
   narrarZona: (zona: string) => pedir<Narracion>(`/api/narrar/zona?nombre=${encodeURIComponent(zona)}`),
   narrarInmueble: (id: string) => pedir<Narracion>(`/api/narrar/inmueble/${encodeURIComponent(id)}`),
   mensajes: (zona: string) => pedir<Mensajes>(`/api/narrar/mensajes?zona=${encodeURIComponent(zona)}`),
+  bandeja: () => pedir<Bandeja>("/api/funcionario/reportes"),
+  cambiarEstado: (codigo: string, estado: EstadoReporte) =>
+    enviar<Reporte>(`/api/funcionario/reportes/${encodeURIComponent(codigo)}`, "PATCH", { estado }),
 
   // Vista ciudadana
   sectores: () => pedir<Sector[]>("/api/ciudadano/sectores"),
@@ -58,17 +124,36 @@ export const api = {
     enviar<ReporteCreado>("/api/reportes", "POST", r),
   seguimiento: (codigo: string) => pedir<Seguimiento>(`/api/reportes/${encodeURIComponent(codigo.trim())}`),
 
-  // Bandeja de la alcaldía
-  bandeja: () => pedir<Bandeja>("/api/alcaldia/reportes", { headers: claveAlcaldia() }),
-  cambiarEstado: (codigo: string, estado: EstadoReporte) =>
-    enviar<Reporte>(`/api/alcaldia/reportes/${encodeURIComponent(codigo)}`, "PATCH", { estado }, claveAlcaldia()),
+  // Avisos preventivos (los lugares se envían para evaluarlos; el servidor no los guarda)
+  arroyos: () => pedir<GeoJSONArroyos>("/api/arroyos"),
+  evaluar: (lugares: LugarGuardado[]) => enviar<Evaluacion>("/api/avisos/evaluar", "POST", { lugares }),
+  explicarAviso: (l: LugarGuardado) => enviar<Narracion>("/api/avisos/explicar", "POST", l),
+  escenarios: () => pedir<Escenarios>("/api/avisos/escenarios"),
+  cambiarEscenario: (clave: string | null) => enviar<Escenarios>("/api/avisos/escenario", "PUT", { clave }),
 };
 
 export const num = (n: number, dec = 0) =>
   n.toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+/** Pesos colombianos abreviados: «$1.540 M», «$10,2 mil M». */
+export const cop = (n: number) =>
+  n >= 1e9 ? `$${num(n / 1e9, 1)} mil M` : n >= 1e6 ? `$${num(n / 1e6)} M` : `$${num(n)}`;
+
+/** Conteo público: null significa «menos de 5» (suprimido por privacidad). */
+export const conteo = (n: number | null | undefined) => (n === null || n === undefined ? "<5" : num(n));
+
+/** Solo la hora en Barranquilla: «3 p. m.». */
+export const hora = (iso: string) =>
+  new Date(iso).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric" });
 
 /** Fecha y hora en Barranquilla (America/Bogota). */
 export const fechaHora = (iso: string) =>
   new Date(iso).toLocaleString("es-CO", {
     timeZone: "America/Bogota", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
   });
+
+/** Fecha y hora de la serie de lluvia (hora local sin zona en los datos): «16 sep, 2 p. m.». */
+export const horaLocal = (iso: string) => {
+  const d = new Date(iso.length === 16 || iso.length === 19 ? `${iso}` : iso);
+  return d.toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric" });
+};

@@ -1,243 +1,363 @@
-"""Plan de prevención por zona: qué medida, en qué orden y cuánto bajaría el riesgo.
+"""Plan de prevención por zona: medida, inmuebles y personas cubiertas, orden, meta de reducción y costo.
 
-Para cada zona se simulan las cuatro medidas sobre sus inmuebles y se elige una con reglas explícitas,
-en la línea de la Ley 1523 de 2012 (primero reducir el riesgo; reubicar solo si no es mitigable):
+Cada zona recibe un paquete de acciones. La medida principal sale de una regla explícita, en la línea de la
+Ley 1523 de 2012 (primero reducir el riesgo; reubicar solo lo que no se puede mitigar):
 
-1. Si hay inmuebles críticos:
-   - se simula mitigar (obras contra la amenaza dominante de la zona);
-   - si después de mitigar más de la mitad de los críticos sigue en riesgo alto o crítico, y la amenaza
-     es inundación o deslizamiento, el riesgo se considera no mitigable: se recomienda reubicar a los
-     hogares críticos con amenaza alta;
-   - si no, se recomienda mitigar.
-2. Si no hay críticos pero sí inmuebles en riesgo alto: vigilar (monitoreo y alerta temprana).
-3. Si solo hay riesgo medio o bajo: comunicar (información y preparación de los hogares).
+1. Si hay inmuebles críticos, se simula MITIGAR: obra contra la amenaza (baja A) y mejoramiento estructural de
+   las viviendas en riesgo alto o crítico con estado malo o regular, o material precario (baja Vf).
+   - Los críticos que siguen críticos después de mitigar, con amenaza alta de inundación o deslizamiento, son
+     riesgo no mitigable: se propone REUBICAR a sus hogares (E = 0).
+   - Si los no mitigables son la mitad o más de los críticos, la medida principal es reubicar; si no, mitigar.
+2. Si no hay críticos pero sí inmuebles en riesgo alto o construcciones nuevas: VIGILAR Y CONTROLAR LA OCUPACIÓN.
+3. Si no: COMUNICAR A LAS FAMILIAS.
 
-Orden de intervención: más inmuebles críticos primero; a igualdad, más inmuebles en riesgo alto;
-luego mayor riesgo medio. Los efectos de cada medida son supuestos declarados (MEDIDAS) y se pueden
-cambiar con data/<conjunto>/medidas.json sin tocar el código.
+En todas las zonas se suman, cuando aplican, la vigilancia (visita técnica a construcciones nuevas, informales sin
+visita vigente o con datos vacíos) y la comunicación a las familias (mensaje directo solo a quien aceptó
+notificaciones; a los demás, alerta general de zona y visita).
+
+Orden de intervención: primero la zona con más personas vulnerables (menores de 5, adultos mayores y personas con
+discapacidad) en inmuebles críticos; a igualdad, más inmuebles críticos, más personas en críticos y mayor riesgo
+medio. Los costos salen de costos_referencia.csv; las cantidades (metros, hectáreas) son supuestos declarados.
 """
 from __future__ import annotations
 
-import json
 from collections import Counter
 from dataclasses import dataclass, field
-from pathlib import Path
 
-from .datos import NOMBRE_TIPO, Inmueble
-from .riesgo import NIVELES, Ajuste, Evaluacion, evaluar
+from . import geo
+from .carga import NOMBRE_TIPO, Datos, Inmueble, Zona
+from .modelo import NIVELES, Ajuste, Evaluacion, Modelo
 
-MEDIDAS: dict[str, dict] = {
-    "mitigar": {
-        "nombre": "Mitigar",
-        "descripcion": "Obras que reducen la amenaza dominante en toda la zona.",
-        "efecto": "Multiplica la amenaza (A) de ese tipo por el factor indicado.",
-        "factor_amenaza": {"inundacion": 0.6, "deslizamiento": 0.75, "incendio": 0.4},
-        "acciones": {
-            "inundacion": "canalizar y limpiar el cauce, mejorar el drenaje pluvial",
-            "deslizamiento": "muros de contención, drenaje y revegetalización de la ladera",
-            "incendio": "limpiar lotes con vegetación y abrir franjas cortafuego",
-        },
-    },
-    "reubicar": {
-        "nombre": "Reubicar",
-        "descripcion": "Trasladar a los hogares de los inmuebles críticos con amenaza alta.",
-        "efecto": "El inmueble sale de la zona de amenaza: su riesgo pasa a 0.",
-        "solo_tipos": ["inundacion", "deslizamiento"],
-        "acciones": {
-            "inundacion": "reasentar a los hogares de la ribera o el cauce en vivienda segura",
-            "deslizamiento": "reasentar a los hogares de la ladera inestable en vivienda segura",
-        },
-    },
-    "vigilar": {
-        "nombre": "Vigilar",
-        "descripcion": "Monitoreo y alerta temprana para que los hogares evacúen a tiempo.",
-        "efecto": "Multiplica la vulnerabilidad social (Vs) por el factor indicado.",
-        "factor_social": 0.7,
-        "acciones": {
-            "inundacion": "sensores de nivel en el cauce y alerta por SMS y sirena",
-            "deslizamiento": "inspección de grietas y pluviómetros con umbral de alerta",
-            "incendio": "vigilancia de lotes en temporada seca y alerta a vecinos",
-        },
-    },
-    "comunicar": {
-        "nombre": "Comunicar",
-        "descripcion": "Información y preparación de los hogares: plan familiar, rutas y puntos de encuentro.",
-        "efecto": "Multiplica la vulnerabilidad social (Vs) por el factor indicado.",
-        "factor_social": 0.85,
-        "acciones": {
-            "inundacion": "talleres de plan familiar de emergencia y señalización de rutas",
-            "deslizamiento": "talleres sobre señales de alerta en la ladera y rutas de evacuación",
-            "incendio": "campaña contra quemas y sobre cómo actuar ante un incendio",
-        },
-    },
+MEDIDAS = {
+    "mitigar": "Mitigar",
+    "reubicar": "Reubicar",
+    "vigilar": "Vigilar y controlar la ocupación",
+    "comunicar": "Comunicar a las familias",
 }
-UMBRAL_NO_MITIGABLE = 0.5
-ORDEN_MEDIDAS = ("mitigar", "reubicar", "vigilar", "comunicar")
+OBRA = {  # obra de mitigación incluida en la propuesta (costo bajo, se puede hacer ya)
+    "inundacion": {"factor_amenaza": 0.85, "accion": "Limpieza y mantenimiento del cauce y sus desagües",
+                   "alcance": "zona"},
+    "deslizamiento": {"factor_amenaza": 0.7, "accion": "Muros de contención y drenaje de la ladera",
+                      "alcance": "vivienda"},
+    "incendio_forestal": {"factor_amenaza": 0.5, "accion": "Franja cortafuego y limpieza de vegetación",
+                          "alcance": "zona"},
+}
+OBRA_MAYOR = {  # obra grande: se compara como alternativa, no entra por defecto (requiere cofinanciación)
+    "inundacion": {"factor_amenaza": 0.6, "accion": "Canalización del tramo crítico del cauce"},
+}
+UMBRAL_NO_MITIGABLE = 0.5        # fracción de críticos no mitigables a partir de la cual la medida es reubicar
+DISTANCIA_TRAMO_CRITICO_M = 100  # tramo de cauce a canalizar: a menos de esta distancia de inmuebles críticos
+METROS_MURO_POR_VIVIENDA = 12    # frente de muro y drenaje por vivienda en ladera (supuesto)
+PRECARIOS = ("Materiales recuperados", "Madera", "Bahareque")
+TIPOS_REUBICABLES = ("inundacion", "deslizamiento")
 
 
-def cargar_medidas(directorio: Path | None) -> dict[str, dict]:
-    """Copia de MEDIDAS con los cambios de medidas.json (si existe en el conjunto de datos)."""
-    medidas = json.loads(json.dumps(MEDIDAS))
-    if directorio and (directorio / "medidas.json").exists():
-        cambios = json.loads((directorio / "medidas.json").read_text(encoding="utf-8"))
-        for clave, valores in cambios.items():
-            if clave in medidas and isinstance(valores, dict):
-                medidas[clave].update(valores)
-    return medidas
+def plural(n: int, singular: str, plural_: str | None = None) -> str:
+    return f"{n} {singular if n == 1 else (plural_ or singular + 's')}"
 
 
 @dataclass
-class Simulacion:
+class Componente:
     medida: str
-    aplicable: bool
-    nota: str
-    despues: dict[str, Evaluacion] = field(default_factory=dict)
-    criticos_despues: int = 0
-    criticos_que_bajan: int = 0
-    criticos_siguen_altos: int = 0  # críticos que después de la medida siguen en riesgo alto o crítico
-    inmuebles_que_bajan: int = 0
-    riesgo_medio_despues: float = 0.0
-    reubicados: int = 0
+    accion: str
+    regla: str
+    inmuebles: list[str]
+    hogares: int
+    personas: int
+    vulnerables: int
+    costo_cop: float = 0.0
+    costo_anual_cop: float = 0.0
+    detalle_costo: str = ""
+
+
+@dataclass
+class Alternativa:
+    clave: str
+    nombre: str
+    costo_cop: float
+    criticos_que_bajan: int
+    personas_que_salen_de_critico: int
+    vulnerables_que_salen_de_critico: int
+    reubicados: int
 
 
 @dataclass
 class PlanZona:
-    zona: str
-    tipo_dominante: str
-    inmuebles: list[str]
-    personas: int
-    conteo_antes: dict[str, int]
-    riesgo_medio_antes: float
-    simulaciones: dict[str, Simulacion]
+    zona: Zona
     medida: str
     por_que: str
+    componentes: list[Componente]
+    inmuebles: list[str]
+    alternativas: list[Alternativa]
+    antes: dict[str, Evaluacion]
+    despues: dict[str, Evaluacion]
     orden: int = 0
     por_que_orden: str = ""
+    llave_orden: tuple = field(default_factory=tuple)
 
     @property
-    def elegida(self) -> Simulacion:
-        return self.simulaciones[self.medida]
+    def costo_cop(self) -> float:
+        return sum(c.costo_cop for c in self.componentes)
+
+    @property
+    def costo_anual_cop(self) -> float:
+        return sum(c.costo_anual_cop for c in self.componentes)
 
 
-def _conteo(evs: list[Evaluacion]) -> dict[str, int]:
-    c = Counter(e.nivel for e in evs)
-    return {n: c.get(n, 0) for n in NIVELES}
+@dataclass
+class Plan:
+    zonas: list[PlanZona]
+    antes: dict[str, Evaluacion]
+    despues: dict[str, Evaluacion]
 
 
-def _tipo_dominante(inms: list[Inmueble], antes: dict[str, Evaluacion]) -> str:
-    suma: Counter = Counter()
-    for inm in inms:
-        for r in antes[inm.id].por_tipo:
-            suma[r.tipo] += r.puntaje
-    return suma.most_common(1)[0][0]
+def _personas(inms: list[Inmueble]) -> tuple[int, int, int]:
+    return (sum(max(1, len(i.hogares)) if i.num_personas else 0 for i in inms), sum(i.num_personas for i in inms),
+            sum(i.vulnerables for i in inms))
 
 
-def _simular(medida: str, cfg: dict, tipo: str, inms: list[Inmueble],
-             antes: dict[str, Evaluacion]) -> Simulacion:
-    sim = Simulacion(medida, True, "")
-    if medida == "reubicar" and tipo not in cfg.get("solo_tipos", []):
-        return Simulacion(medida, False, f"No aplica a {NOMBRE_TIPO[tipo].lower()}: la amenaza se puede mitigar.")
-    for inm in inms:
-        a = antes[inm.id]
-        if medida == "mitigar":
-            ajuste = Ajuste(factor_amenaza={tipo: cfg["factor_amenaza"][tipo]})
-        elif medida == "reubicar":
-            elegible = a.nivel == "critico" and inm.amenazas.get(tipo, ("",))[0] == "alta"
-            ajuste = Ajuste(reubicado=elegible)
-            sim.reubicados += elegible
-        else:
-            ajuste = Ajuste(factor_social=cfg["factor_social"])
-        sim.despues[inm.id] = evaluar(inm, ajuste)
-    if medida == "reubicar" and sim.reubicados == 0:
-        return Simulacion(medida, False, "Ningún inmueble crítico de la zona tiene amenaza alta.")
-    evs = list(sim.despues.values())
-    sim.criticos_despues = sum(e.nivel == "critico" for e in evs)
-    sim.criticos_que_bajan = sum(antes[i].nivel == "critico" and d.nivel != "critico" for i, d in sim.despues.items())
-    sim.criticos_siguen_altos = sum(antes[i].nivel == "critico" and d.nivel in ("alto", "critico")
-                                    for i, d in sim.despues.items())
-    sim.inmuebles_que_bajan = sum(NIVELES.index(d.nivel) < NIVELES.index(antes[i].nivel)
-                                  for i, d in sim.despues.items())
-    sim.riesgo_medio_despues = sum(e.puntaje for e in evs) / len(evs)
-    return sim
+def _componente(medida: str, accion: str, regla: str, inms: list[Inmueble], **costos) -> Componente:
+    h, p, v = _personas(inms)
+    return Componente(medida, accion, regla, [i.id for i in inms], h, p, v, **costos)
 
 
-def _n(cantidad: int, singular: str, plural: str) -> str:
-    return f"{cantidad} {singular if cantidad == 1 else plural}"
+def _salen(antes: dict[str, Evaluacion], despues: dict[str, Evaluacion]) -> tuple[int, int, int]:
+    criticos = [k for k, e in antes.items() if e.nivel == "critico" and despues[k].nivel != "critico"]
+    return (len(criticos), sum(antes[k].personas for k in criticos), sum(antes[k].vulnerables for k in criticos))
 
 
-ARTICULO_TIPO = {"inundacion": "la inundación", "deslizamiento": "el deslizamiento", "incendio": "el incendio"}
+def _tramo_critico_m(zona: Zona, expuestos: list[Inmueble]) -> float:
+    """Metros de cauce a menos de DISTANCIA_TRAMO_CRITICO_M de algún inmueble crítico."""
+    if not zona.cauce or not expuestos:
+        return 0.0
+    total = 0.0
+    pasos = 40
+    for a, b in zip(zona.cauce, zona.cauce[1:]):
+        largo = geo.longitud_m([a, b])
+        cerca = 0
+        for k in range(pasos):
+            lon = a[0] + (b[0] - a[0]) * (k + 0.5) / pasos
+            lat = a[1] + (b[1] - a[1]) * (k + 0.5) / pasos
+            if any(geo.distancia_m(lat, lon, i.lat, i.lon) <= DISTANCIA_TRAMO_CRITICO_M for i in expuestos):
+                cerca += 1
+        total += largo * cerca / pasos
+    return total
 
 
-def _elegir(criticos: int, altos: int, tipo: str, sims: dict[str, Simulacion],
-            antes: dict[str, Evaluacion]) -> tuple[str, str]:
-    amenaza = ARTICULO_TIPO[tipo]
+def _cop(x: float) -> str:
+    return f"${x:,.0f}".replace(",", ".")
+
+
+def _miles(x: float) -> str:
+    return f"{x:,.0f}".replace(",", ".")
+
+
+def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
+                    antes: dict[str, Evaluacion]) -> PlanZona:
+    c = d.costos
+    ev0 = {i.id: antes[i.id] for i in inms}
+    criticos = [i for i in inms if ev0[i.id].nivel == "critico"]
+    altos_crit = [i for i in inms if ev0[i.id].nivel in ("alto", "critico")]
+    nuevas = [i for i in inms if i.construccion_nueva]
+    obra = OBRA[zona.tipo]
+
+    # Quiénes reciben obra y mejoramiento.
+    mejorables = [i for i in altos_crit if i.num_personas and (
+        i.estado_estructural in (None, "Malo", "Regular") or i.material in (None, *PRECARIOS))]
+    con_obra = inms if obra["alcance"] == "zona" else [i for i in altos_crit if not i.muro_contencion]
+    ids_obra = {i.id for i in con_obra}
+    ids_mej = {i.id for i in mejorables}
+
+    def ajustes(reubicar: set[str], factor: float | None = obra["factor_amenaza"], mejorar: bool = True,
+                ) -> dict[str, Ajuste]:
+        return {i.id: Ajuste(factor_amenaza=factor if factor and i.id in ids_obra else 1.0,
+                             mejoramiento=mejorar and i.id in ids_mej, reubicado=i.id in reubicar) for i in inms}
+
+    def evaluar(aj: dict[str, Ajuste]) -> dict[str, Evaluacion]:
+        return {i.id: modelo.evaluar(i, aj[i.id]) for i in inms}
+
+    ev_mit = evaluar(ajustes(set()))
+    no_mitigables = [i for i in criticos if ev_mit[i.id].nivel == "critico" and i.nivel_amenaza == "alta"
+                     and zona.tipo in TIPOS_REUBICABLES]
+    ids_reub = {i.id for i in no_mitigables}
+
+    # Medida principal (regla del docstring).
     if criticos:
-        mit, reu = sims["mitigar"], sims["reubicar"]
-        siguen_altos = mit.criticos_siguen_altos  # aun con la obra, siguen en riesgo alto o crítico
-        if siguen_altos / criticos > UMBRAL_NO_MITIGABLE:
-            if reu.aplicable:
-                return "reubicar", (
-                    f"Hay {_n(criticos, 'inmueble crítico', 'inmuebles críticos')}. Aun mitigando {amenaza}, {siguen_altos} seguirían en "
-                    f"riesgo alto o crítico (más de la mitad): para esos hogares el riesgo no es mitigable. "
-                    f"Se recomienda reubicar a los {reu.reubicados} críticos con amenaza alta."
-                    + (f" Los {altos} inmuebles en riesgo alto no cambian con esta medida: conviene vigilarlos."
-                       if altos else ""))
-            motivo = reu.nota.rstrip(".") if reu.nota else "no aplica"
-            return "mitigar", (
-                f"Hay {_n(criticos, 'inmueble crítico', 'inmuebles críticos')} y, aun mitigando {amenaza}, {siguen_altos} seguirían en riesgo "
-                f"alto. Reubicar no es opción ({motivo[0].lower() + motivo[1:]}), así que se mitiga y se "
-                f"recomienda vigilar después.")
-        return "mitigar", (
-            f"Hay {_n(criticos, 'inmueble crítico', 'inmuebles críticos')}. Mitigar {amenaza} bajaría de nivel a {mit.criticos_que_bajan} "
-            f"de ellos y a {mit.inmuebles_que_bajan} inmuebles en total, sin trasladar a nadie: "
-            f"el riesgo es mitigable.")
-    if altos:
-        return "vigilar", (
-            f"No hay inmuebles críticos, pero {_n(altos, 'inmueble está', 'inmuebles están')} en riesgo alto: "
-            f"la alerta temprana protege a esos hogares mientras se programan obras.")
-    return "comunicar", "Solo hay riesgo medio o bajo: basta informar y preparar a los hogares."
-
-
-def planificar(inmuebles: list[Inmueble], antes: dict[str, Evaluacion],
-               medidas: dict[str, dict] | None = None) -> list[PlanZona]:
-    medidas = medidas or MEDIDAS
-    por_zona: dict[str, list[Inmueble]] = {}
-    for inm in inmuebles:
-        por_zona.setdefault(inm.zona, []).append(inm)
-
-    zonas: list[PlanZona] = []
-    for nombre, inms in por_zona.items():
-        evs = [antes[i.id] for i in inms]
-        conteo = _conteo(evs)
-        tipo = _tipo_dominante(inms, antes)
-        sims = {m: _simular(m, medidas[m], tipo, inms, antes) for m in ORDEN_MEDIDAS}
-        medida, por_que = _elegir(conteo["critico"], conteo["alto"], tipo, sims, antes)
-        zonas.append(PlanZona(
-            zona=nombre, tipo_dominante=tipo, inmuebles=[i.id for i in inms],
-            personas=sum(e.personas or 0 for e in evs), conteo_antes=conteo,
-            riesgo_medio_antes=sum(e.puntaje for e in evs) / len(evs),
-            simulaciones=sims, medida=medida, por_que=por_que,
-        ))
-
-    zonas.sort(key=lambda z: (-z.conteo_antes["critico"], -z.conteo_antes["alto"], -z.riesgo_medio_antes, z.zona))
-    for i, z in enumerate(zonas, start=1):
-        z.orden = i
-        c, a = z.conteo_antes["critico"], z.conteo_antes["alto"]
-        if c:
-            z.por_que_orden = f"{c} inmuebles críticos y {a} en riesgo alto, con riesgo medio {z.riesgo_medio_antes:.0f}."
-        elif a:
-            z.por_que_orden = f"Sin críticos; {a} inmuebles en riesgo alto, con riesgo medio {z.riesgo_medio_antes:.0f}."
+        bajan = sum(1 for i in criticos if ev_mit[i.id].nivel != "critico")
+        if no_mitigables and len(no_mitigables) >= UMBRAL_NO_MITIGABLE * len(criticos):
+            medida = "reubicar"
+            por_que = (f"{plural(len(no_mitigables), 'inmueble crítico', 'inmuebles críticos')} de "
+                       f"{len(criticos)} sigue{'' if len(no_mitigables) == 1 else 'n'} en riesgo crítico aun con obra "
+                       f"y mejoramiento: es riesgo no mitigable. Se reubica a esos hogares y se mitiga el resto.")
         else:
-            z.por_que_orden = f"Sin riesgo alto ni crítico; riesgo medio {z.riesgo_medio_antes:.0f}."
-        if i > 1:
-            prev = zonas[i - 2]
-            if (prev.conteo_antes["critico"], prev.conteo_antes["alto"]) == (c, a) and c + a:
-                z.por_que_orden += " Empata con la anterior en críticos y altos; va después por menor riesgo medio."
-    return zonas
+            medida = "mitigar"
+            por_que = (f"Tiene {plural(len(criticos), 'inmueble crítico', 'inmuebles críticos')} y con obra y "
+                       f"mejoramiento {bajan} baja{'' if bajan == 1 else 'n'} de nivel: el riesgo es mitigable.")
+            if no_mitigables:
+                por_que += (f" {plural(len(no_mitigables), 'inmueble', 'inmuebles')} con amenaza alta no "
+                            f"baja{'' if len(no_mitigables) == 1 else 'n'}: se propone reubicar a sus hogares.")
+        aj = ajustes(ids_reub)
+    else:
+        medida = "vigilar" if (altos_crit or nuevas) else "comunicar"
+        por_que = (f"No tiene inmuebles críticos, pero sí {plural(len(altos_crit), 'inmueble', 'inmuebles')} en riesgo "
+                   f"alto y {plural(len(nuevas), 'construcción nueva', 'construcciones nuevas')}: hay que vigilar y "
+                   f"evitar que la ocupación crezca." if medida == "vigilar"
+                   else "Solo tiene riesgo medio o bajo: basta con preparar a las familias.")
+        aj = ajustes(set(), factor=None, mejorar=False)
+        ids_obra, ids_mej, ids_reub = set(), set(), set()
+    despues = evaluar(aj)
 
+    componentes: list[Componente] = []
+    if ids_obra:
+        if zona.tipo == "inundacion":
+            largo = geo.longitud_m(zona.cauce or [])
+            costo, anual = 0.0, largo * c["limpieza_cauce"].valor_cop
+            detalle = f"{_miles(largo)} m de cauce × {_cop(c['limpieza_cauce'].valor_cop)}/m al año"
+        elif zona.tipo == "deslizamiento":
+            metros = METROS_MURO_POR_VIVIENDA * len([i for i in ids_obra if i not in ids_reub])
+            unit = c["muro"].valor_cop + c["drenaje"].valor_cop
+            costo, anual = metros * unit, 0.0
+            detalle = (f"{_miles(metros)} m de muro y drenaje ({METROS_MURO_POR_VIVIENDA} m por vivienda sin muro) × "
+                       f"{_cop(unit)}/m")
+        else:
+            ha = geo.area_ha(zona.poligonos[0].geometria)
+            costo, anual = ha * c["cortafuego"].valor_cop, 0.0
+            detalle = f"{ha:.1f} ha de amenaza alta × {_cop(c['cortafuego'].valor_cop)}/ha".replace(".", ",", 1)
+        regla = ("Toda la zona se beneficia de la obra." if obra["alcance"] == "zona"
+                 else "Viviendas en riesgo alto o crítico sin muro de contención.")
+        componentes.append(_componente("mitigar", obra["accion"], regla,
+                                       [i for i in inms if i.id in ids_obra and i.id not in ids_reub],
+                                       costo_cop=costo, costo_anual_cop=anual, detalle_costo=detalle))
+    mej = [i for i in mejorables if i.id in ids_mej and i.id not in ids_reub]
+    if mej:
+        componentes.append(_componente(
+            "mitigar", "Mejoramiento estructural de vivienda",
+            "Viviendas en riesgo alto o crítico con estado malo o regular, material precario o sin dato.", mej,
+            costo_cop=len(mej) * c["mejoramiento"].valor_cop,
+            detalle_costo=f"{len(mej)} viviendas × {_cop(c['mejoramiento'].valor_cop)}"))
+    reub = [i for i in inms if i.id in ids_reub]
+    if reub:
+        viviendas = sum(max(1, len(i.hogares)) for i in reub)
+        componentes.append(_componente(
+            "reubicar", "Reasentar a los hogares en vivienda VIP/VIS y recuperar el predio",
+            "Críticos con amenaza alta que siguen críticos después de mitigar.", reub,
+            costo_cop=viviendas * c["reubicacion"].valor_cop,
+            detalle_costo=f"{viviendas} viviendas (una por hogar) × {_cop(c['reubicacion'].valor_cop)}"))
+    vigilar = [i for i in inms if i.id not in ids_reub and (
+        i.construccion_nueva or (i.tipo_ocupacion == "Informal" and not i.visita_vigente)
+        or "material_faltante" in i.marcas or "estado_faltante" in i.marcas or "nivel_distinto_al_mapa" in i.marcas)]
+    if vigilar:
+        componentes.append(_componente(
+            "vigilar", "Visita técnica y control urbano de la ocupación",
+            "Construcciones nuevas, informales sin visita en los últimos 3 años o con datos vacíos.", vigilar,
+            costo_cop=len(vigilar) * c["visita"].valor_cop,
+            detalle_costo=f"{len(vigilar)} visitas × {_cop(c['visita'].valor_cop)}"))
+    con_hogares = [i for i in inms if i.hogares]
+    if con_hogares:
+        acepta = sum(h.acepta_notificaciones for i in con_hogares for h in i.hogares)
+        total_h = sum(len(i.hogares) for i in con_hogares)
+        componentes.append(_componente(
+            "comunicar", "Plan familiar de emergencia, rutas de evacuación y alertas por lluvia",
+            f"Todos los hogares de la zona. Mensaje directo a los {acepta} de {total_h} hogares que aceptaron "
+            f"notificaciones; a los demás, alerta general de zona y visita.", con_hogares,
+            detalle_costo="Costo operativo: no está en la tabla de costos de referencia."))
 
-def evaluaciones_con_plan(zonas: list[PlanZona]) -> dict[str, Evaluacion]:
-    out: dict[str, Evaluacion] = {}
+    # Comparación mitigar vs reubicar (donde hay críticos y la reubicación aplica).
+    alternativas: list[Alternativa] = []
+    if criticos and zona.tipo in TIPOS_REUBICABLES:
+        costo_mej_todos = len(mejorables) * c["mejoramiento"].valor_cop
+        mayor = OBRA_MAYOR.get(zona.tipo)
+        if mayor:  # inundación: canalización del tramo crítico + mejoramiento
+            tramo = _tramo_critico_m(zona, criticos)
+            ev_m = evaluar(ajustes(set(), factor=mayor["factor_amenaza"]))
+            nombre = f"Solo mitigar: canalizar {_miles(tramo)} m del cauce y mejorar viviendas"
+            costo_m = tramo * c["canalizacion"].valor_cop + costo_mej_todos
+        else:  # deslizamiento: muros y drenaje + mejoramiento, sin reubicar
+            ev_m = ev_mit
+            nombre = "Solo mitigar: muros, drenaje y mejoramiento de viviendas"
+            costo_m = (METROS_MURO_POR_VIVIENDA * len(ids_obra) * (c["muro"].valor_cop + c["drenaje"].valor_cop)
+                       + costo_mej_todos)
+        alternativas.append(Alternativa("solo_mitigar", nombre, costo_m, *_salen(ev0, ev_m), 0))
+        todos = {i.id for i in criticos}
+        ev_r = evaluar(ajustes(todos, factor=None, mejorar=False))
+        viviendas = sum(max(1, len(i.hogares)) for i in criticos)
+        alternativas.append(Alternativa("reubicar_criticos", "Reubicar a todos los hogares de inmuebles críticos",
+                                        viviendas * c["reubicacion"].valor_cop, *_salen(ev0, ev_r), len(criticos)))
+        alternativas.append(Alternativa("propuesta", "Propuesta del plan", sum(x.costo_cop for x in componentes),
+                                        *_salen(ev0, despues), len(ids_reub)))
+
+    return PlanZona(zona, medida, por_que, componentes, [i.id for i in inms], alternativas, ev0, despues)
+
+def planificar(d: Datos, modelo: Modelo, antes: dict[str, Evaluacion]) -> Plan:
+    por_zona: dict[str, list[Inmueble]] = {}
+    for i in d.inmuebles:
+        por_zona.setdefault(i.id_zona, []).append(i)
+    zonas = [planificar_zona(d, modelo, d.zonas[z], inms, antes) for z, inms in por_zona.items() if z in d.zonas]
     for z in zonas:
-        out.update(z.elegida.despues)
+        crit = [k for k, e in z.antes.items() if e.nivel == "critico"]
+        vul = sum(z.antes[k].vulnerables for k in crit)
+        per = sum(z.antes[k].personas for k in crit)
+        altos = sum(1 for e in z.antes.values() if e.nivel == "alto")
+        medio = sum(e.puntaje for e in z.antes.values()) / max(1, len(z.antes))
+        z.llave_orden = (vul, len(crit), per, altos, medio)
+        if crit:
+            z.por_que_orden = (f"{plural(vul, 'persona vulnerable', 'personas vulnerables')} (menores de 5, adultos "
+                               f"mayores o con discapacidad) en {plural(len(crit), 'inmueble crítico', 'inmuebles críticos')}"
+                               f", donde viven {plural(per, 'persona', 'personas')}.")
+        else:
+            z.por_que_orden = f"No tiene inmuebles críticos; tiene {plural(altos, 'inmueble', 'inmuebles')} en riesgo alto."
+    zonas.sort(key=lambda z: z.llave_orden, reverse=True)
+    for n, z in enumerate(zonas, 1):
+        z.orden = n
+    despues = dict(antes)
+    for z in zonas:
+        despues.update(z.despues)
+    return Plan(zonas, antes, despues)
+
+
+# --- Indicadores ---------------------------------------------------------------------------------------------
+
+def conteo(evs: dict[str, Evaluacion], inms: dict[str, Inmueble]) -> dict:
+    """Inmuebles, personas y población vulnerable por nivel."""
+    out = {}
+    for n in NIVELES:
+        ids = [k for k, e in evs.items() if e.nivel == n and not e.reubicado]
+        out[n] = {
+            "inmuebles": len(ids),
+            "personas": sum(inms[k].num_personas for k in ids),
+            "menores_5": sum(inms[k].menores_5 for k in ids),
+            "adultos_mayores": sum(inms[k].adultos_mayores for k in ids),
+            "personas_discapacidad": sum(inms[k].personas_discapacidad for k in ids),
+        }
+    reub = [k for k, e in evs.items() if e.reubicado]
+    out["reubicado"] = {"inmuebles": len(reub), "personas": sum(inms[k].num_personas for k in reub),
+                        "menores_5": sum(inms[k].menores_5 for k in reub),
+                        "adultos_mayores": sum(inms[k].adultos_mayores for k in reub),
+                        "personas_discapacidad": sum(inms[k].personas_discapacidad for k in reub)}
     return out
+
+
+def meta(antes: dict[str, Evaluacion], despues: dict[str, Evaluacion], inms: dict[str, Inmueble]) -> dict:
+    crit = [k for k, e in antes.items() if e.nivel == "critico"]
+    bajan = [k for k in crit if despues[k].nivel != "critico"]
+    bajan_nivel = [k for k in antes if NIVELES.index(despues[k].nivel) < NIVELES.index(antes[k].nivel)
+                   or despues[k].reubicado]
+    return {
+        "criticos_antes": len(crit),
+        "criticos_que_bajan": len(bajan),
+        "criticos_despues": sum(1 for e in despues.values() if e.nivel == "critico" and not e.reubicado),
+        "personas_en_criticos_antes": sum(inms[k].num_personas for k in crit),
+        "personas_que_salen_de_critico": sum(inms[k].num_personas for k in bajan),
+        "menores_5_que_salen_de_critico": sum(inms[k].menores_5 for k in bajan),
+        "adultos_mayores_que_salen_de_critico": sum(inms[k].adultos_mayores for k in bajan),
+        "discapacidad_que_salen_de_critico": sum(inms[k].personas_discapacidad for k in bajan),
+        "inmuebles_que_bajan_de_nivel": len(bajan_nivel),
+        "personas_que_bajan_de_nivel": sum(inms[k].num_personas for k in bajan_nivel),
+        "reubicados": sum(1 for e in despues.values() if e.reubicado),
+        "riesgo_medio_antes": round(sum(e.puntaje for e in antes.values()) / max(1, len(antes)), 1),
+        "riesgo_medio_despues": round(sum(e.puntaje for e in despues.values()) / max(1, len(despues)), 1),
+    }
+
+
+def resumen_tipos(d: Datos) -> dict[str, int]:
+    return dict(Counter(NOMBRE_TIPO[i.tipo_amenaza] for i in d.inmuebles))

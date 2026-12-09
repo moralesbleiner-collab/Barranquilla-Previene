@@ -1,8 +1,8 @@
 """Vista ciudadana: consulta por ubicación, preguntas frecuentes y reportes de la comunidad.
 
 Privacidad. Cualquier persona puede consultar cualquier punto del mapa, así que la vista ciudadana:
-- nunca devuelve datos de hogares (personas, pobreza, discapacidad, edades);
-- no publica el puntaje de las casas vecinas: solo el del inmueble más cercano al punto consultado;
+- solo devuelve agregados por zona y por barrio: nunca el puntaje de un inmueble ni datos de un hogar;
+- suprime los conteos pequeños (1 a 4) para que no se pueda señalar a una familia;
 - guarda los reportes sin nombre ni teléfono, y borra de la descripción los datos personales que se escriban.
 
 QVAC aquí no escribe respuestas libres: elige entre opciones cerradas (qué pregunta frecuente corresponde,
@@ -10,7 +10,6 @@ qué tipo de reporte es). La respuesta que se muestra siempre es un texto fijo, 
 """
 from __future__ import annotations
 
-import math
 import re
 import secrets
 import sqlite3
@@ -22,11 +21,10 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .datos import NIVELES_AMENAZA, NOMBRE_TIPO, Datos, Inmueble, ZonaAmenaza
+from .carga import NIVELES_AMENAZA, NOMBRE_TIPO, Poligono
 from .geo import contiene, en_caja
 
 ZONA_HORARIA = ZoneInfo("America/Bogota")
-RADIO_INMUEBLE_M = 40          # más lejos que esto, el punto no se asocia a ninguna construcción
 AREA_BARRANQUILLA = (-74.95, 10.85, -74.70, 11.12)  # lon_min, lat_min, lon_max, lat_max (área metropolitana)
 LINEA_EMERGENCIAS = "123"      # línea única de emergencias en Colombia
 
@@ -43,35 +41,15 @@ def en_area(lat: float, lon: float) -> bool:
     return en_caja(AREA_BARRANQUILLA, lon, lat)
 
 
-def distancia_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Aproximación equirectangular: suficiente para distancias de cientos de metros."""
-    x = math.radians(lon2 - lon1) * math.cos(math.radians((lat1 + lat2) / 2))
-    y = math.radians(lat2 - lat1)
-    return 6_371_000 * math.hypot(x, y)
-
-
-def amenazas_en(amenazas: list[ZonaAmenaza], lat: float, lon: float) -> list[ZonaAmenaza]:
+def amenazas_en(amenazas: list[Poligono], lat: float, lon: float) -> list[Poligono]:
     """Zonas de amenaza que contienen el punto; si hay varias del mismo tipo, la de nivel más alto."""
-    por_tipo: dict[str, ZonaAmenaza] = {}
+    por_tipo: dict[str, Poligono] = {}
     for z in amenazas:
         if en_caja(z.caja, lon, lat) and contiene(z.geometria, lon, lat):
             actual = por_tipo.get(z.tipo)
             if actual is None or NIVELES_AMENAZA.index(z.nivel) > NIVELES_AMENAZA.index(actual.nivel):
                 por_tipo[z.tipo] = z
     return sorted(por_tipo.values(), key=lambda z: -NIVELES_AMENAZA.index(z.nivel))
-
-
-def inmueble_cercano(inmuebles: list[Inmueble], lat: float, lon: float,
-                     radio_m: float = RADIO_INMUEBLE_M) -> tuple[Inmueble, float] | None:
-    margen = radio_m / 100_000  # grados, holgado: descarta rápido los lejanos
-    mejor: tuple[Inmueble, float] | None = None
-    for i in inmuebles:
-        if abs(i.lat - lat) > margen or abs(i.lon - lon) > margen:
-            continue
-        d = distancia_m(lat, lon, i.lat, i.lon)
-        if d <= radio_m and (mejor is None or d < mejor[1]):
-            mejor = (i, d)
-    return mejor
 
 
 # --- Consejos por tipo de amenaza (texto fijo) ---------------------------------------------------------------
@@ -109,7 +87,7 @@ CONSEJOS: dict[str, dict[str, list[str]]] = {
             f"Avisa a tus vecinos y llama a la línea de emergencias {LINEA_EMERGENCIAS}.",
         ],
     },
-    "incendio": {
+    "incendio_forestal": {
         "senales": [
             "Humo u olor a quemado en lotes con maleza, sobre todo en temporada seca.",
         ],
@@ -134,54 +112,21 @@ CONSEJOS_GENERALES = [
 
 # --- Consulta por ubicación ----------------------------------------------------------------------------------
 
-def _factores_fisicos(ev_dict: dict) -> list[dict]:
-    """Solo factores de la construcción: los del hogar no se muestran en la vista pública."""
-    dom = ev_dict["por_tipo"][0]
-    fisicos = [f for f in dom["factores"] if f["grupo"] == "fisica"]
-    return [{"nombre": f["nombre"], "valor": f["valor"], "faltante": f["faltante"]}
-            for f in sorted(fisicos, key=lambda f: f["aporte"], reverse=True)]
+def consultar(poligonos: list[Poligono], lat: float, lon: float, zona_publica, barrio_publico) -> dict[str, Any]:
+    """Consulta pública de un punto: solo agregados (zona y barrio), nunca un inmueble ni un hogar.
 
-
-def consultar(datos: Datos, lat: float, lon: float, detalle_inmueble, plan_zona) -> dict[str, Any]:
-    """`detalle_inmueble(id)` devuelve la ficha completa; `plan_zona(nombre)` la zona del plan.
-
-    De la ficha solo se copian campos públicos (amenaza, nivel, puntaje, características físicas).
+    `zona_publica(id_zona)` y `barrio_publico(lat, lon)` devuelven resúmenes agregados, con conteos pequeños
+    suprimidos (ver main.py).
     """
-    zonas = amenazas_en(datos.amenazas, lat, lon)
-    cercano = inmueble_cercano(datos.inmuebles, lat, lon)
+    zonas = amenazas_en(poligonos, lat, lon)
     resultado: dict[str, Any] = {
         "lat": lat, "lon": lon,
-        "amenazas": [{"tipo": z.tipo, "nombre_tipo": NOMBRE_TIPO[z.tipo], "nivel": z.nivel, "zona": z.nombre}
-                     for z in zonas],
-        "inmueble": None,
-        "sector": None,
+        "amenazas": [{"tipo": z.tipo, "nombre_tipo": NOMBRE_TIPO[z.tipo], "nivel": z.nivel, "zona": z.id,
+                      "nombre_zona": z.nombre} for z in zonas],
+        "sector": zona_publica(zonas[0].id) if zonas else None,
+        "barrio": barrio_publico(lat, lon),
     }
     tipos = [z.tipo for z in zonas]
-    if cercano:
-        inm, dist = cercano
-        d = detalle_inmueble(inm.id)
-        antes, despues = d["antes"], d["despues"]
-        resultado["inmueble"] = {
-            "distancia_m": round(dist),
-            "nivel": antes["nivel"],
-            "puntaje": round(antes["puntaje"]),
-            "tipo_dominante": antes["tipo_dominante"],
-            "pisos": inm.pisos,
-            "material": d["material"],
-            "estado": inm.estado,
-            "factores_construccion": _factores_fisicos(antes),
-            "con_propuesta": {"nivel": despues["nivel"], "puntaje": round(despues["puntaje"]),
-                              "reasentamiento": despues["reubicado"]},
-        }
-        for t in d["amenazas"]:
-            if t["tipo"] not in tipos:
-                tipos.append(t["tipo"])
-        z = plan_zona(inm.zona)
-        if z is not None:
-            resultado["sector"] = {
-                "nombre": z["zona"], "prioridad": z["orden"], "medida": z["medida"],
-                "medida_nombre": z["medida_nombre"], "accion": z["accion"], "aviso": AVISO_PROPUESTA,
-            }
     resultado["consejos"] = [{"tipo": t, "nombre_tipo": NOMBRE_TIPO[t], **CONSEJOS[t]}
                              for t in tipos if t in CONSEJOS]
     resultado["consejos_generales"] = CONSEJOS_GENERALES
@@ -190,17 +135,17 @@ def consultar(datos: Datos, lat: float, lon: float, detalle_inmueble, plan_zona)
 
 NOMBRE_NIVEL = {"bajo": "bajo", "medio": "medio", "alto": "alto", "critico": "crítico"}
 FRASE_PROPUESTA = {
-    "mitigar": "Para tu sector, la herramienta propone mitigar: {accion}.",
-    "reubicar": "Para tu sector, la herramienta propone estudiar el reasentamiento de los hogares en mayor riesgo.",
-    "vigilar": "Para tu sector, la herramienta propone vigilar: {accion}.",
-    "comunicar": "Para tu sector, la herramienta propone comunicar: {accion}.",
+    "mitigar": "Para tu zona, el plan propone mitigar: {accion}.",
+    "reubicar": "Para tu zona, el plan propone estudiar el reasentamiento de los hogares en mayor riesgo y mitigar el resto.",
+    "vigilar": "Para tu zona, el plan propone vigilar y controlar la ocupación: {accion}.",
+    "comunicar": "Para tu zona, el plan propone preparar a las familias: {accion}.",
 }
 
 
 def lineas_ciudadano(c: dict) -> list[str]:
-    """Texto base, sin datos de hogares. QVAC solo lo redacta más claro."""
+    """Texto base, solo con datos agregados. QVAC solo lo redacta más claro."""
     lineas: list[str] = []
-    inm, sector = c["inmueble"], c["sector"]
+    sector = c["sector"]
     if c["amenazas"]:
         a = c["amenazas"][0]
         lineas.append(f"El lugar que elegiste está en zona de amenaza {a['nivel']} de {a['nombre_tipo'].lower()}.")
@@ -208,13 +153,8 @@ def lineas_ciudadano(c: dict) -> list[str]:
             lineas.append(f"También tiene amenaza {otra['nivel']} de {otra['nombre_tipo'].lower()}.")
     else:
         lineas.append("El lugar que elegiste no está dentro de las zonas de amenaza cargadas en la herramienta.")
-    if inm:
-        lineas.append(f"La construcción más cercana tiene riesgo {NOMBRE_NIVEL[inm['nivel']]}: "
-                      f"{inm['puntaje']} de 100.")
-        # Las características de la construcción y la nota de privacidad ya están en la tarjeta de la pantalla:
-        # repetirlas aquí alarga el texto y la espera (QVAC tarda unos 15 caracteres por cada 0,25 s).
     if sector:
-        lineas.append(FRASE_PROPUESTA[sector["medida"]].format(accion=sector["accion"].rstrip(".")))
+        lineas.append(FRASE_PROPUESTA[sector["medida"]].format(accion=sector["accion"].rstrip(".").lower()))
         lineas.append("Es una propuesta de análisis, todavía no una decisión de la alcaldía.")
     if c["consejos"]:
         lineas.append(c["consejos"][0]["durante"][0])
@@ -234,11 +174,12 @@ class Pregunta:
 
 
 PREGUNTAS: list[Pregunta] = [
-    Pregunta("nivel", "¿Qué significa el nivel de riesgo de mi casa?",
-             "El riesgo va de 0 a 100 y combina dos cosas: qué tan fuerte es la amenaza en el lugar (inundación, "
-             "deslizamiento o incendio de vegetación) y qué tan preparada está la vivienda para resistirla. "
-             "Bajo es menos de 25, medio de 25 a 49, alto de 50 a 74 y crítico de 75 en adelante. Es una "
-             "estimación para priorizar, no un dictamen técnico de tu casa.",
+    Pregunta("nivel", "¿Qué significa el nivel de riesgo?",
+             "El riesgo va de 0 a 100 y combina la amenaza del lugar (inundación, deslizamiento o incendio forestal), "
+             "qué tan frágil es la construcción, qué tan vulnerables son las familias y cuántas personas viven allí. "
+             "Bajo es menos de 20, medio de 20 a 34, alto de 35 a 49 y crítico de 50 en adelante. En la vista "
+             "pública solo se muestran totales por zona y barrio, nunca el de una casa. Es una estimación para "
+             "priorizar, no un dictamen técnico.",
              ("nivel", "significa", "puntaje", "critico", "que quiere decir")),
     Pregunta("sacar", "¿Me van a sacar de mi casa?",
              "Esta herramienta no decide traslados. Cuando propone «reubicar» es una recomendación de análisis "

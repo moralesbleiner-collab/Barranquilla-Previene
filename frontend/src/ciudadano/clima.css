@@ -1,0 +1,170 @@
+/* Vista ciudadana al estilo de una app del tiempo. El fondo cambia con el aviso del lugar elegido.
+   Tonos oscuros a propósito: texto blanco con contraste ≥ 4,5:1 en todos los estados. */
+.ciu {
+  --fondo-a: #0f1e2e; --fondo-b: #1d4f8a; --acento: #9fd3ff;
+  min-height: 100vh; min-height: 100dvh; color: #fff;
+  background: linear-gradient(180deg, var(--fondo-a) 0%, var(--fondo-b) 100%) fixed;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom)); transition: background .4s;
+}
+.ciu.tema-verde { --fondo-a: #0b3d2a; --fondo-b: #157347; --acento: #8be3b0; }
+.ciu.tema-amarillo { --fondo-a: #3d2d00; --fondo-b: #8a6200; --acento: #ffd43b; }
+.ciu.tema-naranja { --fondo-a: #5a1d00; --fondo-b: #b9400a; --acento: #ffc59a; }
+.ciu.tema-rojo { --fondo-a: #4d0909; --fondo-b: #b01c1c; --acento: #ffc2c2; }
+.ciu.tema-gris { --fondo-a: #1c232b; --fondo-b: #4b5563; --acento: #d1d5db; }
+
+.ciu-cab { display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: calc(.6rem + env(safe-area-inset-top)) 1rem .4rem; }
+.ciu .marca { display: inline-flex; align-items: center; gap: .45rem; font-size: 1rem; color: #fff; }
+.ciu .marca b { color: var(--acento); }
+.ciu .marca-demo, .ciu .marca-sim { display: inline-block; font-size: .72rem; border-radius: 999px; padding: .2rem .6rem;
+  background: rgba(0,0,0,.28); color: #fff; letter-spacing: .02em; }
+.ciu .marca-sim { background: #fff; color: #3a1a00; font-weight: 700; }
+.ciu .marca-demo.pequeña { font-size: .66rem; opacity: .9; }
+
+.ciu .columna { max-width: 560px; margin: 0 auto; padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: .8rem; }
+
+/* Selector de lugares */
+.ciu .selector-lugares { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0 .1rem; scrollbar-width: none; }
+.ciu .selector-lugares::-webkit-scrollbar { display: none; }
+.ciu .selector-lugares button { flex: none; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff;
+  border-radius: 999px; padding: .4rem .85rem; font-size: .86rem; display: inline-flex; align-items: center; gap: .4rem; }
+.ciu .selector-lugares button.activo { background: #fff; color: #0f1e2e; font-weight: 600; }
+.ciu .selector-lugares .agregar { border-style: dashed; }
+.ciu .mini-estado { font-size: .66rem; font-weight: 700; border-radius: 999px; padding: .05rem .4rem; background: rgba(0,0,0,.35); color: #fff; }
+.ciu .selector-lugares button.activo .mini-estado { background: #0f1e2e; }
+
+/* Héroe: el estado grande, como la temperatura */
+.ciu .heroe { text-align: center; padding: 1rem .5rem .4rem; display: flex; flex-direction: column; align-items: center; }
+.ciu .heroe-lugar { font-size: 1.6rem; font-weight: 600; }
+.ciu .heroe-sub { font-size: .9rem; opacity: .85; margin-top: .1rem; }
+.ciu .heroe-icono { color: var(--acento); margin: .7rem 0 .1rem; }
+.ciu .heroe-color { font-size: 3.6rem; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.ciu .heroe-titulo { font-size: 1.35rem; font-weight: 600; margin-top: .2rem; }
+.ciu .heroe-motivo { font-size: .98rem; line-height: 1.45; margin: .7rem 0 0; max-width: 440px; }
+.ciu .heroe-ventana { font-size: .86rem; opacity: .9; margin: .35rem 0 0; }
+.ciu .heroe-marcas { margin-top: .7rem; }
+.ciu .bienvenida .heroe-titulo { font-size: 1.5rem; }
+.ciu .pasos-bienvenida { text-align: left; line-height: 1.45; font-size: .95rem; margin: 1rem 0; padding-left: 1.3rem; }
+.ciu .pasos-bienvenida li { margin-bottom: .4rem; }
+.ciu .cargando-clima { text-align: center; opacity: .85; padding: 2rem 0; }
+
+/* Tarjetas de vidrio */
+.ciu .tarjeta-clima, .ciu .widget { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.16); border-radius: 18px;
+  padding: .8rem .9rem; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ciu .tarjeta-clima h3, .ciu .widget h3 { margin: 0 0 .45rem; font-size: .72rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; color: rgba(255,255,255,.78); }
+.ciu .tc-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-bottom: .3rem; }
+.ciu .tc-cab h3 { margin: 0; }
+.ciu .tc-nota { font-size: .76rem; color: rgba(255,255,255,.8); margin: .45rem 0 0; line-height: 1.4; }
+.ciu .accion { font-size: 1.02rem; font-weight: 600; margin: 0 0 .5rem; line-height: 1.4; }
+.ciu .recomendaciones { margin: .6rem 0 0; padding-left: 1.1rem; line-height: 1.5; font-size: .92rem; }
+.ciu .alerta-oficial { background: rgba(0,0,0,.3); border-radius: 10px; padding: .45rem .6rem; font-size: .86rem; margin: 0 0 .5rem; }
+.ciu .btn-vidrio { border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.1); color: #fff; border-radius: 12px;
+  padding: .5rem .8rem; font-weight: 600; width: 100%; }
+.ciu .btn-vidrio:hover { background: rgba(255,255,255,.2); }
+.ciu .btn-blanco { background: #fff; color: #0f1e2e; border: none; border-radius: 14px; padding: .75rem 1.2rem; font-weight: 700; font-size: 1rem; }
+.ciu .mini-seg { display: inline-flex; background: rgba(0,0,0,.25); border-radius: 999px; padding: 2px; }
+.ciu .mini-seg button { border: none; background: transparent; color: #fff; border-radius: 999px; padding: .25rem .65rem; font-size: .74rem; }
+.ciu .mini-seg button.activo { background: #fff; color: #0f1e2e; font-weight: 600; }
+
+/* Lluvia hora por hora */
+.ciu .horas { display: flex; gap: .25rem; overflow-x: auto; padding: .3rem 0 .2rem; scrollbar-width: thin; }
+.ciu .hora { flex: none; width: 44px; display: flex; flex-direction: column; align-items: center; gap: .25rem; font-variant-numeric: tabular-nums; }
+.ciu .hora-et { font-size: .72rem; opacity: .9; white-space: nowrap; }
+.ciu .hora-pista { width: 12px; height: 64px; background: rgba(255,255,255,.14); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+.ciu .hora-barra { width: 100%; background: #9fd3ff; border-radius: 6px; min-height: 0; }
+.ciu .hora-mm { font-size: .8rem; font-weight: 600; }
+.ciu .hora-prob { font-size: .66rem; opacity: .75; }
+
+/* Widgets en cuadrícula */
+.ciu .widgets { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.ciu .widget-valor { font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+.ciu .widget-detalle { font-size: .74rem; color: rgba(255,255,255,.82); margin: .35rem 0 0; line-height: 1.35; }
+
+/* El narrador reutilizado, sobre fondo oscuro */
+.ciu .narrador-clima .narracion { margin: 0; }
+.ciu .narrador-clima .btn-narrar { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.55); }
+.ciu .narrador-clima .btn-narrar:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+.ciu .narrador-clima .caja-narracion { margin: 0; color: var(--texto); }
+
+.ciu .pie-clima { font-size: .74rem; color: rgba(255,255,255,.78); text-align: center; line-height: 1.45; margin: .4rem 0 0; }
+
+/* Cartel de escalada */
+.ciu .cartel { position: sticky; top: 0; z-index: 1500; margin: 0 auto .4rem; max-width: 560px; display: flex; align-items: center; gap: .6rem;
+  background: #fff; color: #191919; border-radius: 0 0 16px 16px; padding: .6rem .8rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.ciu .cartel > div { flex: 1; display: flex; flex-direction: column; font-size: .84rem; line-height: 1.35; }
+.ciu .cartel button { border: none; background: #0f1e2e; color: #fff; border-radius: 10px; padding: .35rem .7rem; }
+.ciu .cartel button:last-child { background: transparent; color: #191919; font-size: 1.2rem; padding: 0 .3rem; }
+.ciu .cartel.e-amarillo svg { color: #8a6200; } .ciu .cartel.e-naranja svg { color: #b9400a; } .ciu .cartel.e-rojo svg { color: #b01c1c; }
+
+/* Hoja blanca para formularios y textos largos */
+.ciu .hoja { background: #fff; color: var(--texto); border-radius: 20px; padding: 1rem 1.1rem 1.2rem; }
+.ciu .hoja h2 { margin-top: 0; }
+.ciu .secciones details { border-bottom: 1px solid var(--borde); padding: .7rem 0; }
+.ciu .secciones details:last-child { border-bottom: none; }
+.ciu .secciones summary { cursor: pointer; font-weight: 600; font-size: .98rem; }
+.ciu .secciones details[open] > summary { margin-bottom: .6rem; }
+.ciu .lista-lugares { list-style: none; padding: 0; margin: 0 0 .6rem; display: flex; flex-direction: column; gap: .4rem; }
+.ciu .lista-lugares li { display: flex; gap: .4rem; align-items: center; }
+.ciu .lista-lugares input { flex: 1; font: inherit; border: 1px solid #c9d1d9; border-radius: 8px; padding: .35rem .5rem; }
+.ciu .lista-escenarios { display: flex; flex-direction: column; gap: .4rem; }
+.ciu .lista-escenarios label { display: flex; gap: .55rem; align-items: flex-start; border: 1px solid var(--borde); border-radius: 10px; padding: .5rem .6rem; cursor: pointer; }
+.ciu .lista-escenarios label.activo { border-color: #0f1e2e; box-shadow: 0 0 0 1px #0f1e2e; }
+.ciu .lista-escenarios span { display: flex; flex-direction: column; font-size: .88rem; }
+.ciu .lista-escenarios small { color: var(--texto-2); font-size: .76rem; line-height: 1.35; }
+.ciu .fuentes { padding-left: 1.1rem; font-size: .84rem; line-height: 1.5; }
+.ciu .fila-botones.envolver { flex-wrap: wrap; }
+.ciu .enlace-boton { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: auto; margin-top: 0; }
+.ciu .ubicacion-reporte .btn-secundario { width: auto; margin-top: 0; font-size: .8rem; padding: .4rem .7rem; }
+
+/* Hoja modal (abajo en celular) */
+.ciu .hoja-fondo { position: fixed; inset: 0; background: rgba(8,15,24,.55); z-index: 2000; display: flex; align-items: flex-end; justify-content: center; }
+.ciu .hoja-modal { background: #fff; color: var(--texto); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+  border-radius: 20px 20px 0 0; padding: 1rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); }
+.ciu .hoja-cab { display: flex; align-items: center; justify-content: space-between; }
+.ciu .hoja-cab h2 { margin: 0; }
+.ciu .campo { display: flex; flex-direction: column; gap: .35rem; font-size: .86rem; font-weight: 600; margin-top: .8rem; }
+.ciu .campo input, .ciu .campo select { font: inherit; font-weight: 400; border: 1px solid #c9d1d9; border-radius: 8px; padding: .55rem .6rem; }
+.ciu .opciones-ubicacion { display: flex; flex-direction: column; gap: .4rem; font-weight: 400; }
+.ciu .opciones-ubicacion .btn-secundario { margin-top: 0; }
+.ciu .sugerencias { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .45rem; }
+.ciu .chip { border: 1px solid #c9d1d9; background: var(--fondo); border-radius: 999px; padding: .25rem .65rem; font-size: .8rem; }
+.ciu .btn-principal.ancho { width: 100%; margin-top: .6rem; }
+
+/* Mapa a pantalla completa */
+.ciu .mapa-completo { position: fixed; top: calc(48px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom)); left: 0; right: 0; }
+.ciu .mapa-indicacion { position: absolute; z-index: 600; top: .6rem; left: .6rem; right: 3.4rem; background: rgba(15,30,46,.92); color: #fff;
+  border-radius: 12px; padding: .5rem .7rem; font-size: .84rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.ciu .mapa-indicacion button { border: 1px solid #fff; background: transparent; color: #fff; border-radius: 8px; padding: .2rem .55rem; }
+.ciu .mapa-leyenda { position: absolute; z-index: 600; left: .6rem; bottom: 1.6rem; background: rgba(255,255,255,.95); color: #191919;
+  border-radius: 10px; padding: .35rem .6rem; font-size: .74rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; max-width: calc(100% - 1.2rem); }
+.ciu .mapa-leyenda span { display: inline-flex; align-items: center; gap: .3rem; }
+.ciu .mapa-leyenda i { display: inline-block; width: 20px; height: 0; border-top: 3px solid #1565c0; }
+.ciu .mapa-leyenda i.punteada { border-top-style: dotted; }
+.ciu .mapa-leyenda i.l-zona { height: 10px; border: 1px solid #1d3349; background: rgba(29,51,73,.15); }
+.ciu .acciones-punto { position: absolute; z-index: 650; left: .6rem; right: .6rem; bottom: 4rem; background: #fff; border-radius: 16px; padding: .6rem;
+  display: flex; flex-direction: column; gap: .4rem; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 420px; margin: 0 auto; }
+.ciu .acciones-punto .btn-secundario { margin-top: 0; }
+.ciu .pin-lugar { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; }
+.ciu .pin-lugar span { display: block; background: #fff; color: #191919; font-size: .76rem; font-weight: 600; border-radius: 10px; padding: .2rem .5rem;
+  border-left: 5px solid #8a99a8; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.ciu .pin-lugar::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.ciu .pin-lugar.e-verde span { border-left-color: #157347; } .ciu .pin-lugar.e-amarillo span { border-left-color: #c99400; }
+.ciu .pin-lugar.e-naranja span { border-left-color: #e8590c; } .ciu .pin-lugar.e-rojo span { border-left-color: #c92a2a; }
+.ciu .pin-lugar.e-gris span { border-left-color: #6b7280; }
+
+/* Barra inferior */
+.ciu .barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: rgba(10,18,28,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  padding: .3rem 0 calc(.3rem + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.1); }
+.ciu .barra-inferior button { border: none; background: transparent; color: rgba(255,255,255,.7); display: flex; flex-direction: column;
+  align-items: center; gap: .1rem; font-size: .72rem; padding: .3rem 0; }
+.ciu .barra-inferior button.activo { color: #fff; font-weight: 600; }
+.ciu .barra-inferior button.activo svg { color: var(--acento); }
+
+@media (min-width: 900px) {
+  .ciu .widgets { grid-template-columns: repeat(4, 1fr); }
+  .ciu .columna { max-width: 760px; }
+  .ciu .hoja-fondo { align-items: center; }
+  .ciu .hoja-modal { border-radius: 20px; }
+}

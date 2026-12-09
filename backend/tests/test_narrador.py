@@ -50,21 +50,19 @@ def test_palabra_vigilada_permitida_si_viene_en_la_base():
     assert N.validar("Se propone reasentar a 3 hogares en vivienda segura.", base, N.TAREAS["zona"], []) is None
 
 
-def test_interpretar_columnas_solo_acepta_lo_que_existe():
-    texto = ("MAT_PARED -> material\nCOORD_N -> lat\nINVENTADA -> pisos\nEST -> color\n"
-             "- `PISOS_X` → pisos\nOTRA -> material")
-    s = N.interpretar_columnas(texto, ["MAT_PARED", "COORD_N", "EST", "PISOS_X", "OTRA"], ["material", "lat", "pisos"])
-    assert s == {"MAT_PARED": "material", "COORD_N": "lat", "PISOS_X": "pisos"}  # OTRA repite campo: se descarta
-
-
 def test_lineas_plan_y_mensajes_usan_solo_datos():
-    plan = {"resumen": {"inmuebles": 10, "zonas": 2, "criticos_antes": 3, "personas_en_criticos_antes": 9,
-                        "criticos_que_bajan": 3, "conteo_despues": {"critico": 0}, "reubicados": 0},
-            "zonas": [{"zona": "Norte", "medida": "mitigar", "conteo_antes": {"critico": 3, "alto": 1}},
-                      {"zona": "Sur", "medida": "comunicar", "conteo_antes": {"critico": 0, "alto": 0}}]}
+    crit = {"menores_5": 4, "adultos_mayores": 2, "personas_discapacidad": 1}
+    plan = {"resumen": {"inmuebles": 10, "zonas": 2, "costo_cop": 1_500_000_000, "costo_anual_cop": 250_000_000,
+                        "meta": {"criticos_antes": 3, "personas_en_criticos_antes": 9, "criticos_que_bajan": 3},
+                        "indicadores": {"antes": {"critico": crit}}},
+            "zonas": [{"id": "ZI-01", "medida": "mitigar", "medida_nombre": "Mitigar",
+                       "por_que_orden": "7 personas vulnerables en 3 inmuebles críticos."},
+                      {"id": "ZD-02", "medida": "comunicar", "medida_nombre": "Comunicar a las familias",
+                       "por_que_orden": "No tiene inmuebles críticos."}]}
     texto = " ".join(N.lineas_plan(plan))
-    assert N.numeros(texto) <= {"10", "2", "3", "9", "0"}
-    z = {"zona": "Z1", "tipo_dominante": "deslizamiento", "medida": "vigilar"}
+    assert N.numeros(texto) <= {"10", "2", "3", "9", "4", "1", "7", "5", "1.5", "250", "01", "02"}
+    assert "ZI-01" in texto and "mitigar" in texto
+    z = {"id": "ZD-01", "tipo": "deslizamiento", "medida": "vigilar"}
     assert "[Entidad]" in N.texto_sms(z, "alta") and "[punto de encuentro]" in N.texto_voz(z, "alta")
 
 
@@ -74,20 +72,24 @@ def test_lineas_plan_y_mensajes_usan_solo_datos():
 def cliente():
     from fastapi.testclient import TestClient
 
-    from app.main import app, estado
-    estado.cache_clear()
-    return TestClient(app)  # sin «with»: no se carga el modelo
+    import app.main as M
+    M.recalcular()
+    c = TestClient(M.app)  # sin «with»: no se carga el modelo
+    token = c.post("/api/sesion", json={"clave": "previene-demo-2026"}).json()["token"]
+    c.headers["Authorization"] = f"Bearer {token}"
+    return c
 
 
 def test_narrar_sin_qvac_devuelve_base(cliente):
     p = cliente.get("/api/narrar/plan").json()
     assert p["generado_por"] == "determinista" and p["texto"] == p["base"] and "QVAC" in p["motivo"]
-    zona = cliente.get("/api/plan").json()["zonas"][0]["zona"]
+    zona = cliente.get("/api/funcionario/plan").json()["zonas"][0]["id"]
     z = cliente.get("/api/narrar/zona", params={"nombre": zona}).json()
     assert z["texto"].startswith(zona)
     m = cliente.get("/api/narrar/mensajes", params={"zona": zona}).json()
     assert "[Entidad]" in m["sms"]["texto"] and m["sms"]["caracteres"] == len(m["sms"]["texto"])
     assert cliente.get("/api/narrar/zona", params={"nombre": "no existe"}).status_code == 404
-    i = cliente.get("/api/inmuebles").json()[0]["id"]
-    assert cliente.get(f"/api/narrar/inmueble/{i}").json()["texto"].startswith("Tu vivienda")
+    i = cliente.get("/api/funcionario/inmuebles").json()[0]["id"]
+    t = cliente.get(f"/api/narrar/inmueble/{i}").json()["texto"]
+    assert t.startswith("Tu vivienda") and "sisb" not in t.lower()
     assert cliente.get("/api/qvac").json()["estado"] in ("sin_iniciar", "deshabilitado")

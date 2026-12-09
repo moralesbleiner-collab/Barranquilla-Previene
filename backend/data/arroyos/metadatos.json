@@ -1,0 +1,16 @@
+{
+  "fuente": "OpenStreetMap (Overpass API)",
+  "atribucion": "© colaboradores de OpenStreetMap",
+  "licencia": "ODbL 1.0",
+  "fecha_datos_osm": "2026-12-09T14:41:53Z",
+  "generado_en": "2026-12-09T14:44:41+00:00",
+  "caja": [
+    10.88,
+    -74.92,
+    11.07,
+    -74.74
+  ],
+  "tramos": 133,
+  "arroyos": 49,
+  "nota": "Cartografía complementaria, no certificación de infraestructura. La canalización según OSM no está verificada; la verificada queda «desconocido»."
+}
