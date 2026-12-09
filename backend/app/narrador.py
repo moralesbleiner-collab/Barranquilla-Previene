@@ -336,6 +336,12 @@ class Resultado:
         return {k: v for k, v in self.__dict__.items() if v is not None}
 
 
+# Whisper: búsqueda en haz (más precisa que la voraz con modelos pequeños), temperatura 0 y sin rótulos como
+# «[música]». Español fijo: el modelo no adivina el idioma.
+CONFIG_WHISPER = {"language": "es", "strategy": "beam_search", "beam_size": 5, "temperature": 0.0,
+                  "suppress_nst": True}
+
+
 @dataclass
 class MotorQVAC:
     """Un modelo QVAC cargado durante la vida del servidor, en un hilo propio con su event loop.
@@ -356,6 +362,13 @@ class MotorQVAC:
     _lock: asyncio.Lock | None = None
     _loop: asyncio.AbstractEventLoop | None = None
     _hilo: threading.Thread | None = None
+    # Voz: Whisper en español, también dentro de QVAC y en este equipo (el audio no sale a ningún servicio).
+    modelo_voz: str = os.environ.get("PREVIENE_QVAC_VOZ", "WHISPER_SMALL_Q8_0")
+    voz_habilitada: bool = os.environ.get("PREVIENE_QVAC_VOZ_ACTIVA", "1").strip().lower() not in ("0", "no", "false")
+    estado_voz: str = "sin_cargar"   # sin_cargar | cargando | listo | error | deshabilitado
+    error_voz: str | None = None
+    _voz_id: str | None = None
+    _lock_voz: asyncio.Lock | None = None
 
     def __post_init__(self) -> None:
         if not self.habilitado:
@@ -387,6 +400,10 @@ class MotorQVAC:
                                               model_config={"ctxSize": 4096}, on_progress=progreso)
             self.estado = "listo"
             log.info("QVAC listo: modelo=%s carga=%.1fs", self.modelo, time.perf_counter() - t0)
+            if self.voz_habilitada:  # el modelo de voz se carga después, sin frenar al de texto
+                asyncio.get_running_loop().create_task(self._cargar_voz())
+            else:
+                self.estado_voz = "deshabilitado"
         except Exception as exc:  # noqa: BLE001 - cualquier fallo deja el sistema en modo determinista
             self.estado = "error"
             self.error = f"{type(exc).__name__}: {exc}"
@@ -450,14 +467,76 @@ class MotorQVAC:
 
     def info(self) -> dict[str, Any]:
         return {"habilitado": self.habilitado, "modelo": self.modelo, "estado": self.estado,
-                "progreso_descarga": self.progreso_descarga, "error": self.error}
+                "progreso_descarga": self.progreso_descarga, "error": self.error,
+                "voz": {"modelo": self.modelo_voz, "estado": self.estado_voz, "error": self.error_voz}}
+
+    # --- Voz ---------------------------------------------------------------------------------------------
+    async def _cargar_voz(self) -> None:
+        if self._lock_voz is None:
+            self._lock_voz = asyncio.Lock()
+        async with self._lock_voz:
+            if self.estado_voz in ("listo", "cargando"):
+                return
+            self.estado_voz, self.error_voz = "cargando", None
+            try:
+                from tetherto.qvac_sdk import load_model
+                import tetherto.qvac_sdk.models as modelos
+
+                t0 = time.perf_counter()
+                self._voz_id = await load_model(self._transport, model_src=getattr(modelos, self.modelo_voz),
+                                                model_config=CONFIG_WHISPER)
+                self.estado_voz = "listo"
+                log.info("QVAC voz lista: modelo=%s carga=%.1fs", self.modelo_voz, time.perf_counter() - t0)
+            except Exception as exc:  # noqa: BLE001 - sin voz, el reporte se escribe a mano
+                self.estado_voz, self.error_voz = "error", f"{type(exc).__name__}: {exc}"
+                log.warning("modelo de voz no disponible: %s", self.error_voz)
+
+    async def _transcribir(self, audio_b64: str, prompt: str | None = None) -> str:
+        from tetherto.qvac_sdk import TranscribeRequest, transcribe
+
+        if self.estado_voz != "listo":
+            await self._cargar_voz()
+        if self.estado_voz != "listo" or self._voz_id is None:
+            raise RuntimeError(self.error_voz or "modelo de voz no disponible")
+        pedido = {"type": "transcribe", "modelId": self._voz_id, "audioChunk": {"type": "base64", "value": audio_b64}}
+        if prompt:
+            pedido["prompt"] = prompt
+        req = TranscribeRequest.model_validate(pedido)
+        partes: list[str] = []
+        async for r in transcribe(self._transport, req):
+            if r.error:
+                raise RuntimeError(r.error)
+            if r.text:
+                partes.append(r.text)
+            if r.done:
+                break
+        return " ".join(" ".join(partes).split())
+
+    async def transcribir(self, audio_b64: str, prompt: str | None = None,
+                          timeout_s: float = 90) -> tuple[str | None, str | None, float]:
+        """Audio WAV en base64 → texto. Devuelve (texto, motivo_de_fallo, latencia). Llamable desde cualquier loop.
+        «prompt» es un texto de contexto para Whisper (vocabulario esperado); no se transcribe."""
+        if self.estado != "listo" or self._loop is None:
+            return None, f"QVAC {self.estado}", 0.0
+        t0 = time.perf_counter()
+        fut = asyncio.run_coroutine_threadsafe(self._transcribir(audio_b64, prompt), self._loop)
+        try:
+            texto = await asyncio.wait_for(asyncio.wrap_future(fut), timeout=timeout_s)
+        except asyncio.TimeoutError:
+            fut.cancel()
+            return None, "la transcripción tardó demasiado", round(time.perf_counter() - t0, 2)
+        except Exception as exc:  # noqa: BLE001
+            return None, f"no se pudo transcribir ({type(exc).__name__})", round(time.perf_counter() - t0, 2)
+        return texto, None, round(time.perf_counter() - t0, 2)
 
     async def _cerrar_en_loop(self) -> None:
         try:
-            if self._model_id and self._transport is not None:
+            if self._transport is not None:
                 from tetherto.qvac_sdk import unload_model
 
-                await unload_model(self._transport, self._model_id)
+                for mid in (self._model_id, self._voz_id):
+                    if mid:
+                        await unload_model(self._transport, mid)
         except Exception:  # noqa: BLE001
             pass
         await self._pila.aclose()

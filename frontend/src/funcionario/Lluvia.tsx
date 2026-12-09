@@ -22,35 +22,137 @@ const aIso = (t: number) => {
 const etiqueta = (t: number) =>
   new Date(t).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "numeric" });
 
-function Serie({ estacion, umbral, actual }: { estacion: string; umbral: number | null; actual: number }) {
+// Cuántas horas caben a la vista en cada acercamiento (el resto se recorre desplazando la gráfica).
+const VISTAS = { mes: { nombre: "Mes", horas: 0 }, semana: { nombre: "Semana", horas: 7 * 24 }, dias: { nombre: "2 días", horas: 48 } };
+type Vista = keyof typeof VISTAS;
+const horaCorta = (t: number) => new Date(t).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric" });
+
+/** Lluvia horaria de la estación: se desplaza en el tiempo (rueda, arrastre o barra), se acerca por mes, semana o
+ * 2 días, sigue al reproductor y, con un clic, lleva el reproductor a esa hora. */
+function Serie({ estacion, umbral, actual, onHora }: {
+  estacion: string; umbral: number | null; actual: number; onHora: (t: number) => void;
+}) {
   const [datos, setDatos] = useState<{ hora: string; mm: number }[]>([]);
+  const [vista, setVista] = useState<Vista>("semana");
+  const [anchoCaja, setAnchoCaja] = useState(800);
+  const [encima, setEncima] = useState<number | null>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  const arrastre = useRef<{ x: number; scroll: number; movio: boolean } | null>(null);
+
   useEffect(() => {
     api.serieLluvia(estacion).then(setDatos).catch(() => setDatos([]));
   }, [estacion]);
-  if (!datos.length) return null;
-  const W = 1000, H = 130, mI = 30, mA = 18;
-  const max = Math.max(umbral ?? 0, ...datos.map((d) => d.mm), 10);
-  const t0 = new Date(datos[0].hora).getTime();
-  const ancho = (W - mI) / datos.length;
-  const y = (v: number) => H - mA - (v / max) * (H - mA - 6);
+
+  const hayDatos = datos.length > 0;
+  useEffect(() => {
+    const c = caja.current;
+    if (!c) return;
+    const medir = () => setAnchoCaja(c.clientWidth);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(c);
+    // La rueda vertical recorre la gráfica en el tiempo (sin esto, la rueda sobre la gráfica no hacía nada).
+    const rueda = (e: WheelEvent) => {
+      if (c.scrollWidth <= c.clientWidth + 1) return;
+      const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      c.scrollLeft += d;
+      e.preventDefault();
+    };
+    c.addEventListener("wheel", rueda, { passive: false });
+    return () => {
+      ro.disconnect();
+      c.removeEventListener("wheel", rueda);
+    };
+  }, [hayDatos]);
+
+  const t0 = hayDatos ? new Date(datos[0].hora).getTime() : 0;
   const idx = Math.round((actual - t0) / HORA_MS);
+  const horasVista = VISTAS[vista].horas || datos.length || 1;
+  const pxHora = anchoCaja / horasVista;
+
+  // El reproductor manda: si la hora actual sale de la vista, la gráfica se desplaza para mostrarla.
+  useEffect(() => {
+    const c = caja.current;
+    if (!c || idx < 0 || idx >= datos.length) return;
+    const x = idx * pxHora;
+    if (x < c.scrollLeft + 8 || x > c.scrollLeft + c.clientWidth - 8) c.scrollLeft = x - c.clientWidth / 3;
+  }, [idx, pxHora, datos.length]);
+
+  if (!hayDatos) return null;
+  const W = Math.max(anchoCaja, Math.ceil(datos.length * pxHora));
+  const H = 150, mS = 8, mA = 22;
+  const max = Math.max(umbral ?? 0, ...datos.map((d) => d.mm), 10);
+  const y = (v: number) => H - mA - (v / max) * (H - mA - mS);
+  const barra = Math.max(1, pxHora - Math.min(2, pxHora * 0.25));
+  const paso = vista === "mes" ? 7 * 24 : vista === "semana" ? 24 : 6;
+  const marcas = [];
+  for (let i = 0; i < datos.length; i += paso) marcas.push(i);
+
+  const indice = (clientX: number, svg: SVGSVGElement) => {
+    const i = Math.floor((clientX - svg.getBoundingClientRect().left) / pxHora);
+    return i >= 0 && i < datos.length ? i : null;
+  };
+  const d = encima !== null ? datos[encima] : null;
+  const xEncima = encima !== null && caja.current ? (encima + 0.5) * pxHora - caja.current.scrollLeft : 0;
+
   return (
     <figure className="serie-lluvia">
-      <figcaption>Lluvia horaria en {estacion} (mm/h){umbral ? ` · umbral de la zona ${umbral} mm/h` : ""}</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Lluvia horaria de septiembre en ${estacion}`}>
-        <line x1={mI} x2={W} y1={y(0)} y2={y(0)} className="rejilla" />
-        <text x={mI - 4} y={y(max) + 8} textAnchor="end" className="eje">{num(max)}</text>
-        <text x={mI - 4} y={y(0)} textAnchor="end" className="eje">0</text>
-        {datos.map((d, i) => d.mm > 0 && (
-          <rect key={d.hora} x={mI + i * ancho} y={y(d.mm)} width={Math.max(1, ancho - 0.3)} height={y(0) - y(d.mm)}
-            fill={umbral && d.mm >= umbral ? COLOR_ESTADO.alerta : "#97cbe3"} />
-        ))}
-        {umbral && <line x1={mI} x2={W} y1={y(umbral)} y2={y(umbral)} className="umbral" />}
-        {idx >= 0 && idx < datos.length && <line x1={mI + idx * ancho} x2={mI + idx * ancho} y1={4} y2={y(0)} className="cursor" />}
-        {[1, 8, 15, 22, 29].map((dia) => (
-          <text key={dia} x={mI + (dia - 1) * 24 * ancho} y={H - 4} className="eje">{dia} sep</text>
-        ))}
-      </svg>
+      <div className="serie-cab">
+        <figcaption>Lluvia horaria en {estacion} (mm/h){umbral ? ` · umbral de la zona ${umbral} mm/h` : ""}</figcaption>
+        <div className="serie-vistas" role="group" aria-label="Acercamiento de la gráfica">
+          {(Object.keys(VISTAS) as Vista[]).map((k) => (
+            <button key={k} className={`pildora${vista === k ? " activo" : ""}`} aria-pressed={vista === k}
+              onClick={() => setVista(k)}>{VISTAS[k].nombre}</button>
+          ))}
+        </div>
+      </div>
+      <div className="serie-cuerpo">
+        <svg className="serie-eje" width={34} height={H} aria-hidden="true">
+          <text x={30} y={y(max) + 4} textAnchor="end" className="eje">{num(max)}</text>
+          {umbral && <text x={30} y={y(umbral) + 3} textAnchor="end" className="eje eje-umbral">{num(umbral)}</text>}
+          <text x={30} y={y(0)} textAnchor="end" className="eje">0</text>
+        </svg>
+        <div className="serie-scroll" ref={caja} onScroll={() => setEncima(null)}
+          onPointerDown={(e) => { arrastre.current = { x: e.clientX, scroll: e.currentTarget.scrollLeft, movio: false }; }}
+          onPointerMove={(e) => {
+            const a = arrastre.current;
+            if (!a || e.buttons !== 1) return;
+            if (Math.abs(e.clientX - a.x) > 4) a.movio = true;
+            if (a.movio) e.currentTarget.scrollLeft = a.scroll - (e.clientX - a.x);
+          }}>
+          <svg width={W} height={H} role="img" aria-label={`Lluvia horaria de septiembre en ${estacion}`}
+            onMouseMove={(e) => setEncima(indice(e.clientX, e.currentTarget))} onMouseLeave={() => setEncima(null)}
+            onClick={(e) => {
+              const movio = arrastre.current?.movio;
+              arrastre.current = null;
+              const i = indice(e.clientX, e.currentTarget);
+              if (!movio && i !== null) onHora(t0 + i * HORA_MS);
+            }}>
+            {marcas.map((i) => <line key={`g${i}`} x1={i * pxHora} x2={i * pxHora} y1={mS} y2={y(0)} className="rejilla" />)}
+            <line x1={0} x2={W} y1={y(0)} y2={y(0)} className="rejilla" />
+            {datos.map((p, i) => p.mm > 0 && (
+              <rect key={p.hora} x={i * pxHora + (pxHora - barra) / 2} y={y(p.mm)} width={barra} height={y(0) - y(p.mm)}
+                rx={Math.min(2, barra / 2)} fill={umbral && p.mm >= umbral ? COLOR_ESTADO.alerta : "#97cbe3"}
+                opacity={encima === null || encima === i ? 1 : 0.75} />
+            ))}
+            {umbral && <line x1={0} x2={W} y1={y(umbral)} y2={y(umbral)} className="umbral" />}
+            {encima !== null && <rect x={encima * pxHora} y={mS} width={Math.max(pxHora, 1)} height={y(0) - mS} className="serie-foco" />}
+            {idx >= 0 && idx < datos.length && <line x1={(idx + 0.5) * pxHora} x2={(idx + 0.5) * pxHora} y1={2} y2={y(0)} className="cursor" />}
+            {marcas.map((i) => (
+              <text key={`m${i}`} x={i * pxHora + 3} y={H - 6} className="eje">
+                {vista === "dias" ? horaCorta(t0 + i * HORA_MS) : `${new Date(t0 + i * HORA_MS).getDate()} sep`}
+              </text>
+            ))}
+          </svg>
+        </div>
+        {d && (
+          <div className="serie-tip" style={{ left: 34 + Math.min(Math.max(xEncima, 70), anchoCaja - 70) }}>
+            <b>{num(d.mm, 1)} mm/h</b> · {etiqueta(t0 + (encima ?? 0) * HORA_MS)}
+            {umbral ? <small>{d.mm >= umbral ? "Sobre el umbral: alerta" : d.mm >= umbral * 0.75 ? "Preaviso (≥ 75 % del umbral)" : "Bajo el umbral"}</small> : null}
+            <small>Clic para ir a esta hora</small>
+          </div>
+        )}
+      </div>
     </figure>
   );
 }
@@ -199,7 +301,8 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
           </LeyendaMapa>
         </div>
         <CreditosMapa />
-        {sel?.estacion && <Serie estacion={sel.estacion} umbral={sel.umbral_mm_h} actual={t} />}
+        {sel?.estacion && <Serie estacion={sel.estacion} umbral={sel.umbral_mm_h} actual={t}
+          onHora={(x) => { setJugando(false); setT(x); }} />}
       </div>
     </div>
   );

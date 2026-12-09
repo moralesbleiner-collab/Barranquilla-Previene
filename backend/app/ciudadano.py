@@ -337,12 +337,12 @@ TIPOS_REPORTE: dict[str, str] = {
     "otro": "Otro problema de riesgo",
 }
 CLAVES_REPORTE: dict[str, tuple[str, ...]] = {
-    "grieta": ("grieta", "fisura", "rajad", "raja", "agriet"),
-    "tierra": ("talud", "derrumb", "desliz", "se mueve", "tierra", "muro", "hundi", "loma"),
-    "encharcamiento": ("arroyo", "inund", "encharc", "charco", "agua", "lluvia", "corriente"),
+    "grieta": ("grieta", "fisura", "rajad", "rajando", "raja", "agriet"),
+    "tierra": ("talud", "derrumb", "desliz", "se mueve", "tierra", "muro", "hund", "loma"),
+    "encharcamiento": ("arroyo", "inund", "encharc", "charco", "agua", "corriente"),
     "canal": ("canal", "cano", "basura", "tapad", "obstru", "alcantarill", "sumidero", "desague"),
     "arbol": ("arbol", "rama", "poste", "cable", "inclinad"),
-    "humo": ("humo", "fuego", "quema", "incendio", "llamas", "quemando"),
+    "humo": ("humo", "fuego", "quem", "incendio", "llamas", "candela"),
 }
 ESTADOS_REPORTE = ("recibido", "en_revision", "atendido", "descartado")
 NOMBRE_ESTADO = {"recibido": "Recibido", "en_revision": "En revisión", "atendido": "Atendido",
@@ -372,6 +372,30 @@ def tipo_por_palabras(texto: str) -> str:
     return mejor if puntajes[mejor] > 0 else "otro"
 
 
+# Respaldo de la categoría que elige QVAC: el texto debe tener al menos una de estas pistas (más amplias que las
+# palabras clave). Si QVAC elige una categoría sin ninguna pista en el texto, queda «otro»: el modelo pequeño a
+# veces elige al azar cuando el dictado salió mal (p. ej. «quema» para una frase sin sentido).
+PISTAS_REPORTE: dict[str, tuple[str, ...]] = {
+    "grieta": CLAVES_REPORTE["grieta"] + ("pared", "columna", "viga", "piso", "techo", "placa", "partid", "abiert",
+                                          "cuartea", "parti", "romp", "quebr"),
+    "tierra": CLAVES_REPORTE["tierra"] + ("barranc", "ladera", "cerro", "lodo", "barro", "desplom", "se vino",
+                                          "socav", "cayo", "caer", "rod", "piedra", "erosion"),
+    "encharcamiento": CLAVES_REPORTE["encharcamiento"] + ("lluv", "llen", "desbord", "rebos", "crec", "corr",
+                                                          "arrastr", "mojad", "empoz", "aguacer", "agua"),
+    "canal": CLAVES_REPORTE["canal"] + ("escombr", "lodo", "taponad", "sucio", "desecho", "mugre", "bolsa",
+                                        "plastico", "olor", "tubo", "tuberia", "colchon", "rebos"),
+    "arbol": CLAVES_REPORTE["arbol"] + ("palo", "tronco", "cayo", "caid", "luz", "electric", "transformador",
+                                        "torcid", "ladead", "guadua", "mata"),
+    "humo": CLAVES_REPORTE["humo"] + ("quem", "candela", "ardi", "chispa", "lote", "monte", "basurero",
+                                      "humare"),
+}
+
+
+def tiene_pista(texto: str, tipo: str) -> bool:
+    t = normalizar(texto)
+    return any(p in t for p in PISTAS_REPORTE.get(tipo, ()))
+
+
 EJEMPLOS_REPORTES = [
     ("el caño de la esquina está lleno de basura y cuando llueve se rebosa", "canal"),
     ("la casa de al lado tiene una rajadura grande en la pared", "grieta"),
@@ -391,6 +415,8 @@ async def clasificar_reporte(motor, descripcion: str) -> tuple[str, str]:
     k, motivo, _lat = await elegir_con_qvac(motor, [TIPOS_REPORTE[c] for c in claves], descripcion, ejemplos)
     if k is None:
         return "otro", "palabras_clave"  # QVAC no disponible o respuesta no válida
+    if k and not tiene_pista(descripcion, claves[k - 1]):
+        return "otro", "qvac"  # QVAC eligió una categoría que nada en el texto respalda: queda «otro»
     return (claves[k - 1] if k else "otro"), "qvac"
 
 
@@ -425,7 +451,9 @@ class Reportes:
                 codigo = "R-" + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
                 try:
                     self._con.execute(
-                        "INSERT INTO reportes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "INSERT INTO reportes (codigo, creado_en, actualizado_en, lat, lon, tipo, tipo_elegido_por,"
+                        " urgente, descripcion, datos_retirados, sector, amenazas, estado)"
+                        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (codigo, t, t, round(lat, 5), round(lon, 5), tipo, tipo_elegido_por, int(urgente),
                          descripcion, datos_retirados, sector, ",".join(amenazas), "recibido"))
                     self._con.commit()

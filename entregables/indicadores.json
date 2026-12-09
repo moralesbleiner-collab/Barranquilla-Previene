@@ -38,25 +38,25 @@
   },
   "despues": {
     "bajo": {
-      "inmuebles": 304,
-      "personas": 1127,
-      "menores_5": 199,
-      "adultos_mayores": 95,
+      "inmuebles": 291,
+      "personas": 1072,
+      "menores_5": 187,
+      "adultos_mayores": 90,
       "personas_discapacidad": 16
     },
     "medio": {
-      "inmuebles": 535,
-      "personas": 2854,
-      "menores_5": 546,
-      "adultos_mayores": 263,
+      "inmuebles": 538,
+      "personas": 2835,
+      "menores_5": 541,
+      "adultos_mayores": 260,
       "personas_discapacidad": 51
     },
     "alto": {
-      "inmuebles": 69,
-      "personas": 558,
-      "menores_5": 116,
-      "adultos_mayores": 71,
-      "personas_discapacidad": 16
+      "inmuebles": 72,
+      "personas": 586,
+      "menores_5": 122,
+      "adultos_mayores": 77,
+      "personas_discapacidad": 13
     },
     "critico": {
       "inmuebles": 0,
@@ -66,11 +66,11 @@
       "personas_discapacidad": 0
     },
     "reubicado": {
-      "inmuebles": 2,
-      "personas": 21,
-      "menores_5": 4,
-      "adultos_mayores": 2,
-      "personas_discapacidad": 2
+      "inmuebles": 9,
+      "personas": 67,
+      "menores_5": 15,
+      "adultos_mayores": 4,
+      "personas_discapacidad": 5
     }
   },
   "meta": {
@@ -82,11 +82,11 @@
     "menores_5_que_salen_de_critico": 92,
     "adultos_mayores_que_salen_de_critico": 63,
     "discapacidad_que_salen_de_critico": 13,
-    "inmuebles_que_bajan_de_nivel": 275,
-    "personas_que_bajan_de_nivel": 1614,
-    "reubicados": 2,
+    "inmuebles_que_bajan_de_nivel": 252,
+    "personas_que_bajan_de_nivel": 1485,
+    "reubicados": 9,
     "riesgo_medio_antes": 28.5,
-    "riesgo_medio_despues": 23.4
+    "riesgo_medio_despues": 23.7
   },
   "por_tipo": {
     "Inundación": 480,
@@ -239,8 +239,13 @@
       "critico"
     ]
   },
-  "costo_plan_cop": 10217400000,
-  "costo_anual_cop": 1684941617,
+  "costo_plan_cop": 11910350000,
+  "costo_anual_cop": 954519204,
+  "plan_creado_por": {
+    "qvac": 9,
+    "regla": 5,
+    "modelo_qvac": "QWEN3_1_7B_INST_Q4"
+  },
   "validacion_lluvia": {
     "periodo": {
       "desde": "2026-09-01T00:00:00",

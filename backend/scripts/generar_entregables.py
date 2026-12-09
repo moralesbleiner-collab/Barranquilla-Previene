@@ -1,13 +1,15 @@
 """Genera los archivos de entrega del reto en la carpeta entregables/ (en la raíz del repositorio).
 
 - resultados_priorizacion.csv: id_inmueble, puntaje, nivel, posición en la priorización (y columnas de contexto).
-- plan_por_zona.csv: medida, inmuebles, hogares y personas cubiertas, orden, justificación, meta y costo.
+- plan_por_zona.csv: medida, inmuebles, hogares y personas cubiertas, orden, justificación, meta, costo, quién
+  decidió (QVAC o la regla), su razón y las opciones evaluadas. Usa las decisiones de QVAC ya guardadas por el
+  servidor (backend/reportes/plan_qvac.json), para que coincida con lo que muestra la app; no carga el modelo.
 - indicadores.json: inmuebles y personas por nivel, población vulnerable en riesgo crítico, antes y después.
 - reporte_limpieza.md: qué se corrigió, cuántos casos y cuáles.
 - alertas_lluvia.csv: episodios en que la lluvia superó el umbral de una zona (septiembre de 2026).
 - inmuebles_limpios.csv: el inventario después de la limpieza, con las marcas de calidad.
 
-Uso (desde backend/):  python -m scripts.generar_entregables  [--salida ../entregables]
+Uso (desde backend/):  python -m scripts.generar_entregables  [--salida ../entregables] [--sin-qvac]
 """
 from __future__ import annotations
 
@@ -21,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import carga as K  # noqa: E402
 from app import entregables as ENT  # noqa: E402
+from app import narrador as N  # noqa: E402
+from app import planificador as PL  # noqa: E402
 from app.lluvia import Lluvia, expuestos  # noqa: E402
 from app.modelo import Modelo, parametros, priorizar  # noqa: E402
 from app.plan import planificar  # noqa: E402
@@ -34,6 +38,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default=str(Path(__file__).resolve().parents[2] / "entregables"))
     ap.add_argument("--datos", default=str(K.DIR_DATOS_DEFECTO))
+    ap.add_argument("--sin-qvac", action="store_true", help="plan solo con la regla, sin decisiones de QVAC")
     args = ap.parse_args()
     salida = Path(args.salida)
     salida.mkdir(parents=True, exist_ok=True)
@@ -43,6 +48,8 @@ def main() -> None:
     antes = {i.id: m.evaluar(i) for i in d.inmuebles}
     orden = priorizar(antes)
     plan = planificar(d, m, antes)
+    creador = PL.CreadorPlan(N.MotorQVAC(habilitado=False), PL.ruta_defecto(Path(__file__).resolve().parents[1]))
+    por_qvac = 0 if args.sin_qvac else creador.aplicar_cache(plan)
     lluvia = Lluvia(d)
 
     (salida / "resultados_priorizacion.csv").write_text(
@@ -53,6 +60,8 @@ def main() -> None:
     ind = {**ENT.indicadores(plan, d), "modelo": parametros(),
            "costo_plan_cop": round(sum(z.costo_cop for z in plan.zonas)),
            "costo_anual_cop": round(sum(z.costo_anual_cop for z in plan.zonas)),
+           "plan_creado_por": {"qvac": por_qvac, "regla": len(plan.zonas) - por_qvac,
+                               "modelo_qvac": creador.motor.modelo if por_qvac else None},
            "validacion_lluvia": {k: v for k, v in lluvia.validar().items() if k != "detalle"}}
     (salida / "indicadores.json").write_text(json.dumps(ind, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -72,6 +81,7 @@ def main() -> None:
                         i.nivel_amenaza, i.material or "", i.estado_estructural or "", i.tipo_ocupacion or "",
                         i.num_pisos or "", i.anio_construccion or "", i.num_personas, "|".join(i.marcas)])
 
+    print(f"Plan: QVAC decidió {por_qvac} de {len(plan.zonas)} zonas (el resto, la regla).")
     print(f"Entregables en {salida}:")
     for p in sorted(salida.iterdir()):
         print(f"  {p.name} ({p.stat().st_size:,} bytes)")

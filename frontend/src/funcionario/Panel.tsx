@@ -109,6 +109,20 @@ export default function Panel() {
     if (dentro) cargar();
   }, [dentro, cargar]);
 
+  // Mientras QVAC crea el plan (zona por zona, en el servidor), se vuelve a pedir cada 4 s; al terminar se
+  // recargan también los inmuebles, porque la medida de cada zona y el «después» pueden haber cambiado.
+  const creando = plan ? ["creando", "esperando_qvac"].includes(plan.resumen.creacion.estado) : false;
+  useEffect(() => {
+    if (!dentro || !creando) return;
+    const t = setInterval(() => {
+      api.plan().then((p) => {
+        setPlan(p);
+        if (!["creando", "esperando_qvac"].includes(p.resumen.creacion.estado)) api.inmuebles().then(setPuntos).catch(() => undefined);
+      }).catch(() => undefined);
+    }, 4000);
+    return () => clearInterval(t);
+  }, [dentro, creando]);
+
   const salir = () => {
     api.salir().catch(() => undefined).finally(() => {
       sesion.borrar();
@@ -156,7 +170,7 @@ export default function Panel() {
         {pestana === "mapa" && (
           <Priorizacion puntos={puntos} amenazas={amenazas} sel={sel} onSel={setSel} onCambio={cargar} />
         )}
-        {pestana === "plan" && (plan ? <PlanZonas plan={plan} /> : <p className="cargando pagina">Calculando el plan…</p>)}
+        {pestana === "plan" && (plan ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas} /> : <p className="cargando pagina">Calculando el plan…</p>)}
         {pestana === "lluvia" && <Lluvia amenazas={amenazas} />}
         {pestana === "reportes" && <Reportes amenazas={amenazas} />}
       </main>

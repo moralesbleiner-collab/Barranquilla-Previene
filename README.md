@@ -14,7 +14,7 @@ Con los datos de muestra, el plan saca de riesgo crítico a los 60 inmuebles cr�
 
 | Vista | Dirección | Para quién | Qué hace |
 |---|---|---|---|
-| **Panel del funcionario** | `/alcaldia` | Oficina de Gestión del Riesgo (con clave) | Mapa y priorización, plan por zona, alertas por lluvia, calidad de datos, reportes ciudadanos, privacidad y bitácora |
+| **Panel del funcionario** | `/alcaldia` | Oficina de Gestión del Riesgo (con clave) | Mapa y priorización, plan por zona, alertas por lluvia, reportes ciudadanos, privacidad y bitácora |
 | **App ciudadana** | `/` | Cualquier vecino, desde el celular (consulta pública) | Avisos por colores al estilo de una app del clima para sus lugares, agregados de su zona y barrio, qué hacer, preguntas y reportes |
 | **API** | `/docs` | Otros sistemas del Distrito | API REST con documentación OpenAPI interactiva |
 
@@ -26,7 +26,9 @@ Se ingresa con clave. Pestañas:
   - los hogares, con datos minimizados;
   - lo que propone el plan;
   - los botones **«Imprimir ficha para la familia»** y **«Registrar visita de campo»**.
-- **Plan por zona.** Meta de reducción, indicadores antes y después, curva de inversión y detalle de cada zona: medida, por qué, componentes con costo, alternativas «mitigar vs. reubicar» y simulación de notificación.
+- **Plan por zona (creado por QVAC).** Meta de reducción, indicadores antes y después, curva de inversión y detalle de cada zona: medida, por qué, componentes con costo, **opciones evaluadas** (la elegida por QVAC con su razón, y las descartadas con la regla que incumplen), alternativas «mitigar vs. reubicar» y simulación de notificación. El botón «Decidir con QVAC», en la cabecera de cada zona, le pide al modelo que vuelva a decidir esa zona en vivo (queda en la bitácora). Además:
+  - **Preguntar al plan.** Preguntas en lenguaje natural («¿qué zonas tienen más niños en riesgo crítico y cuestan menos de 500 millones?»). QVAC **no responde**: traduce la pregunta a una consulta (filtros, orden y límite sobre una lista fija de campos). El programa la valida, la ejecuta sobre los datos y muestra cómo la entendió. Si QVAC no está listo o su consulta no es válida, un intérprete de palabras clave hace lo mismo.
+  - **Informe para el concejo (PDF).** Un clic arma una página imprimible con KPIs, resumen de QVAC (verificado), mapa de zonas por medida, curva de impacto y tabla del plan; se guarda con «Guardar como PDF» del navegador. Solo agregados por zona.
 - **Alertas por lluvia.** Reproducción hora a hora de septiembre de 2026, con un deslizador: cada zona se pinta según su lluvia frente a su umbral.
 - **Calidad de datos.** Reporte de limpieza, construcciones nuevas y visitas de campo.
 - **Reportes ciudadanos.** Bandeja con lo que la comunidad reporta desde la app.
@@ -48,7 +50,11 @@ Se ingresa con clave. Pestañas:
 - **Qué hacer:** consejos por tipo de amenaza.
 - **Explícamelo fácil (QVAC).**
 - **Preguntas frecuentes.**
-- **Reportes de la comunidad**, con código de seguimiento.
+- **Reportes de la comunidad**, con código de seguimiento. **Se pueden dictar:** el celular graba hasta 30 s, el audio va al servidor de la app, Whisper de QVAC (`WHISPER_SMALL_Q8_0`) lo pasa a texto. El audio no se guarda. Para que entienda mejor: el celular recorta el silencio, sube el volumen y cambia a 16 kHz con el remuestreador del navegador; Whisper decodifica con búsqueda en haz y recibe como contexto un vocabulario de reportes de riesgo (arroyo, caño, carrera, grieta…). Las frases que Whisper inventa con silencio («Subtítulos realizados por…») se descartan y la app pide repetir. Luego:
+  - se retiran los datos personales **antes** de que el texto llegue al modelo;
+  - QVAC mejora la redacción (ortografía, puntuación, muletillas y repeticiones) y el programa verifica que no agregó nada: ni cifras, ni palabras que la persona no dijo (se aceptan correcciones de palabras mal transcritas que suenan parecido, como «bacera» → «basura»), ni promesas. Si no pasa, se hace una limpieza por reglas. La persona ve el texto mejorado y puede abrir lo que dictó;
+  - la categoría sale **solo** de la lista cerrada de tipos de reporte (palabras clave y, si no reconocen nada, QVAC eligiendo un número de esa lista). La elección de QVAC necesita **respaldo en el texto** (alguna pista de esa categoría, como «pared» para grietas): si el dictado salió mal y QVAC elige al azar, queda «Otro» y la app sugiere volver a dictar. Si nada encaja, queda como **«Otro»**; nunca se crea una categoría nueva. Al enviar, el servidor vuelve a asignar la categoría con la misma lista y rechaza cualquier tipo que no exista.
+- **Notificaciones con la app cerrada (Web Push), sin teléfono:** ver «Privacidad».
 - **Escenarios de demostración:** «Aguacero sobre el umbral de la zona», lluvia aguas arriba, alerta oficial simulada, pronóstico vencido.
 - Detalles en [docs/vista_ciudadana.md](docs/vista_ciudadana.md).
 
@@ -60,7 +66,7 @@ Se ingresa con clave. Pestañas:
 | Mapa interactivo con zonas de amenaza (polígonos y cauces) e inmuebles por nivel | Panel, pestaña «Mapa y priorización» |
 | Puntaje explicable 0–100 y nivel por inmueble (amenaza, vulnerabilidad física y social) | `backend/app/modelo.py`: `Riesgo = 100 × A × E × (0,5·Vf + 0,5·Vs)`. Los aportes suman exactamente el puntaje |
 | Lista priorizada con filtros por localidad, barrio, zona y tipo | Panel y `GET /api/funcionario/priorizacion.csv` |
-| Plan por zona: medida (mitigar, reubicar, vigilar y controlar la ocupación, comunicar), inmuebles y personas cubiertos, orden y regla | `backend/app/plan.py` · `entregables/plan_por_zona.csv` |
+| Plan por zona: medida (mitigar, reubicar, vigilar y controlar la ocupación, comunicar), inmuebles y personas cubiertos, orden; la medida la elige QVAC entre opciones simuladas y verificadas | `backend/app/plan.py` · `backend/app/planificador.py` · `entregables/plan_por_zona.csv` |
 | Indicadores: inmuebles y personas por nivel; menores de 5, adultos mayores y personas con discapacidad en crítico; meta de reducción | Pestaña «Plan por zona» · `entregables/indicadores.json` |
 | **Entregable 1:** prototipo funcional | Este repositorio; instrucciones abajo |
 | **Entregable 2:** modelo, con archivo de resultados `id_inmueble, puntaje, nivel, posicion` | [docs/modelo.md](docs/modelo.md) · `entregables/resultados_priorizacion.csv` |
@@ -117,6 +123,12 @@ npm run dev      # o desarrollo en http://127.0.0.1:5180 (reenvía /api al 8010)
 | `PREVIENE_REPORTES` | SQLite de reportes ciudadanos | `backend/reportes/reportes.sqlite` |
 | `PREVIENE_ARROYOS` | Inventario de arroyos (OSM) | `backend/data/arroyos` |
 | `PREVIENE_QVAC` · `PREVIENE_QVAC_MODELO` · `PREVIENE_QVAC_TIMEOUT_S` | Apagar QVAC (`0`), cambiar el modelo, tiempo límite | encendido, Qwen3 1,7B |
+| `PREVIENE_PLAN_QVAC` | Decisiones de QVAC ya tomadas (se reaplican al reiniciar si los datos no cambiaron) | `backend/reportes/plan_qvac.json` |
+| `PREVIENE_QVAC_VOZ` · `PREVIENE_QVAC_VOZ_ACTIVA` | Modelo de voz (Whisper) y apagarlo (`0`) | `WHISPER_SMALL_Q8_0` (264,5 MB; el anterior, `WHISPER_SPANISH_TINY_Q8_0` de 43,5 MB, transcribía mal con audio real) |
+| `PREVIENE_PUSH` | Carpeta de `push.sqlite` (suscripciones) y `vapid_privada.pem` (se crea sola) | `backend/reportes` |
+| `PREVIENE_VAPID_CONTACTO` | Contacto del operador que exige Web Push (`mailto:` o `https://`) | `mailto:demo@previene.invalid` |
+
+Web Push necesita HTTPS en producción (en `localhost` funciona sin él). En iPhone, la app debe estar agregada a la pantalla de inicio.
 
 ## Privacidad (Ley 1581 de 2012)
 
@@ -130,19 +142,36 @@ npm run dev      # o desarrollo en http://127.0.0.1:5180 (reenvía /api al 8010)
 - **Consentimiento:** los mensajes directos solo van a hogares con `acepta_notificaciones = True`. La alerta general de zona no tiene restricción porque no identifica a nadie.
 - **Filtro de datos personales:** en reportes y notas de visita se borran celulares, fijos, correos y cédulas.
 - **Sin terceros:**
-  - QVAC corre en el mismo equipo;
+  - QVAC corre en el mismo equipo (también la transcripción de voz; el audio no se guarda);
   - Open-Meteo solo recibe celdas de unos 2 km;
   - los lugares del ciudadano viven solo en su celular.
+- **Notificaciones push sin datos personales:** no se pide teléfono ni correo. El navegador da una dirección anónima de notificación; el servidor recibe los lugares una vez para calcular sus celdas de ~2 km y **guarda solo esas celdas**. Cada 10 minutos (y al cambiar el escenario) revisa el pronóstico de las celdas: si hay lluvia fuerte o alerta oficial, manda un aviso sin contenido («revisa tus lugares»). El service worker del celular evalúa los lugares que viven en el celular y solo muestra la notificación si alguno **pasó a naranja o rojo**. Las suscripciones vencidas se borran.
 - **No se usa** la capa pública `Viviendas_Sisben` del ArcGIS de la Alcaldía: contiene datos personales.
 
 Hay pruebas automáticas de que ninguna ruta pública devuelve ids de inmuebles, de hogares ni teléfonos, y de que todas las rutas de funcionario exigen sesión.
 
 ## QVAC: IA local
 
-QVAC (de Tether) corre **en el mismo equipo** con Qwen3 1,7B. **No calcula riesgo ni elige medidas.**
+QVAC (de Tether) corre **en el mismo equipo** con Qwen3 1,7B. **No calcula riesgo**: eso lo hace el modelo explicable.
+
+### QVAC crea el plan
+
+Para cada zona hay un reparto claro del trabajo:
+
+1. **El programa** arma varias opciones completas (mitigar con obra local, obra mayor/canalización, reubicar los críticos, vigilar, prevenir, solo comunicar) y simula cada una con el modelo de riesgo: críticos que quedan, personas y vulnerables que salen de riesgo crítico, inmuebles que bajan de nivel, hogares trasladados y costo (inversión, mantenimiento y costo a 10 años).
+2. **Las reglas de seguridad** descartan las inaceptables: (1) primero la vida, (2) no dejar críticos que otra opción saca, (3) con riesgo alto o construcciones nuevas no basta con comunicar, (4) Ley 1523: no trasladar hogares si mitigar logra lo mismo por hasta el doble del costo a 10 años, (5) no elegir una opción peor en todo que otra.
+3. **QVAC** recibe el diagnóstico y las opciones que quedan (con rótulos verificados como «es la más barata en 10 años») y responde `OPCION` y `RAZON`, con criterios en orden: vida, presupuesto y bajar de nivel.
+4. **El programa verifica** la respuesta: la letra debe ser una opción admisible; si la razón afirma que la opción es «la más económica» y no lo es, se rechaza; la razón no puede traer cifras que no estén en la tabla ni promesas. Si algo falla, decide la regla y la pantalla lo dice.
+
+Si solo una opción cumple las reglas, no se consulta al modelo. La creación corre en segundo plano al arrancar (unos segundos); mientras tanto se sirve el plan de la regla. Las decisiones se guardan con una llave que depende del texto exacto que vio el modelo: una visita de campo que cambie los datos de una zona hace que QVAC la vuelva a decidir.
+
+Con los datos de muestra, QVAC decide 9 de las 14 zonas (en las otras 5 solo hay una opción segura). En 3 zonas de inundación elige reubicar a pocos hogares porque mitigar cuesta más del doble en 10 años por el mantenimiento del cauce. El plan saca de riesgo crítico a las mismas 475 personas que el de la regla, con menor costo a 10 años y más hogares trasladados; la comparación está en «Opciones evaluadas».
+
+### QVAC también redacta
 
 | Uso | Para quién |
 |---|---|
+| Elegir la medida de cada zona (ver arriba) | Oficina de gestión del riesgo |
 | Resumen del plan y de cada zona | Alcalde, concejo, funcionario no técnico |
 | Ficha para la familia | Hogar: solo datos de la vivienda |
 | Mensajes a la comunidad | SMS de 160 caracteres y perifoneo, con marcadores como `[punto de encuentro]` |
@@ -158,13 +187,16 @@ Cada texto pasa por un validador: se rechaza si trae números que no están en l
 backend/
   app/carga.py        carga y limpieza del formato oficial, con reporte de correcciones
   app/modelo.py       puntaje explicable: A × E × (Vf, Vs); priorización
-  app/plan.py         plan por zona: medida, componentes, costos, alternativas, meta
+  app/plan.py         plan por zona: opciones simuladas, reglas de seguridad, costos, alternativas, meta
+  app/planificador.py QVAC elige la opción de cada zona; verificación y caché de decisiones
+  app/consultas.py    preguntar al plan: QVAC traduce la pregunta a una consulta validada
   app/lluvia.py       umbral de lluvia por zona, episodios, validación, notificaciones simuladas
-  app/operacion.py    roles, bitácora y visitas de campo (SQLite)
+  app/operacion.py    roles, bitácora, y visitas de campo (SQLite)
+  app/push.py         notificaciones Web Push (VAPID) que guardan solo celdas de ~2 km
   app/entregables.py  CSV de resultados, plan, indicadores y reporte de limpieza
   app/avisos.py       avisos por colores de la app ciudadana (Open-Meteo, arroyos OSM)
   app/ciudadano.py    consulta pública agregada, consejos, preguntas, reportes
-  app/narrador.py     QVAC local con validador y respaldo determinista
+  app/narrador.py     QVAC local con validador y respaldo determinista; voz con Whisper
   app/main.py         API (FastAPI); sirve también el frontend compilado
   data/reto/          datos de muestra del reto (sin modificar)
   data/arroyos/       arroyos de OpenStreetMap

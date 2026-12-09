@@ -1,10 +1,11 @@
 /** Piezas de la vista ciudadana: riesgo permanente del lugar, preguntas, reportes y seguimiento. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, conteo as conteoTxt, fechaHora, num } from "../api";
 import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
-import type { Consulta, ConteoPublico, PreguntaFrecuente, ReporteCreado, Respuesta, Seguimiento } from "../tipos";
+import type { Consulta, ConteoPublico, PreguntaFrecuente, ReporteCreado, Respuesta, Seguimiento, Transcripcion } from "../tipos";
 import { NIVELES, NOMBRE_NIVEL } from "../tipos";
+import { Grabadora, MAX_SEGUNDOS, vozPosible } from "./voz";
 
 export type Punto = { lat: number; lon: number };
 
@@ -304,23 +305,39 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
   const [enviando, setEnviando] = useState(false);
   const [creado, setCreado] = useState<ReporteCreado | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Categoría puesta por la voz: siempre una de la lista del servidor (o «otro»). Tocar un botón la reemplaza.
+  const [dictado, setDictado] = useState<Transcripcion | null>(null);
+  // Si la nota es solo el dictado anterior (p. ej. salió mal y se vuelve a dictar), el nuevo dictado la reemplaza.
+  const ultimoDictado = useRef("");
+  const voz = useDictado((r) => {
+    setNota((n) => (n.trim() && n.trim() !== ultimoDictado.current ? `${n} ${r.texto}` : r.texto).slice(0, 500));
+    ultimoDictado.current = r.texto;
+    setVerNota(true);
+    setDictado(r);
+    setElegido(null);
+  });
 
   const reiniciar = () => {
     setCreado(null);
     setElegido(null);
+    setDictado(null);
     setNota("");
     setVerNota(false);
     setError(null);
   };
   const enviar = () => {
-    if (!punto || !elegido) return;
+    if (!punto || (!elegido && !dictado)) return;
     setEnviando(true);
     setError(null);
-    const descripcion = nota.trim() ? `${elegido.nombre}. ${nota.trim()}` : `${elegido.nombre} (reporte rápido desde el mapa)`;
-    api.reportar({ lat: punto.lat, lon: punto.lon, tipo: elegido.tipo, descripcion })
+    // Con botón, la categoría es la del botón. Con la voz se envía sin tipo: el servidor la vuelve a asignar con la
+    // misma lista cerrada (si nada encaja, «otro»), así nunca entra una categoría que no exista.
+    const pedido = elegido
+      ? { tipo: elegido.tipo, descripcion: nota.trim() ? `${elegido.nombre}. ${nota.trim()}` : `${elegido.nombre} (reporte rápido desde el mapa)` }
+      : { tipo: null, descripcion: nota.trim() || dictado!.texto };
+    api.reportar({ lat: punto.lat, lon: punto.lon, ...pedido })
       .then((c) => {
         setCreado(c);
-        agregar({ codigo: c.codigo, nombre: elegido.nombre, creado_en: c.creado_en });
+        agregar({ codigo: c.codigo, nombre: elegido?.nombre ?? c.nombre_tipo, creado_en: c.creado_en });
       })
       .catch((x) => setError(String(x.message ?? x))).finally(() => setEnviando(false));
   };
@@ -357,18 +374,39 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
       {vista === "nuevo" && !creado && (
         <>
           {ubicacion}
+          {vozPosible() && <BotonDictar voz={voz} />}
           <div className="rejilla-rapida" role="radiogroup" aria-label="Qué pasa">
             {RAPIDOS.map((r) => (
               <button key={r.k} role="radio" aria-checked={elegido?.k === r.k}
                 className={`boton-rapido${elegido?.k === r.k ? " activo" : ""}`}
-                style={{ "--c": r.color } as React.CSSProperties} onClick={() => setElegido(r)}>
+                style={{ "--c": r.color } as React.CSSProperties} onClick={() => { setElegido(r); setDictado(null); }}>
                 <span className="br-icono">{r.icono}</span>
                 <span className="br-nombre">{r.nombre}</span>
               </button>
             ))}
           </div>
-          {elegido && (
+          {dictado && !elegido && (
+            <div className="categoria-voz" role="status">
+              <span className="cv-rotulo">Categoría</span>
+              <b>{dictado.tipo === "otro" ? "Otro" : dictado.nombre_tipo}</b>
+              <small>
+                {dictado.tipo === "otro"
+                  ? "No reconocimos en lo que dijiste un problema de nuestras categorías: se registra como «Otro». " +
+                    "Si el texto de abajo no es lo que dijiste, vuelve a dictarlo despacio y cerca del celular, o corrígelo. "
+                  : `Asignada por ${dictado.tipo_elegido_por === "qvac" ? "QVAC" : "palabras clave"} entre nuestras categorías. `}
+                Si no es correcta, toca uno de los botones.
+              </small>
+            </div>
+          )}
+          {(elegido || dictado) && (
             <div className="envio-rapido">
+              {dictado && (
+                <div className="nota">
+                  {dictado.mejorado_por === "qvac" ? "QVAC ordenó y corrigió lo que dijiste, sin agregar nada." : "Se limpió lo que dijiste (muletillas y repeticiones)."}
+                  {" "}Revísalo antes de enviar.
+                  <details className="dictado-original"><summary>Ver lo que dictaste</summary>{dictado.texto_dictado}</details>
+                </div>
+              )}
               {verNota ? (
                 <textarea value={nota} onChange={(e) => setNota(e.target.value)} maxLength={500} rows={2} autoFocus
                   placeholder="Detalle opcional. Sin nombres ni teléfonos." aria-label="Detalle opcional" />
@@ -384,6 +422,86 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
           <p className="nota nota-123">Si hay personas en peligro, llama al <b>123</b>.</p>
         </>
       )}
+    </div>
+  );
+}
+
+// --- Reportar con la voz -----------------------------------------------------------------------------------------
+
+type Dictado = ReturnType<typeof useDictado>;
+
+/** Graba hasta 30 s, manda el audio a Whisper (QVAC, en el servidor de la app) y devuelve el texto y el tipo sugerido. */
+function useDictado(alTexto: (r: Transcripcion) => void) {
+  const [fase, setFase] = useState<"listo" | "grabando" | "transcribiendo">("listo");
+  const [segundos, setSegundos] = useState(0);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const grabadora = useRef<Grabadora | null>(null);
+  const reloj = useRef<number | null>(null);
+
+  const parar = async () => {
+    if (reloj.current) window.clearInterval(reloj.current);
+    reloj.current = null;
+    const g = grabadora.current;
+    grabadora.current = null;
+    setFase("transcribiendo");
+    const audio = g ? await g.detener().catch(() => null) : null;
+    if (!audio) {
+      setFase("listo");
+      setMensaje("No se oyó tu voz. Habla cerca del celular, sin ruido de fondo, y vuelve a intentarlo.");
+      return;
+    }
+    api.transcribir(audio).then((r) => {
+      if (!r.texto || !r.entendido) {
+        throw new Error("No se entendió el audio. Habla despacio y cerca del celular, o escribe el detalle.");
+      }
+      alTexto(r);
+      setMensaje(`Transcrito por QVAC (Whisper) en ${r.latencia_s.toLocaleString("es-CO")} s. El audio no se guarda.` +
+        (r.datos_retirados ? ` Se borraron ${r.datos_retirados} dato(s) personal(es).` : "") + " Revisa el texto antes de enviar.");
+    }).catch((x) => setMensaje(String(x.message ?? x))).finally(() => setFase("listo"));
+  };
+
+  const empezar = async () => {
+    setMensaje(null);
+    try {
+      const g = new Grabadora();
+      await g.iniciar();
+      grabadora.current = g;
+      setSegundos(0);
+      setFase("grabando");
+      const ini = Date.now();
+      reloj.current = window.setInterval(() => {
+        const s = Math.floor((Date.now() - ini) / 1000);
+        setSegundos(s);
+        if (s >= MAX_SEGUNDOS) parar();
+      }, 250);
+    } catch {
+      setMensaje("No se pudo usar el micrófono. Revisa el permiso del navegador.");
+    }
+  };
+
+  useEffect(() => () => {
+    if (reloj.current) window.clearInterval(reloj.current);
+    grabadora.current?.cancelar();
+  }, []);
+
+  return { fase, segundos, mensaje, empezar, parar };
+}
+
+function BotonDictar({ voz }: { voz: Dictado }) {
+  return (
+    <div className="dictar">
+      <button className={`btn-dictar${voz.fase === "grabando" ? " grabando" : ""}`} disabled={voz.fase === "transcribiendo"}
+        onClick={voz.fase === "grabando" ? voz.parar : voz.empezar}
+        aria-label={voz.fase === "grabando" ? "Detener y transcribir" : "Dictar el reporte"}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"
+          strokeLinejoin="round" aria-hidden>
+          {voz.fase === "grabando" ? <rect x="7" y="7" width="10" height="10" rx="2" />
+            : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>}
+        </svg>
+        {voz.fase === "grabando" ? `Detener (${voz.segundos} s de ${MAX_SEGUNDOS})`
+          : voz.fase === "transcribiendo" ? "Pasando a texto…" : "Dictar el reporte"}
+      </button>
+      {voz.mensaje && <p className="nota">{voz.mensaje}</p>}
     </div>
   );
 }

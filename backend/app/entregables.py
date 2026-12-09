@@ -14,7 +14,8 @@ COLUMNAS_PRIORIZACION = ("id_inmueble", "puntaje", "nivel", "posicion", "id_zona
                          "personas_discapacidad", "medida_zona", "puntaje_con_plan", "nivel_con_plan")
 COLUMNAS_PLAN = ("orden", "id_zona", "nombre_zona", "tipo_amenaza", "medida", "inmuebles", "hogares", "personas",
                  "criticos_antes", "criticos_despues", "personas_en_criticos_antes", "personas_que_salen_de_critico",
-                 "costo_cop", "costo_anual_cop", "justificacion_medida", "justificacion_orden")
+                 "costo_cop", "costo_anual_cop", "justificacion_medida", "justificacion_orden", "decidido_por",
+                 "razon_decision", "opciones_evaluadas")
 
 
 def filtrar(d: Datos, orden: list[Evaluacion], localidad: str | None = None, barrio: str | None = None,
@@ -63,6 +64,11 @@ def filas_plan(plan: Plan, d: Datos) -> list[dict]:
             "personas_que_salen_de_critico": m["personas_que_salen_de_critico"],
             "costo_cop": round(z.costo_cop), "costo_anual_cop": round(z.costo_anual_cop),
             "justificacion_medida": z.por_que, "justificacion_orden": z.por_que_orden,
+            "decidido_por": f"QVAC ({z.decision.modelo})" if z.decision.por == "qvac" else "regla",
+            "razon_decision": z.decision.razon,
+            "opciones_evaluadas": " | ".join(
+                f"{o.letra or 'descartada'}: {o.nombre}" + (" (elegida)" if o.codigo == z.elegida else "")
+                for o in z.opciones),
         })
     return filas
 

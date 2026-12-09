@@ -249,3 +249,8 @@ def test_visita_de_campo_actualiza_el_riesgo(cliente):
     assert c.post("/api/funcionario/visitas", headers=H, json={"id_inmueble": "NO-EXISTE"}).status_code == 404
     assert c.post("/api/funcionario/visitas", headers=H,
                   json={"id_inmueble": i.id, "estado_estructural": "Pésimo"}).status_code == 422
+
+
+def test_decidir_zona_con_qvac_exige_sesion(cliente):
+    c, _, _ = cliente
+    assert c.post("/api/funcionario/plan/zonas/ZI-01/decidir").status_code == 401

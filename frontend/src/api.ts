@@ -2,7 +2,8 @@ import type {
   Bandeja, ConstruccionNueva, Consulta, DetalleInmueble, EntradaBitacora, Escenarios, EstadoDatos, EstadoQvac,
   EstadoReporte, EstadoZonaLluvia, Evaluacion, GeoJSONAmenazas, GeoJSONArroyos, InfoLluvia, Limpieza, LugarGuardado,
   Mensajes, Modelo, Narracion, Notificacion, Plan, PreguntaFrecuente, PuntoInmueble, RegistroNotificacion, Reporte,
-  ReporteCreado, Respuesta, Sector, Seguimiento, Sesion, Visita,
+  ReporteCreado, Respuesta, Sector, Seguimiento, Sesion, Visita, RespuestaPlan,
+  Transcripcion,
 } from "./tipos";
 
 const CLAVE_SESION = "previene.sesion";
@@ -93,6 +94,10 @@ export const api = {
   inmuebles: () => pedir<PuntoInmueble[]>("/api/funcionario/inmuebles"),
   inmueble: (id: string) => pedir<DetalleInmueble>(`/api/funcionario/inmuebles/${encodeURIComponent(id)}`),
   plan: () => pedir<Plan>("/api/funcionario/plan"),
+  decidirZona: (zona: string) =>
+    pedir<Plan>(`/api/funcionario/plan/zonas/${encodeURIComponent(zona)}/decidir`, { method: "POST" }),
+  preguntarPlan: (texto: string) => enviar<RespuestaPlan>("/api/funcionario/plan/preguntar", "POST", { texto }),
+  ejemplosPlan: () => pedir<{ ejemplos: string[] }>("/api/funcionario/plan/preguntas"),
   limpieza: () => pedir<Limpieza>("/api/funcionario/limpieza"),
   nuevas: () => pedir<ConstruccionNueva[]>("/api/funcionario/construcciones-nuevas"),
   visitas: () => pedir<Visita[]>("/api/funcionario/visitas"),
@@ -123,6 +128,14 @@ export const api = {
   reportar: (r: { lat: number; lon: number; tipo: string | null; descripcion: string }) =>
     enviar<ReporteCreado>("/api/reportes", "POST", r),
   seguimiento: (codigo: string) => pedir<Seguimiento>(`/api/reportes/${encodeURIComponent(codigo.trim())}`),
+  transcribir: (audio_b64: string) => enviar<Transcripcion>("/api/reportes/transcribir", "POST", { audio_b64 }),
+
+  // Notificaciones push: la suscripción del navegador y las celdas de ~2 km de los lugares
+  clavePush: () => pedir<{ clave_publica: string }>("/api/push/clave"),
+  suscribirPush: (suscripcion: PushSubscriptionJSON, lugares: LugarGuardado[]) =>
+    enviar<{ celdas: number }>("/api/push/suscripcion", "POST", { suscripcion, lugares }),
+  cancelarPush: (endpoint: string) => enviar<{ borrada: boolean }>("/api/push/suscripcion", "DELETE", { endpoint }),
+  probarPush: (endpoint: string) => enviar<{ enviado: boolean }>("/api/push/probar", "POST", { endpoint }),
 
   // Avisos preventivos (los lugares se envían para evaluarlos; el servidor no los guarda)
   arroyos: () => pedir<GeoJSONArroyos>("/api/arroyos"),

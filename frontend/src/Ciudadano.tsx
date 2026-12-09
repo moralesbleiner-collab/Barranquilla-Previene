@@ -5,7 +5,7 @@ import { api, fechaHora } from "./api";
 import { EstadoQVAC } from "./componentes/Narrador";
 import { HojaReportar, MiRiesgo, Preguntas, type Punto } from "./ciudadano/Comunidad";
 import { Bienvenida, Heroe, horaMin, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
-import { MAX_LUGARES, notificacionesPosibles, notificar, registrarServiceWorker, useAvisos, useLugares } from "./ciudadano/lugares";
+import { MAX_LUGARES, notificacionesPosibles, notificar, pushPosible, registrarServiceWorker, useAvisos, useLugares, usePush } from "./ciudadano/lugares";
 import MapaLugares from "./ciudadano/MapaLugares";
 import type {
   Consulta, EscenarioInfo, EstadoDatos, GeoJSONAmenazas, GeoJSONArroyos, PreguntaFrecuente, Sector,
@@ -91,7 +91,7 @@ function AgregarLugar({ punto, sectores, onGuardar, onElegirEnMapa, onCerrar }: 
   );
 }
 
-function SeccionNotificaciones() {
+function SeccionNotificaciones({ push }: { push: ReturnType<typeof usePush> }) {
   const posible = notificacionesPosibles();
   const [permiso, setPermiso] = useState(posible ? Notification.permission : "denied");
   const [prueba, setPrueba] = useState<string | null>(null);
@@ -117,7 +117,32 @@ function SeccionNotificaciones() {
         )}
       </div>
       {prueba && <p className="nota">{prueba}</p>}
-      <p className="nota">Con la app completamente cerrada, los avisos necesitan que el servicio esté publicado en HTTPS con notificaciones push: es el siguiente paso.</p>
+      <h3 className="sub-hoja">Con la app cerrada</h3>
+      {!pushPosible() ? (
+        <p className="nota">Este navegador no admite notificaciones push. En iPhone, primero agrega la app a la pantalla de inicio.</p>
+      ) : (
+        <>
+          <p className="nota">
+            {push.activo ? "Activadas: te avisamos si uno de tus lugares pasa a naranja o rojo, aunque la app esté cerrada."
+              : "Te avisamos si uno de tus lugares pasa a naranja o rojo, aunque la app esté cerrada."}{" "}
+            No pedimos teléfono ni correo: el servidor guarda solo una dirección anónima del navegador y celdas de unos 2 km.
+            Tus lugares exactos siguen solo en este celular.
+          </p>
+          <div className="fila-botones">
+            {push.activo ? (
+              <>
+                <button className="btn-secundario" disabled={push.ocupado} onClick={push.probar}>Probar desde el servidor</button>
+                <button className="btn-secundario" disabled={push.ocupado} onClick={push.desactivar}>Desactivar</button>
+              </>
+            ) : (
+              <button className="btn-principal" disabled={push.ocupado} onClick={push.activar}>
+                {push.ocupado ? "Activando…" : "Avisarme con la app cerrada"}
+              </button>
+            )}
+          </div>
+          {push.mensaje && <p className="nota">{push.mensaje}</p>}
+        </>
+      )}
     </>
   );
 }
@@ -160,6 +185,7 @@ function SeccionEscenarios({ onCambio }: { onCambio: () => void }) {
 export default function Ciudadano() {
   const { lugares, agregar, quitar, renombrar } = useLugares();
   const { evaluacion, error, cartel, cerrarCartel, evaluar } = useAvisos(lugares);
+  const push = usePush(lugares);
   const [estadoDatos, setEstadoDatos] = useState<EstadoDatos | null>(null);
   const [amenazas, setAmenazas] = useState<GeoJSONAmenazas | null>(null);
   const [arroyos, setArroyos] = useState<GeoJSONArroyos | null>(null);
@@ -433,7 +459,7 @@ export default function Ciudadano() {
       )}
       {hoja === "avisos" && (
         <Hoja titulo="Notificaciones" onCerrar={() => setHoja(null)}>
-          <SeccionNotificaciones />
+          <SeccionNotificaciones push={push} />
           <h3 className="sub-hoja">Probar con lluvia simulada</h3>
           <SeccionEscenarios onCambio={evaluar} />
         </Hoja>

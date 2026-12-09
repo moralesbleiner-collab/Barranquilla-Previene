@@ -277,7 +277,22 @@
 .vista-lluvia .leyenda-mapa { top: var(--alto-barra); bottom: auto; right: 66px; }
 .serie-lluvia figcaption { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--tp-meta);
   margin-bottom: .3rem; }
-.serie-lluvia svg { width: 100%; height: auto; max-height: 160px; display: block; }
+.serie-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: .3rem; }
+.serie-cab figcaption { margin: 0; }
+.serie-vistas { display: flex; gap: 4px; }
+.serie-vistas .pildora { font-size: 12px; padding: 3px 10px; min-height: 26px; }
+.serie-cuerpo { position: relative; display: flex; }
+.serie-eje { flex: none; display: block; }
+.serie-scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; cursor: grab; touch-action: pan-x;
+  scrollbar-width: thin; scrollbar-color: rgba(209, 234, 255, .3) transparent; }
+.serie-scroll:active { cursor: grabbing; }
+.serie-scroll svg { display: block; cursor: pointer; }
+.serie-foco { fill: rgba(209, 234, 255, .1); pointer-events: none; }
+.eje-umbral { fill: var(--tp-critical); }
+.serie-tip { position: absolute; top: -6px; transform: translate(-50%, -100%); z-index: 2; pointer-events: none; white-space: nowrap;
+  background: rgba(8, 22, 38, .94); border: 1px solid var(--tp-edge); border-radius: 10px; padding: 6px 10px; font-size: 12.5px;
+  color: var(--tp-ink); box-shadow: 0 8px 24px rgba(3, 13, 29, .4); }
+.serie-tip small { display: block; color: var(--tp-meta); font-size: 11.5px; }
 .umbral { stroke: var(--tp-critical); stroke-width: 1.5; stroke-dasharray: 5 3; }
 .cursor { stroke: var(--tp-ink); stroke-width: 1.5; }
 .validacion { overflow-x: auto; border-top: 1px solid var(--tp-line); margin-top: .9rem; padding-top: .35rem; font-size: 14px; }
@@ -549,3 +564,55 @@
   .lista-prioridad .chip-sep { display: none; }
   .lista-prioridad .chip-puntaje { grid-column: 1 / -1; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 }
+
+/* --- Plan creado por QVAC ------------------------------------------------------------------------------- */
+.fz-medida .chip-qvac { font-size: .7rem; margin-left: 4px; }
+.dz-porque summary .chip-qvac { font-size: .72rem; }
+.decision-zona { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .05);
+  border-left: 3px solid var(--tp-unknown); }
+.decision-zona.qvac { border-left-color: var(--tp-mint); background: rgba(131, 226, 198, .07); }
+.decision-zona h4 { margin: 0 0 6px; font-size: .92rem; }
+.decision-zona p { margin: 4px 0 0; }
+.alt-fila.descartada { opacity: .72; border-style: dashed; border-color: var(--tp-line); }
+.opciones-zona .descartadas summary { cursor: pointer; color: var(--tp-sub); padding: 6px 2px; }
+.opciones-zona .descartadas[open] { display: grid; gap: 8px; }
+.alt-datos small + small { display: block; }
+.opciones-zona .alt-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+@media (max-width: 700px) { .opciones-zona .alt-datos { grid-template-columns: 1fr 1fr; } }
+
+.dz-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dz-decidir { flex: none; white-space: nowrap; }
+.dz-decidir:disabled { opacity: .55; cursor: not-allowed; }
+
+/* --- Informe para el concejo (solo impresión) ------------------------------------------------------------- */
+@media print {
+  .informe-concejo { font-size: 9.5pt; }
+  .informe-concejo .imp-4 { grid-template-columns: repeat(4, 1fr); }
+  .informe-concejo .imp-fila b { font-size: 14pt; }
+  .informe-concejo .inf-resumen { margin: 0 0 3pt; line-height: 1.45; }
+  .informe-concejo .inf-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; break-inside: avoid; }
+  .informe-concejo svg { width: 100%; height: auto; display: block; }
+  .informe-concejo .inf-mapa { margin: 0; }
+  .informe-concejo .inf-mapa figcaption { display: flex; flex-wrap: wrap; gap: 3pt 9pt; font-size: 7.5pt; color: #444; margin-top: 3pt; }
+  .informe-concejo .inf-mapa i { display: inline-block; width: 8pt; height: 8pt; margin-right: 3pt; vertical-align: -1pt; border: .5pt solid #333; }
+  .informe-concejo .inf-tabla { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  .informe-concejo .inf-tabla th { text-align: left; border-bottom: 1pt solid #111; padding: 2pt 3pt; }
+  .informe-concejo .inf-tabla td { border-bottom: .5pt solid #ccc; padding: 2pt 3pt; }
+  .informe-concejo .inf-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .informe-concejo .inf-tabla tr { break-inside: avoid; }
+}
+
+/* --- Preguntar al plan ---------------------------------------------------------------------------------- */
+.preguntar-plan { display: flex; flex-direction: column; gap: 10px; min-width: min(760px, 86vw); }
+.pp-form { display: flex; gap: 8px; }
+.pp-form input { flex: 1; font: inherit; color: var(--tp-ink); background: var(--tp-field); border: 1px solid var(--tp-line);
+  border-radius: 12px; padding: .6rem .75rem; }
+.pp-form .btn-principal { width: auto; margin: 0; }
+.pp-ejemplos { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-ejemplos .pildora { font-size: 12.5px; text-align: left; }
+.pp-respuesta { margin: 4px 0 0; font-size: 17px; font-weight: 520; }
+.pp-tabla { max-height: 46vh; overflow: auto; }
+.pp-tabla .enlace { background: none; border: none; color: var(--tp-ink); font: inherit; padding: 0; cursor: pointer; text-align: left; }
+.pp-tabla .enlace:hover { text-decoration: underline; }
+@media (max-width: 700px) { .pp-form { flex-direction: column; } }
+

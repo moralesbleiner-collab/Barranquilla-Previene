@@ -2,12 +2,13 @@
 
 Dos roles (Ley 1581 de 2012):
 - consulta pública (sin clave): /api/publico/*, /api/amenazas, /api/lluvia*, /api/modelo, /api/ciudadano/*,
-  /api/avisos/*. Solo agregados por zona o barrio; los conteos de 1 a 4 se suprimen.
+  /api/avisos/*, /api/push/*, /api/reportes*. Solo agregados por zona o barrio; los conteos de 1 a 4 se suprimen.
 - funcionario (sesión con clave): /api/funcionario/*. Inmuebles, priorización, hogares minimizados, visitas,
   notificaciones simuladas. Cada acceso a datos de un inmueble o de hogares queda en la bitácora.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import threading
 from collections import Counter
@@ -26,9 +27,13 @@ from pydantic import BaseModel, Field
 from . import avisos as AV
 from . import carga as K
 from . import ciudadano as C
+from . import consultas as Q
 from . import entregables as ENT
 from . import narrador as N
 from . import operacion as O
+from . import planificador as PL
+from . import push as PU
+from . import voz as VZ
 from .geo import distancia_m
 from .lluvia import Lluvia, expuestos, simular_notificaciones
 from .modelo import NIVELES, Evaluacion, Factor, Modelo, explicar, parametros, priorizar
@@ -42,7 +47,13 @@ K_MIN = 5  # conteos públicos de 1 a 4 se suprimen
 @asynccontextmanager
 async def ciclo_de_vida(_app: FastAPI):
     MOTOR.iniciar_en_segundo_plano()  # carga el modelo en segundo plano; mientras tanto, texto determinista
+    # Cuando QVAC esté listo, crea el plan zona por zona; mientras tanto se sirve el plan de la regla.
+    tarea = asyncio.create_task(CREADOR.bucle(lambda: estado().plan))
+    # Notificaciones push: revisa el pronóstico de las celdas suscritas cada 10 minutos.
+    tarea_push = asyncio.create_task(servicio_push().bucle(_series_push, _escenario))
     yield
+    tarea.cancel()
+    tarea_push.cancel()
     await MOTOR.cerrar()
 
 
@@ -53,11 +64,17 @@ app = FastAPI(title="Barranquilla Previene", version="1.0.0", lifespan=ciclo_de_
 # --- Estado -------------------------------------------------------------------------------------------------
 
 _RAIZ = Path(__file__).resolve().parents[1]
+CREADOR = PL.CreadorPlan(MOTOR, PL.ruta_defecto(_RAIZ))
 
 
 @lru_cache(maxsize=1)
 def operacion() -> O.Operacion:
     return O.Operacion(os.environ.get("PREVIENE_OPERACION") or _RAIZ / "reportes" / "operacion.sqlite")
+
+
+@lru_cache(maxsize=1)
+def servicio_push() -> PU.ServicioPush:
+    return PU.ServicioPush.en(Path(os.environ.get("PREVIENE_PUSH") or _RAIZ / "reportes"))
 
 
 @dataclass
@@ -86,7 +103,9 @@ def estado() -> Estado:
                 m = Modelo(d)
                 antes = {i.id: m.evaluar(i) for i in d.inmuebles}
                 orden = priorizar(antes)
-                s = _ESTADO["s"] = Estado(d, m, antes, orden, planificar(d, m, antes), Lluvia(d), d.por_id)
+                plan = planificar(d, m, antes)
+                CREADOR.aplicar_cache(plan)  # decisiones de QVAC ya tomadas con estos mismos datos
+                s = _ESTADO["s"] = Estado(d, m, antes, orden, plan, Lluvia(d), d.por_id)
     return s
 
 
@@ -95,6 +114,7 @@ def recalcular() -> None:
     with _LOCK:
         _ESTADO.clear()
     _consulta.cache_clear()
+    CREADOR.despertar()  # las zonas cuyos datos cambiaron vuelven a pasar por QVAC
 
 
 def inmueble_o_404(inmueble_id: str) -> K.Inmueble:
@@ -213,9 +233,19 @@ def _zona_dict(z: PlanZona, s: Estado, funcionario: bool) -> dict:
             "por_que": z.por_que, "por_que_orden": z.por_que_orden, "meta": m,
             "vulnerables_en_criticos": z.llave_orden[0] if z.llave_orden else 0,
             "alternativas": [a.__dict__ | {"costo_cop": round(a.costo_cop)} for a in z.alternativas],
+            "decision": _decision_dict(z),
+            "opciones": [{
+                "letra": o.letra, "codigo": o.codigo, "nombre": o.nombre, "medida": o.medida,
+                "medida_nombre": MEDIDAS[o.medida], "por_que": o.por_que, "costo_cop": round(o.costo_cop),
+                "costo_anual_cop": round(o.costo_anual_cop), "costo_10_anos_cop": round(o.costo_horizonte_cop),
+                "elegida": o.codigo == z.elegida,
+                "descartada_por": o.descartada_por or None,
+                **{k: v for k, v in o.metricas.items() if k != "criticos_alta_quedan"},
+            } for o in z.opciones],
         })
     else:
         d.update({
+            "decidido_por": z.decision.por,
             "por_que": POR_QUE_PUBLICO[z.medida], "por_que_orden": "Orden según el plan: primero las zonas con más "
                                                                     "niños, adultos mayores y personas con discapacidad en riesgo crítico.",
             "meta": {"criticos_antes": sup(m["criticos_antes"]), "criticos_que_bajan": sup(m["criticos_que_bajan"]),
@@ -224,6 +254,12 @@ def _zona_dict(z: PlanZona, s: Estado, funcionario: bool) -> dict:
                              for a in z.alternativas],
         })
     return d
+
+
+def _decision_dict(z: PlanZona) -> dict:
+    x = z.decision
+    return {"por": x.por, "razon": x.razon, "razon_de": x.razon_de, "modelo": x.modelo, "latencia_s": x.latencia_s,
+            "motivo": x.motivo, "opcion": z.opcion(z.elegida).letra if z.opcion(z.elegida) else ""}
 
 
 POR_QUE_PUBLICO = {
@@ -257,6 +293,7 @@ def _plan_dict(funcionario: bool) -> dict:
             "curva": curva,
             "costos_referencia": {c.clave: {"nombre": c.nombre, "unidad": c.unidad, "valor_cop": c.valor_cop}
                                   for c in s.datos.costos.values()},
+            "creacion": CREADOR.info(p),
         },
         "zonas": zonas,
     }
@@ -483,6 +520,39 @@ def api_priorizacion_csv(localidad: str | None = None, barrio: str | None = None
 @app.get("/api/funcionario/plan")
 def api_plan(rol: str = Depends(solo_funcionario)) -> dict:
     return _plan_dict(funcionario=True)
+
+
+@app.post("/api/funcionario/plan/zonas/{zona_id}/decidir")
+async def api_decidir_zona(zona_id: str, rol: str = Depends(solo_funcionario)) -> dict:
+    """Pide a QVAC, ahora, que vuelva a elegir la opción de una zona. Devuelve el plan completo actualizado."""
+    s = await asyncio.to_thread(estado)
+    z = next((z for z in s.plan.zonas if z.zona.id == zona_id), None)
+    if z is None:
+        raise HTTPException(404, "Zona no encontrada")
+    if MOTOR.estado != "listo":
+        raise HTTPException(409, f"QVAC no está listo ({MOTOR.estado}): la zona sigue con la regla.")
+    if not await CREADOR.decidir_zona(s.plan, z):
+        raise HTTPException(504, "QVAC no respondió a tiempo; la zona sigue como estaba.")
+    operacion().registrar(rol, "decidir_zona", f"{zona_id}: {z.decision.por} · opción {z.opcion(z.elegida).letra}")
+    return _plan_dict(funcionario=True)
+
+
+class PreguntaPlan(BaseModel):
+    texto: str = Field(min_length=3, max_length=300)
+
+
+@app.post("/api/funcionario/plan/preguntar")
+async def api_preguntar_plan(p: PreguntaPlan, rol: str = Depends(solo_funcionario)) -> dict:
+    """QVAC traduce la pregunta a una consulta (filtros y orden sobre campos fijos); la respuesta sale de los datos."""
+    s = await asyncio.to_thread(estado)
+    r = await Q.preguntar(MOTOR, " ".join(p.texto.split()), s.plan, s.datos)
+    operacion().registrar(rol, "preguntar_plan", f"{r['interpretada_por']}: {len(r['filas'])} zonas")
+    return r
+
+
+@app.get("/api/funcionario/plan/preguntas")
+def api_preguntas_plan(rol: str = Depends(solo_funcionario)) -> dict:
+    return {"ejemplos": Q.EJEMPLOS_PREGUNTAS, "campos": {k: v[0] for k, v in Q.CAMPOS.items()}}
 
 
 @app.get("/api/funcionario/plan.csv")
@@ -775,6 +845,22 @@ def api_cambiar_estado(codigo: str, c: CambioEstado, rol: str = Depends(solo_fun
     return r
 
 
+# --- Reportar con la voz (Whisper de QVAC, en el servidor; el audio no se guarda) ---------------------------
+
+class Audio(BaseModel):
+    audio_b64: str = Field(min_length=100, max_length=2_000_000)  # ~45 s de WAV mono a 16 kHz
+
+
+@app.post("/api/reportes/transcribir")
+async def api_transcribir(a: Audio) -> dict:
+    texto, fallo, latencia = await MOTOR.transcribir(a.audio_b64, VZ.PROMPT_WHISPER)
+    if texto is None:
+        raise HTTPException(503, f"No se pudo pasar el audio a texto ({fallo}). Escribe el reporte a mano.")
+    # Datos personales fuera, redacción mejorada sin agregar nada y categoría SOLO de la lista (o «otro»).
+    r = await VZ.procesar(MOTOR, texto)
+    return {**r, "modelo": MOTOR.modelo_voz, "latencia_s": latencia}
+
+
 # --- Avisos preventivos por arroyos -------------------------------------------------------------------------
 
 PRONOSTICO = AV.ServicioPronostico()
@@ -874,7 +960,78 @@ def api_cambiar_escenario(c: CambioEscenario) -> dict:
     if c.clave is not None and c.clave not in AV.ESCENARIOS:
         raise HTTPException(422, "Escenario no válido")
     ESCENARIO["clave"] = c.clave
+    servicio_push().despertar()  # con el nuevo escenario, revisa ya las suscripciones
     return api_escenarios()
+
+
+# --- Notificaciones push (sin teléfono) ----------------------------------------------------------------------
+
+async def _series_push(celdas: list[tuple[float, float]]) -> dict:
+    """Pronóstico de las celdas suscritas. En un escenario simulado, sin saber qué celda es «del lugar», cada celda
+    recibe la lluvia de aguas arriba (la mayor del escenario): el celular hace la evaluación exacta."""
+    ahora = datetime.now(AV.ZONA)
+    esc = _escenario()
+    if esc:
+        return AV.series_de_escenario(esc, celdas, [], ahora)
+    return await PRONOSTICO.series(celdas, ahora)
+
+
+class ClavesPush(BaseModel):
+    p256dh: str = Field(min_length=20, max_length=200)
+    auth: str = Field(min_length=8, max_length=100)
+
+
+class SuscripcionPush(BaseModel):
+    endpoint: str = Field(min_length=20, max_length=800, pattern=r"^https://")
+    keys: ClavesPush
+
+
+class PedidoSuscripcion(BaseModel):
+    suscripcion: SuscripcionPush
+    lugares: list[Lugar] = Field(min_length=1, max_length=10)
+
+
+class FinPush(BaseModel):
+    endpoint: str = Field(min_length=20, max_length=800)
+
+
+@app.get("/api/push/clave")
+def api_push_clave() -> dict:
+    return {"clave_publica": servicio_push().claves.publica}
+
+
+@app.post("/api/push/suscripcion", status_code=201)
+def api_push_suscribir(p: PedidoSuscripcion) -> dict:
+    """Guarda la suscripción y SOLO las celdas de ~2 km de los lugares; las coordenadas y los nombres se descartan."""
+    lugares = [x.model_dump() for x in p.lugares]
+    for l in lugares:
+        _punto_valido(l["lat"], l["lon"])
+    celdas = PU.celdas_de_lugares(lugares, arroyos())
+    s = p.suscripcion
+    servicio_push().suscripciones.guardar(s.endpoint, s.keys.p256dh, s.keys.auth, celdas)
+    servicio_push().despertar()
+    return {"celdas": len(celdas), "guardado": "Solo la dirección de notificación del navegador y celdas de ~2 km."}
+
+
+@app.delete("/api/push/suscripcion")
+def api_push_cancelar(f: FinPush) -> dict:
+    return {"borrada": servicio_push().suscripciones.borrar(f.endpoint)}
+
+
+@app.post("/api/push/probar")
+async def api_push_probar(f: FinPush) -> dict:
+    r = await servicio_push().probar(f.endpoint)
+    if r == "sin_suscripcion":
+        raise HTTPException(404, "Esta suscripción no está registrada")
+    if r != "ok":
+        raise HTTPException(502, f"El servicio de notificaciones del navegador no aceptó el envío ({r}).")
+    return {"enviado": True}
+
+
+@app.get("/api/push/estado")
+def api_push_estado() -> dict:
+    i = servicio_push().info()
+    return {k: v for k, v in i.items() if k != "clave_publica"}
 
 
 # Si existe el frontend compilado (frontend/dist), se sirve en la misma dirección: útil para la demo.

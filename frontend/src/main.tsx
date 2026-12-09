@@ -5,9 +5,14 @@ import "./tokens.css";
 import "./estilos.css";
 import Panel from "./funcionario/Panel";
 import Ciudadano from "./Ciudadano";
+import { registrarServiceWorker } from "./ciudadano/lugares";
 
 // "/" es la vista pública para la comunidad; "/alcaldia", la herramienta de planeación.
-const esAlcaldia = window.location.pathname.replace(/\/+$/, "").endsWith("/alcaldia");
+const ruta = window.location.pathname.replace(/\/+$/, "");
+const esAlcaldia = ruta.endsWith("/alcaldia");
+
+// El service worker guarda la app para abrirla sin señal (modo campo) y recibe las notificaciones push.
+registrarServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

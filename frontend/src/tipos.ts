@@ -25,6 +25,7 @@ export interface EstadoQvac {
   estado: "sin_iniciar" | "cargando" | "listo" | "error" | "deshabilitado";
   progreso_descarga: number | null;
   error: string | null;
+  voz?: { modelo: string; estado: "sin_iniciar" | "cargando" | "listo" | "error"; error: string | null };
 }
 
 export interface Narracion {
@@ -259,6 +260,55 @@ export interface ZonaPlan {
   meta: Partial<Meta>;
   vulnerables_en_criticos?: number;
   alternativas: Alternativa[];
+  /** Solo funcionario: quién eligió la opción de la zona y todas las opciones simuladas. */
+  decision?: DecisionZona;
+  opciones?: OpcionZona[];
+  /** Solo público. */
+  decidido_por?: "qvac" | "regla";
+}
+
+export interface DecisionZona {
+  por: "qvac" | "regla";
+  razon: string;
+  razon_de: "qvac" | "plantilla" | "regla";
+  modelo: string | null;
+  latencia_s: number | null;
+  motivo: string | null;
+  opcion: string;
+}
+
+export interface OpcionZona {
+  letra: string;
+  codigo: string;
+  nombre: string;
+  medida: Medida;
+  medida_nombre: string;
+  por_que: string;
+  costo_cop: number;
+  costo_anual_cop: number;
+  costo_10_anos_cop: number;
+  elegida: boolean;
+  descartada_por: string | null;
+  criticos_quedan: number;
+  criticos_que_bajan: number;
+  personas_que_salen: number;
+  vulnerables_que_salen: number;
+  bajan_de_nivel: number;
+  altos_quedan: number;
+  reubicados: number;
+  hogares_reubicados: number;
+}
+
+export interface CreacionPlan {
+  estado: "esperando_qvac" | "creando" | "listo" | "sin_qvac" | "error";
+  zona_actual: string | null;
+  terminado: string | null;
+  error: string | null;
+  modelo: string;
+  qvac: string;
+  zonas?: number;
+  por_qvac?: number;
+  por_regla?: number;
 }
 
 export interface FilaIndicador {
@@ -282,6 +332,7 @@ export interface Plan {
     curva: { orden: number; zona: string; costo_acumulado_cop: number; criticos_que_bajan_acumulado: number;
       personas_que_salen_acumulado: number }[];
     costos_referencia: Record<string, { nombre: string; unidad: string; valor_cop: number }>;
+    creacion: CreacionPlan;
   };
   zonas: ZonaPlan[];
 }
@@ -619,4 +670,37 @@ export interface GeoJSONArroyos {
     properties: { id: string; nombre: string; canalizacion_osm: string; canalizacion_verificada: string };
   }[];
   metadatos: { atribucion?: string; licencia?: string; fecha_datos_osm?: string; nota?: string };
+}
+
+// --- Voz ----------------------------------------------------------------------------------------------------
+
+/** Reporte dictado: texto mejorado (sin agregar nada) y categoría SOLO de la lista del servidor, o «otro». */
+export interface Transcripcion {
+  texto: string;
+  texto_dictado: string;
+  tipo: string;
+  nombre_tipo: string;
+  tipo_elegido_por: "palabras_clave" | "qvac";
+  mejorado_por: "qvac" | "reglas";
+  motivo_mejora: string | null;
+  datos_retirados: number;
+  /** false si no quedó nada que reportar (silencio, ruido o una frase que Whisper inventa sola) */
+  entendido: boolean;
+  modelo: string;
+  latencia_s: number;
+}
+
+// --- Preguntar al plan --------------------------------------------------------------------------------------
+
+export interface RespuestaPlan {
+  pregunta: string;
+  interpretada_por: "qvac" | "palabras_clave";
+  motivo: string | null;
+  latencia_s: number | null;
+  consulta: { filtros: { campo: string; op: string; valor: string | number }[];
+    orden: { campo: string; desc: boolean } | null; limite: number | null };
+  entendido: string;
+  respuesta: string;
+  columnas: { campo: string; nombre: string }[];
+  filas: (Record<string, string | number> & { nombre: string; tipo_nombre: string; medida_nombre: string })[];
 }
