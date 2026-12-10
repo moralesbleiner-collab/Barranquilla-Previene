@@ -1,45 +1,47 @@
 import { useEffect, useRef, useState } from "react";
 import type { PropsMapaLugares } from "../ciudadano/MapaLugares";
-import { AtlasController } from "./AtlasController";
-import { marcarFalloMapbox } from "./config";
+import type { ConfigMapa } from "./config";
+import { CambioDeMotor, montarMapa, type MapAdapter } from "../maps/MapProvider";
 
-/** Mapa ciudadano con Mapbox GL. Rol «ciudadano»: el controlador no crea la fuente de inmuebles (Ley 1581);
+/** Mapa ciudadano detrás de MapAdapter (hoy Mapbox GL). Rol «ciudadano»: el controlador no crea la fuente de inmuebles (Ley 1581);
  *  solo zonas, cauces, los lugares guardados en este celular y las gotas de los reportes propios. */
 export default function MapaLugaresVectorial({
-  token, estilo, onFallo, amenazas, arroyos, lugares, avisos, punto, centro, onPunto, onLugar, reportes, onReporte,
-}: PropsMapaLugares & { token: string; estilo: string; onFallo: () => void }) {
+  cfg, onFallo, amenazas, arroyos, lugares, avisos, punto, centro, onPunto, onLugar, reportes, onReporte,
+  rutaSegura, onRuta, ubicacion,
+}: PropsMapaLugares & { cfg: ConfigMapa; onFallo: () => void }) {
   const caja = useRef<HTMLDivElement>(null);
-  const [atlas, setAtlas] = useState<AtlasController | null>(null);
+  const [atlas, setAtlas] = useState<MapAdapter | null>(null);
   const fallo = useRef(onFallo);
   fallo.current = onFallo;
 
   useEffect(() => {
     let vivo = true;
-    let creado: AtlasController | null = null;
-    AtlasController.mount(caja.current!, { token, estilo, rol: "ciudadano" })
+    let creado: MapAdapter | null = null;
+    montarMapa(cfg, caja.current!, "ciudadano")
       .then((a) => {
         if (!vivo) return a.destroy();
         creado = a;
         setAtlas(a);
       })
       .catch((e) => {
-        if (!vivo) return;
-        marcarFalloMapbox(e);
+        if (!vivo || e instanceof CambioDeMotor) return;
+        console.warn("No se pudo montar el mapa vectorial.", e);
         fallo.current();
       });
     return () => {
       vivo = false;
       creado?.destroy();
     };
-  }, [token, estilo]);
+  }, [cfg.motor]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const manejadores = useRef({ onPunto, onLugar, onReporte });
-  manejadores.current = { onPunto, onLugar, onReporte };
+  const manejadores = useRef({ onPunto, onLugar, onReporte, onRuta });
+  manejadores.current = { onPunto, onLugar, onReporte, onRuta };
   useEffect(() => {
     atlas?.setHandlers({
       onClickMapa: (p) => manejadores.current.onPunto(p),
       onLugar: (id) => manejadores.current.onLugar(id),
       onReporte: (c) => manejadores.current.onReporte?.(c),
+      onRuta: (id) => manejadores.current.onRuta?.(id),
     });
   }, [atlas]);
 
@@ -56,11 +58,17 @@ export default function MapaLugaresVectorial({
     atlas?.setPunto(punto);
   }, [atlas, punto]);
   useEffect(() => {
+    atlas?.setUbicacion(ubicacion?.p ?? null, ubicacion?.radio_m ?? null);
+  }, [atlas, ubicacion?.p, ubicacion?.radio_m]);
+  useEffect(() => {
     if (centro) atlas?.centrar(centro);
   }, [atlas, centro]);
   useEffect(() => {
     atlas?.setReportes(reportes ?? [], null);
   }, [atlas, reportes]);
+  useEffect(() => {
+    atlas?.setRutas(rutaSegura?.rutas ?? [], rutaSegura?.sel ?? null, rutaSegura?.origen ?? null, rutaSegura?.destino ?? null);
+  }, [atlas, rutaSegura]);
 
-  return <div ref={caja} className="mapa mapa-vectorial" data-motor="mapbox" />;
+  return <div ref={caja} className="mapa mapa-vectorial" data-motor={atlas?.proveedor ?? cfg.motor} />;
 }

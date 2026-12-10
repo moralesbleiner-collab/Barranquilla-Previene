@@ -258,8 +258,9 @@ class Ayuda:
 
     # --- Ruta ------------------------------------------------------------------------------------------------
 
-    def ruta(self, lat: float, lon: float, amenazas_tipo: list, penalizadas: list) -> dict:
-        """Ruta a pie al punto seguro más cercano por la red de calles (Dijkstra con heapq)."""
+    def ruta(self, lat: float, lon: float, amenazas_tipo: list, penalizadas: list, destino: str | None = None) -> dict:
+        """Ruta a pie al punto seguro más cercano por la red de calles (Dijkstra con heapq). Con `destino` (id de un
+        punto), la ruta va a ese punto, que debe estar entre los puntos seguros cercanos."""
         g = self.grafo
         if g.vacio or not self.puntos:
             return {"disponible": False, "motivo": "No hay calles ni puntos de ayuda descargados."}
@@ -270,7 +271,12 @@ class Ayuda:
         comp = g.componente[o]
         # Destinos: los puntos seguros más cercanos, cada uno enganchado a una calle de la misma red.
         destinos: dict[int, list[tuple[int, float]]] = {}
-        for k, _d in self.seguros_cerca(lat, lon, amenazas_tipo, CANDIDATOS_RUTA):
+        candidatos = self.seguros_cerca(lat, lon, amenazas_tipo, CANDIDATOS_RUTA)
+        if destino is not None:
+            candidatos = [(k, d) for k, d in candidatos if self.puntos[k].id == destino]
+            if not candidatos:
+                return {"disponible": False, "motivo": "Ese punto no está entre los puntos seguros cercanos."}
+        for k, _d in candidatos:
             p = self.puntos[k]
             e = g.enganchar(p.lat, p.lon, componente=comp)
             if e is not None:
@@ -408,7 +414,7 @@ def puntos_seguros_cerca(lat: float, lon: float, tipo_amenaza: str, n: int = 3, 
 
 
 def ruta(lat: float, lon: float, tipo_amenaza: str, zona_id: str | None = None,
-         poligonos: Iterable | None = None) -> dict:
+         poligonos: Iterable | None = None, destino: str | None = None) -> dict:
     """Ruta a pie al punto seguro más cercano. Se penaliza caminar dentro de los polígonos de la zona `zona_id`
     (o de todas las zonas del tipo si no se indica)."""
     a = ayuda()
@@ -416,7 +422,7 @@ def ruta(lat: float, lon: float, tipo_amenaza: str, zona_id: str | None = None,
     penalizadas = [p for p in amenazas if zona_id is None or p.id == zona_id] or amenazas
     fuente = _fuente(a)
     fuente["aviso_fuente"] = fuente.pop("aviso")  # el «aviso» de la ruta es el de la aproximación
-    return {**fuente, **a.ruta(lat, lon, amenazas, penalizadas)}
+    return {**fuente, **a.ruta(lat, lon, amenazas, penalizadas, destino)}
 
 
 def resumen_por_zona(datos: K.Datos, n: int = 3) -> dict:

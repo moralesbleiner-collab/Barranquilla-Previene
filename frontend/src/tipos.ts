@@ -889,6 +889,8 @@ export interface UmbralFicha {
   horas_acumulado: number;
   susceptibilidad: number;
   componentes: ComponenteUmbral[];
+  /** Lluvia de ahora en la zona del inmueble (null si ninguna fuente la reporta). */
+  lluvia_mm_h?: number | null;
   en_vivo: VivoInmueble | null;
 }
 

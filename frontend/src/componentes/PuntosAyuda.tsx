@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import { num } from "../api";
@@ -24,7 +24,11 @@ export const CATEGORIA_AYUDA: Record<CategoriaAyuda, { sigla: string; color: str
   refugio: { sigla: "R", color: ENCUENTRO },
   albergue: { sigla: "A", color: ENCUENTRO },
 };
-export const COLOR_RUTA = "#83e2c6";
+// Trazado de navegación: borde oscuro y línea sólida celeste, o verde si la ruta sale rápido de la zona de amenaza.
+export const COLOR_RUTA = "#5CE1E6";
+export const COLOR_RUTA_SEGURA = "#4ADE80";
+export const COLOR_BORDE_RUTA = "#0A2239";
+export const colorRuta = (r: RutaAyuda | null | undefined) => (r?.salida_rapida ? COLOR_RUTA_SEGURA : COLOR_RUTA);
 
 /** «350 m» o «1,2 km». */
 export const distancia = (m: number) => (m < 1000 ? `${num(m)} m` : `${num(m / 1000, 1)} km`);
@@ -60,8 +64,8 @@ export function capasAyuda(puntos: PuntoAyuda[], ruta: RutaAyuda | null | undefi
   const grupo = L.layerGroup();
   if (ruta?.disponible && ruta.geometria) {
     const linea = ruta.geometria.coordinates.map(([lon, lat]) => [lat, lon] as [number, number]);
-    L.polyline(linea, { color: "#0b1f30", weight: 7, opacity: 0.55 }).addTo(grupo); // contorno sobre el atlas
-    L.polyline(linea, { color: COLOR_RUTA, weight: 4, opacity: 0.95, dashArray: "1 8", lineCap: "round" })
+    L.polyline(linea, { color: COLOR_BORDE_RUTA, weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(grupo);
+    L.polyline(linea, { color: colorRuta(ruta), weight: 4.5, opacity: 1, lineCap: "round", lineJoin: "round" })
       .bindTooltip(`Ruta a pie · ${distancia(ruta.longitud_m ?? 0)} · ~${ruta.minutos_a_pie} min (aprox.)`, { sticky: true })
       .addTo(grupo);
   }
@@ -115,17 +119,27 @@ interface Props {
   titulo?: string;
 }
 
-/** Lista de puntos de ayuda seguros más cercanos, con distancia, minutos a pie y la ruta de evacuación. */
+/** Tipo del punto sin la aclaración entre paréntesis: «Colegio (posible albergue)» → «Colegio». */
+const tipoPunto = (p: PuntoAyuda) => p.rotulo.replace(/\s*\(.*\)\s*$/, "");
+
+/** Lista de puntos de ayuda seguros más cercanos. Con mapa (onCambio), cada punto se puede tocar para trazar la ruta a
+ *  pie hasta él; la distancia y los minutos del punto activo pasan a ser los de la ruta. */
 export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titulo = "Puntos de ayuda cercanos" }: Props) {
   const [pedidos, setPedidos] = useState<AyudaCerca | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [verRuta, setVerRuta] = useState(false);
+  const [info, setInfo] = useState(false);
+  // Ruta al punto que eligió la persona (null = la del punto más cercano, que trae la consulta).
+  const [elegida, setElegida] = useState<RutaAyuda | null>(null);
+  const [buscando, setBuscando] = useState<string | null>(null);
+  const idInfo = useId();
   const llave = origen ? ("inmuebleId" in origen ? origen.inmuebleId : `${origen.lat},${origen.lon},${origen.tipo}`) : "";
 
   useEffect(() => {
     if (datosDados !== undefined || !origen) return;
     let vigente = true;
+    setPedidos(null); // al cambiar de inmueble no queda en el mapa ni un punto ni una ruta del anterior
     setCargando(true);
     setError(null);
     apiAyuda
@@ -139,18 +153,68 @@ export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titul
   }, [llave, datosDados]);
 
   const datos = datosDados !== undefined ? datosDados : pedidos;
-  const ruta = datos?.ruta ?? null;
+  const ruta = elegida ?? datos?.ruta ?? null;
 
-  useEffect(() => setVerRuta(false), [llave]);
+  useEffect(() => {
+    setVerRuta(false);
+    setInfo(false);
+    setElegida(null);
+    setBuscando(null);
+  }, [llave]);
   useEffect(() => {
     onCambio?.(datos?.puntos ?? [], verRuta && ruta?.disponible ? ruta : null);
-  }, [datos, verRuta]);
+  }, [datos, verRuta, ruta]);
+
+  /** Traza la ruta hasta el punto tocado (la del más cercano ya viene; las otras se piden al servidor). */
+  const elegir = (p: PuntoAyuda) => {
+    if (!origen || !datos) return;
+    setVerRuta(true);
+    if (datos.ruta.destino?.id === p.id) {
+      setElegida(null);
+      return;
+    }
+    if (elegida?.destino?.id === p.id) return;
+    const lista = datos.rutas?.[p.id];
+    if (lista) {
+      setElegida(lista); // ya calculada por el servidor: el cambio es inmediato
+      return;
+    }
+    setBuscando(p.id);
+    apiAyuda
+      .desde(origen, p.id)
+      .then((d) => setElegida(d.ruta.disponible ? d.ruta : { ...d.ruta, destino: p }))
+      .catch((e: Error) => setElegida({ disponible: false, motivo: e.message, destino: p }))
+      .finally(() => setBuscando(null));
+  };
+  const activo = ruta?.destino?.id ?? null;
+  const conMapa = !!onCambio && !!origen;
 
   return (
     <section className="puntos-ayuda" aria-live="polite">
       <header className="ayuda-cab">
-        <h3>{titulo}</h3>
-        {datos?.disponible && <p>Fuera de las zonas de {datos.nombre_tipo.toLowerCase()} · distancia en línea recta</p>}
+        <div className="ayuda-titulo">
+          <h3>{titulo}</h3>
+          {datos && (
+            <button type="button" className="ayuda-info" aria-label="Cómo se calculan las rutas"
+              aria-expanded={info} aria-controls={idInfo} onClick={() => setInfo((v) => !v)}
+              onKeyDown={(e) => e.key === "Escape" && setInfo(false)}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9.5" /><path d="M12 11v6M12 7.5v.01" /></svg>
+            </button>
+          )}
+        </div>
+        {datos?.disponible && (
+          <p>{conMapa ? "Toca un punto para ver su ruta a pie" : `Fuera de las zonas de ${datos.nombre_tipo.toLowerCase()}`}</p>
+        )}
+        {datos && info && (
+          <div id={idInfo} className="ayuda-info-pop" role="note">
+            <p>{ruta?.fuente && ruta.fuente !== "local"
+              ? `Rutas a pie por las calles hacia puntos fuera de la zona de ${datos.nombre_tipo.toLowerCase()}. Gana la de menos riesgo: arroyos a cielo abierto, reportes ciudadanos activos y metros dentro de la zona. `
+              : `Rutas a pie estimadas a 4 km/h hacia puntos fuera de la zona de ${datos.nombre_tipo.toLowerCase()}. `}
+              En emergencia real sigue las indicaciones de la línea 123.</p>
+            <small>{ruta?.fuente === "mapbox" ? "Rutas · " : ruta?.fuente === "google" ? "Rutas · " : ""}Puntos © Barranquilla Previene</small>
+          </div>
+        )}
       </header>
       {cargando && <p className="ayuda-estado">Buscando puntos de ayuda…</p>}
       {error && <p className="ayuda-estado ayuda-error">No se pudieron consultar los puntos de ayuda: {error}</p>}
@@ -164,51 +228,56 @@ export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titul
         <ul className="ayuda-lista">
           {datos.puntos.map((p) => {
             const c = CATEGORIA_AYUDA[p.categoria] ?? { sigla: "?", color: ALBERGUE };
-            return (
-              <li key={p.id} className={ruta?.destino?.id === p.id ? "ayuda-destino" : undefined}>
+            const esActivo = activo === p.id;
+            const activa = esActivo && ruta?.disponible && ruta.longitud_m !== undefined;
+            const porRuta = activa || p.ruta_m !== undefined;
+            const metros = activa ? ruta!.longitud_m : p.ruta_m ?? p.distancia_m;
+            const minutos = activa ? ruta!.minutos_a_pie : p.ruta_min ?? p.minutos_a_pie;
+            const contenido = (
+              <>
                 <span className="ayuda-sigla" style={{ ["--color-ayuda" as string]: c.color }} aria-hidden>
                   {c.sigla}
                 </span>
-                <div className="ayuda-texto">
+                <span className="ayuda-texto">
                   <b>{nombrePunto(p)}</b>
-                  <span>{p.rotulo}</span>
-                  {p.nota && <span className="ayuda-nota">{p.nota}</span>}
-                </div>
-                {p.distancia_m !== undefined && (
-                  <div className="ayuda-dist">
-                    <b>{distancia(p.distancia_m)}</b>
-                    <span>~{p.minutos_a_pie} min</span>
-                  </div>
+                  <span>{tipoPunto(p)}</span>
+                </span>
+                {metros !== undefined && (
+                  <span className="ayuda-dist">
+                    <b>{buscando === p.id ? "…" : distancia(metros)}</b>
+                    <span>~{minutos} min</span>
+                  </span>
                 )}
+              </>
+            );
+            return (
+              <li key={p.id} className={esActivo ? "ayuda-destino" : undefined}>
+                {conMapa ? (
+                  <button type="button" className="ayuda-fila" aria-pressed={esActivo && verRuta}
+                    title={porRuta ? "Distancia y tiempo por la ruta a pie" : "Distancia en línea recta"}
+                    onClick={() => elegir(p)}>{contenido}</button>
+                ) : <div className="ayuda-fila">{contenido}</div>}
               </li>
             );
           })}
         </ul>
       )}
-      {datos?.disponible && ruta && (
-        <div className="ayuda-ruta">
-          {ruta.disponible && ruta.destino ? (
-            <>
-              <p>
-                Ruta a pie hasta <b>{nombrePunto(ruta.destino)}</b>: {distancia(ruta.longitud_m ?? 0)} ·
-                {" "}~{ruta.minutos_a_pie} min
-                {ruta.metros_dentro_zona ? ` · ${distancia(ruta.metros_dentro_zona)} dentro de la zona` : ""}
-              </p>
-              <button type="button" className="btn-ayuda" aria-pressed={verRuta} onClick={() => setVerRuta((v) => !v)}>
-                {verRuta ? "Ocultar ruta" : "Ver ruta"}
-              </button>
-              <p className="ayuda-pie">{ruta.aviso}</p>
-            </>
-          ) : (
-            <p className="ayuda-estado">Sin ruta a pie: {ruta.motivo}</p>
-          )}
-        </div>
-      )}
-      {datos && (
-        <p className="ayuda-pie">
-          {datos.atribucion}
-          {datos.fecha_datos_osm ? ` · datos del ${datos.fecha_datos_osm.slice(0, 10)}` : ""}. {datos.aviso}
+      {datos?.disponible && ruta && !ruta.disponible && <p className="ayuda-estado">Sin ruta a pie: {ruta.motivo}</p>}
+      {conMapa && verRuta && ruta?.disponible && ruta.insignia && (
+        <p className="ayuda-insignias">
+          <span className={`rs-insignia ${ruta.insignia.tono}`}>{ruta.insignia.texto}</span>
+          {ruta.detalle && <small>{ruta.detalle}</small>}
+          {datos?.modo === "emergencia" && <small className="ayuda-modo">Modo emergencia: lluvia sobre el umbral</small>}
         </p>
+      )}
+      {conMapa && datos?.disponible && ruta?.disponible && ruta.destino && (
+        <button type="button" className="btn-ruta" aria-pressed={verRuta} onClick={() => setVerRuta((v) => !v)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="5" r="2.2" /><path d="M8.2 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8" />
+          </svg>
+          {verRuta ? "Ocultar ruta" : "Ver ruta en el mapa"}
+        </button>
       )}
     </section>
   );

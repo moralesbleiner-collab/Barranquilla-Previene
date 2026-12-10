@@ -16,6 +16,7 @@ from app import ayuda as A  # noqa: E402
 from app import carga as K  # noqa: E402
 from app.geo import caja  # noqa: E402
 from app.rutas_ayuda import crear_router  # noqa: E402
+from app.ruta_segura import MotorRutaSegura  # noqa: E402
 
 # Calle 1 (lat 10.950) de -74.800 a -74.790, un nodo cada 0.001°; calle 2 (lat 10.952) igual. Se unen en los extremos.
 # Un arroyo vertical en lon -74.7945 corta las dos calles; en la calle 2 ese tramo es un puente.
@@ -119,6 +120,16 @@ def test_ruta_no_cruza_el_arroyo_salvo_por_el_puente(barrio):
     assert "aproximación" in r["aviso"]
 
 
+def test_ruta_al_destino_elegido_solo_entre_los_seguros(barrio):
+    pols = barrio(con_puente=True)
+    r = A.ruta(10.950, -74.799, "inundacion", "ZI-T", poligonos=pols, destino="refugio-este")
+    assert r["disponible"] is True and r["destino"]["id"] == "refugio-este"
+    # Un punto dentro de la zona de amenaza (o que no existe) no se acepta como destino.
+    for otro in ("colegio-en-zona", "no-existe"):
+        r = A.ruta(10.950, -74.799, "inundacion", "ZI-T", poligonos=pols, destino=otro)
+        assert r["disponible"] is False and "geometria" not in r
+
+
 def test_sin_puente_no_hay_ruta(barrio):
     pols = barrio(con_puente=False)
     r = A.ruta(10.950, -74.799, "inundacion", "ZI-T", poligonos=pols)
@@ -183,7 +194,9 @@ def _cliente(datos) -> TestClient:
 
     bitacora: list[tuple] = []
     app = FastAPI()
-    app.include_router(crear_router(solo_funcionario, lambda: datos, lambda *a: bitacora.append(a)))
+    sin_proveedor = SimpleNamespace(nombre="mapbox", disponible=lambda: False, rutas=lambda o, d, m: None)
+    local = MotorRutaSegura(proveedor=sin_proveedor, arroyos_dados=([], []))  # las pruebas no llaman a Mapbox
+    app.include_router(crear_router(solo_funcionario, lambda: datos, lambda *a: bitacora.append(a), motor=local))
     c = TestClient(app)
     c.bitacora = bitacora  # type: ignore[attr-defined]
     return c

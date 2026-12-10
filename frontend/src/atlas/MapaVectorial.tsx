@@ -1,37 +1,37 @@
 import { useEffect, useRef, useState } from "react";
 import type { PropsMapa } from "../componentes/Mapa";
-import { AtlasController } from "./AtlasController";
-import { marcarFalloMapbox } from "./config";
+import { CambioDeMotor, montarMapa, type MapAdapter } from "../maps/MapProvider";
+import type { ConfigMapa } from "./config";
 
 /** Mapa de la oficina con Mapbox GL (rol Alcaldía): zonas, cauces, inmuebles en clústeres GPU y gotas de reportes. */
 export default function MapaVectorial({
-  token, estilo, onFallo, amenazas, puntos = [], vista = "hoy", zonaSel = null, inmuebleSel = null, onInmueble, onZona,
-  colorZona, reportes, reporteSel = null, onReporte, estaciones,
-}: PropsMapa & { token: string; estilo: string; onFallo: () => void }) {
+  cfg, onFallo, amenazas, puntos = [], vista = "hoy", zonaSel = null, inmuebleSel = null, onInmueble, onZona,
+  colorZona, reportes, reporteSel = null, onReporte, estaciones, ayuda,
+}: PropsMapa & { cfg: ConfigMapa; onFallo: () => void }) {
   const caja = useRef<HTMLDivElement>(null);
-  const [atlas, setAtlas] = useState<AtlasController | null>(null);
+  const [atlas, setAtlas] = useState<MapAdapter | null>(null);
   const fallo = useRef(onFallo);
   fallo.current = onFallo;
 
   useEffect(() => {
     let vivo = true;
-    let creado: AtlasController | null = null;
-    AtlasController.mount(caja.current!, { token, estilo, rol: "alcaldia" })
+    let creado: MapAdapter | null = null;
+    montarMapa(cfg, caja.current!, "alcaldia")
       .then((a) => {
         if (!vivo) return a.destroy();
         creado = a;
         setAtlas(a);
       })
       .catch((e) => {
-        if (!vivo) return;
-        marcarFalloMapbox(e);
+        if (!vivo || e instanceof CambioDeMotor) return;
+        console.warn("No se pudo montar el mapa vectorial.", e);
         fallo.current();
       });
     return () => {
       vivo = false;
       creado?.destroy();
     };
-  }, [token, estilo]);
+  }, [cfg.motor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Los manejadores cambian en cada render; el controlador siempre llama a la versión más reciente.
   const manejadores = useRef({ onInmueble, onZona, onReporte });
@@ -64,6 +64,9 @@ export default function MapaVectorial({
   useEffect(() => {
     atlas?.setEstaciones(estaciones ?? []);
   }, [atlas, estaciones]);
+  useEffect(() => {
+    atlas?.setAyuda(ayuda?.puntos ?? [], ayuda?.ruta ?? null);
+  }, [atlas, ayuda]);
 
-  return <div ref={caja} className="mapa mapa-vectorial" data-motor="mapbox" />;
+  return <div ref={caja} className="mapa mapa-vectorial" data-motor={atlas?.proveedor ?? cfg.motor} />;
 }

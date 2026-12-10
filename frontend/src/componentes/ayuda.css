@@ -8,9 +8,15 @@
 .ayuda-error { color: var(--tp-critical); }
 
 .ayuda-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ayuda-lista li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; padding: .5rem .6rem;
-  border-radius: 14px; background: var(--tp-field); border: 1px solid var(--tp-line); }
-.ayuda-lista li.ayuda-destino { border-color: rgba(131, 226, 198, .55); box-shadow: inset 3px 0 0 var(--tp-mint); }
+.ayuda-lista li { border-radius: 14px; background: var(--tp-field); border: 1px solid var(--tp-line); overflow: hidden;
+  transition: border-color .15s ease, background .15s ease; }
+.ayuda-lista li.ayuda-destino { border-color: rgba(131, 226, 198, .55); background: rgba(131, 226, 198, .08);
+  box-shadow: inset 3px 0 0 var(--tp-mint); }
+.ayuda-fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; width: 100%;
+  padding: .55rem .65rem; border: none; background: none; font: inherit; color: inherit; text-align: left; }
+button.ayuda-fila { cursor: pointer; }
+button.ayuda-fila:hover { background: rgba(255, 255, 255, .05); }
+button.ayuda-fila:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: -2px; border-radius: 14px; }
 
 .ayuda-sigla, .marca-ayuda { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px;
   border-radius: var(--tp-pill-radius); font-size: 11px; font-weight: 700; letter-spacing: .2px; color: #0b1f30;
@@ -20,19 +26,37 @@
 
 .ayuda-texto { display: flex; flex-direction: column; min-width: 0; }
 .ayuda-texto b { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ayuda-texto span { font-size: 12px; color: var(--tp-sub); }
-.ayuda-texto .ayuda-nota { color: var(--tp-medium); }
-.ayuda-dist { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: var(--tp-meta);
+.ayuda-texto span { font-size: 12px; color: rgba(255, 255, 255, .65); }
+.ayuda-dist { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: rgba(255, 255, 255, .65);
   white-space: nowrap; }
 .ayuda-dist b { font-size: 14px; font-weight: 600; color: var(--tp-ink); }
 
-.ayuda-ruta { display: flex; flex-direction: column; gap: .4rem; padding-top: .45rem; border-top: 1px solid var(--tp-line); }
-.ayuda-ruta p { margin: 0; font-size: 13.5px; line-height: 1.45; }
-.btn-ayuda { align-self: flex-start; min-height: 34px; padding: 0 14px; border-radius: var(--tp-pill-radius); font: inherit;
-  font-size: 13px; font-weight: 600; cursor: pointer; color: var(--tp-ink); background: rgba(131, 226, 198, .14);
-  border: 1px solid rgba(131, 226, 198, .45); }
-.btn-ayuda:hover { background: rgba(131, 226, 198, .22); }
-.btn-ayuda[aria-pressed="true"] { background: var(--tp-mint); color: #0b1f30; }
-.btn-ayuda:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+.ayuda-cab { position: relative; }
+.ayuda-titulo { display: flex; align-items: center; gap: 4px; }
+.ayuda-info { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px 0; padding: 0; border: none;
+  border-radius: 50%; background: transparent; color: var(--tp-meta); cursor: pointer; }
+.ayuda-info:hover, .ayuda-info[aria-expanded="true"] { color: var(--tp-ink); background: rgba(255, 255, 255, .08); }
+.ayuda-info:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 1px; }
+.ayuda-info-pop { position: absolute; z-index: 5; top: 30px; left: 0; right: 0; display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px; border-radius: 12px; background: #1b3247; border: 1px solid var(--tp-line);
+  box-shadow: 0 10px 28px rgba(3, 13, 29, .5); animation: hoja-entra .16s ease; }
+.ayuda-info-pop p { margin: 0 !important; font-size: 12px !important; line-height: 1.45; color: var(--tp-sub) !important; }
+.ayuda-info-pop small { font-size: 10.5px; color: var(--tp-meta); }
 
-.ayuda-pie { margin: 0; font-size: 11.5px !important; color: var(--tp-meta) !important; line-height: 1.4; }
+.btn-ruta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 16px;
+  border-radius: var(--tp-pill-radius); border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  color: #0b1f30; background: var(--tp-mint); transition: filter .15s ease, background .15s ease; }
+.btn-ruta:hover { filter: brightness(1.08); }
+.btn-ruta[aria-pressed="true"] { color: var(--tp-ink); background: rgba(131, 226, 198, .16); box-shadow: inset 0 0 0 1px rgba(131, 226, 198, .5); }
+.btn-ruta:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+
+
+/* Resultado del motor de rutas seguras bajo la lista (Alcaldía) */
+.ayuda-insignias { margin: .35rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: 12px; }
+.ayuda-insignias small { color: var(--texto-suave, rgba(236, 245, 255, .66)); }
+.ayuda-insignias .rs-insignia { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 620; padding: .14rem .55rem;
+  border-radius: 999px; white-space: nowrap; }
+.ayuda-insignias .rs-insignia.verde { background: rgba(52, 211, 153, .16); color: #6ee7b7; }
+.ayuda-insignias .rs-insignia.ambar { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+.ayuda-insignias .rs-insignia.coral { background: rgba(251, 113, 133, .17); color: #fda4af; }
+.ayuda-insignias .ayuda-modo { width: 100%; color: #fdba74; }

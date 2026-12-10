@@ -90,7 +90,7 @@ def cliente():
 def test_reporte_con_fotos_solo_lo_ve_la_oficina(cliente):
     c, M, auth = cliente
     foto = base64.b64encode(jpeg_de_prueba()).decode()
-    r = c.post("/api/reportes", json={"lat": 10.98, "lon": -74.80, "tipo": "canal",
+    r = c.post("/api/reportes", json={"lat": 10.98, "lon": -74.80, "origen_usuario_lat": 10.98, "origen_usuario_lng": -74.80, "tipo": "canal",
                                        "descripcion": "Caño tapado con basura", "fotos": [foto, foto]})
     assert r.status_code == 201, r.text
     codigo = r.json()["codigo"]
@@ -111,10 +111,10 @@ def test_foto_invalida_no_crea_el_reporte(cliente):
     c, M, auth = cliente
     antes = len(c.get("/api/funcionario/reportes", headers=auth).json()["reportes"])
     png = base64.b64encode(b"\x89PNG\r\n\x1a\n" + bytes(40)).decode()
-    r = c.post("/api/reportes", json={"lat": 10.98, "lon": -74.80, "tipo": "canal",
+    r = c.post("/api/reportes", json={"lat": 10.98, "lon": -74.80, "origen_usuario_lat": 10.98, "origen_usuario_lng": -74.80, "tipo": "canal",
                                        "descripcion": "Caño tapado con basura", "fotos": [png]})
     assert r.status_code == 422 and "foto 1" in r.json()["detail"]
     assert len(c.get("/api/funcionario/reportes", headers=auth).json()["reportes"]) == antes
-    r = c.post("/api/reportes", json={"lat": 10.98, "lon": -74.80, "tipo": "canal",
+    r = c.post("/api/reportes", json={"lat": 10.98, "lon": -74.80, "origen_usuario_lat": 10.98, "origen_usuario_lng": -74.80, "tipo": "canal",
                                        "descripcion": "Caño tapado con basura", "fotos": ["x"] * 4})
     assert r.status_code == 422

@@ -85,14 +85,19 @@ class EnVivo:
     motivo: str
 
 
+# El factor de cercanía al cauce, pendiente o cercanía a la vegetación: «fisica» en el motor 3.0, «cercania» antes.
+CLAVES_CERCANIA = ("fisica", "cercania")
+
+
 def susceptibilidad(ev: Evaluacion, i: Inmueble) -> tuple[float, list[dict]]:
-    cerc = next((f.puntaje for f in ev.amenaza if f.clave == "cercania"), 0.0)
+    fc = next((f for f in ev.amenaza if f.clave in CLAVES_CERCANIA), None)
+    cerc = fc.puntaje if fc else 0.0
     partes = {"cercania": cerc, "vivienda": ev.vf, "eventos": min(1.0, i.eventos_previos / EVENTOS_SATURAN)}
     s = sum(PESOS_SUSCEPTIBILIDAD[k] * v for k, v in partes.items())
     comps = []
     for k, v in partes.items():
         nombre = NOMBRE_COMPONENTE[k][i.tipo_amenaza] if k == "cercania" else NOMBRE_COMPONENTE[k]
-        dato = next((f.valor for f in ev.amenaza if f.clave == "cercania"), "") if k == "cercania" else \
+        dato = (fc.valor if fc and fc.valor != "sin dato" else "No registrado") if k == "cercania" else \
             (f"{i.eventos_previos}" if k == "eventos" else f"Vf {v:.2f}".replace(".", ","))
         comps.append({"clave": k, "nombre": nombre, "dato": dato, "valor": round(v, 3),
                       "peso": PESOS_SUSCEPTIBILIDAD[k], "reduccion": round(REDUCCION_MAX * PESOS_SUSCEPTIBILIDAD[k] * v, 4)})

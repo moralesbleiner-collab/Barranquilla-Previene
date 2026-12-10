@@ -6,9 +6,12 @@ import type { GeoJSONSource, LngLatBoundsLike, Map as MapaGL, MapLayerMouseEvent
 import "mapbox-gl/dist/mapbox-gl.css";
 import { COLOR_AMENAZA, COLOR_NIVEL } from "../componentes/Mapa";
 import { htmlGota } from "../componentes/Reportes";
+import { CATEGORIA_AYUDA, COLOR_BORDE_RUTA, colorRuta, distancia } from "../componentes/PuntosAyuda";
+import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import type { Aviso, GeoJSONAmenazas, GeoJSONArroyos, Nivel, PuntoInmueble, Reporte } from "../tipos";
 import { NOMBRE_NIVEL } from "../tipos";
 import { areaTapadaDe } from "./encuadre";
+import type { Caja, DestinoMapa, MapAdapter, Margen, Punto } from "../maps/MapProvider";
 
 export type Rol = "alcaldia" | "ciudadano";
 export type VistaRiesgo = "hoy" | "plan";
@@ -25,7 +28,11 @@ export interface Manejadores {
   onReporte?: (codigo: string) => void;
   onLugar?: (id: string) => void;
   onClickMapa?: (p: { lat: number; lon: number }) => void;
+  onRuta?: (id: string) => void;
 }
+
+/** Ruta de la vista ciudadana («Ruta segura»): una de hasta tres alternativas. */
+export interface RutaMapa { id: string; minutos: number; geometria: { type: "LineString"; coordinates: [number, number][] } }
 
 export interface Estacion { id: string; lat: number; lon: number; etiqueta: string }
 export interface LugarMapa { id: string; nombre: string; lat: number; lon: number; estado?: Aviso["estado"] }
@@ -50,7 +57,8 @@ class IndicadorVectorial implements mapboxgl.IControl {
   }
 }
 
-export class AtlasController {
+export class AtlasController implements MapAdapter {
+  readonly proveedor = "mapbox" as const;
   readonly rol: Rol;
   readonly mapa: MapaGL;
   private h: Manejadores = {};
@@ -60,6 +68,7 @@ export class AtlasController {
   private estaciones: Marker[] = [];
   private lugares: Marker[] = [];
   private punto: Marker | null = null;
+  private ayuda: Marker[] = [];
   private halo: Marker | null = null;
   private esperaHalo: (() => void) | null = null;
   private zonas: GeoJSONAmenazas | null = null;
@@ -119,7 +128,7 @@ export class AtlasController {
 
   destroy() {
     for (const { m } of this.gotas.values()) m.remove();
-    for (const m of [...this.estaciones, ...this.lugares]) m.remove();
+    for (const m of [...this.estaciones, ...this.lugares, ...this.marcasRuta]) m.remove();
     this.punto?.remove();
     this.halo?.remove();
     this.popup.remove();
@@ -261,6 +270,14 @@ export class AtlasController {
     });
     m.on("click", (e) => {
       if (capasPunto.length && m.queryRenderedFeatures(e.point, { layers: capasPunto }).length) return;
+      // Un toque sobre una ruta alternativa la elige (no fija un punto en el mapa).
+      if (m.getLayer("rs-toque")) {
+        const f = m.queryRenderedFeatures(e.point, { layers: ["rs-toque"] })[0];
+        if (f?.properties?.id) {
+          this.h.onRuta?.(String(f.properties.id));
+          return;
+        }
+      }
       this.h.onClickMapa?.({ lat: e.lngLat.lat, lon: e.lngLat.lng });
     });
   }
@@ -412,6 +429,141 @@ export class AtlasController {
     });
   }
 
+  // --- Puntos seguros y ruta de evacuación a pie (ficha del inmueble) ------------------------------------------------
+  private firmaAyuda = "";
+  setAyuda(puntos: PuntoAyuda[], ruta: RutaAyuda | null) {
+    const firma = JSON.stringify([puntos.map((p) => p.id), ruta?.destino?.id ?? null, ruta?.geometria?.coordinates.length ?? 0]);
+    if (firma === this.firmaAyuda) return;
+    this.firmaAyuda = firma;
+    const m = this.mapa;
+    const linea: GeoJSON.FeatureCollection = ruta?.disponible && ruta.geometria
+      ? { type: "FeatureCollection", features: [{ type: "Feature", geometry: ruta.geometria, properties: { _color: colorRuta(ruta) } }] }
+      : VACIO;
+    const fuente = m.getSource("ayuda-ruta-source") as GeoJSONSource | undefined;
+    if (fuente) fuente.setData(linea);
+    else {
+      m.addSource("ayuda-ruta-source", { type: "geojson", data: linea });
+      m.addLayer({ id: "ayuda-ruta-contorno", type: "line", source: "ayuda-ruta-source",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": COLOR_BORDE_RUTA, "line-width": 8, "line-opacity": 0.9 } });
+      m.addLayer({ id: "ayuda-ruta-linea", type: "line", source: "ayuda-ruta-source",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": ["get", "_color"], "line-width": 4.5 } });
+    }
+    for (const x of this.ayuda) x.remove();
+    this.ayuda = puntos.map((p) => {
+      const c = CATEGORIA_AYUDA[p.categoria] ?? { sigla: "?", color: "#b4e5ff" };
+      // Mapbox mueve el contenedor con transform; la marca va dentro para conservar su escala de destino.
+      const el = document.createElement("div");
+      const marca = document.createElement("span");
+      marca.className = `marca-ayuda${ruta?.destino?.id === p.id ? " destino" : ""}`;
+      marca.style.setProperty("--color-ayuda", c.color);
+      marca.textContent = c.sigla;
+      el.appendChild(marca);
+      el.title = `${p.nombre ?? p.rotulo} · ${p.rotulo}${p.distancia_m !== undefined ? ` · ${distancia(p.distancia_m)}` : ""}`;
+      return new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat([p.lon, p.lat]).addTo(m);
+    });
+    if (linea.features.length) {
+      const caja = limites(linea.features);
+      // Vista cenital: con la cámara inclinada (al elegir un inmueble) el encuadre no alcanza a mostrar la ruta entera.
+      if (caja) {
+        // Al menos 80 px por lado y 380 a la izquierda (panel lateral); más si la barra, el panel o la leyenda tapan más.
+        const t = this.padding(40);
+        const fijo = { top: Math.max(80, t.top), bottom: Math.max(80, t.bottom), left: Math.max(380, t.left), right: Math.max(80, t.right) };
+        const { clientWidth: w, clientHeight: h } = m.getContainer();
+        const cabe = w - fijo.left - fijo.right >= 160 && h - fijo.top - fijo.bottom >= 160;
+        const padding = cabe ? fijo : t; // en pantallas angostas (celular) el margen fijo no deja lugar
+        encuadrar(m, caja, padding, 17);
+      }
+    }
+  }
+
+  // --- Vista ciudadana: ruta segura (hasta 3 rutas; la elegida resaltada) -------------------------------------------
+  private marcasRuta: Marker[] = [];
+  private firmaRutas = "";
+
+  setRutas(rutas: RutaMapa[], sel: string | null, origen: Punto | null, destino: DestinoMapa | null) {
+    const m = this.mapa;
+    const datos: GeoJSON.FeatureCollection = {
+      type: "FeatureCollection",
+      // La elegida va al final para quedar encima de las alternativas.
+      features: [...rutas].sort((a, b) => Number(a.id === sel) - Number(b.id === sel))
+        .map((r) => ({ type: "Feature", geometry: r.geometria, properties: { id: r.id, sel: r.id === sel } })),
+    };
+    const fuente = m.getSource("rs-source") as GeoJSONSource | undefined;
+    if (fuente) fuente.setData(datos);
+    else {
+      m.addSource("rs-source", { type: "geojson", data: datos });
+      const redondo = { "line-cap": "round", "line-join": "round" } as const;
+      m.addLayer({ id: "rs-alternativas", type: "line", source: "rs-source", filter: ["!", ["get", "sel"]], layout: redondo,
+        paint: { "line-color": "rgba(148, 163, 184, 0.55)", "line-width": 4 } });
+      m.addLayer({ id: "rs-borde", type: "line", source: "rs-source", filter: ["get", "sel"], layout: redondo,
+        paint: { "line-color": "#071A2B", "line-width": 8 } });
+      m.addLayer({ id: "rs-linea", type: "line", source: "rs-source", filter: ["get", "sel"], layout: redondo,
+        paint: { "line-color": "#34D399", "line-width": 4.5 } });
+      // Franja invisible y ancha para tocar las alternativas con el dedo.
+      m.addLayer({ id: "rs-toque", type: "line", source: "rs-source", filter: ["!", ["get", "sel"]], layout: redondo,
+        paint: { "line-color": "#000", "line-width": 22, "line-opacity": 0 } });
+      m.on("mouseenter", "rs-toque", () => { m.getCanvas().style.cursor = "pointer"; });
+      m.on("mouseleave", "rs-toque", () => { m.getCanvas().style.cursor = ""; });
+    }
+
+    for (const x of this.marcasRuta) x.remove();
+    this.marcasRuta = [];
+    const marca = (el: HTMLElement, p: Punto, anchor: "center" | "bottom") => {
+      this.marcasRuta.push(new mapboxgl.Marker({ element: el, anchor }).setLngLat([p.lon, p.lat]).addTo(m));
+    };
+    // Burbujas de tiempo en puntos distintos de cada ruta, para que no se tapen entre sí.
+    rutas.forEach((r, k) => {
+      const c = puntoAlLargo(r.geometria.coordinates, [0.5, 0.32, 0.68][k] ?? 0.5);
+      if (!c) return;
+      const el = document.createElement("div");
+      const b = document.createElement("span");
+      b.className = `burbuja-ruta${r.id === sel ? " activa" : ""}`;
+      b.textContent = `${r.minutos} min`;
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.h.onRuta?.(r.id);
+      });
+      el.appendChild(b);
+      this.marcasRuta.push(new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat(c).addTo(m));
+    });
+    if (origen) {
+      // Punto blanco con centro verde y halo, exactamente sobre el origen (la ruta sale de aquí).
+      const el = document.createElement("div");
+      el.className = "marca-origen";
+      el.title = "Origen";
+      marca(el, origen, "center");
+    }
+    if (destino) {
+      const el = document.createElement("div");
+      if (destino.sigla) {
+        // Destino que es un punto de ayuda: la misma marca (H, E, P…) del mapa, resaltada.
+        const s = document.createElement("span");
+        s.className = "marca-ayuda destino";
+        s.style.setProperty("--color-ayuda", destino.color ?? "#b4e5ff");
+        s.textContent = destino.sigla;
+        el.appendChild(s);
+        marca(el, destino, "center");
+      } else {
+        el.className = "marca-destino";
+        marca(el, destino, "bottom");
+      }
+    }
+
+    // Encuadre: solo cuando cambian las rutas (elegir otra no mueve la cámara).
+    const firma = JSON.stringify(rutas.map((r) => [r.id, r.geometria.coordinates.length, r.geometria.coordinates[1]]));
+    if (firma === this.firmaRutas) return;
+    this.firmaRutas = firma;
+    const caja = limites(datos.features.length ? datos.features : [origen, destino].filter(Boolean).map((p) => ({
+      type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p!.lon, p!.lat] } }) as GeoJSON.Feature));
+    if (!caja || !rutas.length) return;
+    const t = this.padding(28);
+    // La barra de secciones flota abajo (unos 90 px) y los controles del mapa a la derecha.
+    const padding = { top: Math.max(70, t.top), bottom: Math.max(90, t.bottom), left: Math.max(40, t.left), right: Math.max(60, t.right) };
+    encuadrar(m, caja, padding, 17);
+  }
+
   // --- Vista ciudadana: mis lugares y el punto elegido ---------------------------------------------------------------
   setLugares(lista: LugarMapa[]) {
     for (const m of this.lugares) m.remove();
@@ -436,9 +588,104 @@ export class AtlasController {
     this.punto = new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat([p.lon, p.lat]).addTo(this.mapa);
   }
 
+  private gps: Marker | null = null;
+  /** Punto azul (ubicación GPS) y, al reportar, el círculo de radioM metros que se puede reportar. */
+  setUbicacion(p: Punto | null, radioM: number | null) {
+    const m = this.mapa;
+    if (p) {
+      if (!this.gps) {
+        const el = document.createElement("div");
+        el.className = "atlas-gps";
+        el.title = "Tu ubicación";
+        this.gps = new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat([p.lon, p.lat]).addTo(m);
+      } else this.gps.setLngLat([p.lon, p.lat]);
+    } else {
+      this.gps?.remove();
+      this.gps = null;
+    }
+    const datos: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: p && radioM ? [circuloGeo(p, radioM)] : [] };
+    const fuente = m.getSource("gps-radio-source") as GeoJSONSource | undefined;
+    if (fuente) fuente.setData(datos);
+    else {
+      m.addSource("gps-radio-source", { type: "geojson", data: datos });
+      m.addLayer({ id: "gps-radio-relleno", type: "fill", source: "gps-radio-source", paint: { "fill-color": "#3b82f6", "fill-opacity": 0.12 } });
+      m.addLayer({ id: "gps-radio-borde", type: "line", source: "gps-radio-source",
+        paint: { "line-color": "#60a5fa", "line-width": 1.5, "line-opacity": 0.75, "line-dasharray": [2, 2] } });
+    }
+  }
+
+  flyTo(p: Punto, zoom = 15) {
+    this.mapa.flyTo({ center: [p.lon, p.lat], zoom, duration: 700, padding: this.padding() });
+  }
+
+  fitBounds(c: Caja, margen: Partial<Margen> = {}) {
+    const t = this.padding(28);
+    const padding = { top: Math.max(margen.top ?? 0, t.top), bottom: Math.max(margen.bottom ?? 0, t.bottom),
+      left: Math.max(margen.left ?? 0, t.left), right: Math.max(margen.right ?? 0, t.right) };
+    encuadrar(this.mapa, [[c.oeste, c.sur], [c.este, c.norte]], padding, 17);
+  }
+
+  pickLocationOnMap(senal?: AbortSignal): Promise<Punto> {
+    const m = this.mapa;
+    return new Promise((ok, falla) => {
+      const lienzo = m.getCanvas();
+      const antes = lienzo.style.cursor;
+      lienzo.style.cursor = "crosshair";
+      const fin = () => {
+        lienzo.style.cursor = antes;
+        m.off("click", toque);
+        senal?.removeEventListener("abort", cancelar);
+      };
+      const toque = (e: mapboxgl.MapMouseEvent) => {
+        fin();
+        ok({ lat: e.lngLat.lat, lon: e.lngLat.lng });
+      };
+      const cancelar = () => {
+        fin();
+        falla(new DOMException("Cancelado", "AbortError"));
+      };
+      senal?.addEventListener("abort", cancelar);
+      m.once("click", toque);
+    });
+  }
+
   centrar(p: { lat: number; lon: number }) {
     this.mapa.flyTo({ center: [p.lon, p.lat], zoom: Math.max(this.mapa.getZoom(), 15), duration: 700, padding: this.padding() });
   }
+}
+
+/**
+ * Vista cenital que muestra la caja completa dentro del área libre (sin los márgenes tapados por paneles).
+ * cameraForBounds da el zoom correcto con márgenes desiguales, pero deja el centro en el medio de la caja; aquí se
+ * corre el centro hacia el lado libre. El margen no se pasa a flyTo para no aplicarlo dos veces.
+ */
+function encuadrar(m: MapaGL, caja: LngLatBoundsLike, padding: { top: number; bottom: number; left: number; right: number },
+  maxZoom: number) {
+  const camara = m.cameraForBounds(caja, { padding, maxZoom, pitch: 0, bearing: 0 });
+  if (!camara || camara.zoom === undefined) return;
+  const [[o, s], [e, n]] = caja as [[number, number], [number, number]];
+  const mundo = 512 * 2 ** camara.zoom;
+  const c = mapboxgl.MercatorCoordinate.fromLngLat([(o + e) / 2, (s + n) / 2]);
+  const dx = (padding.left - padding.right) / 2;
+  const dy = (padding.top - padding.bottom) / 2;
+  const centro = new mapboxgl.MercatorCoordinate(c.x - dx / mundo, c.y - dy / mundo).toLngLat();
+  m.flyTo({ center: centro, zoom: camara.zoom, pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 },
+    duration: 900, essential: true });
+}
+
+/** Punto a la fracción `t` del largo de la línea (en grados; basta para ubicar una etiqueta). */
+function puntoAlLargo(c: [number, number][], t: number): [number, number] | null {
+  if (c.length < 2) return c[0] ?? null;
+  const tramos = c.slice(1).map((p, i) => Math.hypot(p[0] - c[i][0], p[1] - c[i][1]));
+  let resto = tramos.reduce((a, b) => a + b, 0) * t;
+  for (let i = 0; i < tramos.length; i++) {
+    if (resto <= tramos[i]) {
+      const f = tramos[i] ? resto / tramos[i] : 0;
+      return [c[i][0] + (c[i + 1][0] - c[i][0]) * f, c[i][1] + (c[i + 1][1] - c[i][1]) * f];
+    }
+    resto -= tramos[i];
+  }
+  return c[c.length - 1];
 }
 
 /** Caja que envuelve las geometrías (polígonos o líneas). */
@@ -452,4 +699,15 @@ function limites(feats: GeoJSON.Feature[]): LngLatBoundsLike | null {
   };
   for (const f of feats) if (f.geometry && "coordinates" in f.geometry) recorrer(f.geometry.coordinates);
   return o === Infinity ? null : [[o, s], [e, n]];
+}
+
+/** Polígono de un círculo de `radioM` metros alrededor de `p` (64 lados). */
+export function circuloGeo(p: Punto, radioM: number): GeoJSON.Feature<GeoJSON.Polygon> {
+  const dLat = radioM / 111_320;
+  const dLon = radioM / (111_320 * Math.cos((p.lat * Math.PI) / 180));
+  const anillo = Array.from({ length: 65 }, (_, k) => {
+    const a = (k / 64) * 2 * Math.PI;
+    return [p.lon + dLon * Math.cos(a), p.lat + dLat * Math.sin(a)];
+  });
+  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [anillo] } };
 }

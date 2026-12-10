@@ -1,0 +1,124 @@
+/* Ruta segura (vista ciudadana), estilo inDrive / Uber: barra «¿A dónde vas seguro?» sobre el dock y hoja
+   «Introduce tu ruta» con los campos De / A conectados. */
+.ciu .barra-ruta { position: fixed; z-index: 1290; left: 50%; transform: translateX(-50%);
+  bottom: calc(86px + var(--seguro-abajo)); width: min(420px, calc(100% - 28px)); min-height: 48px;
+  display: flex; align-items: center; gap: .6rem; padding: 0 18px; border-radius: var(--tp-pill-radius);
+  color: rgba(236, 245, 255, .78); font: inherit; font-size: 15px; font-weight: 560; text-align: left; cursor: pointer;
+  box-shadow: 0 12px 36px rgba(3, 13, 29, .4); }
+/* Fija y centrada respecto al viewport: ni el :active global (translateY) ni el panel lateral la mueven. */
+.ciu .barra-ruta, .ciu .barra-ruta:not(:disabled):active { transform: translateX(-50%); }
+.ciu .barra-ruta { transition: opacity .18s ease; }
+.ciu .barra-ruta.oculta { opacity: 0; pointer-events: none; }
+.ciu .barra-ruta svg { color: #6ee7b7; flex: none; }
+.ciu .barra-ruta:hover { color: #fff; }
+.ciu.pestana-mapa .mapa-leyenda { bottom: calc(146px + var(--seguro-abajo)); }
+
+.ciu .rs-elegir { position: absolute; z-index: 700; top: calc(62px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: .5rem; padding: 7px 8px 7px 14px; border-radius: var(--tp-pill-radius); color: var(--tp-ink);
+  font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 28px rgba(3, 13, 29, .35); }
+.ciu .rs-elegir svg { color: #6ee7b7; }
+.ciu .rs-elegir button { border: none; background: rgba(255, 255, 255, .16); color: var(--tp-ink); border-radius: var(--tp-pill-radius);
+  padding: 4px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+
+.ciu .ruta-segura { position: absolute; z-index: 700; left: 10px; right: 10px; bottom: calc(84px + var(--seguro-abajo));
+  max-height: 68vh; max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 10px; color: var(--tp-ink);
+  border-radius: 22px; display: flex; flex-direction: column; gap: .6rem; max-width: 460px; margin: 0 auto;
+  box-shadow: var(--tp-sheet-shadow); animation: hoja-entra .22s ease; }
+.ciu .ruta-segura.con-rutas { max-height: 46vh; max-height: 46dvh; }
+@media (min-width: 760px) {
+  .ciu .ruta-segura.con-rutas { max-height: calc(100% - 62px - 110px - env(safe-area-inset-top)); }
+  .ciu .ruta-segura { left: 12px; right: auto; bottom: auto; top: calc(62px + env(safe-area-inset-top)); width: 372px;
+    max-height: calc(100% - 62px - 110px - env(safe-area-inset-top)); margin: 0; }
+}
+.ciu .ruta-segura h2 { margin: 0; font-size: 17px; font-weight: 680; display: flex; align-items: center; gap: .45rem; letter-spacing: -.2px; }
+.ciu .ruta-segura h2 svg { color: #34d399; }
+.ciu .rs-cab { display: flex; align-items: center; justify-content: space-between; }
+.ciu .rs-cerrar { border: none; background: rgba(255, 255, 255, .12); color: var(--tp-ink); width: 30px; height: 30px; border-radius: 50%;
+  font-size: 19px; line-height: 1; cursor: pointer; }
+
+.ciu .rs-contexto { margin: 0; padding: .55rem .75rem; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.ciu .rs-contexto.urgente { background: rgba(251, 133, 94, .2); border: 1px solid rgba(253, 160, 120, .55); color: #ffd7c7; }
+.ciu .rs-contexto.calma { background: rgba(255, 255, 255, .07); color: rgba(236, 245, 255, .82); font-weight: 520; }
+
+/* Campos De / A unidos por una línea vertical, como en las apps de transporte */
+.ciu .rs-campos { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.ciu .rs-campos::before { content: ""; position: absolute; left: 17px; top: 27px; bottom: 27px; border-left: 2px dotted rgba(236, 245, 255, .35); }
+.ciu .rs-campo { display: flex; align-items: center; gap: .55rem; min-height: 50px; padding: 0 6px 0 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, .08); border: 1px solid transparent; }
+.ciu .rs-campo.activo { border-color: rgba(52, 211, 153, .65); background: rgba(255, 255, 255, .11); }
+.ciu .rs-punto { flex: none; width: 12px; height: 12px; position: relative; z-index: 1; }
+.ciu .rs-punto.origen { border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px #fff; }
+.ciu .rs-punto.destino { border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px #071a2b, 0 0 0 4.5px rgba(255, 255, 255, .5); }
+.ciu .rs-campo input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--tp-ink); font: inherit; font-size: 15px;
+  padding: .7rem 0; outline: none; }
+.ciu .rs-campo input::placeholder { color: rgba(236, 245, 255, .55); }
+.ciu .rs-campo-valor { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 .45rem;
+  border: none; background: transparent; color: var(--tp-ink); font: inherit; text-align: left; padding: .45rem 0; cursor: pointer; }
+.ciu .rs-campo-valor b { font-size: 14.5px; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ciu .rs-campo-valor small { grid-column: 2; font-size: 12px; color: rgba(236, 245, 255, .62); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ciu .rs-etq { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .5px; color: rgba(236, 245, 255, .55); }
+.ciu .rs-pin { flex: none; width: 38px; height: 38px; border-radius: 12px; border: none; background: rgba(255, 255, 255, .1); color: #6ee7b7;
+  display: grid; place-items: center; cursor: pointer; }
+.ciu .rs-pin:hover { background: rgba(52, 211, 153, .2); }
+.ciu .rs-icono { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .1); color: rgba(236, 245, 255, .85); }
+.ciu .rs-icono .rs-sigla { width: 30px; height: 30px; }
+
+.ciu .rs-segmento { display: flex; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .08); gap: 2px; }
+.ciu .rs-segmento button { flex: 1; border: none; background: transparent; color: rgba(236, 245, 255, .72); font: inherit; font-size: 13px;
+  font-weight: 560; padding: .42rem .4rem; border-radius: 9px; cursor: pointer; }
+.ciu .rs-segmento button.activo { background: rgba(255, 255, 255, .19); color: #fff; box-shadow: 0 2px 8px rgba(3, 13, 29, .25); }
+.ciu .rs-perfil { align-self: flex-start; min-width: 190px; }
+
+.ciu .rs-lista, .ciu .rs-rutas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.ciu .rs-lugar, .ciu .rs-ruta { width: 100%; border: 1px solid transparent; background: rgba(255, 255, 255, .07); color: var(--tp-ink);
+  border-radius: 14px; padding: .6rem .7rem; font: inherit; text-align: left; cursor: pointer; }
+.ciu .rs-lugar:hover, .ciu .rs-ruta:hover { background: rgba(255, 255, 255, .11); }
+.ciu .rs-lugar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .15rem .6rem; }
+.ciu .rs-lugar .rs-insignia { grid-column: 2; justify-self: start; }
+.ciu .rs-sigla { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
+  font-weight: 700; color: #0a2239; background: var(--color-ayuda, #b4e5ff); }
+.ciu .rs-texto { display: flex; flex-direction: column; min-width: 0; }
+.ciu .rs-texto b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ciu .rs-texto small { font-size: 12px; color: rgba(236, 245, 255, .65); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ciu .rs-ruta { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; align-items: center; }
+.ciu .rs-ruta.activa { background: rgba(52, 211, 153, .12); border-color: rgba(52, 211, 153, .6); }
+.ciu .rs-ruta-nombre { font-size: 13px; font-weight: 600; color: rgba(236, 245, 255, .85); }
+.ciu .rs-ruta-datos { grid-row: span 3; display: flex; flex-direction: column; align-items: flex-end; font-size: 17px; font-weight: 720;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ciu .rs-ruta-datos small { font-size: 12px; font-weight: 560; color: rgba(236, 245, 255, .62); }
+.ciu .rs-ruta-detalle { font-size: 12px; color: rgba(236, 245, 255, .62); }
+.ciu .rs-ruta-demora { font-size: 11.5px; font-weight: 600; color: #fcd34d; }
+.ciu .rs-ruta.activa .rs-ruta-datos { color: #6ee7b7; }
+.ciu .rs-ruta .rs-insignia { justify-self: start; }
+
+.ciu .rs-insignia { display: inline-flex; align-items: center; gap: .25rem; font-size: 11.5px; font-weight: 620; padding: .14rem .5rem;
+  border-radius: var(--tp-pill-radius); white-space: nowrap; }
+.ciu .rs-insignia.verde { background: rgba(52, 211, 153, .16); color: #6ee7b7; }
+.ciu .rs-insignia.ambar { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+.ciu .rs-insignia.coral { background: rgba(251, 113, 133, .17); color: #fda4af; }
+
+.ciu .rs-advertencia { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .45rem; padding: .5rem .7rem;
+  border-radius: 12px; font-size: 13px; font-weight: 600; background: rgba(251, 191, 36, .14); color: #fde68a; }
+.ciu .rs-advertencia small { width: 100%; padding-left: 1.4rem; font-weight: 500; color: rgba(253, 230, 138, .8); }
+
+.ciu .rs-buscar { display: flex; flex-direction: column; gap: .45rem; }
+.ciu .rs-buscar input { border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); color: var(--tp-ink);
+  border-radius: 12px; padding: .6rem .75rem; font: inherit; font-size: 14.5px; }
+.ciu .rs-buscar input::placeholder { color: rgba(236, 245, 255, .5); }
+.ciu .rs-pista, .ciu .rs-vacio, .ciu .rs-nota { margin: 0; font-size: 12.5px; color: rgba(236, 245, 255, .66); }
+.ciu .rs-vacio { padding: .5rem .2rem; }
+.ciu .rs-pie { margin: .1rem 0 0; font-size: 11px; line-height: 1.4; color: rgba(236, 245, 255, .5); }
+
+/* Burbujas de tiempo sobre las rutas */
+.burbuja-ruta { transform: translateY(-50%); padding: 3px 9px; border-radius: 999px; font: 700 12.5px/1.2 system-ui, sans-serif;
+  white-space: nowrap; cursor: pointer; background: rgba(30, 41, 59, .88); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, .5);
+  box-shadow: 0 4px 12px rgba(3, 13, 29, .45); }
+.burbuja-ruta.activa { background: #34d399; color: #062a1f; border-color: #071a2b; font-size: 13.5px; }
+/* Origen: punto blanco con centro verde y halo, exactamente sobre el punto de salida. */
+.marca-origen { width: 18px; height: 18px; border-radius: 50%; background: #10b981; border: 3.5px solid #fff;
+  box-shadow: 0 0 0 7px rgba(52, 211, 153, .28), 0 2px 8px rgba(3, 13, 29, .5); }
+.marca-destino { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #34d399;
+  border: 3px solid #071a2b; box-shadow: 0 3px 10px rgba(3, 13, 29, .5); }
+.rs-fuente { margin: 6px 2px 0; font-size: 10.5px; color: var(--tp-sub); opacity: .8; }

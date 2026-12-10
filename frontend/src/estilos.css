@@ -516,12 +516,36 @@ select option { background: #19354d; color: var(--tp-ink); }
 .atlas-lugar, .atlas-punto { width: 0; height: 0; }
 .atlas-punto::after { content: ""; position: absolute; left: -8px; top: -8px; width: 10px; height: 10px; border-radius: 50%;
   background: #539ff0; border: 3px solid #eaf5fd; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+/* Punto azul: ubicación GPS real de la persona (distinto del pin del punto elegido). */
+.atlas-gps { width: 14px; height: 14px; border-radius: 50%; background: #2f80ff; border: 2.5px solid #fff; box-sizing: border-box;
+  box-shadow: 0 0 0 7px rgba(47, 128, 255, .22), 0 2px 6px rgba(0, 0, 0, .45); pointer-events: none; }
 .atlas-estacion { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
 .atlas-estacion span { padding: 3px 7px; border-radius: 9px; background: var(--tp-drawer); border: 1px solid var(--tp-edge);
   color: var(--tp-ink); font-size: 11.5px; white-space: nowrap; box-shadow: var(--tp-card-shadow); }
 .atlas-estacion i { width: 14px; height: 14px; border-radius: 50%; background: #539ff0; border: 2px solid #eaf5fd; }
+/* Google Maps: mismas marcas HTML (OverlayView) y el mismo vidrio oscuro de los controles. */
+.mapa-vectorial[data-motor="google"] { background: var(--tp-atlas-bg); }
+.atlas-indicador-g { margin: 8px 10px 0 0; }
+.cuerpo .atlas-indicador-g { margin-top: calc(var(--alto-barra) - 4px); }
+.g-popup { background: var(--tp-drawer); color: var(--tp-ink); border: 1px solid var(--tp-edge); border-radius: 10px;
+  box-shadow: var(--tp-card-shadow); font-size: 12px; padding: 5px 8px; line-height: 1.4; white-space: nowrap; z-index: 5;
+  -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter); }
+.g-inmueble { border-radius: 50%; border: 1px solid rgba(7, 26, 43, .85); cursor: pointer; box-sizing: border-box; }
+.g-cluster { display: grid; place-items: center; border-radius: 50%; background: rgba(15, 35, 65, .82); border: 2px solid;
+  color: var(--tp-ink); font-size: 12px; font-weight: 650; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); box-sizing: border-box; }
+.mapa-vectorial[data-motor="google"] .gm-bundled-control .gmnoprint > div { background: rgba(11, 31, 48, .78) !important;
+  border: 1px solid var(--tp-line); border-radius: 10px !important; box-shadow: var(--tp-card-shadow) !important; overflow: hidden; }
+.mapa-vectorial[data-motor="google"] .gm-bundled-control button.gm-control-active { background: transparent !important; }
+.mapa-vectorial[data-motor="google"] .gm-bundled-control button.gm-control-active img { filter: invert(1) brightness(1.6); }
+.mapa-vectorial[data-motor="google"] .gm-bundled-control .gmnoprint > div > div { background: var(--tp-line) !important; }
+.mapa-vectorial[data-motor="google"] .gm-style-cc div, .mapa-vectorial[data-motor="google"] .gm-style-cc a,
+.mapa-vectorial[data-motor="google"] .gm-style-cc button { color: var(--tp-sub) !important; }
+.mapa-vectorial[data-motor="google"] .gm-style-cc > div:first-child > div { background: rgba(11, 31, 48, .7) !important; }
+.cuerpo .mapa-vectorial[data-motor="google"] .gm-bundled-control { margin-top: calc(var(--alto-barra) + 30px) !important; }
 @media (max-width: 700px) {
   .cuerpo .mapboxgl-ctrl-top-right { top: 0; }
+  .cuerpo .atlas-indicador-g { margin-top: 8px; }
+  .cuerpo .mapa-vectorial[data-motor="google"] .gm-bundled-control { margin-top: 40px !important; }
   .cuerpo .mapboxgl-ctrl-top-right .mapboxgl-ctrl { margin-right: 10px; }
   .atlas-indicador { font-size: 0; gap: 0; padding: 5px; }
 }

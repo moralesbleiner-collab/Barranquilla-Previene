@@ -965,9 +965,30 @@ async def api_preguntar(p: Pregunta) -> dict:
     return await C.responder(MOTOR, p.texto)
 
 
+# Un reporte activo penaliza las rutas seguras de todos: solo se acepta a 100 m o menos de donde está la persona.
+RADIO_REPORTE_MAX_M = 100.0
+
+
+def _texto_distancia(m: float) -> str:
+    return f"{round(m)} m" if m < 1000 else f"{m / 1000:.1f} km".replace(".", ",")
+
+
+def _validar_cercania(r: "NuevoReporte") -> None:
+    """La ubicación GPS del celular solo se usa para esta comprobación: no se guarda ni se registra."""
+    if r.origen_usuario_lat is None or r.origen_usuario_lng is None:
+        raise HTTPException(400, "Activa tu ubicación GPS para verificar que estás en el lugar del reporte.")
+    d = distancia_m(r.origen_usuario_lat, r.origen_usuario_lng, r.lat, r.lon)
+    if d > RADIO_REPORTE_MAX_M:
+        raise HTTPException(400, f"Debes estar a menos de {RADIO_REPORTE_MAX_M:.0f} m para reportar aquí "
+                                 f"(estás a {_texto_distancia(d)}).")
+
+
 class NuevoReporte(BaseModel):
     lat: float
     lon: float
+    # Ubicación GPS real del celular al enviar (no se guarda): el reporte debe estar a 100 m o menos.
+    origen_usuario_lat: float | None = Field(default=None, ge=-90, le=90)
+    origen_usuario_lng: float | None = Field(default=None, ge=-180, le=180)
     tipo: str | None = None          # None: que lo clasifique QVAC (o las palabras clave)
     descripcion: str = Field(min_length=5, max_length=600)
     # JPEG en base64, redibujados por el celular (hasta 1.600 px); el servidor les vuelve a quitar los metadatos.
@@ -979,6 +1000,7 @@ async def api_crear_reporte(r: NuevoReporte) -> dict:
     _punto_valido(r.lat, r.lon)
     if r.tipo is not None and r.tipo not in C.TIPOS_REPORTE:
         raise HTTPException(422, "Tipo de reporte no válido")
+    _validar_cercania(r)
     try:
         fotos = FT.decodificar(r.fotos)
     except FT.FotoNoValida as e:
@@ -1281,10 +1303,13 @@ def _umbral_dict(s: Estado, inmueble_id: str) -> dict | None:
     u = s.umbrales.get(inmueble_id)
     if u is None:
         return None
-    vivo = _vivos(s, _senales_actuales(s))[0].get(inmueble_id)
+    senales = _senales_actuales(s)
+    vivo = _vivos(s, senales)[0].get(inmueble_id)
+    sz = senales.get(s.datos.por_id[inmueble_id].id_zona)
     return {"umbral_zona_mm_h": u.umbral_zona_mm_h, "umbral_mm_h": u.umbral_mm_h,
             "umbral_acumulado_mm": u.umbral_acumulado_mm, "horas_acumulado": U.HORAS_ACUMULADO,
             "susceptibilidad": u.susceptibilidad, "componentes": u.componentes,
+            "lluvia_mm_h": sz.mm_h if sz else None,
             "en_vivo": _vivo_dict(vivo) if vivo else None}
 
 
@@ -1381,8 +1406,17 @@ app.include_router(rutas_asistente.crear_router(
 
 
 # Puntos de ayuda (OpenStreetMap) y ruta a pie que evita cruzar arroyos.
+# La ruta segura ciudadana cuenta los reportes activos cerca de cada ruta (solo cuántos: no expone su contenido).
+async def _modo_ruta(lat: float, lon: float) -> str:
+    """Modo del motor de rutas en un punto: «emergencia» con lluvia sobre el umbral de la zona, lluvia fuerte en zona
+    expuesta o alerta oficial (naranja o rojo, con datos reales o con el escenario simulado); si no, «preventivo»."""
+    a = (await evaluar_lugares([{"id": "ruta", "nombre": "Origen de la ruta", "lat": lat, "lon": lon}]))["avisos"][0]
+    return "emergencia" if a["estado"] in ("naranja", "rojo") else "preventivo"
+
+
 app.include_router(router_ayuda(solo_funcionario, lambda: estado().datos,
-                                lambda rol, accion, recurso: operacion().registrar(rol, accion, recurso)))
+                                lambda rol, accion, recurso: operacion().registrar(rol, accion, recurso),
+                                obtener_reportes=lambda: reportes().listar(), obtener_modo=_modo_ruta))
 
 
 # Si existe el frontend compilado (frontend/dist), se sirve en la misma dirección: útil para la demo.

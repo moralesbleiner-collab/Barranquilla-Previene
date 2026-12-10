@@ -7,6 +7,8 @@ import { useConfigMapa } from "../atlas/config";
 import { areaTapadaDe } from "../atlas/encuadre";
 import CapaInmuebles from "./CapaInmuebles";
 import { CapaReportes } from "./Reportes";
+import { CapaAyuda } from "./PuntosAyuda";
+import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 
 // Sistema de diseño Territorio Previene: el color del pin es el nivel de riesgo (matices GIS) y el color del
 // polígono es el tipo de amenaza. Su intensidad separa amenaza media y alta.
@@ -56,7 +58,8 @@ export function CreditosMapa() {
   return (
     <p className="creditos-mapa">
       {cfg?.motor === "mapbox" && <>© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">Mapbox</a> </>}
-      © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+      {cfg?.motor === "google" && <>Mapa © Google · </>}
+      {cfg?.motor === "google" ? "datos de riesgo y arroyos: " : "© "}colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
     </p>
   );
 }
@@ -91,7 +94,9 @@ interface Props {
   onReporte?: (codigo: string) => void;
   /** Estaciones de lluvia con su etiqueta (vista de alertas). */
   estaciones?: { id: string; lat: number; lon: number; etiqueta: string }[];
-  /** Capas extra de react-leaflet (riesgo en vivo, puntos de ayuda). Solo se dibujan con el motor Leaflet. */
+  /** Puntos seguros y ruta de evacuación a pie del inmueble elegido (los dibujan los dos motores). */
+  ayuda?: { puntos: PuntoAyuda[]; ruta: RutaAyuda | null } | null;
+  /** Capas extra de react-leaflet (riesgo en vivo). Solo se dibujan con el motor Leaflet. */
   capas?: ReactNode;
 }
 
@@ -104,10 +109,10 @@ const MapaVectorial = lazy(() => import("../atlas/MapaVectorial"));
 export default function Mapa(props: Props) {
   const [cfg, caer] = useConfigMapa();
   if (!cfg) return <div className="mapa" />;
-  if (cfg.motor === "mapbox" && cfg.mapbox_token && cfg.estilo) {
+  if (cfg.motor !== "leaflet") {
     return (
       <Suspense fallback={<div className="mapa" />}>
-        <MapaVectorial {...props} token={cfg.mapbox_token} estilo={cfg.estilo} onFallo={caer} />
+        <MapaVectorial {...props} cfg={cfg} onFallo={caer} />
       </Suspense>
     );
   }
@@ -128,7 +133,7 @@ function Encuadre({ amenazas, zonaSel }: { amenazas: GeoJSONAmenazas | null; zon
 
 function MapaLeaflet({
   amenazas, puntos = [], vista = "hoy", zonaSel = null, inmuebleSel = null, onInmueble, onZona, colorZona,
-  reportes, reporteSel = null, onReporte, estaciones, capas,
+  reportes, reporteSel = null, onReporte, estaciones, ayuda, capas,
 }: Props) {
   const llave = useMemo(() => JSON.stringify(colorZona ?? {}) + (zonaSel ?? ""), [colorZona, zonaSel]);
   return (
@@ -172,6 +177,7 @@ function MapaLeaflet({
           <Tooltip permanent direction="top" offset={[0, -8]}>{e.etiqueta}</Tooltip>
         </CircleMarker>
       ))}
+      {ayuda && <CapaAyuda puntos={ayuda.puntos} ruta={ayuda.ruta} />}
       {capas}
     </MapContainer>
   );

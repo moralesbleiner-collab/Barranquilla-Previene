@@ -44,7 +44,7 @@ def cliente(tmp_path_factory):
 
 def _punto(c) -> dict:
     s = c.get("/api/ciudadano/sectores").json()[0]
-    return {"lat": s["lat"], "lon": s["lon"]}
+    return {"lat": s["lat"], "lon": s["lon"], "origen_usuario_lat": s["lat"], "origen_usuario_lng": s["lon"]}
 
 
 # --- Preguntar al plan ----------------------------------------------------------------------------------------

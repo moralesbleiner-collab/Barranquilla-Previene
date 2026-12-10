@@ -326,7 +326,11 @@ function MisReportes({ lista, onAgregar }: { lista: ReporteGuardado[]; onAgregar
 }
 
 /** Hoja de reportar sobre el mapa: «Nuevo reporte» en dos toques o «Mis reportes». */
-export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicacion: React.ReactNode }) {
+/** gps: ubicación real del celular (se envía para que el servidor compruebe los 100 m; no se guarda).
+ *  bloqueo: por qué no se puede enviar todavía (sin GPS, o el punto a más de 100 m), o null. */
+export function HojaReportar({ punto, ubicacion, gps, bloqueo }: {
+  punto: Punto | null; ubicacion: React.ReactNode; gps: Punto | null; bloqueo: string | null;
+}) {
   const { lista, agregar } = useMisReportes();
   const [vista, setVista] = useState<"nuevo" | "mios">("nuevo");
   const [elegido, setElegido] = useState<(typeof RAPIDOS)[number] | null>(null);
@@ -384,7 +388,7 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
     setError(null);
   };
   const enviar = () => {
-    if (!punto || (!elegido && !dictado)) return;
+    if (!punto || !gps || bloqueo || (!elegido && !dictado)) return;
     setEnviando(true);
     setError(null);
     // Con botón, la categoría es la del botón. Con la voz se envía sin tipo: el servidor la vuelve a asignar con la
@@ -392,7 +396,8 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
     const pedido = elegido
       ? { tipo: elegido.tipo, descripcion: nota.trim() ? `${elegido.nombre}. ${nota.trim()}` : `${elegido.nombre} (reporte rápido desde el mapa)` }
       : { tipo: null, descripcion: nota.trim() || dictado!.texto };
-    api.reportar({ lat: punto.lat, lon: punto.lon, ...pedido, fotos: fotos.map((f) => f.b64) })
+    api.reportar({ lat: punto.lat, lon: punto.lon, origen_usuario_lat: gps.lat, origen_usuario_lng: gps.lon, ...pedido,
+      fotos: fotos.map((f) => f.b64) })
       .then((c) => {
         setCreado(c);
         agregar({ codigo: c.codigo, nombre: elegido?.nombre ?? c.nombre_tipo, creado_en: c.creado_en, lat: punto.lat, lon: punto.lon });
@@ -499,8 +504,10 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
                   del celular. Evita que salgan caras, placas o documentos.</p>
               )}
               {error && <p className="nota error-suave">{error}</p>}
-              <button className="btn-enviar" disabled={!punto || enviando || preparando} onClick={enviar}>
-                {enviando ? "Enviando…" : punto ? "Enviar reporte" : "Toca el mapa para marcar el lugar"}
+              <button className="btn-enviar" disabled={!punto || !!bloqueo || enviando || preparando} onClick={enviar}>
+                {enviando ? "Enviando…" : !punto ? "Toca el mapa para marcar el lugar"
+                  : !bloqueo ? "Enviar reporte" : !gps ? (bloqueo.startsWith("Verificando") ? "Verificando tu ubicación…" : "Activa tu GPS para enviar")
+                    : "Acércate al lugar para enviar"}
               </button>
             </div>
           )}

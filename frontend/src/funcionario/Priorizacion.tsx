@@ -1,6 +1,5 @@
 /** Lista priorizada de inmuebles con filtros (localidad, barrio, zona, tipo, nivel), mapa y ficha. */
 import { useEffect, useMemo, useState } from "react";
-import { CapaAyuda } from "../componentes/PuntosAyuda";
 import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import { api, num } from "../api";
 import Mapa, { CreditosMapa, type Vista } from "../componentes/Mapa";
@@ -164,7 +163,7 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
         </div>
         <Mapa amenazas={amenazas} puntos={visibles} vista={vista} zonaSel={f.zona || null} inmuebleSel={sel}
           onInmueble={(id) => onSel(id)} reportes={verReportes ? reportes : undefined} onReporte={onReporte}
-          capas={sel ? <CapaAyuda puntos={ayuda.puntos} ruta={ayuda.ruta} /> : null} />
+          ayuda={sel ? ayuda : null} />
         <LeyendaMapa>
           <strong>{vista === "hoy" ? "Riesgo hoy" : "Riesgo con el plan"}</strong>
           <Leyenda />

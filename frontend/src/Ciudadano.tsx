@@ -7,6 +7,8 @@ import { HojaReportar, MiRiesgo, Preguntas, useGotasPropias, type Punto } from "
 import { Bienvenida, Heroe, horaMin, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
 import { MAX_LUGARES, notificacionesPosibles, notificar, pushPosible, registrarServiceWorker, useAvisos, useLugares, usePush } from "./ciudadano/lugares";
 import MapaLugares from "./ciudadano/MapaLugares";
+import RutaSegura, { BarraRutaSegura, type DibujoRuta } from "./ciudadano/RutaSegura";
+import { cercania, RADIO_REPORTE_M, useGps, type Cercania } from "./ciudadano/gps";
 import Desplegable from "./componentes/Desplegable";
 import type {
   Consulta, EscenarioInfo, EstadoDatos, GeoJSONAmenazas, GeoJSONArroyos, PreguntaFrecuente, Sector,
@@ -26,6 +28,19 @@ function miUbicacion(): Promise<Punto> {
       { enableHighAccuracy: true, timeout: 10000 },
     );
   });
+}
+
+/** Línea bajo «Reportar aquí»: por qué no se puede reportar y el atajo para mover el pin a la ubicación real. */
+function AvisoCercania({ c, onMover, onReintentar, id }: { c: Cercania; onMover: (() => void) | null; onReintentar: () => void; id?: string }) {
+  if (c.permitido || !c.motivo) return null;
+  const sinGps = c.distancia === null && !c.motivo.startsWith("Verificando");
+  return (
+    <p className="aviso-cercania" id={id} role="status">
+      <span>{c.motivo}{c.distancia === null ? "" : "."}</span>
+      {c.distancia !== null && onMover && <button type="button" onClick={onMover}>Mover pin a mi ubicación</button>}
+      {sinGps && <button type="button" onClick={onReintentar}>Reintentar</button>}
+    </p>
+  );
 }
 
 function Hoja({ titulo, onCerrar, children }: { titulo: string; onCerrar: () => void; children: React.ReactNode }) {
@@ -194,7 +209,12 @@ export default function Ciudadano() {
   const [sectores, setSectores] = useState<Sector[]>([]);
   const [preguntas, setPreguntas] = useState<PreguntaFrecuente[]>([]);
 
-  const [pestana, setPestana] = useState<Pestana>("inicio");
+  // «/mapa» abre directamente el mapa (y «/mapa?ruta» con el panel de ruta segura abierto).
+  const [pestana, setPestana] = useState<Pestana>(window.location.pathname.replace(/\/+$/, "").endsWith("/mapa") ? "mapa" : "inicio");
+  const [rutaAbierta, setRutaAbierta] = useState(() => new URLSearchParams(window.location.search).has("ruta"));
+  const [dibujoRuta, setDibujoRuta] = useState<DibujoRuta | null>(null);
+  const [selRuta, setSelRuta] = useState<string | null>(null);
+  const [toqueRuta, setToqueRuta] = useState<{ p: Punto; n: number } | null>(null);
   const gotasPropias = useGotasPropias();
   const [sel, setSel] = useState<string | null>(null);
   const [agregando, setAgregando] = useState<{ punto: Punto | null } | null>(null);
@@ -204,7 +224,10 @@ export default function Ciudadano() {
   const [puntoReporte, setPuntoReporte] = useState<{ p: Punto; texto: string } | null>(null);
   const [riesgo, setRiesgo] = useState<{ consulta: Consulta | null; cargando: boolean; error: string | null } | null>(null);
   const [hoja, setHoja] = useState<HojaInfo | null>(null);
-  const [errorUbicacion, setErrorUbicacion] = useState<string | null>(null);
+  // GPS solo mientras se puede reportar: en la pestaña Reportar o con la hoja de un punto tocado en el mapa.
+  const gps = useGps(pestana === "reportar" || (pestana === "mapa" && !!puntoMapa && modoMapa === "ver" && !rutaAbierta));
+  const cercaPunto = cercania(gps, puntoMapa);
+  const cercaReporte = cercania(gps, puntoReporte?.p ?? null);
 
   useEffect(() => {
     registrarServiceWorker();
@@ -238,6 +261,10 @@ export default function Ciudadano() {
   };
 
   const tocarMapa = (p: Punto) => {
+    if (rutaAbierta) {
+      setToqueRuta((t) => ({ p, n: (t?.n ?? 0) + 1 }));
+      return;
+    }
     if (modoMapa === "agregar") {
       setModoMapa("ver");
       setAgregando({ punto: p });
@@ -256,34 +283,39 @@ export default function Ciudadano() {
     setPestana("inicio");
   };
 
-  const ubicacionReporte = useMemo(() => (
+  const moverReporteAGps = () => {
+    if (!gps.p) return gps.reintentar();
+    setPuntoReporte({ p: gps.p, texto: "tu ubicación actual" });
+    setCentro({ ...gps.p });
+  };
+  // Al abrir Reportar sin un punto elegido, el reporte empieza en la ubicación real de la persona.
+  useEffect(() => {
+    if (pestana === "reportar" && !puntoReporte && gps.p) setPuntoReporte({ p: gps.p, texto: "tu ubicación actual" });
+  }, [pestana, gps.p]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ubicacionReporte = (
     <div className="ubicacion-reporte">
       <span className={`pin-ubicacion${puntoReporte ? "" : " falta"}`}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
-        <span>{puntoReporte ? <>En <b>{puntoReporte.texto}</b> · toca el mapa para moverlo</> : "Toca el mapa para marcar el lugar"}</span>
+        <span>{puntoReporte ? <>En <b>{puntoReporte.texto}</b> · toca el mapa para moverlo (máx. {RADIO_REPORTE_M} m de ti)</>
+          : "Toca el mapa para marcar el lugar"}</span>
       </span>
-      <button type="button" className="chip" onClick={() => miUbicacion()
-        .then((p) => {
-          setPuntoReporte({ p, texto: "tu ubicación actual" });
-          setCentro(p);
-          setErrorUbicacion(null);
-        })
-        .catch((e) => setErrorUbicacion(e.message))}>Mi ubicación</button>
-      {errorUbicacion && <p className="nota error-suave">{errorUbicacion}</p>}
+      <button type="button" className="chip" onClick={moverReporteAGps}>Mi ubicación</button>
+      <AvisoCercania c={cercaReporte} onMover={gps.p ? moverReporteAGps : null} onReintentar={gps.reintentar} />
     </div>
-  ), [puntoReporte, errorUbicacion]);
+  );
 
   const abrirReportar = () => {
+    // Sin punto previo, el reporte empieza en la ubicación GPS (un lugar guardado casi nunca está a 100 m).
     setModoMapa("ver");
-    if (!puntoReporte && lugar) {
-      setPuntoReporte({ p: { lat: lugar.lat, lon: lugar.lon }, texto: lugar.nombre });
-      setCentro({ lat: lugar.lat, lon: lugar.lon });
-    }
+    if (!puntoReporte && gps.p) setCentro({ ...gps.p });
     setPestana("reportar");
   };
 
   const enMapa = pestana === "mapa" || pestana === "reportar";
+  const conRuta = pestana === "mapa" && rutaAbierta;
+  const rutaEnMapa = useMemo(() => (conRuta && dibujoRuta ? { ...dibujoRuta, sel: selRuta } : null), [conRuta, dibujoRuta, selRuta]);
 
   return (
     <div className={`ciu tema-${tema} pestana-${pestana}`}>
@@ -358,14 +390,26 @@ export default function Ciudadano() {
         {enMapa && (
           <div className="mapa-completo">
             <MapaLugares amenazas={amenazas} arroyos={arroyos} lugares={lugares} avisos={avisos}
-              punto={pestana === "reportar" ? puntoReporte?.p ?? null : puntoMapa} centro={centro}
+              punto={pestana === "reportar" ? puntoReporte?.p ?? null : conRuta ? null : puntoMapa} centro={centro}
+              ubicacion={gps.p && !conRuta ? { p: gps.p, radio_m: pestana === "reportar" ? RADIO_REPORTE_M : null } : null}
+              rutaSegura={rutaEnMapa} onRuta={setSelRuta}
               onPunto={pestana === "reportar" ? (p) => setPuntoReporte({ p, texto: "el punto elegido" }) : tocarMapa}
               onLugar={(id) => {
                 setSel(id);
                 setPestana("inicio");
               }}
               reportes={gotasPropias} onReporte={() => setPestana("reportar")} />
-            {pestana === "mapa" && (
+            {conRuta && (
+              <RutaSegura lugares={lugares} avisos={avisos} escenario={!!evaluacion?.escenario} toque={toqueRuta}
+                sel={selRuta} onSel={setSelRuta} onDibujo={setDibujoRuta} onCerrar={() => setRutaAbierta(false)} />
+            )}
+            {pestana === "mapa" && !puntoMapa && modoMapa === "ver" && (
+              <BarraRutaSegura oculta={rutaAbierta} onAbrir={() => {
+                setPuntoMapa(null);
+                setRutaAbierta(true);
+              }} />
+            )}
+            {pestana === "mapa" && !rutaAbierta && (
               <>
                 <div className="mapa-indicacion">
                   {modoMapa === "agregar" ? "Toca donde está tu lugar"
@@ -382,18 +426,24 @@ export default function Ciudadano() {
                     <button className="btn-principal" disabled={lugares.length >= MAX_LUGARES} onClick={() => setAgregando({ punto: puntoMapa })}>Guardar como lugar</button>
                     <div className="fila-botones">
                       <button className="btn-secundario" onClick={() => verRiesgo(puntoMapa)}>Ver riesgo</button>
-                      <button className="btn-secundario" onClick={() => {
-                        setPuntoReporte({ p: puntoMapa, texto: "el punto elegido" });
-                        setPestana("reportar");
-                      }}>Reportar aquí</button>
+                      <button className={`btn-secundario${cercaPunto.permitido ? "" : " bloqueado"}`} disabled={!cercaPunto.permitido}
+                        aria-describedby="aviso-cercania" onClick={() => {
+                          setPuntoReporte({ p: puntoMapa, texto: "el punto elegido" });
+                          setPestana("reportar");
+                        }}>Reportar aquí</button>
                     </div>
+                    <AvisoCercania id="aviso-cercania" c={cercaPunto} onReintentar={gps.reintentar} onMover={gps.p ? () => {
+                      setPuntoMapa({ ...gps.p! });
+                      setCentro({ ...gps.p! });
+                    } : null} />
                   </div>
                 )}
               </>
             )}
             {pestana === "reportar" && (
               <section className="hoja-reporte" aria-label="Reportar un problema">
-                <HojaReportar punto={puntoReporte?.p ?? null} ubicacion={ubicacionReporte} />
+                <HojaReportar punto={puntoReporte?.p ?? null} ubicacion={ubicacionReporte} gps={gps.p}
+                  bloqueo={cercaReporte.permitido ? null : cercaReporte.motivo ?? "Toca el mapa para marcar el lugar"} />
               </section>
             )}
           </div>

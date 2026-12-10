@@ -255,6 +255,11 @@
   box-shadow: var(--tp-sheet-shadow); max-width: 420px; margin: 0 auto; }
 .ciu .acciones-punto .btn-principal { min-height: 42px; }
 .ciu .acciones-punto .fila-botones .btn-secundario { margin-top: .2rem; }
+.ciu .acciones-punto .btn-secundario.bloqueado, .ciu .btn-enviar:disabled { opacity: .45; cursor: not-allowed; }
+.ciu .aviso-cercania { margin: .15rem 0 0; font-size: 12.5px; line-height: 1.4; color: #fcd34d; display: flex; flex-wrap: wrap;
+  align-items: baseline; gap: .2rem .6rem; flex-basis: 100%; }
+.ciu .aviso-cercania button { border: none; background: none; padding: 0; color: var(--tp-ice); font: inherit; font-weight: 650;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .ciu .pin-lugar { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; }
 .ciu .pin-lugar span { display: inline-flex; align-items: center; gap: .35rem; background: rgba(15, 35, 65, .62); color: var(--tp-ink);
   font-size: 12px; font-weight: 600; border-radius: var(--tp-pill-radius); padding: .28rem .65rem; border: 1px solid var(--tp-edge);

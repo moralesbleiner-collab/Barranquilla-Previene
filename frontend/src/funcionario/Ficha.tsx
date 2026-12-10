@@ -12,6 +12,19 @@ import { SENALES } from "../componentes/FormVisita";
 import { Chip, ChipMedida, siNo } from "./comunes";
 
 const f2 = (x: number) => num(x, 2);
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Acciones del plan en una línea: etiqueta corta y qué incluye (el texto completo queda en el título). */
+const ACCION_CORTA: Record<string, [string, string]> = {
+  "Limpieza y mantenimiento del cauce y sus desagües": ["Limpieza de cauce", "Mantenimiento y desagües"],
+  "Mejoramiento estructural de vivienda": ["Mejoramiento", "Refuerzo estructural de vivienda"],
+  "Visita técnica y control urbano de la ocupación": ["Visita técnica", "Control urbano de la ocupación"],
+  "Plan familiar de emergencia, rutas de evacuación y alertas por lluvia": ["Comunicación", "Plan familiar y alertas por lluvia"],
+  "Plan familiar de emergencia, rutas de evacuación y avisos de prevención de quemas": ["Comunicación", "Plan familiar y avisos de quemas"],
+  "Muros de contención y drenaje de la ladera": ["Muros de contención", "Drenaje de la ladera"],
+  "Reasentar a los hogares en vivienda VIP/VIS y recuperar el predio": ["Reubicación", "Vivienda VIP/VIS y recuperar el predio"],
+  "Franja cortafuego y limpieza de vegetación": ["Cortafuego", "Franja y limpieza de vegetación"],
+};
 
 /** Barras de un grupo de vulnerabilidad: cuánto suma cada factor al puntaje. */
 function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
@@ -31,33 +44,50 @@ function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
 }
 
 /** Tarjeta desplegable estilo iOS: título, resumen corto y flecha; cerrada por defecto. */
-/** Umbral de lluvia propio de la casa: cuánto le quita (o le suma) cada condición al umbral de la zona. */
+/** Umbral de lluvia propio de la casa: la cifra y el estado de ahora a la vista; el cálculo, plegado. */
 function UmbralPropio({ u }: { u: UmbralFicha }) {
   const vivo = u.en_vivo;
+  const activo = vivo && vivo.estado !== "normal";
+  const lluvia = u.lluvia_mm_h == null ? "sin dato" : `${num(u.lluvia_mm_h, 1)} mm/h`;
+  const estadoTexto = activo
+    ? `${vivo.estado === "alerta" ? "Alerta" : "Preaviso"}: ${vivo.motivo}`
+    : u.umbral_mm_h !== null ? "Sin alerta por precipitación" : "Sin señales de fuego cerca";
   return (
     <section className="umbral-propio">
-      <div className="tp-cab">
-        <h3>Umbral de lluvia propio</h3>
-        {vivo && vivo.estado !== "normal" && <span className={`vivo-chip e-${vivo.estado}`}>{vivo.estado === "alerta" ? "En alerta ahora" : "Preaviso ahora"}</span>}
-      </div>
+      <h3>Umbral de lluvia propio</h3>
       {u.umbral_mm_h !== null ? (
-        <>
-          <p className="up-cifra"><b>{num(u.umbral_mm_h, 1)} mm/h</b> <span className="nota">· la zona alerta con {num(u.umbral_zona_mm_h ?? 0, 0)} mm/h
-            {u.umbral_acumulado_mm !== null ? ` · en 72 h: ${num(u.umbral_acumulado_mm, 0)} mm` : ""}</span></p>
+        <div className="up-cifra">
+          <b>{num(u.umbral_mm_h, 1)} <small>mm/h</small></b>
+          {u.umbral_zona_mm_h !== null && <span className="up-insignia">Umbral zona: {num(u.umbral_zona_mm_h, 0)} mm/h</span>}
+        </div>
+      ) : <p className="up-sin">No aplica en zona de incendio forestal.</p>}
+      <p className={`up-estado${activo ? ` e-${vivo.estado}` : ""}`}>
+        {u.umbral_mm_h !== null && <>Lluvia actual: <b>{lluvia}</b> · </>}{estadoTexto}
+        {activo && vivo.nivel_en_vivo !== vivo.nivel && <> · sube a <b>{NOMBRE_NIVEL[vivo.nivel_en_vivo]}</b></>}
+      </p>
+      {u.umbral_mm_h !== null && (
+        <details className="up-detalle">
+          <summary>Cómo se calcula este umbral
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
           <ul className="up-componentes">
-            {u.componentes.map((c) => (
-              <li key={c.clave}>
-                <span>{c.nombre} <small className="nota">({c.dato})</small></span>
-                <b className={(c.mm_h ?? 0) > 0 ? "baja" : (c.mm_h ?? 0) < 0 ? "sube" : ""}>
-                  {(c.mm_h ?? 0) > 0 ? `−${num(c.mm_h ?? 0, 1)}` : (c.mm_h ?? 0) < 0 ? `+${num(-(c.mm_h ?? 0), 1)}` : "0"} mm/h</b>
-              </li>
-            ))}
+            {u.componentes.map((c) => {
+              const mm = c.mm_h ?? 0;
+              return (
+                <li key={c.clave}>
+                  <span>{c.nombre}<small>{c.dato || "No registrado"}</small></span>
+                  <b className={mm > 0 ? "baja" : mm < 0 ? "sube" : ""}>
+                    {mm > 0 ? `−${num(mm, 1)}` : mm < 0 ? `+${num(-mm, 1)}` : "0"} mm/h</b>
+                </li>
+              );
+            })}
           </ul>
-          <p className="nota">El umbral de la zona es el de la casa típica de la zona. Esta casa lo tiene más bajo si está
-            más cerca del arroyo (o en más pendiente), es más frágil o ya tuvo eventos; más alto si es más firme.</p>
-        </>
-      ) : <p className="nota">Zona sin umbral de lluvia (incendio forestal): la señal en vivo es el fuego visto por satélite cerca.</p>}
-      {vivo && <p className="up-vivo">Ahora: {vivo.motivo}. Riesgo {num(vivo.puntaje, 0)} → <b>{num(vivo.puntaje_en_vivo, 0)}</b> ({NOMBRE_NIVEL[vivo.nivel_en_vivo]}).</p>}
+          <p className="nota">Parte del umbral de la zona (el de la casa típica) y lo baja si la casa está más cerca del
+            arroyo o en más pendiente, es más frágil o ya tuvo eventos; lo sube si es más firme.
+            {u.umbral_acumulado_mm !== null && ` En ladera también cuenta la lluvia de ${u.horas_acumulado} h: su umbral es ${num(u.umbral_acumulado_mm, 0)} mm.`}</p>
+        </details>
+      )}
     </section>
   );
 }
@@ -192,6 +222,9 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
   const social = a.factores.filter((f) => f.grupo === "social");
   const suma = (fs: Factor[]) => fs.reduce((t, f) => t + f.aporte, 0);
   const maxAporte = Math.max(1, ...a.factores.map((f) => f.aporte));
+  const nivelAmenaza = a.amenaza.find((f) => f.clave === "nivel");
+  const cercania = a.amenaza.find((f) => f.clave === "fisica" || f.clave === "cercania");
+  const otrasAmenaza = a.amenaza.filter((f) => f !== nivelAmenaza && f !== cercania);
   const abrirImpresion = () => {
     api.consulta(d.lat, d.lon).then(setConsejos).catch(() => setConsejos(null)).finally(() => setImprimir(true));
   };
@@ -223,13 +256,15 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
       </div>
       <div className="multiplicadores">
         <div>
-          <h4>Amenaza{a.secundaria_dominante && ` · domina ${NOMBRE_TIPO[a.amenaza_dominante].toLowerCase()}`}</h4>
-          {a.amenaza.map((f) => <p key={f.clave}><span>{f.nombre}</span><b>{f.valor}</b></p>)}
+          <h4>Amenaza</h4>
+          <p><span>Nivel</span><b>{mayuscula(nivelAmenaza?.valor ?? "sin dato")}</b></p>
+          <p><span>{cercania?.nombre ?? "Cercanía"}</span>
+            <b>{!cercania || cercania.faltante ? "No registrado" : cercania.valor}</b></p>
         </div>
         <div>
           <h4>Exposición</h4>
-          <p className="mult-valor">{a.exposicion.valor} <small>personas</small></p>
-          <p><span>{d.menores_5 + d.adultos_mayores + d.personas_discapacidad} vulnerables</span></p>
+          <p><span>Personas</span><b>{a.exposicion.valor}</b></p>
+          <p><span>Vulnerables</span><b>{d.menores_5 + d.adultos_mayores + d.personas_discapacidad}</b></p>
         </div>
       </div>
       {d.umbral && <UmbralPropio u={d.umbral} />}
@@ -240,20 +275,27 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
           <ChipMedida medida={d.zona.medida} />
         </div>
         <p className="tp-zona">Zona {d.zona.id} · prioridad {d.zona.orden}</p>
-        <ul className="lista-acciones">
-          {d.acciones_plan.map((x) => <li key={x.accion}><b>{x.medida_nombre}:</b> {x.accion}</li>)}
+        <ul className="plan-filas">
+          {d.acciones_plan.map((x) => {
+            const [etiqueta, texto] = ACCION_CORTA[x.accion] ?? [x.medida_nombre, x.accion];
+            return <li key={x.accion} title={x.accion}><b>{etiqueta}:</b> <span>{texto}</span></li>;
+          })}
         </ul>
         <p className="tp-despues">Con el plan: {d.despues.reubicado ? <Chip nivel="reubicado" /> : <Chip nivel={d.despues.nivel} puntaje={d.despues.puntaje} />}</p>
         <div className="fila-botones">
           <button className="btn-principal" onClick={abrirImpresion}>Imprimir ficha para la familia</button>
         </div>
-        <p className="nota">Las visitas las registra el equipo de campo desde su vista (/campo); aquí aparecen al
-          guardarse y el riesgo se recalcula.</p>
         <Narracion clave={`inm:${d.id}:${a.puntaje}`} pedir={() => api.narrarInmueble(d.id)}
           etiqueta="Explicar para la familia (QVAC)" titulo="Explicación para la familia" />
       </section>
 
       <div className="acordeones">
+        <Acordeon titulo="Amenaza en detalle"
+          resumen={a.secundaria_dominante ? `domina ${NOMBRE_TIPO[a.amenaza_dominante].toLowerCase()}` : NOMBRE_TIPO[d.tipo]}>
+          <dl className="datos">
+            {otrasAmenaza.flatMap((f) => [<dt key={`t-${f.clave}`}>{f.nombre}</dt>, <dd key={`d-${f.clave}`}>{f.valor}</dd>])}
+          </dl>
+        </Acordeon>
         <Acordeon titulo="Vulnerabilidad física" resumen={`+${num(suma(fisica), 1)} pts`}>
           <Aportes factores={fisica} max={maxAporte} />
         </Acordeon>

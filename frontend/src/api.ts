@@ -150,7 +150,9 @@ export const api = {
   explicar: (lat: number, lon: number) => pedir<Narracion>(`/api/ciudadano/explicar?${punto(lat, lon)}`),
   preguntas: () => pedir<PreguntaFrecuente[]>("/api/ciudadano/preguntas"),
   preguntar: (texto: string) => enviar<Respuesta>("/api/ciudadano/preguntar", "POST", { texto }),
-  reportar: (r: { lat: number; lon: number; tipo: string | null; descripcion: string; fotos: string[] }) =>
+  /** origen_usuario_*: ubicación GPS del celular; el servidor exige que el reporte esté a 100 m o menos (no la guarda). */
+  reportar: (r: { lat: number; lon: number; origen_usuario_lat: number; origen_usuario_lng: number; tipo: string | null;
+    descripcion: string; fotos: string[] }) =>
     enviar<ReporteCreado>("/api/reportes", "POST", r),
   seguimiento: (codigo: string) => pedir<Seguimiento>(`/api/reportes/${encodeURIComponent(codigo.trim())}`),
   transcribir: (audio_b64: string) => enviar<Transcripcion>("/api/reportes/transcribir", "POST", { audio_b64 }),

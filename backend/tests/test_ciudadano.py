@@ -201,7 +201,7 @@ def test_preguntar_sin_qvac(cliente):
 def test_flujo_de_reporte(cliente):
     c, M, H = cliente
     i = _inmueble_critico(M)
-    r = c.post("/api/reportes", json={"lat": i.lat, "lon": i.lon,
+    r = c.post("/api/reportes", json={"lat": i.lat, "lon": i.lon, "origen_usuario_lat": i.lat, "origen_usuario_lng": i.lon,
                                       "descripcion": "El caño está tapado de basura, llamen al 3001234567"})
     assert r.status_code == 201
     nuevo = r.json()
@@ -231,10 +231,30 @@ def test_flujo_de_reporte(cliente):
 
 def test_reporte_urgente_y_validaciones(cliente):
     c, _, _ = cliente
-    d = c.post("/api/reportes", json={"lat": 10.95, "lon": -74.8, "tipo": "tierra",
+    d = c.post("/api/reportes", json={"lat": 10.95, "lon": -74.8, "origen_usuario_lat": 10.95, "origen_usuario_lng": -74.8, "tipo": "tierra",
                                       "descripcion": "Se derrumbó el muro y hay alguien atrapado"}).json()
     assert d["tipo_elegido_por"] == "persona" and "123" in d["aviso_urgente"]
-    assert c.post("/api/reportes", json={"lat": 10.95, "lon": -74.8, "tipo": "ovni",
+    assert c.post("/api/reportes", json={"lat": 10.95, "lon": -74.8, "origen_usuario_lat": 10.95, "origen_usuario_lng": -74.8, "tipo": "ovni",
                                          "descripcion": "algo raro"}).status_code == 422
-    assert c.post("/api/reportes", json={"lat": 4.6, "lon": -74.08,
+    assert c.post("/api/reportes", json={"lat": 4.6, "lon": -74.08, "origen_usuario_lat": 4.6, "origen_usuario_lng": -74.08,
                                          "descripcion": "caño tapado"}).status_code == 422
+
+
+def test_reporte_solo_a_100_m_de_la_ubicacion_gps(cliente):
+    c, M, H = cliente
+    base = {"lat": 10.95, "lon": -74.8, "tipo": "arbol", "descripcion": "Árbol caído sobre la vía"}
+    antes = len(c.get("/api/funcionario/reportes", headers=H).json()["reportes"])
+    sin_gps = c.post("/api/reportes", json=base)
+    assert sin_gps.status_code == 400 and "Activa tu ubicación GPS" in sin_gps.json()["detail"]
+    # ~350 m al norte: un reporte remoto se rechaza y dice a qué distancia está.
+    lejos = c.post("/api/reportes", json={**base, "origen_usuario_lat": 10.95315, "origen_usuario_lng": -74.8})
+    assert lejos.status_code == 400 and "menos de 100 m" in lejos.json()["detail"] and "350 m" in lejos.json()["detail"]
+    muy_lejos = c.post("/api/reportes", json={**base, "origen_usuario_lat": 10.99, "origen_usuario_lng": -74.8})
+    assert muy_lejos.status_code == 400 and "4,4 km" in muy_lejos.json()["detail"]
+    assert len(c.get("/api/funcionario/reportes", headers=H).json()["reportes"]) == antes  # nada se guardó
+    # ~90 m: se acepta, y la ubicación del celular no queda en el reporte.
+    cerca = c.post("/api/reportes", json={**base, "origen_usuario_lat": 10.95081, "origen_usuario_lng": -74.8})
+    assert cerca.status_code == 201, cerca.text
+    guardado = next(x for x in c.get("/api/funcionario/reportes", headers=H).json()["reportes"]
+                    if x["codigo"] == cerca.json()["codigo"])
+    assert "origen_usuario_lat" not in guardado and abs(guardado["lat"] - 10.95) < 1e-9
