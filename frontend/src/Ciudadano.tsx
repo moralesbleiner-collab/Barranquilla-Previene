@@ -1,5 +1,5 @@
 /** Vista ciudadana (/): avisos preventivos por arroyos para mis lugares, al estilo de una app del tiempo. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./ciudadano/clima.css";
 import "./ciudadano/cz-ciudadano.css";
 import { api, fechaHora } from "./api";
@@ -11,6 +11,7 @@ import { MAX_LUGARES, notificacionesPosibles, notificar, pushPosible, registrarS
 import MapaLugares from "./ciudadano/MapaLugares";
 import RutaSegura, { BarraRutaSegura, type DibujoRuta, type RutaInicial } from "./ciudadano/RutaSegura";
 import { CATEGORIA_AYUDA } from "./componentes/PuntosAyuda";
+import { type AlertaConLugares, BannerAlerta, Campana, PanelAlertas, useAlertasCiudadanas } from "./ciudadano/AlertasCiudadanas";
 import type { PuntoAyuda } from "./api_ayuda";
 import { cercania, RADIO_REPORTE_M, useGps, type Cercania } from "./ciudadano/gps";
 import { BotonCerrar, useDeslizarParaCerrar, useEscape } from "./componentes/cierre";
@@ -260,6 +261,10 @@ export default function Ciudadano() {
   const [puntoReporte, setPuntoReporte] = useState<{ p: Punto; texto: string } | null>(null);
   const [riesgo, setRiesgo] = useState<{ consulta: Consulta | null; cargando: boolean; error: string | null } | null>(null);
   const [hoja, setHoja] = useState<HojaInfo | null>(null);
+  const [panelAlertas, setPanelAlertas] = useState(false);
+  const [alertaRuta, setAlertaRuta] = useState<{ titulo: string; nivel: number } | null>(null);
+  const abrirAlertaRef = useRef<(a: AlertaConLugares) => void>(() => undefined);
+  const bandeja = useAlertasCiudadanas(lugares, amenazas, (a) => abrirAlertaRef.current(a));
   // GPS solo mientras se puede reportar: en la pestaña Reportar o con la hoja de un punto tocado en el mapa.
   const tarjetaAbierta = pestana === "mapa" && !!puntoMapa && modoMapa === "ver" && !rutaAbierta;
   const gpsActivo = pestana === "reportar" || tarjetaAbierta;
@@ -356,10 +361,12 @@ export default function Ciudadano() {
     setModoMapa("ver");
     setRutaAbierta(false);
     setRutaInicial(null);
+    setAlertaRuta(null);
   };
   /** «¿A dónde ir?» → Mapa: Ruta segura a pie desde el lugar elegido en Inicio hasta el punto seguro tocado. */
   const irAPuntoSeguro = (l: { id: string; nombre: string; lat: number; lon: number }, p: PuntoAyuda) => {
     const c = CATEGORIA_AYUDA[p.categoria];
+    setAlertaRuta(null);
     setRutaInicial({
       n: Date.now(),
       origen: { p: { lat: l.lat, lon: l.lon }, nombre: l.nombre, tipo: "lugar", lugarId: l.id },
@@ -369,6 +376,38 @@ export default function Ciudadano() {
     setPuntoMapa(null);
     setPuntoReporte(null);
     setModoMapa("ver");
+    setRutaAbierta(true);
+    setPestana("mapa");
+  };
+  /** Alerta tocada (campana, banner o notificación nativa) → Mapa con la ruta segura: desde el lugar guardado afectado
+   *  (o la ubicación GPS) hasta el refugio recomendado por el SafeRoutingEngine. */
+  const abrirAlerta = async (a: AlertaConLugares) => {
+    setPanelAlertas(false);
+    bandeja.marcarLeidas([a.id]);
+    const r = a.refugio;
+    if (a.nivel === 3 || a.estado !== "activa" || !r) {
+      setPestana("inicio");
+      return;
+    }
+    let origen: RutaInicial["origen"] | null = null;
+    const l = a.lugares[0];
+    if (l) origen = { p: { lat: l.lat, lon: l.lon }, nombre: l.nombre, tipo: "lugar", lugarId: l.id };
+    else {
+      try {
+        origen = { p: await miUbicacion(), nombre: "Tu ubicación", tipo: "gps" };
+      } catch {
+        const primero = lugares[0];
+        if (primero) origen = { p: { lat: primero.lat, lon: primero.lon }, nombre: primero.nombre, tipo: "lugar", lugarId: primero.id };
+      }
+    }
+    const c = r.categoria ? CATEGORIA_AYUDA[r.categoria as keyof typeof CATEGORIA_AYUDA] : undefined;
+    const destino = { p: { lat: r.lat, lon: r.lon }, nombre: r.nombre ?? r.rotulo ?? "Refugio", detalle: r.rotulo,
+      sigla: c?.sigla, color: c?.color, refugio: true };
+    setPuntoMapa(null);
+    setPuntoReporte(null);
+    setModoMapa("ver");
+    setRutaInicial(origen ? { n: Date.now(), origen, destino, perfil: "walking" } : null);
+    setAlertaRuta({ titulo: a.titulo, nivel: a.nivel });
     setRutaAbierta(true);
     setPestana("mapa");
   };
@@ -384,6 +423,29 @@ export default function Ciudadano() {
     if (!puntoReporte && gps.p) setCentro({ ...gps.p });
     setPestana("reportar");
   };
+
+  abrirAlertaRef.current = (a) => { void abrirAlerta(a); };
+  // Notificación del sistema tocada con la app cerrada: el service worker abre /mapa?alerta=ID.
+  const alertaUrl = useRef(new URLSearchParams(window.location.search).get("alerta"));
+  useEffect(() => {
+    const id = Number(alertaUrl.current);
+    const a = id ? bandeja.alertas.find((x) => x.id === id) : undefined;
+    if (!a) return;
+    alertaUrl.current = null;
+    window.history.replaceState(null, "", window.location.pathname);
+    void abrirAlerta(a);
+  }, [bandeja.alertas]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Mensaje del service worker con la app abierta (notificación tocada).
+  useEffect(() => {
+    const alMensaje = (e: MessageEvent) => {
+      const id = e.data?.tipo === "abrir_alerta" ? Number(e.data.id) : 0;
+      const a = bandeja.alertas.find((x) => x.id === id);
+      if (a) void abrirAlerta(a);
+    };
+    navigator.serviceWorker?.addEventListener("message", alMensaje);
+    return () => navigator.serviceWorker?.removeEventListener("message", alMensaje);
+  }, [bandeja.alertas]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bannerAlerta = bandeja.alertas.find((a) => a.estado === "activa" && a.nivel !== 3 && (a.lugares.length > 0 || lugares.length === 0));
 
   const enMapa = pestana === "mapa" || pestana === "reportar";
   const conRuta = pestana === "mapa" && rutaAbierta;
@@ -406,13 +468,12 @@ export default function Ciudadano() {
                 <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
               <span>Mis lugares</span>
             </button>
-            <button className="pildora-cab" onClick={() => setHoja("avisos")} aria-label="Notificaciones">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
-              <span>Notificaciones</span>
-            </button>
+            <Campana noLeidas={bandeja.noLeidas} abierta={panelAlertas} onAbrir={() => setPanelAlertas(true)} />
             </div>
           </div>
+        )}
+        {pestana === "mapa" && !rutaAbierta && (
+          <div className="cab-pildoras"><Campana noLeidas={bandeja.noLeidas} abierta={panelAlertas} onAbrir={() => setPanelAlertas(true)} /></div>
         )}
       </header>
 
@@ -438,6 +499,7 @@ export default function Ciudadano() {
       <main className="ciu-cuerpo">
         {pestana === "inicio" && (
           <div className="columna">
+            {bannerAlerta && <BannerAlerta a={bannerAlerta} onAbrir={(a) => void abrirAlerta(a)} />}
             {lugares.length === 0 && <Bienvenida onAgregar={() => setAgregando({ punto: null })} />}
             {lugar && !aviso && (error ? (
               <div className="cz-espera error" role="alert">
@@ -493,15 +555,18 @@ export default function Ciudadano() {
             {conRuta && (
               <RutaSegura key={rutaInicial?.n ?? "manual"} inicial={rutaInicial} lugares={lugares} avisos={avisos}
                 escenario={!!evaluacion?.escenario} toque={toqueRuta} sel={selRuta} onSel={setSelRuta} onDibujo={setDibujoRuta}
+                alerta={alertaRuta}
                 onCerrar={() => {
                   setRutaAbierta(false);
                   setRutaInicial(null);
+                  setAlertaRuta(null);
                 }} />
             )}
             {pestana === "mapa" && !puntoMapa && modoMapa === "ver" && (
               <BarraRutaSegura oculta={rutaAbierta} onAbrir={() => {
                 setPuntoMapa(null);
                 setRutaInicial(null);
+                setAlertaRuta(null);
                 setRutaAbierta(true);
               }} />
             )}
@@ -625,6 +690,11 @@ export default function Ciudadano() {
             setAgregando({ punto: null });
           }}>Agregar lugar</button>
         </Hoja>
+      )}
+      {panelAlertas && (
+        <PanelAlertas alertas={bandeja.alertas} hayLugares={lugares.length > 0} onCerrar={() => setPanelAlertas(false)}
+          onAbrir={(a) => void abrirAlerta(a)} onVisto={bandeja.marcarLeidas}
+          onAjustes={() => { setPanelAlertas(false); setHoja("avisos"); }} />
       )}
       {hoja === "avisos" && (
         <Hoja titulo="Notificaciones" onCerrar={() => setHoja(null)}>

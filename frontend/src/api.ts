@@ -4,6 +4,7 @@ import type {
   Mensajes, Modelo, Narracion, Notificacion, Plan, PreguntaFrecuente, PuntoInmueble, RegistroNotificacion, Reporte,
   ReporteCreado, Respuesta, Sector, Seguimiento, Sesion, Visita, RespuestaPlan,
   Transcripcion, EstadoTarea, InmuebleVisita, PlanCampo, ResumenCampo, TareaCampo, RespuestaEnVivo, FuenteEnVivo,
+  VistaPreviaAlerta, ResultadoDespacho, RegistroDespacho, BandejaAlertas,
 } from "./tipos";
 
 // La alcaldía y campo guardan su sesión por separado: en el mismo navegador pueden estar abiertas las dos vistas.
@@ -117,6 +118,15 @@ export const api = {
   notificar: (zona: string, mm?: number | null, motivo?: string) =>
     enviar<Notificacion>("/api/funcionario/notificaciones", "POST", { zona, mm: mm ?? null, ...(motivo ? { motivo } : {}) }),
   notificaciones: () => pedir<RegistroNotificacion[]>("/api/funcionario/notificaciones"),
+  vistaPreviaAlerta: (zona: string, mm?: number | null) =>
+    pedir<VistaPreviaAlerta>(`/api/alertas/vista-previa?zona=${encodeURIComponent(zona)}${mm != null ? `&mm=${mm}` : ""}`),
+  despacharAlerta: (zona: string, o: { mm?: number | null; sms_real?: boolean } = {}) =>
+    enviar<ResultadoDespacho>("/api/alertas/despachar", "POST", { zona, nivel: 2, mm: o.mm ?? null, sms_real: o.sms_real ?? true }),
+  despachos: () => pedir<RegistroDespacho[]>("/api/funcionario/alertas/despachos"),
+  // Bandeja ciudadana: alertas por zona (sin datos de hogares). `dispositivo` es un identificador aleatorio local.
+  bandejaAlertas: (dispositivo: string) => pedir<BandejaAlertas>(`/api/ciudadano/notificaciones?dispositivo=${encodeURIComponent(dispositivo)}`),
+  leerAlertas: (dispositivo: string, ids: number[]) =>
+    enviar<{ leidas: number }>("/api/ciudadano/notificaciones/leer", "POST", { dispositivo, ids }),
   bitacora: () => pedir<EntradaBitacora[]>("/api/funcionario/bitacora"),
   descargarPriorizacion: (f: FiltrosPriorizacion) =>
     descargar(`/api/funcionario/priorizacion.csv${consulta(f)}`, "resultados_priorizacion.csv"),

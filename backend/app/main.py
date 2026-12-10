@@ -25,6 +25,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import alertas_notificaciones as AL
 from . import avisos as AV
 from . import carga as K
 from . import config_mapa as CM
@@ -37,6 +38,7 @@ from . import narrador as N
 from . import operacion as O
 from . import planificador as PL
 from . import push as PU
+from . import ruta_segura as RS
 from . import rutas_asistente
 from .rutas_ayuda import crear_router as router_ayuda
 from . import seguimiento as SG
@@ -73,9 +75,14 @@ async def ciclo_de_vida(_app: FastAPI):
     # Señales en vivo: cada fuente se consulta a su ritmo; solo se envían centros y cajas de las zonas.
     tarea_senales = (asyncio.create_task(TABLERO.bucle(SE.info_zonas(estado().datos)))
                      if os.environ.get("PREVIENE_SENALES", "1") != "0" else None)
+    # Alertas tempranas: la lluvia en vivo de cada zona contra su umbral, cada 5 minutos (ver alertas_notificaciones).
+    tarea_alertas = (asyncio.create_task(_vigia_alertas()) if tarea_senales is not None
+                     and os.environ.get("PREVIENE_ALERTAS_AUTO", "1") != "0" else None)
     yield
     if tarea_senales:
         tarea_senales.cancel()
+    if tarea_alertas:
+        tarea_alertas.cancel()
     tarea.cancel()
     tarea_push.cancel()
     await MOTOR.cerrar()
@@ -372,8 +379,11 @@ def _plan_dict(funcionario: bool) -> dict:
 
 @app.get("/api/config")
 def api_config() -> dict:
-    """Configuración pública para el navegador: motor del mapa y token público de Mapbox (si hay)."""
-    return {"mapa": CM.config_mapa()}
+    """Configuración pública para el navegador: motor del mapa y token público de Mapbox (si hay). Del SMS solo dice
+    si el proveedor está activo; nunca la clave ni el número de prueba."""
+    sms = AL.ConfigSMS.desde_entorno()
+    return {"mapa": CM.config_mapa(), "alertas": {"sms": "vonage" if sms.proveedor == "vonage" else "simulado",
+                                                  "modo": sms.modo}}
 
 
 @app.get("/api/estado")
@@ -689,6 +699,13 @@ def api_crear_visita(v: NuevaVisita, rol: str = Depends(solo_campo), persona: st
     operacion().registrar(rol, "registrar_visita", i.id, persona)
     recalcular()
     nuevo = estado().antes[i.id]
+    # Evento crítico confirmado en campo: estructura en mal estado, inclinación o socavación, y el inmueble queda crítico.
+    if v.estado_estructural == "Malo" and nuevo.nivel == "critico" and {"inclinacion", "socavacion"} & set(v.senales):
+        try:
+            s2 = estado()
+            alertas().evento_campo(s2.datos, s2.antes, i.id_zona, rol=rol)
+        except Exception:  # noqa: BLE001  (la visita ya quedó guardada; la alerta no debe tumbarla)
+            pass
     return {"visita": visita, "datos_retirados": retirados,
             "antes": {"puntaje": antes.puntaje, "nivel": antes.nivel, "posicion": antes.posicion},
             "despues": {"puntaje": nuevo.puntaje, "nivel": nuevo.nivel, "posicion": nuevo.posicion}}
@@ -858,6 +875,118 @@ def api_notificaciones(rol: str = Depends(solo_funcionario)) -> list[dict]:
 @app.get("/api/funcionario/bitacora")
 def api_bitacora(rol: str = Depends(solo_funcionario)) -> list[dict]:
     return operacion().bitacora()
+
+
+# --- Alertas tempranas: despacho (alcaldía), bitácora y bandeja ciudadana ------------------------------------
+
+def _centro_zona(d: K.Datos, zona: str) -> tuple[float, float]:
+    inms = [i for i in d.inmuebles if i.id_zona == zona]
+    if inms:
+        return sum(i.lat for i in inms) / len(inms), sum(i.lon for i in inms) / len(inms)
+    caja = d.zonas[zona].poligonos[0].caja
+    return (caja[1] + caja[3]) / 2, (caja[0] + caja[2]) / 2
+
+
+_REFUGIOS: dict[str, dict | None] = {}
+
+
+def _refugio_zona(d: K.Datos, zona: str) -> dict | None:
+    """Refugio seguro más cercano al centro de la zona, fuera de toda zona de amenaza (SafeRoutingEngine)."""
+    if zona not in _REFUGIOS:
+        lat, lon = _centro_zona(d, zona)
+        pts = RS.refugios_cercanos(lat, lon, list(d.poligonos), 1, RS.CATEGORIAS_REFUGIO)
+        _REFUGIOS[zona] = ({k: pts[0].get(k) for k in ("id", "nombre", "rotulo", "categoria", "lat", "lon",
+                                                        "distancia_m", "minutos_a_pie")} if pts else None)
+    return _REFUGIOS[zona]
+
+
+def _push_alerta(a: dict) -> dict:
+    d = estado().datos
+    lat, lon = (a["lat"], a["lon"]) if a.get("lat") is not None else _centro_zona(d, a["zona"])
+    carga = {"tipo": "alerta_zona", "id": a["id"], "nivel": a["nivel"], "titulo": a["titulo"], "texto": a["texto"],
+             "zona": a["zona"]}
+    return servicio_push().enviar_alerta(carga, lat, lon)
+
+
+@lru_cache(maxsize=1)
+def alertas() -> AL.MotorAlertas:
+    return AL.MotorAlertas(operacion().alertas, refugio_de=_refugio_zona, push=_push_alerta)
+
+
+async def _vigia_alertas() -> None:
+    await asyncio.sleep(60)  # deja que las fuentes en vivo traigan su primera lectura
+    while True:
+        try:
+            s = estado()
+            senales = _senales_actuales(s)
+            for z in s.datos.zonas.values():
+                sz = senales.get(z.id)
+                if z.umbral_lluvia_mm_h and sz and sz.mm_h is not None:
+                    await asyncio.to_thread(alertas().evaluar_lluvia, s.datos, s.antes, z.id, sz.mm_h)
+        except Exception:  # noqa: BLE001  (una vuelta fallida no detiene el vigía)
+            pass
+        await asyncio.sleep(300)
+
+
+class PedidoDespacho(BaseModel):
+    zona: str = Field(max_length=10)
+    nivel: Literal[1, 2, 3] = 2
+    mm: float | None = Field(default=None, ge=0, le=300)
+    situacion: str | None = Field(default=None, max_length=60)
+    sms_real: bool = True  # False: todo queda simulado aunque Vonage esté configurado
+
+
+def _zona_o_404(zona: str) -> None:
+    if zona not in estado().datos.zonas:
+        raise HTTPException(404, "Zona no encontrada")
+
+
+@app.get("/api/alertas/vista-previa")
+def api_alertas_vista_previa(zona: str, mm: float | None = None, rol: str = Depends(solo_funcionario)) -> dict:
+    """Texto exacto del SMS, conteos por consentimiento y modo de Vonage, sin enviar nada."""
+    _zona_o_404(zona)
+    s = estado()
+    return alertas().vista_previa(s.datos, s.antes, zona, mm=mm)
+
+
+@app.post("/api/alertas/despachar")
+def api_alertas_despachar(p: PedidoDespacho, rol: str = Depends(solo_funcionario)) -> dict:
+    """Despacho manual de la alcaldía. Nivel 2: 1 SMS real al número de prueba (si Vonage está configurado) y los
+    hogares del dataset con acepta_notificaciones = True en modo simulado auditado; más push y bandeja."""
+    _zona_o_404(p.zona)
+    s = estado()
+    r = alertas().despachar(s.datos, s.antes, p.zona, nivel=p.nivel, disparo="manual", situacion=p.situacion,
+                            mm=p.mm, sms_real=p.sms_real, origen="manual", rol=rol)
+    operacion().registrar(rol, "despachar_alerta", f"{p.zona} · {AL.NOMBRE_NIVEL[p.nivel]}")
+    return r
+
+
+@app.get("/api/funcionario/alertas/despachos")
+def api_despachos(rol: str = Depends(solo_funcionario)) -> list[dict]:
+    return operacion().alertas.despachos()
+
+
+def _dispositivo(d: str | None) -> str | None:
+    import re as _re
+    return d if d and _re.fullmatch(r"[A-Za-z0-9_-]{8,64}", d) else None
+
+
+@app.get("/api/ciudadano/notificaciones")
+def api_bandeja(dispositivo: str | None = None) -> dict:
+    """Alertas activas y de las últimas 24 h, por zona. Sin datos de hogares ni teléfonos. `dispositivo` es un
+    identificador aleatorio del navegador para recordar qué alertas ya se leyeron."""
+    return alertas().bandeja(estado().datos, _dispositivo(dispositivo))
+
+
+class Lectura(BaseModel):
+    dispositivo: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    ids: list[int] = Field(max_length=100)
+
+
+@app.post("/api/ciudadano/notificaciones/leer")
+def api_bandeja_leer(l: Lectura) -> dict:
+    operacion().alertas.marcar_leidas(l.dispositivo, l.ids)
+    return {"leidas": len(l.ids)}
 
 
 # --- Narrador QVAC ------------------------------------------------------------------------------------------
@@ -1103,6 +1232,17 @@ def api_cambiar_estado(codigo: str, c: CambioEstado, rol: str = Depends(solo_fun
     if r is None:
         raise HTTPException(404, "No hay un reporte con ese código")
     operacion().registrar(rol, "cambiar_reporte", f"{codigo} → {c.estado}")
+    # «En revisión» = la alcaldía validó el reporte → alerta preventiva a ≤ 200 m; «Atendido» → normalizada.
+    if c.estado in ("en_revision", "atendido"):
+        try:
+            s = estado()
+            zona = r.get("zona_vinculada") or (RS.zona_en(r["lat"], r["lon"], s.datos.poligonos) or {}).get("id")
+            if c.estado == "en_revision":
+                alertas().reporte_validado(s.datos, s.antes, r, zona)
+            else:
+                alertas().reporte_atendido(s.datos, s.antes, r, zona)
+        except Exception:  # noqa: BLE001
+            pass
     return r
 
 
@@ -1303,6 +1443,12 @@ def api_push_suscribir(p: PedidoSuscripcion) -> dict:
     servicio_push().suscripciones.guardar(s.endpoint, s.keys.p256dh, s.keys.auth, celdas)
     servicio_push().despertar()
     return {"celdas": len(celdas), "guardado": "Solo la dirección de notificación del navegador y celdas de ~2 km."}
+
+
+@app.post("/api/ciudadano/suscripcion-push", status_code=201)
+def api_ciudadano_suscripcion_push(p: PedidoSuscripcion) -> dict:
+    """Igual que /api/push/suscripcion: el celular recibe las alertas de las zonas cercanas a sus lugares."""
+    return api_push_suscribir(p)
 
 
 @app.delete("/api/push/suscripcion")

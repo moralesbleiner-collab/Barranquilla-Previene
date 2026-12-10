@@ -12,6 +12,11 @@ from pathlib import Path
 
 os.environ["MAP_PROVIDER"] = "mapbox"
 os.environ["GOOGLE_MAPS_API_KEY"] = ""
+# Alertas: nunca un SMS real desde las pruebas (sin credenciales ni número) y sin el vigía automático.
+for _k in ("VONAGE_API_KEY", "VONAGE_API_SECRET", "VONAGE_TEST_PHONE"):
+    os.environ[_k] = ""
+os.environ["SMS_PROVIDER"] = "simulado"
+os.environ["PREVIENE_ALERTAS_AUTO"] = "0"
 
 REALES = Path(__file__).resolve().parent.parent / "reportes"
 _TMP = Path(tempfile.mkdtemp(prefix="previene-pruebas-"))

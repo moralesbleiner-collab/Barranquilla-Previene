@@ -126,7 +126,7 @@ function sigla(categoria?: string) {
   return c ? { sigla: c.sigla, color: c.color } : {};
 }
 
-export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onSel, onDibujo, onCerrar, inicial = null }: {
+export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onSel, onDibujo, onCerrar, inicial = null, alerta = null }: {
   lugares: LugarGuardado[];
   avisos: Aviso[];
   escenario: boolean;
@@ -137,6 +137,8 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
   onDibujo: (d: DibujoRuta | null) => void;
   onCerrar: () => void;
   inicial?: RutaInicial | null;
+  /** Alerta de la alcaldía que abrió esta ruta (campana, banner o notificación): manda sobre el pronóstico. */
+  alerta?: { titulo: string; nivel: number } | null;
 }) {
   const [cfg] = useConfigMapa();
   const rutas = useMemo(() => routingAdapter(cfg), [cfg]);
@@ -217,7 +219,9 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
     };
   }, [origen?.p]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ctx = contexto(avisoOrigen, escenario);
+  const ctx = alerta && alerta.nivel !== 3
+    ? { urgente: alerta.nivel === 2, texto: `${alerta.nivel === 2 ? "Evacuación recomendada" : "Alerta preventiva"} · ${alerta.titulo} (Alcaldía)` }
+    : contexto(avisoOrigen, escenario);
 
   // Con evacuación recomendada se propone de una vez la ruta al refugio seguro más cercano.
   useEffect(() => {

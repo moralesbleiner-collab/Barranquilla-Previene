@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { api, fechaHora, num } from "../api";
 import type {
-  ConstruccionNueva, EntradaBitacora, Limpieza, Modelo, Nivel, NivelAmenaza, RegistroNotificacion, Visita,
+  ConstruccionNueva, EntradaBitacora, Limpieza, Modelo, Nivel, NivelAmenaza, RegistroDespacho, RegistroNotificacion, Visita,
 } from "../tipos";
 import { NIVELES, NOMBRE_TIPO } from "../tipos";
 import Info from "../componentes/Info";
@@ -16,7 +16,7 @@ const pct = (x: number) => `${num(x * 100)} %`;
 const ACCIONES: Record<string, string> = {
   ingreso: "Ingresó", ingreso_fallido: "Clave incorrecta", salida: "Salió", ver_inmueble: "Abrió la ficha de un inmueble",
   exportar_priorizacion: "Descargó la priorización", exportar_plan: "Descargó el plan", registrar_visita: "Registró una visita",
-  simular_notificacion: "Simuló una notificación", cambiar_reporte: "Cambió el estado de un reporte",
+  simular_notificacion: "Simuló una notificación", despachar_alerta: "Despachó una alerta", cambiar_reporte: "Cambió el estado de un reporte",
   ver_foto_reporte: "Vio una foto de un reporte", decidir_zona: "Pidió a QVAC crear el plan de una zona",
   preguntar_plan: "Preguntó al plan", enviar_plan_campo: "Envió un plan a campo", ver_plan_campo: "Abrió un plan en campo",
   avance_plan_campo: "Cambió el estado de una acción", ver_foto_campo: "Vio una foto de evidencia",
@@ -46,7 +46,8 @@ const MEDIDAS = [
   ["Reportes y notas", "Se piden sin nombre ni teléfono; si alguien escribe un número, correo o cédula, se retira antes de guardar. Igual con las notas de campo."],
   ["Fotos", "Se redibujan en el celular y el servidor les vuelve a quitar la ubicación GPS, el modelo del celular y la fecha."],
   ["Lugares del ciudadano", "«Mis lugares» se guardan solo en el celular. Al pronóstico solo viaja una celda de unos 2 km."],
-  ["Simulación", "Ninguna notificación se envía de verdad: no hay teléfonos reales y los datos son sintéticos."],
+  ["Simulación", "Los hogares del dataset no reciben mensajes: sus teléfonos vienen enmascarados y los datos son sintéticos. El único SMS real va al número de prueba verificado en Vonage (VONAGE_TEST_PHONE), y solo si hay credenciales."],
+  ["Antispam", "Un mismo número no recibe más de un SMS automático cada 120 minutos para la misma zona; el envío manual de la alcaldía no espera. Los teléfonos siempre salen enmascarados (57300***6368)."],
 ];
 
 /** Nombres llanos de los factores del modelo (los mismos rótulos que usa la ficha del inmueble). */
@@ -411,12 +412,14 @@ function LimpiezaDatos({ onAbrir }: { onAbrir: (id: string) => void }) {
 function Bitacora() {
   const [bitacora, setBitacora] = useState<EntradaBitacora[] | null>(null);
   const [notifs, setNotifs] = useState<RegistroNotificacion[] | null>(null);
+  const [despachos, setDespachos] = useState<RegistroDespacho[] | null>(null);
   const [rol, setRol] = useState("todos");
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const fallo = (e: Error) => setError(String(e.message ?? e));
     api.bitacora().then(setBitacora).catch(fallo);
     api.notificaciones().then(setNotifs).catch(fallo);
+    api.despachos().then(setDespachos).catch(fallo);
   }, []);
   const filas = useMemo(() => (bitacora ?? []).filter((b) => rol === "todos" || b.rol === rol), [bitacora, rol]);
   const ultima = bitacora?.[0];
@@ -478,6 +481,7 @@ function Bitacora() {
             </>
           )}
       </section>
+      <Despachos despachos={despachos} error={!!error} />
       <section className="tarjeta-panel" aria-labelledby="au-notifs">
         <Cabeza id="au-notifs" titulo="Notificaciones simuladas"
           ayuda={<>Se simulan desde «Alertas por lluvia» o desde una zona en «Plan por zona». «Directos»: hogares que
@@ -514,6 +518,57 @@ function Bitacora() {
           )}
       </section>
     </>
+  );
+}
+
+// --- Despachos de alertas (SMS Vonage y push) ------------------------------------------------------------------
+const NOMBRE_DISPARO: Record<string, string> = {
+  automatico: "Automático por umbral", manual: "Manual Alcaldía", reporte: "Reporte ciudadano validado",
+  campo: "Evento crítico en campo", normalizacion: "Normalización",
+};
+const NOMBRE_NIVEL: Record<number, string> = { 1: "Preventiva", 2: "Emergencia", 3: "Normalizada" };
+
+function Despachos({ despachos, error }: { despachos: RegistroDespacho[] | null; error: boolean }) {
+  const sms = (despachos ?? []).filter((d) => d.canal === "SMS Vonage");
+  const reales = sms.reduce((s, d) => s + d.reales, 0);
+  const simulados = sms.reduce((s, d) => s + d.simulados, 0);
+  return (
+    <section className="tarjeta-panel" aria-labelledby="au-despachos">
+      <Cabeza id="au-despachos" titulo="Despachos de alertas"
+        ayuda={<>Cada alerta despachada, por canal. «SMS Vonage»: 1 SMS real al número de prueba (si Vonage está configurado) y los
+          hogares del dataset que autorizaron, en modo simulado. «Push»: aviso en la app y a los celulares suscritos cerca de la zona.
+          Los teléfonos siempre salen enmascarados.</>}>
+        <span className="au-chip"><b>{num(reales)}</b> SMS reales</span>
+        <span className="au-chip"><b>{num(simulados)}</b> simulados</span>
+      </Cabeza>
+      {despachos === null ? (error ? null : <Cargando texto="Cargando los despachos…" />)
+        : despachos.length === 0 ? (
+          <Vacio>Todavía no hay despachos. Se envían desde «Alertas por lluvia» o desde una zona en «Plan por zona».</Vacio>
+        ) : (
+          <div className="au-tabla-caja" tabIndex={0} role="region" aria-label="Despachos de alertas">
+            <table className="tabla au-tabla">
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Zona</th><th scope="col">Disparo</th><th scope="col">Canal</th>
+                <th scope="col" className="num">Destinatarios</th><th scope="col">Teléfonos (enmascarados)</th></tr></thead>
+              <tbody>
+                {despachos.slice(0, 80).map((d) => (
+                  <tr key={d.id}>
+                    <td className="au-fecha">{fechaHora(d.fecha)}</td>
+                    <td>{d.zona}<small className="regla">{NOMBRE_NIVEL[d.nivel] ?? d.nivel}</small></td>
+                    <td>{NOMBRE_DISPARO[d.disparo] ?? d.disparo}</td>
+                    <td>{d.canal}<small className="regla">{d.modo}</small></td>
+                    <td className="num">{num(d.destinatarios)}
+                      {d.canal === "SMS Vonage" && <small className="regla">{num(d.reales)} real · {num(d.simulados)} simulados
+                        {d.excluidos ? ` · ${num(d.excluidos)} sin autorización` : ""}{d.omitidos ? ` · ${num(d.omitidos)} en espera` : ""}</small>}</td>
+                    <td className="au-recurso">{d.telefonos || "—"}
+                      {d.message_ids && <small className="regla">Vonage: {d.message_ids}</small>}
+                      {d.nota && <small className="regla">{d.nota}</small>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+    </section>
   );
 }
 
@@ -569,7 +624,7 @@ function Privacidad() {
   return (
     <>
       <Resumen tono="ok" icono="escudo" titulo="Cada rol ve solo lo necesario"
-        linea={<>Ley 1581 de 2012 · <b>notificaciones simuladas, sin envíos reales</b></>}
+        linea={<>Ley 1581 de 2012 · <b>SMS real solo al número de prueba; hogares del dataset, simulados</b></>}
         ayuda={<>Público: sin datos de hogares ni inmuebles. Alcaldía: lo necesario, sin nombres ni cédulas. Campo: solo
           los planes enviados.</>}
         cifras={[

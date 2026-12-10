@@ -28,6 +28,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .alertas_notificaciones import Almacen as AlmacenAlertas
 from .seguimiento import Seguimiento
 
 ZONA_HORARIA = ZoneInfo("America/Bogota")
@@ -132,6 +133,7 @@ class Operacion:
             if "por" not in {r[1] for r in self._con.execute("PRAGMA table_info(visitas)")}:
                 self._con.execute("ALTER TABLE visitas ADD COLUMN por TEXT")  # quién hizo la visita (campo)
         self.seguimiento = Seguimiento(self._con, self._lock)
+        self.alertas = AlmacenAlertas(self._con, self._lock)  # alertas, despachos (SMS/push) y enfriamiento
 
     @staticmethod
     def ahora() -> str:

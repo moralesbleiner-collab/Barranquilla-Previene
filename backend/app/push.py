@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import avisos as AV
+from .geo import distancia_m
 
 CADA_S = 600                 # el bucle revisa el pronóstico cada 10 minutos
 SILENCIO_H = 3               # una suscripción no recibe otro aviso del mismo episodio antes de 3 horas
@@ -200,6 +201,18 @@ class ServicioPush:
                     res["errores"] += 1
         self.ultima_revision = ahora.isoformat(timespec="seconds")
         self.ultimo_resultado = res
+        return res
+
+    def enviar_alerta(self, carga: dict, lat: float, lon: float, radio_m: float = 3000) -> dict:
+        """Alerta de zona (preventiva, emergencia o normalizada): solo a las suscripciones con alguna celda de sus
+        lugares a menos de `radio_m` del centro de la zona. La carga no lleva datos de ninguna persona."""
+        res = {"suscripciones": 0, "enviadas": 0, "vencidas": 0, "errores": 0}
+        for s in self.suscripciones.todas():
+            if not any(distancia_m(lat, lon, c[0], c[1]) <= radio_m for c in s["celdas"]):
+                continue
+            res["suscripciones"] += 1
+            r = self._mandar(s, carga)
+            res["enviadas" if r == "ok" else "vencidas" if r == "vencida" else "errores"] += 1
         return res
 
     async def probar(self, endpoint: str) -> str:

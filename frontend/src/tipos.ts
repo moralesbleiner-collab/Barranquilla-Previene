@@ -933,3 +933,36 @@ export interface RespuestaEnVivo {
   total_activos: number;
   fuentes: FuenteEnVivo[];
 }
+
+// --- Alertas tempranas (SMS Vonage + push / en la app) -------------------------------------------------------
+export type NivelAlerta = 1 | 2 | 3;
+export type RefugioAlerta = { id?: string; nombre: string | null; rotulo?: string; categoria?: string; lat: number; lon: number;
+  distancia_m?: number; minutos_a_pie?: number };
+export type ConfigSMSAlerta = { proveedor: "vonage" | "simulado"; modo: "real" | "simulado"; credenciales: boolean;
+  destino_prueba: string | null };
+export type TextoSMS = { texto: string; caracteres: number; maximo: number; ascii: boolean };
+export type VistaPreviaAlerta = {
+  zona: { id: string; nombre: string; tipo: string; umbral_mm_h: number | null }; nivel: NivelAlerta; nombre_nivel: string;
+  sms: TextoSMS; push: { titulo: string; texto: string }; refugio: RefugioAlerta | null; elegibles: number;
+  excluidos_sin_consentimiento: number; por_nivel: Record<string, number>; sms_config: ConfigSMSAlerta;
+};
+export type AlertaPublica = {
+  id: number; creada_en: string; zona: string; zona_nombre?: string; zona_tipo?: string; nivel: NivelAlerta;
+  nombre_nivel: string; estado: "activa" | "normalizada" | "cerrada"; origen: string; titulo: string; texto: string;
+  refugio: RefugioAlerta | null; punto: { lat: number; lon: number } | null; leida?: boolean;
+};
+export type ResultadoDespacho = {
+  zona: VistaPreviaAlerta["zona"]; nivel: NivelAlerta; nombre_nivel: string; disparo: string; nombre_disparo: string;
+  fecha: string; alerta: AlertaPublica; push: { titulo: string; texto: string; suscripciones?: number };
+  refugio: RefugioAlerta | null; sms: TextoSMS | null; sms_config: ConfigSMSAlerta;
+  enviados_reales_vonage: { destino: string; message_id: string | null; estado: string }[];
+  enviados_simulados_dataset: number; excluidos_sin_consentimiento: number; omitidos_por_enfriamiento: number;
+  por_nivel?: Record<string, number>; por_canal_preferido?: Record<string, number>; telefonos_muestra?: string[];
+  notas?: string[]; regla?: string;
+};
+export type RegistroDespacho = {
+  id: number; fecha: string; zona: string; nivel: NivelAlerta; disparo: string; canal: string; destinatarios: number;
+  reales: number; simulados: number; excluidos: number; omitidos: number; telefonos: string; message_ids: string;
+  modo: string; texto: string; nota: string | null;
+};
+export type BandejaAlertas = { alertas: AlertaPublica[]; no_leidas: number; radio_reporte_m: number; simulacion: boolean };

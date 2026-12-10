@@ -6,15 +6,17 @@
  *   enviado no cambia hasta que se vuelva a enviar (las tareas con el mismo texto conservan su estado).
  * - El avance lo registra solo el equipo de campo (PATCH /api/campo/tareas exige el rol campo); aquí se consulta.
  * - «Proponer opciones con QVAC»: POST /decidir. Cambia la propuesta (no lo enviado a campo).
- * - «Redactar mensaje» y «Resumir la zona» solo redactan borradores. «Simular alerta» no envía nada (queda en el
- *   registro de simulaciones). Nada de esto manda mensajes reales.
+ * - «Redactar mensaje» y «Resumir la zona» solo redactan borradores. «Enviar alerta…» abre la vista previa y no envía
+ *   nada hasta confirmar: entonces sale 1 SMS real al número de prueba (si Vonage está configurado) y los hogares del
+ *   dataset con autorización quedan como envíos simulados; todo queda en Auditoría.
  * - Los textos redactados se muestran tal cual; si una cifra contradice los datos, el servidor la marca («revisar»)
  *   y aquí se señala en el detalle. Los resúmenes (medida, meta, avance) salen de los campos estructurados. */
 import { type ReactNode, useEffect, useState } from "react";
 import { api, fechaHora, num } from "../api";
 import { MensajesComunidad, Narracion } from "../componentes/Narrador";
 import { FotosTarea, Historial, NOMBRE_ESTADO_TAREA } from "../componentes/SeguimientoCampo";
-import type { CifraPorRevisar, Componente, EstadoTarea, Nivel, Notificacion, Plan, PlanCampo, PlanDetallado, ZonaPlan } from "../tipos";
+import type { CifraPorRevisar, Componente, EstadoTarea, Nivel, Plan, PlanCampo, PlanDetallado, ResultadoDespacho, ZonaPlan } from "../tipos";
+import { DespachoAlerta } from "./DespachoAlerta";
 import { cifra, millones, nombreCorto, Pestanas, plural, usePanel } from "./planComunes";
 
 export type FiltroMapa = { zona: string; nivel?: Nivel };
@@ -522,18 +524,11 @@ function Alternativas({ z, qvacListo, onPlan }: { z: ZonaPlan; qvacListo: boolea
 
 function Comunidad({ z, campo, onPlanDeTrabajo }: { z: ZonaPlan; campo: PlanCampo | null; onPlanDeTrabajo: () => void }) {
   const [borrador, setBorrador] = useState(false);
-  const [sim, setSim] = useState<Notificacion | null>(null);
-  const [simulando, setSimulando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { setBorrador(false); setSim(null); setError(null); }, [z.id]);
+  const [despacho, setDespacho] = useState(false);
+  const [ultimo, setUltimo] = useState<ResultadoDespacho | null>(null);
+  useEffect(() => { setBorrador(false); setUltimo(null); setDespacho(false); }, [z.id]);
   const com = z.comunicacion;
   const fuego = z.tipo === "incendio_forestal";
-  const simular = () => {
-    setSimulando(true);
-    setError(null);
-    api.notificar(z.id, fuego ? null : z.umbral_mm_h, fuego ? "Simulación: incendio forestal cerca de la zona" : "Simulación: lluvia sobre el umbral de la zona")
-      .then(setSim).catch((e) => setError(String(e.message ?? e))).finally(() => setSimulando(false));
-  };
   const plan = z.campo && campo ? campo.plan : z.plan_detallado;
   const sin = com ? com.hogares - com.autorizan : null;
   return (
@@ -553,26 +548,20 @@ function Comunidad({ z, campo, onPlanDeTrabajo }: { z: ZonaPlan; campo: PlanCamp
         <h4 id={`est-${z.id}`}>Comunicación con la zona</h4>
         <div className="pz-botones">
           <button type="button" className="pildora" aria-pressed={borrador} onClick={() => setBorrador(true)}>Redactar mensaje</button>
-          <button type="button" className="pildora" onClick={simular} disabled={simulando}>{simulando ? "Simulando…" : sim ? "Simular de nuevo" : "Simular alerta"}</button>
+          <button type="button" className="pildora" aria-haspopup="dialog" onClick={() => setDespacho(true)}>
+            {ultimo ? "Enviar otra alerta…" : "Enviar alerta…"}</button>
         </div>
         <ol className="pz-estados-com">
           <li><span>Autorización</span>{com ? `${num(com.autorizan)} de ${num(com.hogares)} hogares` : "Sin dato"}</li>
           <li><span>Borrador</span>{borrador ? "Redactado · revisar antes de usar" : "Sin redactar"}</li>
-          <li><span>Simulación</span>{sim ? `Simulada: ${num(sim.directos.length)} mensajes directos, ${num(sim.hogares_sin_consentimiento)} hogares solo con alerta general` : "Sin simular"}</li>
-          <li><span>Envío</span>No disponible: esta demostración no envía mensajes reales</li>
+          <li><span>Envío</span>{ultimo
+            ? `${ultimo.enviados_reales_vonage.length ? `SMS real a ${ultimo.enviados_reales_vonage.map((r) => r.destino).join(", ")} · ` : ""}${num(ultimo.enviados_simulados_dataset)} hogares en modo simulado · ${fechaHora(ultimo.fecha)}`
+            : "Sin enviar · 1 SMS real al número de prueba (si Vonage está configurado) y el resto simulado"}</li>
         </ol>
         {borrador && <MensajesComunidad auto zona={z.id} />}
-        {error && <p className="error-suave">No se pudo simular: {error}</p>}
-        {sim && (
-          <div className="pz-sim" role="status">
-            <p className="sello-sim">{sim.aviso}</p>
-            <p><b>Alerta general:</b> {sim.alerta_general.texto} <span className="pz-sub">({sim.alerta_general.alcance})</span></p>
-            <p><b>Mensajes directos simulados:</b> {num(sim.directos.length)} hogares que autorizaron
-              {Object.keys(sim.por_canal).length > 0 && ` (${Object.entries(sim.por_canal).map(([k, v]) => `${k} ${num(v)}`).join(" · ")})`}.
-              {sim.visitas_prioritarias.length > 0 && ` ${plural(sim.visitas_prioritarias.length, "inmueble crítico", "inmuebles críticos")} con hogares sin autorización: visita prioritaria.`}</p>
-          </div>
-        )}
-        <p className="nota">El servidor filtra los mensajes directos por acepta_notificaciones = True. Una etiqueta de consentimiento no
+        {despacho && <DespachoAlerta zona={z.id} mm={z.tipo === "incendio_forestal" ? null : z.umbral_mm_h}
+          onCerrar={() => setDespacho(false)} onEnviado={setUltimo} />}
+        <p className="nota">El servidor filtra los mensajes directos por acepta_notificaciones = True y enmascara los teléfonos. Una etiqueta de consentimiento no
           acredita por sí sola el cumplimiento legal. La tarea con la comunidad está en{" "}
           <button type="button" className="enlace" onClick={onPlanDeTrabajo}>Plan de trabajo</button>.</p>
       </section>

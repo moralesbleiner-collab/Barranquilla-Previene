@@ -5,7 +5,8 @@ import Mapa, { CreditosMapa } from "../componentes/Mapa";
 import { LeyendaMapa } from "./comunes";
 import Info from "../componentes/Info";
 import { CapaVivo, CasasVivo, COLOR_VIVO, FuentesVivo, ResumenVivo } from "./EnVivo";
-import type { Episodio, EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, Notificacion, RespuestaEnVivo } from "../tipos";
+import type { Episodio, EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, RespuestaEnVivo, ResultadoDespacho } from "../tipos";
+import { DespachoAlerta } from "./DespachoAlerta";
 
 const COLOR_ESTADO: Record<EstadoLluvia, string> = {
   alerta: "#ff8984", preaviso: "#ffb368", normal: "#7ddac9", sin_umbral: "#a9bccb", sin_dato: "#6b8191",
@@ -49,6 +50,42 @@ function EstadoAhora({ zonas, hora }: { zonas: EstadoZonaLluvia[]; hora: string 
           <div key={e} className={`c-${e}`}><dt>{NOMBRE_ESTADO[e]}</dt><dd>{de(e).length}</dd></div>
         ))}
       </dl>
+    </section>
+  );
+}
+
+type ZonaParaAlerta = { zona: string; nombre: string; mm: number | null; umbral: number | null; personas: number };
+
+/** Lo que se hace con una zona en alerta: enviar la alerta. Va justo debajo del estado, no al final de la lista. */
+function EnviarAlertas({ zonas, sel, onSel }: { zonas: ZonaParaAlerta[]; sel: string | null; onSel: (z: string) => void }) {
+  const [despacho, setDespacho] = useState<ZonaParaAlerta | null>(null);
+  const [enviadas, setEnviadas] = useState<Record<string, ResultadoDespacho>>({});
+  if (!zonas.length) return null;
+  const orden = [...zonas].sort((a, b) => (a.zona === sel ? -1 : b.zona === sel ? 1 : 0)
+    || ((b.mm ?? 0) / (b.umbral ?? 1e9)) - ((a.mm ?? 0) / (a.umbral ?? 1e9)));
+  return (
+    <section className="ll-enviar" aria-labelledby="ll-enviar-t">
+      <h3 id="ll-enviar-t">Enviar alerta<Info etiqueta="¿Qué se envía?">Vista previa primero: nada sale hasta confirmar. Con
+        Vonage configurado va 1 SMS real al número de prueba; los hogares que autorizaron quedan como envíos simulados y
+        auditados. También sale el aviso en la app y por push.</Info></h3>
+      <ul>
+        {orden.map((z) => {
+          const r = enviadas[z.zona];
+          return (
+            <li key={z.zona} className={z.zona === sel ? "activo" : undefined}>
+              <button type="button" className="ll-enviar-zona" onClick={() => onSel(z.zona)} aria-pressed={z.zona === sel}>
+                <b>{z.zona}</b> {z.nombre}
+                <small>{z.mm !== null ? `${num(z.mm, 1)} mm/h` : "sin dato"}{z.umbral ? ` (umbral ${z.umbral})` : ""} · {plural(z.personas, "persona", "personas")}
+                  {r && <> · <span className="ll-enviada">enviada {r.enviados_reales_vonage.length ? "con SMS real" : "simulada"}</span></>}</small>
+              </button>
+              <button type="button" className="btn-principal" aria-haspopup="dialog" onClick={() => setDespacho(z)}>
+                {r ? "Enviar de nuevo…" : "Enviar alerta…"}</button>
+            </li>
+          );
+        })}
+      </ul>
+      {despacho && <DespachoAlerta zona={despacho.zona} mm={despacho.mm} onCerrar={() => setDespacho(null)}
+        onEnviado={(r) => setEnviadas((e) => ({ ...e, [r.zona.id]: r }))} />}
     </section>
   );
 }
@@ -285,7 +322,6 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
   const [zonas, setZonas] = useState<EstadoZonaLluvia[]>([]);
   const [jugando, setJugando] = useState(false);
   const [zonaSel, setZonaSel] = useState<string | null>(null);
-  const [notif, setNotif] = useState<Notificacion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [modo, setModo] = useState<"repeticion" | "vivo">("repeticion");
   const [vivo, setVivo] = useState<RespuestaEnVivo | null>(null);
@@ -359,6 +395,9 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
           vivo && vivo.modo === "en_vivo" ? (
             <>
               <VivoAhora r={vivo} />
+              <EnviarAlertas sel={zonaSel} onSel={setZonaSel} zonas={vivo.zonas
+                .filter((z) => z.en_alerta > 0 || (z.mm_h !== null && z.umbral_zona_mm_h !== null && z.mm_h >= z.umbral_zona_mm_h))
+                .map((z) => ({ zona: z.zona, nombre: z.nombre, mm: z.mm_h, umbral: z.umbral_zona_mm_h, personas: z.personas_en_alerta }))} />
               <div className="ll-leyenda">
                 <span className="ll-pastilla e-normal"><IconoEstado estado="normal" />Normal</span>
                 <span className="ll-pastilla e-preaviso"><IconoEstado estado="preaviso" />Preaviso</span>
@@ -409,6 +448,8 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
           ) : <p className="cargando">Consultando las fuentes en vivo…</p>
         ) : (<>
         <EstadoAhora zonas={zonas} hora={etiqueta(t)} />
+        <EnviarAlertas sel={zonaSel ?? sel?.zona ?? null} onSel={setZonaSel}
+          zonas={enAlerta.map((z) => ({ zona: z.zona, nombre: z.nombre, mm: z.mm, umbral: z.umbral_mm_h, personas: z.personas }))} />
         <div className="ll-leyenda">
           <span className="ll-pastilla e-normal"><IconoEstado estado="normal" />Normal</span>
           <span className="ll-pastilla e-preaviso"><IconoEstado estado="preaviso" />Preaviso 75 %</span>
@@ -460,22 +501,6 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
             );
           })}
         </ul>
-        {sel && sel.estado === "alerta" && (
-          <div className="caja-notificacion">
-            <p><b>{sel.zona} en alerta:</b> {num(sel.mm ?? 0, 1)} mm/h (umbral {sel.umbral_mm_h}). {num(sel.personas)} personas
-              en la zona.</p>
-            <button className="btn-principal" onClick={() => api.notificar(sel.zona, sel.mm).then(setNotif)
-              .catch((e) => setError(String(e.message ?? e)))}>Notificar a la zona (simulación)</button>
-            {notif && notif.zona.id === sel.zona && (
-              <div className="resultado-notif">
-                <p className="mensaje-sim">{notif.alerta_general.texto}</p>
-                <p>{num(notif.directos.length)} mensajes directos a hogares que aceptaron ({Object.entries(notif.por_canal)
-                  .map(([k, n]) => `${k} ${n}`).join(", ")}); {num(notif.hogares_sin_consentimiento)} hogares sin
-                  consentimiento reciben solo la alerta general. Nada se envía: es una simulación.</p>
-              </div>
-            )}
-          </div>
-        )}
         {vivo && vivo.modo === "repeticion" && (
           <>
             <ResumenVivo r={vivo} />

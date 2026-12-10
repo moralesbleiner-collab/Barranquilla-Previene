@@ -1,7 +1,9 @@
 // Service worker de Barranquilla Previene.
 // 1) Notificaciones push con la app cerrada: el servidor solo dice «revisa tus lugares»; aquí se leen los lugares que
 //    viven en este celular (IndexedDB), se evalúan con /api/avisos/evaluar y solo se avisa si uno pasó a naranja o rojo.
-// 2) Android exige mostrar las notificaciones desde aquí. No se guarda nada en caché.
+// 2) Alertas tempranas de zona (preventiva, emergencia, normalizada): el servidor solo las manda a suscripciones con
+//    lugares cerca de la zona; al tocarlas se abre el Mapa con la ruta segura al refugio (/mapa?alerta=ID).
+// 3) Android exige mostrar las notificaciones desde aquí. No se guarda nada en caché.
 const ORDEN = ["verde", "amarillo", "naranja", "rojo"];
 const rango = (e) => ORDEN.indexOf(e);
 
@@ -47,6 +49,12 @@ async function alRecibirPush(datos) {
     return self.registration.showNotification("Barranquilla Previene · prueba",
       { ...OPCIONES, tag: "prueba", body: "Las notificaciones con la app cerrada funcionan. Esto es solo una prueba." });
   }
+  if (datos.tipo === "alerta_zona") {
+    return self.registration.showNotification(datos.titulo || "Alerta Barranquilla Previene", {
+      ...OPCIONES, tag: `alerta-${datos.id}`, body: datos.texto || "", requireInteraction: datos.nivel === 2,
+      data: { url: datos.nivel === 3 ? "/" : `/mapa?alerta=${datos.id}`, id: datos.id },
+    });
+  }
   const sim = datos.simulacion ? "[SIMULACIÓN] " : "";
   let lugares = [];
   let ultimos = {};
@@ -89,10 +97,17 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  const datos = e.notification.data || {};
+  const destino = datos.url || "/";
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
-      const abierta = ventanas.find((v) => new URL(v.url).pathname === "/");
-      return abierta ? abierta.focus() : self.clients.openWindow("/");
+      const ciudadana = (v) => !/^\/(alcaldia|campo)/.test(new URL(v.url).pathname);
+      const abierta = ventanas.find(ciudadana);
+      if (abierta && datos.id) {
+        abierta.postMessage({ tipo: "abrir_alerta", id: datos.id });  // la app abierta traza la ruta sin recargar
+        return abierta.focus();
+      }
+      return abierta ? abierta.focus() : self.clients.openWindow(destino);
     }),
   );
 });
