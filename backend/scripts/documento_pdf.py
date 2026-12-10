@@ -13,13 +13,16 @@ from pathlib import Path
 
 CHROME = os.environ.get("CHROME") or r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 CSS = """
-@page { size: letter; margin: 1.6cm 1.7cm; }
+@page { size: letter; margin: 1.6cm 1.7cm;
+  @bottom-left { content: "Barranquilla Previene · Documento de integración"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #666; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #666; } }
 body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.35; color: #111; }
 h1 { font-size: 16pt; margin: 0 0 6pt; } h2 { font-size: 12pt; margin: 12pt 0 4pt; color: #12324b; }
 h3 { font-size: 10.5pt; margin: 8pt 0 3pt; } p { margin: 3pt 0; } ul, ol { margin: 3pt 0; padding-left: 16pt; }
 li { margin: 1pt 0; } table { border-collapse: collapse; width: 100%; margin: 4pt 0; font-size: 8.8pt; }
 th, td { border: 1px solid #bbb; padding: 2.5pt 4pt; vertical-align: top; text-align: left; } th { background: #eef3f7; }
 code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f1f1f1; padding: 0 2px; }
+h2, h3 { break-after: avoid; } tr { break-inside: avoid; }
 blockquote { margin: 4pt 0; padding-left: 8pt; border-left: 3px solid #bbb; color: #333; }
 """
 
@@ -100,7 +103,9 @@ def convertir(md: str) -> str:
 def main(entrada: str, salida: str) -> None:
     md = Path(entrada).read_text(encoding="utf-8")
     cuerpo = "\n".join(convertir(md))
-    html_doc = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{cuerpo}</body></html>'
+    titulo = next((re.sub(r"[*`]", "", l[2:]).strip() for l in md.splitlines() if l.startswith("# ")), Path(salida).stem)
+    html_doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>{html.escape(titulo)}</title>'
+                f'<style>{CSS}</style></head><body>{cuerpo}</body></html>')
     tmp = Path(salida).with_suffix(".tmp.html")
     tmp.write_text(html_doc, encoding="utf-8")
     try:

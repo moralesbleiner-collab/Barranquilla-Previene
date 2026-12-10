@@ -90,7 +90,7 @@ Lo que se envía a campo es una copia: si QVAC vuelve a crear el plan de la zona
 | Bonus | Dónde |
 |---|---|
 | Alerta cuando la lluvia supera el umbral de una zona | `backend/app/lluvia.py`, con las estaciones y la lluvia horaria de septiembre de 2026, validada contra los eventos históricos. También en los avisos de la app ciudadana |
-| Notificaciones por zona (simuladas) | Alerta general a toda la zona y mensaje directo solo a hogares que aceptaron, por su canal y con teléfono enmascarado |
+| Notificaciones y alertas por zona (SMS real con número de prueba, push y app) | «Alertas por lluvia» o «Plan por zona» → «Enviar alerta…». Vista previa del SMS, 1 SMS real por Vonage al número de prueba y el resto simulado, solo a hogares que aceptaron; push y campana «Alertas» en la app ciudadana. Cada despacho queda en «Auditoría» (`backend/app/alertas_notificaciones.py`) |
 | Costeo del plan y comparación mitigar vs. reubicar | Con `costos_referencia.csv`. Tres alternativas por zona: solo mitigar (con canalización), reubicar a todos los críticos y la propuesta |
 | Ficha imprimible para la familia | Ficha del inmueble → «Imprimir ficha para la familia». Habla solo de la vivienda, sin datos del hogar |
 | Registro de visitas de campo desde el celular | Vista de campo (`/campo`) → Inmuebles → «Registrar visita». El riesgo se recalcula al instante, la visita queda con el nombre de quien la hizo y las notas pasan por el filtro de datos personales |
@@ -270,4 +270,4 @@ docs/                modelo, integración, pitch, vista ciudadana
 - **Claves**: van en `backend/.env` (ignorado por git), que `backend/app/__init__.py` lee al arrancar. Ejemplo: `PREVIENE_EARTHDATA_TOKEN=...` y, opcional, `PREVIENE_FIRMS_KEY=...`. Nunca se escriben en el código ni en los registros.
 - **Puntos de ayuda y ruta a pie** (`ayuda.py`, `rutas_ayuda.py`, datos en `backend/data/ayuda/` de OpenStreetMap, ODbL): hay 560 puntos (colegios, hospitales, policía, bomberos, centros comunitarios). La ruta a pie no cruza arroyos salvo por puentes. Los colegios y centros comunitarios figuran como «posible albergue, confirmar con la alcaldía». Para actualizar los datos: `python scripts/importar_ayuda_osm.py`.
 - **Asistente de campo dentro del aplicativo** (`asistente_campo.py`, `frontend/src/campo/Asistente.tsx`): es un botón flotante en `/campo`. Entiende mensajes como «¿qué me falta?» o «la 3 terminamos: se limpió el canal». Primero usa reglas y solo recurre a QVAC si no entiende, siempre con validación. Ningún cambio se aplica sin que la persona lo confirme. Los datos personales se retiran de las notas.
-- **Pruebas**: 256 pasan (`pytest -q`).
+- **Pruebas**: 301 pasan (`pytest -q`).
