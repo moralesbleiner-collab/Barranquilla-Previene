@@ -12,21 +12,13 @@ import { COLOR_NIVEL } from "../componentes/Mapa";
 import type { Consulta, DetalleInmueble, EstadoVivo, Factor, Nivel, UmbralFicha } from "../tipos";
 import { NOMBRE_NIVEL, NOMBRE_TIPO, TIPOS } from "../tipos";
 import { SENALES } from "../componentes/FormVisita";
-import { ChipMedida, siNo } from "./comunes";
+import { ChipMedida, IconoNivel, siNo } from "./comunes";
+export { IconoNivel } from "./comunes";
 
 const f2 = (x: number) => num(x, 2);
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const plural = (n: number, uno: string, varios: string) => `${num(n)} ${n === 1 ? uno : varios}`;
 
-/** Forma además del color: triángulo = crítico, círculo con «!» = alto, círculo a medias = medio, visto = bajo. */
-export function IconoNivel({ nivel }: { nivel: Nivel }) {
-  const p = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4,
-    strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
-  if (nivel === "critico") return <svg {...p}><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17.2h.01" /></svg>;
-  if (nivel === "alto") return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>;
-  if (nivel === "medio") return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" /></svg>;
-  return <svg {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
-}
 
 /** Nivel de riesgo con color, forma y texto (nunca solo color). */
 export function InsigniaNivel({ nivel, prefijo = "" }: { nivel: Nivel; prefijo?: string }) {
@@ -212,7 +204,7 @@ function FichaFamilia({ d, consejos, onCerrar }: { d: DetalleInmueble; consejos:
           <h1>Barranquilla Previene</h1>
           <p>Ficha de riesgo de la vivienda · {fechaHora(new Date().toISOString())}</p>
         </div>
-        <span className="sello">DATOS SINTÉTICOS · DEMOSTRACIÓN</span>
+        <span className="sello">DEMOSTRACIÓN</span>
       </header>
       <section className="imp-fila">
         <div><small>Vivienda</small><b>{d.direccion_aprox}</b><span>{d.barrio} · {d.localidad}</span></div>

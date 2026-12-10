@@ -799,6 +799,10 @@ class CreadorPlan:
     def llave_plan(self, z: PlanZona) -> str:
         return self._hash("redactar", texto_plan(z))
 
+    def llave_alcaldia(self, z: PlanZona) -> str:
+        """La elección de la alcaldía vale para estas mismas opciones: si los datos o las opciones cambian, caduca."""
+        return self._hash("alcaldia", texto_zona(z))
+
     def _poner_plan(self, z: PlanZona) -> None:
         """El plan de acción de la opción elegida: el redactado por QVAC si ya está en caché, si no el de plantilla."""
         g = self._cache.get(self.llave_plan(z))
@@ -824,6 +828,11 @@ class CreadorPlan:
             z.elegir(o.codigo, Decision("qvac", g["razon"], g["razon_de"], g.get("modelo"), g.get("latencia_s"),
                                         g.get("motivo")))
             n += 1
+        for z in plan.zonas:  # al final, lo que eligió la alcaldía (solo si sigue siendo admisible)
+            g = self._cache.get(self.llave_alcaldia(z))
+            o = z.opcion(g["codigo"]) if g else None
+            if o is not None and not o.descartada_por and o.codigo != z.elegida:
+                z.elegir(o.codigo, Decision("alcaldia", "", "alcaldia", recomendada=z.elegida, previa=z.decision))
         recomponer(plan)
         for z in plan.zonas:
             self._poner_plan(z)
@@ -872,7 +881,8 @@ class CreadorPlan:
                     continue  # QVAC no respondió a tiempo: se deja la regla y se sigue
             llave = self.llave(z)
             ya = self._cache.get(llave, {}).get("por")
-            if forzar or (z.decision.por != "qvac" and ya != "regla"):  # "regla": no hubo nada que elegir; no insistir
+            # "regla": no hubo nada que elegir; no insistir. Lo que eligió la alcaldía no se vuelve a decidir.
+            if z.decision.por != "alcaldia" and (forzar or (z.decision.por != "qvac" and ya != "regla")):
                 r = await decidir(self.motor, z)
                 if r is None:
                     continue
@@ -934,6 +944,7 @@ class CreadorPlan:
     async def decidir_zona(self, plan: Plan, z: PlanZona) -> bool:
         """Pide a QVAC, ahora, los tres pasos de una sola zona (botón «Crear con QVAC»): diseñar las opciones,
         elegir y redactar el plan. False si no respondió."""
+        self._cache.pop(self.llave_alcaldia(z), None)  # pedir a QVAC deja sin efecto la elección de la alcaldía
         if not await self._disenar(z):
             return False
         r = await decidir(self.motor, z)
@@ -942,6 +953,30 @@ class CreadorPlan:
         self._aplicar(plan, z, *r)
         await self._redactar(z)
         return True
+
+    def elegir_alcaldia(self, plan: Plan, z: PlanZona, codigo: str) -> None:
+        """La alcaldía elige una opción admisible de la zona. Volver a la recomendada deshace la elección y recupera
+        la decisión de QVAC o de la regla. Una opción descartada no se puede elegir (ValueError); KeyError si no existe.
+        Lo enviado a campo no cambia hasta que se vuelva a enviar."""
+        o = z.opcion(codigo)
+        if o is None:
+            raise KeyError(codigo)
+        if o.descartada_por:
+            raise ValueError(o.descartada_por)
+        alcaldia = z.decision.por == "alcaldia"
+        base = (z.decision.previa if alcaldia else z.decision) or Decision()
+        recomendada = z.decision.recomendada if alcaldia else z.elegida
+        llave = self.llave_alcaldia(z)
+        if codigo == recomendada:
+            z.elegir(codigo, base)
+            self._cache.pop(llave, None)
+        else:
+            z.elegir(codigo, Decision("alcaldia", "", "alcaldia", recomendada=recomendada, previa=base))
+            self._cache[llave] = {"zona": z.zona.id, "paso": "alcaldia", "codigo": codigo,
+                                  "fecha": datetime.now(BOGOTA).isoformat(timespec="seconds")}
+        recomponer(plan)
+        self._guardar()
+        self._poner_plan(z)  # plan de acción de la nueva opción: el de QVAC si ya está en caché; si no, el de plantilla
 
     def info(self, plan: Plan | None = None) -> dict:
         d: dict[str, Any] = {"estado": self.estado, "zona_actual": self.zona_actual, "terminado": self.terminado,

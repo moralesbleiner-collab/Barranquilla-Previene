@@ -1,63 +1,156 @@
-/* Territorio Previene · sistema de diseño v1.0 (9 dic 2026): tokens, materiales y controles base.
-   Los cielos son una recreación con CSS de sky-day.webp y sky-rain.webp: no se cargan imágenes. */
+/* Barranquilla Previene · tokens de diseño.
+   Fuente de verdad del estilo: frontend/public/guia_tema_claro_ciudad_clara.md («Ciudad clara», v1.6). El tema claro es el
+   predeterminado; el oscuro anterior queda disponible con <html data-theme="dark">.
+   Los nombres --tp-* que ya usaban las vistas (ink, sub, ultra, edge…) apuntan aquí a los valores de la guía. */
 
+/* --- Comunes a los dos temas (guía §1.3 y §1.4) ----------------------------------------------------------------- */
 :root {
+  /* Semáforo: solo en el bloque de estado y en la leyenda de Ayuda (guía §1.3). */
+  --tp-alert-green: #45C878;  --tp-alert-yellow: #F2C744;  --tp-alert-orange: #F58A25;
+  --tp-alert-red: #C62828;    --tp-alert-gray: #596775;
+
+  /* Forma: 14 tarjetas, 10 botones y campos, 8 piezas pequeñas. Sin píldoras (guía §3.7). */
+  --tp-radius-sm: 8px;  --tp-radius-md: 10px;  --tp-radius-lg: 14px;
+
+  /* Espacio (múltiplos de 4) */
+  --tp-space-xs: 4px;  --tp-space-sm: 8px;  --tp-space-md: 16px;  --tp-space-lg: 24px;  --tp-space-xl: 32px;
+  --tp-pantalla-margen: 20px;
+  --tp-touch-min: 44px;
+
+  /* Tipografía (guía §4.4): escala cerrada. Sin fuentes remotas: Inter si está instalada. */
+  --tp-font-family: Inter, Roboto, Arial, sans-serif;
+  --tp-fs-titular: 31px;  --tp-fs-estado: 32px;  --tp-fs-titulo-g: 30px;  --tp-fs-titulo: 20px;
+  --tp-fs-nombre: 16px;   --tp-fs-cuerpo: 16px;  --tp-fs-secundario: 14px; --tp-fs-etiqueta: 13px;
+  --tp-fs-meta: 12px;     --tp-fs-nav: 11.5px;
+
+  /* Nombres heredados de forma y letra */
+  --tp-card-radius: var(--tp-radius-lg);
+  --tp-sheet-radius: 16px;
+  --tp-pill-radius: var(--tp-radius-md);   /* antes 999px: la guía prohíbe las píldoras */
+  --tp-font-text: var(--tp-font-family);
+  --tp-font-display: var(--tp-font-family);
+  --tp-font-mono: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  --tp-glass-blur: 24px;
+}
+
+/* --- Tema claro «Ciudad clara» (predeterminado) ------------------------------------------------------------------ */
+:root, [data-theme="light"] {
+  color-scheme: light;
+
+  /* Base (guía §1.1) */
+  --tp-bg-deep: #FFFFFF;  --tp-bg-primary: #F8FAFC;  --tp-bg-secondary: #EAF3FB;  --tp-surface-solid: #FFFFFF;
+  --tp-text-primary: #0C2545;  --tp-text-secondary: #40546C;  --tp-text-tertiary: #526C8A;  --tp-text-muted: #566A80;
+  --tp-primary: #0064CB;  --tp-primary-hover: #0054AD;  --tp-on-primary: #FFFFFF;
+  --tp-link: #0064CB;  --tp-focus: #0064CB;  --tp-line: rgba(12,37,69,.08);
+
+  /* Fondo y luces (guía §1.2) */
+  --tp-background: linear-gradient(170deg, #EAF3FB 0%, #F8FAFC 50%, #EEF6FA 100%);
+  --tp-luz-1: #8CCEF0;  --tp-luz-2: #BCE8EC;  --tp-luz-opacidad: .9;
+
+  /* Vidrio */
+  --tp-glass: linear-gradient(135deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.44) 100%);
+  --tp-glass-strong: linear-gradient(135deg, rgba(255,255,255,.86) 0%, rgba(255,255,255,.60) 100%);
+  --tp-glass-edge: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55);
+  --tp-glass-filter: blur(24px) saturate(170%);
+
+  /* Sombras: la profundidad sale de aquí, no de bordes */
+  --tp-shadow-sm: 0 2px 8px rgba(12,37,69,.04);
+  --tp-shadow-md: 0 10px 30px rgba(12,37,69,.09);
+  --tp-shadow-lg: 0 14px 40px rgba(12,37,69,.12);
+
+  /* Bloque de estado sólido (guía §2.4) */
+  --tp-estado-texto: #0C2545;
+  --tp-estado-calma: linear-gradient(120deg, #FFFFFF 0%, #F4F9FD 100%);
+  --tp-estado-calma-capsula: #EEF4FA;     --tp-estado-calma-capsula-texto: #40546C;
+  --tp-estado-amarillo: linear-gradient(120deg, #FFEFB0 0%, #FFF8DE 50%, #FFFFFF 100%);
+  --tp-estado-amarillo-capsula: #FCEDB0;  --tp-estado-amarillo-capsula-texto: #5C4300;
+  --tp-estado-naranja: linear-gradient(120deg, #FFDDBA 0%, #FFEEDD 50%, #FFFFFF 100%);
+  --tp-estado-naranja-capsula: #FDE2C8;   --tp-estado-naranja-capsula-texto: #7A3306;
+  --tp-estado-naranja-brillo: 0 12px 30px rgba(245,138,37,.16);
+  --tp-estado-gris: linear-gradient(120deg, #DDE3EA 0%, #EEF1F5 50%, #FFFFFF 100%);
+  --tp-estado-gris-capsula: #E1E6EC;      --tp-estado-gris-capsula-texto: #40546C;
+  --tp-estado-rojo: linear-gradient(120deg, #D63434 0%, #C62828 55%, #B72222 100%);
+  --tp-estado-rojo-capsula: #A81F1F;
+  --tp-estado-rojo-brillo: 0 14px 32px rgba(198,40,40,.28);
+
+  /* --- Nombres heredados apuntando a la guía --- */
+  --tp-canvas: var(--tp-bg-primary);
+  --tp-bg: var(--tp-bg-secondary);
+  --tp-nav: var(--tp-surface-solid);
+  --tp-atlas-bg: #EEF3F7;                  /* fondo del mapa mientras cargan las teselas */
+  --tp-ink: var(--tp-text-primary);
+  --tp-sub: var(--tp-text-secondary);
+  --tp-meta: var(--tp-text-muted);
+  --tp-white-100: var(--tp-text-primary);
+  --tp-white-70: var(--tp-text-secondary);
+  --tp-white-50: var(--tp-text-muted);
+  --tp-ice: var(--tp-link);                /* el antiguo «hielo» era el color de enlace e interacción */
+  --tp-mint: var(--tp-primary);            /* sin verde fuera del semáforo */
+  --tp-ultra: var(--tp-glass);
+  --tp-kpi: var(--tp-glass);
+  --tp-content: var(--tp-glass);
+  --tp-priority: var(--tp-glass);
+  --tp-simulator: var(--tp-glass);
+  --tp-drawer: var(--tp-glass-strong);
+  --tp-sheet: var(--tp-glass-strong);
+  --tp-edge: transparent;                  /* sin bordes: el canto es --tp-glass-edge (sombra interior) */
+  --tp-edge-top: transparent;
+  --tp-bar-filter: var(--tp-glass-filter);
+  --tp-field: rgba(255,255,255,.62);
+  --tp-hover: rgba(12,37,69,.04);
+  --tp-selected: rgba(0,100,203,.08);
+  --tp-card-shadow: var(--tp-shadow-md);
+  --tp-sheet-shadow: var(--tp-shadow-lg);
+
+  /* Mapa técnico del panel: paleta PROVISIONAL (guía §8, pendiente). Solo rellenos de marcadores y áreas en el
+     mapa, siempre con forma o trazo además del color; nunca como color de texto. */
+  --tp-critical: #D64545;
+  --tp-high: #E8862A;
+  --tp-medium: #E3B92E;
+  --tp-low: #2FA98C;
+  --tp-unknown: #8C9AAA;
+  --tp-flood: #2F86C8;
+  --tp-landslide: #C8873A;
+  --tp-fire: #B8656C;
+  --tp-stream: #4BA3CC;
+
+  /* Cielos y velos del tema oscuro: en el claro el fondo es el degradado con luces. */
+  --tp-sky-day: var(--tp-background);
+  --tp-sky-rain: linear-gradient(170deg, #E3EAF1 0%, #F1F5F9 50%, #E8EEF4 100%);
+  --tp-veil-normal: linear-gradient(transparent, transparent);
+  --tp-veil-storm: linear-gradient(transparent, transparent);
+  --tp-veil-plan: linear-gradient(transparent, transparent);
+}
+
+/* --- Tema oscuro anterior («Territorio Previene» v1.0), disponible con data-theme="dark" -------------------------- */
+[data-theme="dark"] {
   color-scheme: dark;
-  --tp-canvas: #0b1f30;
-  --tp-bg: #103047;
-  --tp-nav: #102338;
-  --tp-atlas-bg: #18394a;
-
-  --tp-ink: #f8fcff;
-  --tp-sub: rgba(229, 240, 252, .78);
-  --tp-meta: rgba(236, 245, 255, .72);
-  --tp-white-100: #fff;
-  --tp-white-70: rgba(255, 255, 255, .70);
-  --tp-white-50: rgba(255, 255, 255, .50);
-  --tp-ice: #b4e5ff;
-  --tp-mint: #83e2c6;
-
-  /* Ultra Thin Material: un solo cristal translúcido para tarjetas, widgets y paneles. */
-  --tp-ultra: rgba(15, 35, 65, .38);
-  --tp-glass: var(--tp-ultra);
-  --tp-kpi: var(--tp-ultra);
-  --tp-content: var(--tp-ultra);
-  --tp-priority: var(--tp-ultra);
-  --tp-simulator: var(--tp-ultra);
-  --tp-drawer: rgba(15, 35, 65, .5);
-  --tp-sheet: rgba(15, 35, 65, .58);
-  --tp-line: rgba(209, 234, 255, .14);
-  --tp-edge: rgba(255, 255, 255, .14);
-  --tp-edge-top: rgba(255, 255, 255, .28);
+  --tp-bg-deep: #0b1f30;  --tp-bg-primary: #0b1f30;  --tp-bg-secondary: #103047;  --tp-surface-solid: #17364d;
+  --tp-text-primary: #f8fcff;  --tp-text-secondary: rgba(229,240,252,.78);  --tp-text-tertiary: rgba(236,245,255,.72);
+  --tp-text-muted: rgba(236,245,255,.72);
+  --tp-primary: #b4e5ff;  --tp-primary-hover: #d2efff;  --tp-on-primary: #0b1f30;
+  --tp-link: #b4e5ff;  --tp-focus: #96dfff;  --tp-line: rgba(209,234,255,.14);
+  --tp-background: linear-gradient(180deg, #103047, #0b1f30);
+  --tp-luz-1: #1f5a97;  --tp-luz-2: #18394a;  --tp-luz-opacidad: .5;
+  --tp-glass: rgba(15,35,65,.38);
+  --tp-glass-strong: rgba(15,35,65,.58);
+  --tp-glass-edge: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.12);
   --tp-glass-filter: blur(28px) saturate(160%);
+  --tp-shadow-sm: 0 2px 8px #0715221a;  --tp-shadow-md: 0 8px 30px #0715221a;  --tp-shadow-lg: 0 20px 100px #030d1dc2;
+
+  --tp-canvas: #0b1f30;  --tp-bg: #103047;  --tp-nav: #102338;  --tp-atlas-bg: #18394a;
+  --tp-ink: #f8fcff;  --tp-sub: rgba(229,240,252,.78);  --tp-meta: rgba(236,245,255,.72);
+  --tp-white-100: #fff;  --tp-white-70: rgba(255,255,255,.70);  --tp-white-50: rgba(255,255,255,.50);
+  --tp-ice: #b4e5ff;  --tp-mint: #83e2c6;
+  --tp-ultra: rgba(15,35,65,.38);  --tp-kpi: var(--tp-ultra);  --tp-content: var(--tp-ultra);
+  --tp-priority: var(--tp-ultra);  --tp-simulator: var(--tp-ultra);
+  --tp-drawer: rgba(15,35,65,.5);  --tp-sheet: rgba(15,35,65,.58);
+  --tp-edge: rgba(255,255,255,.14);  --tp-edge-top: rgba(255,255,255,.28);
   --tp-bar-filter: blur(24px) saturate(160%);
-  --tp-focus: #96dfff;
-  --tp-field: rgba(183, 220, 242, .08);
-  --tp-hover: rgba(175, 221, 255, .09);
-  --tp-selected: #afddff17;
-
-  --tp-critical: #ff8984;
-  --tp-high: #ffb368;
-  --tp-medium: #f2d775;
-  --tp-low: #7ddac9;
-  --tp-unknown: #a9bccb;
-
-  --tp-flood: #64c9e5;
-  --tp-landslide: #efb875;
-  --tp-fire: #dda0a5;
-  --tp-stream: #81cfe4;
-
-  --tp-glass-blur: 28px;
-  --tp-card-radius: 24px;
-  --tp-sheet-radius: 25px;
-  --tp-pill-radius: 999px;
-  --tp-card-shadow: 0 8px 30px #0715221a;
-  --tp-sheet-shadow: 0 20px 100px #030d1dc2;
-
-  --tp-font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Arial, sans-serif;
-  --tp-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif;
-
-  /* Cielos a pantalla completa (src/cielos, generados para el proyecto) y velos suaves encima para la lectura. */
+  --tp-field: rgba(183,220,242,.08);  --tp-hover: rgba(175,221,255,.09);  --tp-selected: #afddff17;
+  --tp-card-shadow: 0 8px 30px #0715221a;  --tp-sheet-shadow: 0 20px 100px #030d1dc2;
+  --tp-critical: #ff8984;  --tp-high: #ffb368;  --tp-medium: #f2d775;  --tp-low: #7ddac9;  --tp-unknown: #a9bccb;
+  --tp-flood: #64c9e5;  --tp-landslide: #efb875;  --tp-fire: #dda0a5;  --tp-stream: #81cfe4;
   --tp-sky-day: url("./cielos/sky-day.webp") center / cover no-repeat, linear-gradient(180deg, #1f5a97, #86b8e2);
   --tp-sky-rain: url("./cielos/sky-rain.webp") center / cover no-repeat, linear-gradient(180deg, #1f2a36, #516273);
   --tp-veil-normal: linear-gradient(180deg, rgba(6, 22, 42, .30) 0%, rgba(6, 22, 42, .12) 38%, rgba(6, 22, 42, .42) 100%);
@@ -73,54 +166,69 @@ body {
 }
 h1, h2, h3 { font-family: var(--tp-font-display); }
 
-/* Material de cristal */
+/* Fondo de pantalla (guía §2.2 y §5.1): degradado con dos luces difusas. Sin luces, el vidrio no se percibe. */
+.tp-fondo { position: relative; background: var(--tp-background); }
+.tp-fondo::before, .tp-fondo::after { content: ""; position: absolute; border-radius: 50%; filter: blur(48px);
+  opacity: var(--tp-luz-opacidad); pointer-events: none; z-index: 0; }
+.tp-fondo::before { width: 230px; height: 230px; top: 70px; right: -90px; background: var(--tp-luz-1); }
+.tp-fondo::after  { width: 250px; height: 250px; top: 360px; left: -120px; background: var(--tp-luz-2); }
+
+/* Vidrio (guía §5.1): normal para tarjetas y listas; «flota» para navegación, barras, hojas y notificaciones.
+   Máximo 3 superficies de vidrio por pantalla y nunca una dentro de otra. */
 .tp-glass {
-  background: var(--tp-ultra);
-  border: 1px solid var(--tp-edge);
-  border-top: .5px solid var(--tp-edge-top);
-  border-radius: var(--tp-card-radius);
-  -webkit-backdrop-filter: var(--tp-glass-filter);
-  backdrop-filter: var(--tp-glass-filter);
-  box-shadow: var(--tp-card-shadow);
+  background: var(--tp-glass); border: none; border-radius: var(--tp-radius-lg);
+  -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter);
+  box-shadow: var(--tp-glass-edge), var(--tp-shadow-md);
 }
+.tp-glass--flota { background: var(--tp-glass-strong); box-shadow: var(--tp-glass-edge), var(--tp-shadow-lg); }
 
-/* Etiqueta de widget: mayúsculas discretas con icono opcional */
+/* Botones de la guía (§5) */
+.tp-button-primary { min-height: 48px; width: 100%; border: none; border-radius: var(--tp-radius-md);
+  font-size: var(--tp-fs-nombre); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #0A6CD2, var(--tp-primary)); color: var(--tp-on-primary);
+  box-shadow: 0 6px 16px rgba(0,100,203,.22); text-decoration: none; }
+@media (hover: hover) { .tp-button-primary:not(:disabled):hover { background: var(--tp-primary-hover); filter: none; } }
+.tp-button-secondary { min-height: 48px; border: none; border-radius: var(--tp-radius-md); font-size: var(--tp-fs-nombre); font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--tp-text-primary);
+  background: var(--tp-glass); -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter);
+  box-shadow: var(--tp-glass-edge), var(--tp-shadow-sm); text-decoration: none; }
+.tp-button-text { min-height: 44px; border: none; background: none; padding: 0 4px; color: var(--tp-link); font-size: var(--tp-fs-nombre);
+  font-weight: 500; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+/* Etiqueta de sección (guía §5): 13 px/600 en el tono terciario, sin mayúsculas forzadas. */
 .tp-etiqueta {
-  display: flex; align-items: center; gap: 7px; margin: 0 0 .5rem; font-family: var(--tp-font-text);
-  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--tp-meta);
+  display: flex; align-items: center; gap: 7px; margin: 18px 0 8px; font-family: var(--tp-font-text);
+  font-size: var(--tp-fs-etiqueta); font-weight: 600; color: var(--tp-text-tertiary);
 }
 
-/* Foco visible y microinteracciones */
+/* Foco visible (guía §4.7): 2 px y 3 px de separación */
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--tp-focus); outline-offset: 2px;
+  outline: 2px solid var(--tp-focus); outline-offset: 3px;
 }
-button:not(:disabled):hover { filter: brightness(1.12); }
+button:not(:disabled):hover { filter: brightness(.97); }
 button:not(:disabled):active { transform: translateY(1px); }
 
-/* Botón de cierre estándar (componentes/cierre.tsx): círculo de 32 px estilo Apple, área táctil de 40 px. */
+/* Botón de cierre estándar (componentes/cierre.tsx): 32 px, área táctil de 40 px. */
 .btn-cerrar { position: relative; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; margin: 0 0 0 auto;
-  padding: 0; border: none; border-radius: 50%; background: rgba(255, 255, 255, .10); color: var(--tp-ink, #f8fcff); cursor: pointer;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14);
+  padding: 0; border: none; border-radius: var(--tp-radius-sm); background: rgba(12,37,69,.06); color: var(--tp-ink); cursor: pointer;
   transition: background .15s ease; }
-.btn-cerrar::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
-.btn-cerrar:not(:disabled):hover { background: rgba(255, 255, 255, .18); filter: none; }
+.btn-cerrar::after { content: ""; position: absolute; inset: -6px; border-radius: var(--tp-radius-md); }
+.btn-cerrar:not(:disabled):hover { background: rgba(12,37,69,.1); filter: none; }
 .btn-cerrar:not(:disabled):active { transform: scale(.94); }
 .btn-cerrar svg { display: block; }
+[data-theme="dark"] .btn-cerrar { background: rgba(255,255,255,.10); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Transparencia reducida (p. ej. Windows con «Efectos de transparencia» apagados): el cristal sigue siendo
-   cristal, solo más denso. Solo el modo de alto contraste lo vuelve sólido. */
-@media (prefers-reduced-transparency: reduce) {
-  :root { --tp-ultra: rgba(15, 35, 65, .66); --tp-drawer: rgba(15, 35, 65, .78); --tp-sheet: rgba(15, 35, 65, .85); }
-}
-@media (prefers-contrast: more) {
-  .tp-glass, .panel, .tarjeta-panel, .kpi, .detalle-zona, .curva, .cabecera, .serie-lluvia,
+/* Alto contraste o transparencia reducida (guía §5.1): el vidrio pasa a superficie sólida. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  :root { --tp-glass: var(--tp-surface-solid); --tp-glass-strong: var(--tp-surface-solid); --tp-field: var(--tp-surface-solid); }
+  .tp-glass, .tp-glass--flota, .panel, .tarjeta-panel, .kpi, .detalle-zona, .curva, .cabecera, .serie-lluvia,
   .ciu .tarjeta-clima, .ciu .widget, .ciu .hoja, .ciu .hoja-modal, .ciu .barra-pildora, .ciu .hoja-reporte, .ciu .selector-lugares,
   .leyenda-mapa, .ciu .mapa-leyenda, .ciu .mapa-indicacion, .caja-ingreso, .leaflet-tooltip {
-    background: #17364d !important;
+    background: var(--tp-surface-solid) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -135,14 +243,15 @@ button:not(:disabled):active { transform: translateY(1px); }
 *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 *::-webkit-scrollbar-track { background: transparent; margin: 10px 0; }
 *::-webkit-scrollbar-track:horizontal { margin: 0 10px; }
-*::-webkit-scrollbar-thumb { background: rgba(209, 234, 255, .22); border-radius: 999px; border: 1px solid transparent;
+*::-webkit-scrollbar-thumb { background: rgba(12, 37, 69, .18); border-radius: 6px; border: 1px solid transparent;
   background-clip: padding-box; }
-*::-webkit-scrollbar-thumb:hover { background: rgba(209, 234, 255, .42); background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(12, 37, 69, .32); background-clip: padding-box; }
 *::-webkit-scrollbar-corner { background: transparent; }
 @supports not selector(::-webkit-scrollbar) {
-  :root, * { scrollbar-width: thin; scrollbar-color: rgba(209, 234, 255, .25) transparent; }
+  :root, * { scrollbar-width: thin; scrollbar-color: rgba(12, 37, 69, .22) transparent; }
 }
+[data-theme="dark"] *::-webkit-scrollbar-thumb { background: rgba(209, 234, 255, .22); background-clip: padding-box; }
 
 /* Hojas y modales con esquinas grandes: la pista empieza y termina después de la curva. */
-.modal::-webkit-scrollbar-track, .modal-panel::-webkit-scrollbar-track { margin: 22px 0; }
-.ciu .hoja-modal::-webkit-scrollbar-track, .ciu .hoja-reporte::-webkit-scrollbar-track { margin: 28px 0 14px; }
+.modal::-webkit-scrollbar-track, .modal-panel::-webkit-scrollbar-track { margin: 16px 0; }
+.ciu .hoja-modal::-webkit-scrollbar-track, .ciu .hoja-reporte::-webkit-scrollbar-track { margin: 16px 0 12px; }

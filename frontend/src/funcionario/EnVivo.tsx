@@ -5,7 +5,9 @@ import { num } from "../api";
 import Info from "../componentes/Info";
 import { NOMBRE_NIVEL, type EstadoVivo, type FuenteEnVivo, type RespuestaEnVivo } from "../tipos";
 
-export const COLOR_VIVO: Record<EstadoVivo, string> = { alerta: "#ff8984", preaviso: "#ffb368", normal: "#7ddac9" };
+// Paleta PROVISIONAL del mapa técnico (guía §8; tokens.css --tp-critical, --tp-high, --tp-low). Va en hexadecimal porque
+// Leaflet la escribe como atributo SVG; solo rellena marcas del mapa y muestras, nunca texto.
+export const COLOR_VIVO: Record<EstadoVivo, string> = { alerta: "#D64545", preaviso: "#E8862A", normal: "#2FA98C" };
 export const NOMBRE_VIVO: Record<EstadoVivo, string> = { alerta: "Alerta propia", preaviso: "Preaviso", normal: "Normal" };
 
 const NOMBRE_FUENTE_ESTADO: Record<FuenteEnVivo["estado"], string> = {
@@ -41,7 +43,7 @@ export function CasasVivo({ r, zona, max = 8, onInmueble }: {
         {casas.map((c) => (
           <li key={c.id}>
             <button className="enlace" onClick={() => onInmueble?.(c.id)} disabled={!onInmueble}>
-              <span className="vivo-chip" style={{ background: COLOR_VIVO[c.estado] }}>{NOMBRE_VIVO[c.estado]}</span>
+              <span className={`vivo-chip e-${c.estado}`}>{NOMBRE_VIVO[c.estado]}</span>
               <b>{c.id}</b> <span className="nota">{c.barrio}</span>
             </button>
             <span className="vivo-umbral">
@@ -63,7 +65,7 @@ export function CapaVivo({ r, onInmueble }: { r: RespuestaEnVivo; onInmueble?: (
     <>
       {r.inmuebles.filter((c) => c.estado !== "normal").map((c) => (
         <CircleMarker key={c.id} center={[c.lat, c.lon]} radius={c.estado === "alerta" ? 6 : 4}
-          pathOptions={{ color: "#06182a", weight: 1, fillColor: COLOR_VIVO[c.estado], fillOpacity: 0.95 }}
+          pathOptions={{ color: "#0C2545", weight: 1, fillColor: COLOR_VIVO[c.estado], fillOpacity: 0.95 }}
           eventHandlers={onInmueble ? { click: () => onInmueble(c.id) } : undefined}>
           <Tooltip direction="top">
             <b>{c.id}</b> · {NOMBRE_VIVO[c.estado]}<br />

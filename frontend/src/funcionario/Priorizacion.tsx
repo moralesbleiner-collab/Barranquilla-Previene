@@ -13,7 +13,12 @@ import "./priorizacion.css";
 
 type Filtros = { localidad: string; barrio: string; zona: string; tipo: string; nivel: string; especial: string };
 const VACIOS: Filtros = { localidad: "", barrio: "", zona: "", tipo: "", nivel: "", especial: "" };
-const PASO = 60;
+/** Filas que muestra un grupo al abrirlo; «Ver más» suma otras tantas. */
+const POR_GRUPO = 15;
+type Agrupar = "nivel" | "barrio" | "zona" | "tipo";
+const AGRUPAR: [Agrupar, string][] = [["nivel", "Nivel"], ["barrio", "Barrio"], ["zona", "Zona"], ["tipo", "Amenaza"]];
+const claveGrupo = (p: PuntoInmueble, a: Agrupar) => (a === "nivel" ? p.n : a === "barrio" ? p.b : a === "zona" ? p.z : p.t);
+type Grupo = { k: string; xs: PuntoInmueble[]; c: Record<Nivel, number>; personas: number; vul: number; max: number };
 /** «Sin nomenclatura cercana (11.03624, -74.82039)» ocupa tres líneas en la lista: ahí basta con decir que no hay dirección. */
 const direccionCorta = (d: string) => (/^Sin nomenclatura cercana/i.test(d) ? "Sin dirección (ver mapa)" : d);
 const ESPECIALES: Record<string, string> = {
@@ -44,7 +49,10 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
 }) {
   const [f, setF] = useState<Filtros>(() => ({ ...VACIOS, zona: inicial?.zona ?? "", nivel: inicial?.nivel ?? "" }));
   const [vista, setVista] = useState<Vista>("hoy");
-  const [mostrar, setMostrar] = useState(PASO);
+  const [agrupar, setAgrupar] = useState<Agrupar>("nivel");
+  // Grupos abiertos y cuántas filas muestra cada uno. Al entrar o al cambiar de agrupación se abre el primero.
+  const [abiertos, setAbiertos] = useState<Record<string, number>>({});
+  const [abrirPrimero, setAbrirPrimero] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [verFiltros, setVerFiltros] = useState(false);
@@ -74,6 +82,44 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
     personas: visibles.reduce((s, p) => s + p.per, 0),
     criticos: visibles.filter((p) => p.n === "critico").length,
   }), [visibles]);
+  const grupos = useMemo<Grupo[]>(() => {
+    const m = new Map<string, PuntoInmueble[]>();
+    for (const p of visibles) {
+      const k = claveGrupo(p, agrupar);
+      const xs = m.get(k);
+      if (xs) xs.push(p);
+      else m.set(k, [p]);
+    }
+    const lista = [...m.entries()].map(([k, xs]) => {
+      const c: Record<Nivel, number> = { bajo: 0, medio: 0, alto: 0, critico: 0 };
+      xs.forEach((p) => { c[p.n as Nivel] += 1; });
+      return { k, xs: [...xs].sort((a, b) => a.pos - b.pos), c, personas: xs.reduce((t, p) => t + p.per, 0),
+        vul: xs.reduce((t, p) => t + p.vul, 0), max: Math.max(...xs.map((p) => p.p)) };
+    });
+    // Por nivel: del más grave al menos grave. Lo demás: primero donde hay más críticos, luego más altos, luego mayor puntaje.
+    if (agrupar === "nivel") lista.sort((a, b) => NIVELES_DESC.indexOf(a.k as Nivel) - NIVELES_DESC.indexOf(b.k as Nivel));
+    else lista.sort((a, b) => b.c.critico - a.c.critico || b.c.alto - a.c.alto || b.max - a.max || b.xs.length - a.xs.length);
+    return lista;
+  }, [visibles, agrupar]);
+  useEffect(() => {
+    if (!abrirPrimero || !grupos.length) return;
+    setAbiertos({ [grupos[0].k]: POR_GRUPO });
+    setAbrirPrimero(false);
+  }, [abrirPrimero, grupos]);
+  const cambiarAgrupar = (a: Agrupar) => {
+    setAgrupar(a);
+    setAbiertos({});
+    setAbrirPrimero(true);
+  };
+  // Con una búsqueda escrita, todos los grupos con resultados se abren.
+  const buscando = q.trim() !== "";
+  const filasDe = (k: string) => abiertos[k] ?? (buscando ? POR_GRUPO : 0);
+  const alternar = (k: string) => setAbiertos((x) => {
+    const abierto = (x[k] ?? (buscando ? POR_GRUPO : 0)) > 0;
+    return { ...x, [k]: abierto ? 0 : POR_GRUPO };
+  });
+  const nombreGrupo = (k: string) => (agrupar === "nivel" ? NOMBRE_NIVEL[k as Nivel] : agrupar === "tipo" ? NOMBRE_TIPO[k as TipoAmenaza] : k);
+
   const reparto = useMemo(() => {
     const base = buscar(sinNivel);
     const c: Record<Nivel, number> = { bajo: 0, medio: 0, alto: 0, critico: 0 };
@@ -82,7 +128,6 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
   }, [buscar, sinNivel]);
 
   const poner = (k: keyof Filtros, v: string) => {
-    setMostrar(PASO);
     setF((x) => ({ ...x, [k]: v, ...(k === "localidad" ? { barrio: "", zona: "" } : {}) }));
   };
   const descargar = () => {
@@ -135,18 +180,11 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
                         style={{ flexGrow: reparto.c[n], background: COLOR_NIVEL[n] }} title={`${NOMBRE_NIVEL[n]}: ${num(reparto.c[n])}`} />
                     ))}
                   </div>
-                  <div className="pz-niveles" role="group" aria-label="Filtrar por nivel">
+                  <p className="pz-reparto-ley">
                     {NIVELES_DESC.map((n) => (
-                      <button key={n} type="button" className={`pz-nivel-btn${f.nivel === n ? " activo" : ""}`}
-                        style={{ "--c": COLOR_NIVEL[n] } as CSSProperties} aria-pressed={f.nivel === n}
-                        title={f.nivel === n ? "Quitar este filtro" : `Ver solo nivel ${NOMBRE_NIVEL[n].toLowerCase()}`}
-                        onClick={() => poner("nivel", f.nivel === n ? "" : n)}>
-                        <span className="pz-nivel-icono"><IconoNivel nivel={n} /></span>
-                        <span>{NOMBRE_NIVEL[n]}</span>
-                        <b>{num(reparto.c[n])}</b>
-                      </button>
+                      <span key={n}><i style={{ background: COLOR_NIVEL[n] }} />{NOMBRE_NIVEL[n]} <b>{num(reparto.c[n])}</b></span>
                     ))}
-                  </div>
+                  </p>
                 </>
               )}
             </section>
@@ -155,7 +193,7 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
               <label className="buscador">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
                   strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-                <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setMostrar(PASO); }}
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
                   placeholder="Dirección, código o barrio" aria-label="Buscar inmueble por dirección, código o barrio" />
               </label>
               <button className={`btn-filtros pz-btn-filtros${verFiltros ? " activo" : ""}`} aria-expanded={verFiltros}
@@ -202,9 +240,22 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
               </ul>
             )}
 
+            {/* Agrupar la lista: cada grupo se despliega con sus inmuebles en orden de prioridad. */}
+            <div className="pz-agrupar">
+              <span className="pz-rotulo">Agrupar por</span>
+              <div className="segmentado pz-agrupar-opciones" role="group" aria-label="Agrupar la lista por">
+                {AGRUPAR.map(([k, v]) => (
+                  <button key={k} type="button" className={agrupar === k ? "activo" : ""} aria-pressed={agrupar === k}
+                    onClick={() => cambiarAgrupar(k)}>{v}</button>
+                ))}
+              </div>
+            </div>
+
             <div className="pz-barra-lista">
               <span className="pz-mostrando">
-                {visibles.length > 0 ? <>Mostrando <b>{num(Math.min(mostrar, visibles.length))}</b> de {num(visibles.length)}</> : "Sin resultados"}
+                {visibles.length > 0
+                  ? <><b>{num(visibles.length)}</b> en {plural(grupos.length, "grupo", "grupos")}</>
+                  : "Sin resultados"}
               </span>
               <span className="pz-fila-info">
                 <button className="pz-btn-descarga" onClick={descargar}
@@ -224,38 +275,79 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
             ) : visibles.length === 0 ? (
               <div className="pz-vacio" role="status">
                 <p>Ningún inmueble coincide.</p>
-                <button className="btn-secundario" onClick={() => { setF(VACIOS); setQ(""); setMostrar(PASO); }}>
+                <button className="btn-secundario" onClick={() => { setF(VACIOS); setQ(""); }}>
                   Quitar filtros y búsqueda
                 </button>
               </div>
             ) : (
-              <ol className="lista-prioridad pz-lista">
-                {visibles.slice(0, mostrar).map((p) => (
-                  <li key={p.id}>
-                    <button onClick={() => onSel(p.id)} title={`${p.d} · ${p.id}`}>
-                      <span className="pos"><span className="pz-oculto">Puesto </span>{num(p.pos)}</span>
-                      <span className="lp-cuerpo">
-                        <b className="pz-dir">{direccionCorta(p.d)}</b>
-                        <span className="pz-linea">{p.b} · {NOMBRE_TIPO[p.t as TipoAmenaza]}</span>
-                        <span className="pz-linea pz-gente">
-                          {plural(p.per, "persona", "personas")}
-                          {p.vul > 0 && <span className="pz-vul"> · {plural(p.vul, "vulnerable", "vulnerables")}</span>}
-                          <span className="pz-codigo"> · {p.id}</span>
-                        </span>
-                      </span>
-                      <span className="pz-fila-nivel">
-                        <span className="pz-puntos" aria-label={`puntaje ${num(p.p)} de 100`}><b>{num(p.p)}</b><small>/100</small></span>
-                        <InsigniaNivel nivel={p.n as Nivel} />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {visibles.length > mostrar && (
-              <button className="btn-secundario ancho" onClick={() => setMostrar((m) => m + PASO * 3)}>
-                Ver más · quedan {num(visibles.length - mostrar)}
-              </button>
+              <div className="pz-grupos">
+                {grupos.map((g) => {
+                  const filas = filasDe(g.k);
+                  const abierto = filas > 0;
+                  const id = `pz-grupo-${agrupar}-${g.k.replace(/[^a-z0-9]+/gi, "-")}`;
+                  return (
+                    <section key={g.k} className={`pz-grupo${abierto ? " abierto" : ""}`}>
+                      <h3 className="pz-grupo-h">
+                        <button type="button" className="pz-grupo-cab" aria-expanded={abierto} aria-controls={id} onClick={() => alternar(g.k)}>
+                          {agrupar === "nivel" && (
+                            <span className="pz-grupo-disco" style={{ "--c": COLOR_NIVEL[g.k as Nivel] } as CSSProperties}>
+                              <IconoNivel nivel={g.k as Nivel} /></span>
+                          )}
+                          <span className="pz-grupo-texto">
+                            <b>{nombreGrupo(g.k)}</b>
+                            <small>
+                              {plural(g.personas, "persona", "personas")}
+                              {agrupar === "nivel" && g.vul > 0 && <> · {plural(g.vul, "vulnerable", "vulnerables")}</>}
+                              {agrupar !== "nivel" && g.c.critico > 0 && <> · <b>{plural(g.c.critico, "crítico", "críticos")}</b></>}
+                            </small>
+                            {agrupar !== "nivel" && (
+                              <span className="pz-grupo-barra" aria-hidden>
+                                {NIVELES_DESC.map((n) => g.c[n] > 0 && <i key={n} style={{ flexGrow: g.c[n], background: COLOR_NIVEL[n] }} />)}
+                              </span>
+                            )}
+                          </span>
+                          <span className="pz-grupo-n" aria-label={plural(g.xs.length, "inmueble", "inmuebles")}>{num(g.xs.length)}</span>
+                          <svg className="pz-grupo-flecha" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                        </button>
+                      </h3>
+                      {abierto && (
+                        <div id={id} className="pz-grupo-cuerpo">
+                          <ol className="lista-prioridad pz-lista">
+                            {g.xs.slice(0, filas).map((p) => (
+                              <li key={p.id}>
+                                <button onClick={() => onSel(p.id)} title={`${p.d} · ${p.id}`}>
+                                  <span className="pos"><span className="pz-oculto">Puesto </span>{num(p.pos)}</span>
+                                  <span className="lp-cuerpo">
+                                    <b className="pz-dir">{direccionCorta(p.d)}</b>
+                                    <span className="pz-linea">
+                                      {[agrupar !== "barrio" && p.b, agrupar !== "tipo" && NOMBRE_TIPO[p.t as TipoAmenaza]].filter(Boolean).join(" · ")
+                                        || p.id}
+                                    </span>
+                                    <span className="pz-linea pz-gente">
+                                      {plural(p.per, "persona", "personas")}
+                                      {p.vul > 0 && <span className="pz-vul"> · {plural(p.vul, "vulnerable", "vulnerables")}</span>}
+                                    </span>
+                                  </span>
+                                  <span className="pz-fila-nivel">
+                                    <span className="pz-puntos" aria-label={`puntaje ${num(p.p)} de 100`}><b>{num(p.p)}</b><small>/100</small></span>
+                                    {agrupar !== "nivel" && <InsigniaNivel nivel={p.n as Nivel} />}
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
+                          {g.xs.length > filas && (
+                            <button type="button" className="pz-ver-mas" onClick={() => setAbiertos((x) => ({ ...x, [g.k]: filas + POR_GRUPO * 2 }))}>
+                              Ver más · quedan {num(g.xs.length - filas)}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}

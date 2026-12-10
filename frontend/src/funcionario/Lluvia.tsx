@@ -1,15 +1,19 @@
 /** Alerta cuando la lluvia supera el umbral de una zona: reproducción hora a hora de septiembre de 2026. */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, num } from "../api";
 import Mapa, { CreditosMapa } from "../componentes/Mapa";
 import { LeyendaMapa } from "./comunes";
 import Info from "../componentes/Info";
 import { CapaVivo, CasasVivo, COLOR_VIVO, FuentesVivo, ResumenVivo } from "./EnVivo";
-import type { Episodio, EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, RespuestaEnVivo, ResultadoDespacho } from "../tipos";
+import type { Episodio, EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, RespuestaEnVivo, ResultadoDespacho,
+  ValidacionLluvia } from "../tipos";
+import "./lluvia.css";
 import { DespachoAlerta } from "./DespachoAlerta";
 
+// Paleta PROVISIONAL del mapa técnico (guía §8; tokens.css --tp-critical, --tp-high, --tp-low, --tp-unknown y
+// --fn-sin-dato de panel.css). En hexadecimal porque Leaflet la escribe como atributo SVG. Solo rellenos, nunca texto.
 const COLOR_ESTADO: Record<EstadoLluvia, string> = {
-  alerta: "#ff8984", preaviso: "#ffb368", normal: "#7ddac9", sin_umbral: "#a9bccb", sin_dato: "#6b8191",
+  alerta: "#D64545", preaviso: "#E8862A", normal: "#2FA98C", sin_umbral: "#8C9AAA", sin_dato: "#B9C3CD",
 };
 const NOMBRE_ESTADO: Record<EstadoLluvia, string> = {
   alerta: "Alerta", preaviso: "Preaviso", normal: "Normal", sin_umbral: "Incendio (no depende de la lluvia)", sin_dato: "Sin dato",
@@ -37,6 +41,9 @@ function EstadoAhora({ zonas, hora }: { zonas: EstadoZonaLluvia[]; hora: string 
     : preaviso.length ? `${plural(preaviso.length, "zona", "zonas")} en preaviso` : "Ninguna zona en alerta";
   const detalle = alerta.length ? `${num(personas)} personas en ${alerta.length === 1 ? "esa zona" : "esas zonas"}`
     : preaviso.length ? "Cerca del umbral: alistar respuesta" : "Toda la lluvia bajo el umbral";
+  // La lluvia más alta frente a su umbral: dice qué tan cerca está la ciudad de la siguiente alerta.
+  const mayor = zonas.filter((z) => z.mm !== null && z.umbral_mm_h)
+    .reduce<EstadoZonaLluvia | null>((m, z) => (!m || (z.mm ?? 0) / z.umbral_mm_h! > (m.mm ?? 0) / m.umbral_mm_h! ? z : m), null);
   return (
     <section className={`ll-ahora e-${estado}`} aria-live="polite">
       <span className="ll-ahora-icono"><IconoEstado estado={estado} /></span>
@@ -47,12 +54,66 @@ function EstadoAhora({ zonas, hora }: { zonas: EstadoZonaLluvia[]; hora: string 
       </div>
       <dl className="ll-conteo">
         {(["alerta", "preaviso", "normal"] as EstadoLluvia[]).map((e) => (
-          <div key={e} className={`c-${e}`}><dt>{NOMBRE_ESTADO[e]}</dt><dd>{de(e).length}</dd></div>
+          <div key={e} className={`c-${e}`}><dt><i className="ll-punto" aria-hidden />{NOMBRE_ESTADO[e]}</dt><dd>{de(e).length}</dd></div>
         ))}
       </dl>
+      <p className="ll-ahora-max">
+        {mayor && (mayor.mm ?? 0) > 0
+          ? <>Lluvia más cerca de su umbral: <b>{num(mayor.mm ?? 0, 1)} mm/h</b> en {mayor.zona}, el
+            {" "}<b>{num(((mayor.mm ?? 0) / mayor.umbral_mm_h!) * 100)} %</b> de sus {num(mayor.umbral_mm_h!)} mm/h</>
+          : "No llueve en ninguna estación a esta hora"}
+      </p>
     </section>
   );
 }
+
+/** Grupo desplegable del panel (como en Priorización): cabecera con disco, título, resumen en cifras y cantidad. */
+function Grupo({ id, abierto, onAlternar, disco, titulo, resumen, n, nEtiqueta, children }: {
+  id: string; abierto: boolean; onAlternar: () => void; disco: ReactNode; titulo: string; resumen: ReactNode[];
+  n?: number; nEtiqueta?: string; children: ReactNode;
+}) {
+  return (
+    <section className={`ll-grupo${abierto ? " abierto" : ""}`}>
+      <h4 className="ll-grupo-h">
+        <button type="button" className="ll-grupo-cab" aria-expanded={abierto} aria-controls={id} onClick={onAlternar}>
+          {disco}
+          <span className="ll-grupo-texto"><b>{titulo}</b>
+            <small>{resumen.filter(Boolean).map((r, i) => <span key={i} className="ll-trozo">{r}</span>)}</small></span>
+          {n !== undefined && <span className="ll-grupo-n" aria-label={nEtiqueta}>{num(n)}</span>}
+          <svg className="ll-grupo-flecha" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </h4>
+      {abierto && <div id={id} className="ll-grupo-cuerpo">{children}</div>}
+    </section>
+  );
+}
+
+const DiscoEstado = ({ estado }: { estado: EstadoLluvia }) =>
+  <span className={`ll-disco e-${estado}`}><IconoEstado estado={estado} /></span>;
+
+const ICONOS = {
+  lluvia: <><path d="M7 15a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.6 8 3.5 3.5 0 0 1 17 15Z" /><path d="M8 18.5 7 21M12.5 18.5l-1 2.5M17 18.5l-1 2.5" /></>,
+  revision: <><path d="M9 11.5 11.2 14 15.5 9" /><path d="M5 4h14v16H5z" /></>,
+  casa: <><path d="M4 11 12 4l8 7" /><path d="M6.5 9.5V20h11V9.5" /></>,
+  antena: <><path d="M12 13v8" /><circle cx="12" cy="11" r="2" /><path d="M7.8 6.8a6 6 0 0 0 0 8.4M16.2 6.8a6 6 0 0 1 0 8.4" /></>,
+};
+const DiscoNeutro = ({ icono }: { icono: keyof typeof ICONOS }) => (
+  <span className="ll-disco neutro"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+    strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONOS[icono]}</svg></span>
+);
+
+const TITULO_GRUPO: Record<EstadoLluvia, string> = {
+  alerta: "En alerta", preaviso: "En preaviso", normal: "Normal", sin_dato: "Sin dato de lluvia", sin_umbral: "Incendio",
+};
+const REGLA_GRUPO: Record<EstadoLluvia, string> = {
+  alerta: "Lluvia ≥ umbral", preaviso: "Lluvia ≥ 75 % del umbral", normal: "Bajo el 75 % del umbral",
+  sin_dato: "La estación no reporta esta hora", sin_umbral: "No depende de la lluvia",
+};
+const REGLA_VIVO: Record<EstadoLluvia, string> = {
+  alerta: "Casas sobre su propio umbral", preaviso: "Casas cerca de su umbral", normal: "Sin casas cerca del umbral",
+  sin_dato: "Sin dato", sin_umbral: "No depende de la lluvia",
+};
 
 type ZonaParaAlerta = { zona: string; nombre: string; mm: number | null; umbral: number | null; personas: number };
 
@@ -69,7 +130,7 @@ function EnviarAlertas({ zonas, sel, onSel }: { zonas: ZonaParaAlerta[]; sel: st
         Vonage configurado va 1 SMS real al número de prueba; los hogares que autorizaron quedan como envíos simulados y
         auditados. También sale el aviso en la app y por push.</Info></h3>
       <ul>
-        {orden.map((z) => {
+        {orden.map((z, i) => {
           const r = enviadas[z.zona];
           return (
             <li key={z.zona} className={z.zona === sel ? "activo" : undefined}>
@@ -78,7 +139,9 @@ function EnviarAlertas({ zonas, sel, onSel }: { zonas: ZonaParaAlerta[]; sel: st
                 <small>{z.mm !== null ? `${num(z.mm, 1)} mm/h` : "sin dato"}{z.umbral ? ` (umbral ${z.umbral})` : ""} · {plural(z.personas, "persona", "personas")}
                   {r && <> · <span className="ll-enviada">enviada {r.enviados_reales_vonage.length ? "con SMS real" : "simulada"}</span></>}</small>
               </button>
-              <button type="button" className="btn-principal" aria-haspopup="dialog" onClick={() => setDespacho(z)}>
+              {/* Una sola acción principal a la vista: la primera (la zona elegida va primero); las demás, secundarias. */}
+              <button type="button" className={i === 0 ? "btn-principal" : "pildora"} aria-haspopup="dialog"
+                onClick={() => setDespacho(z)}>
                 {r ? "Enviar de nuevo…" : "Enviar alerta…"}</button>
             </li>
           );
@@ -122,13 +185,15 @@ function VivoAhora({ r }: { r: RespuestaEnVivo }) {
 
 /** Medidor de la zona: cuánto llueve frente a su umbral, con la marca del preaviso (75 %). */
 function Medidor({ mm, umbral, estado }: { mm: number | null; umbral: number | null; estado: EstadoLluvia }) {
-  if (!umbral) return <span className="ll-medidor-texto">Sin umbral de lluvia</span>;
-  const pct = Math.min(100, ((mm ?? 0) / umbral) * 100);
+  if (!umbral) return <span className="ll-medidor-texto ll-sin-umbral">Sin umbral de lluvia</span>;
+  const real = ((mm ?? 0) / umbral) * 100;
+  const pct = Math.min(100, real);
   return (
     <span className="ll-medidor" role="img"
-      aria-label={`${num(mm ?? 0, 1)} de ${num(umbral)} milímetros por hora, ${num(pct)} % del umbral`}>
+      aria-label={`${num(mm ?? 0, 1)} de ${num(umbral)} milímetros por hora, ${num(real)} % del umbral`}>
       <span className="ll-barra"><i style={{ width: `${pct}%`, background: COLOR_ESTADO[estado] }} /><b className="ll-marca" /></span>
-      <span className="ll-medidor-texto"><b>{mm !== null ? num(mm, 1) : "—"}</b> de {num(umbral)} mm/h</span>
+      <span className="ll-medidor-texto"><b>{mm !== null ? num(mm, 1) : "—"}</b> / {num(umbral)} mm/h</span>
+      <span className="ll-pct">{mm !== null ? `${num(real)} %` : "—"}</span>
     </span>
   );
 }
@@ -260,7 +325,7 @@ function Serie({ estacion, zona, umbral, actual, onHora }: {
             <line x1={0} x2={W} y1={y(0)} y2={y(0)} className="rejilla" />
             {datos.map((p, i) => p.mm > 0 && (
               <rect key={p.hora} x={i * pxHora + (pxHora - barra) / 2} y={y(p.mm)} width={barra} height={y(0) - y(p.mm)}
-                rx={Math.min(2, barra / 2)} fill={umbral && p.mm >= umbral ? COLOR_ESTADO.alerta : "#97cbe3"}
+                rx={Math.min(2, barra / 2)} className={`serie-barra${umbral && p.mm >= umbral ? " alerta" : ""}`}
                 opacity={encima === null || encima === i ? 1 : 0.75} />
             ))}
             {umbral && <line x1={0} x2={W} y1={y(umbral)} y2={y(umbral)} className="umbral" />}
@@ -285,34 +350,93 @@ function Serie({ estacion, zona, umbral, actual, onHora }: {
   );
 }
 
-/** Aguaceros de septiembre: con fecha, zona, pico y gente expuesta, para saltar a los momentos que importan. */
+/** Aguaceros de septiembre sin repetir (misma hora y zona). */
+const aguacerosUnicos = (episodios: Episodio[]) =>
+  episodios.filter((e, i, a) => a.findIndex((x) => x.inicio === e.inicio && x.zona === e.zona) === i);
+const diaLargo = (iso: string) => new Date(iso).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+const soloHora = (iso: string) => new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric" });
+
+/** Aguaceros de septiembre: por día o del más fuerte al más débil, con pico frente al mayor del mes y gente expuesta.
+ * Un toque lleva el mapa y la gráfica a esa hora. */
 function Aguaceros({ episodios, onIr }: { episodios: Episodio[]; onIr: (e: Episodio) => void }) {
-  const [todos, setTodos] = useState(false);
-  const unicos = episodios.filter((e, i, a) => a.findIndex((x) => x.inicio === e.inicio && x.zona === e.zona) === i);
-  const fuertes = [...unicos].sort((a, b) => b.pico_mm - a.pico_mm).slice(0, 4)
-    .sort((a, b) => a.inicio.localeCompare(b.inicio));
-  const lista = todos ? [...unicos].sort((a, b) => a.inicio.localeCompare(b.inicio)) : fuertes;
-  if (!unicos.length) return null;
+  const [orden, setOrden] = useState<"fecha" | "fuerza">("fecha");
+  const unicos = aguacerosUnicos(episodios);
+  const maximo = Math.max(...unicos.map((e) => e.pico_mm), 1);
+  const fila = (e: Episodio, conDia: boolean) => (
+    <li key={`${e.inicio}-${e.zona}`}>
+      <button type="button" className="ll-ag" onClick={() => onIr(e)}
+        title={`${diaLargo(e.inicio)}, ${soloHora(e.inicio)} · ${e.zona} · estación ${e.estacion}`}>
+        <span className="ll-ag-cuando">{conDia
+          ? new Date(e.inicio).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric" }) : soloHora(e.inicio)}</span>
+        <span className="ll-ag-zona">{e.zona}</span>
+        <span className="ll-ag-pico" aria-label={`pico ${num(e.pico_mm, 1)} milímetros por hora`}>
+          <span className="ll-ag-barra" aria-hidden><i style={{ width: `${(e.pico_mm / maximo) * 100}%` }} /></span>
+          <b>{num(e.pico_mm, 1)}</b>
+        </span>
+        <span className="ll-ag-gente">{num(e.expuestos.personas)}</span>
+      </button>
+    </li>
+  );
+  const dias = [...new Set([...unicos].sort((a, b) => a.inicio.localeCompare(b.inicio)).map((e) => e.inicio.slice(0, 10)))];
   return (
-    <section className="ll-aguaceros">
-      <h3 className="ll-subtitulo">{todos ? "Todos los aguaceros" : "Aguaceros más fuertes"}<Info etiqueta="¿Para qué sirve?">Toque uno para
-        ver esa hora en el mapa y en la gráfica.</Info></h3>
-      <ul>
-        {lista.map((e) => (
-          <li key={`${e.inicio}-${e.zona}`}>
-            <button onClick={() => onIr(e)}>
-              <span className="ll-ag-fecha">{new Date(e.inicio).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "numeric" })}</span>
-              <span className="ll-ag-zona">{e.zona}</span>
-              <span className="ll-ag-dato"><b>{num(e.pico_mm, 1)} mm/h</b> · {num(e.expuestos.personas)} personas</span>
+    <>
+      <div className="ll-ag-barra-sup">
+        <div className="segmentos ll-ag-orden" role="group" aria-label="Orden de los aguaceros">
+          <button className={orden === "fecha" ? "activo" : ""} aria-pressed={orden === "fecha"} onClick={() => setOrden("fecha")}>Por día</button>
+          <button className={orden === "fuerza" ? "activo" : ""} aria-pressed={orden === "fuerza"} onClick={() => setOrden("fuerza")}>Más fuertes</button>
+        </div>
+        <Info etiqueta="¿Qué muestra?">Cada fila es una hora en la que la lluvia de la estación superó el umbral de la zona.
+          La barra compara su pico con el aguacero más fuerte del mes. Toque una para ver esa hora en el mapa y en la gráfica.</Info>
+      </div>
+      <div className="ll-ag-cols" aria-hidden><span>Hora</span><span>Zona</span><span>Pico (mm/h)</span><span>Personas</span></div>
+      {orden === "fuerza" ? (
+        <ul className="ll-ag-lista">{[...unicos].sort((a, b) => b.pico_mm - a.pico_mm || a.inicio.localeCompare(b.inicio)).map((e) => fila(e, true))}</ul>
+      ) : dias.map((d) => {
+        const xs = unicos.filter((e) => e.inicio.startsWith(d)).sort((a, b) => a.inicio.localeCompare(b.inicio));
+        return (
+          <div key={d} className="ll-ag-dia">
+            <p className="ll-ag-dia-t"><b>{diaLargo(`${d}T12:00`)}</b>
+              <span>{plural(xs.length, "aguacero", "aguaceros")} · {plural(new Set(xs.map((e) => e.zona)).size, "zona", "zonas")}</span></p>
+            <ul className="ll-ag-lista">{xs.map((e) => fila(e, false))}</ul>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** Validación de la regla contra los eventos registrados en septiembre (datos sintéticos del reto). */
+function Validacion({ v, onIr }: { v: ValidacionLluvia; onIr: (zona: string, fecha: string) => void }) {
+  return (
+    <>
+      <dl className="ll-val-cifras">
+        <div><dt>Eventos registrados</dt><dd>{num(v.eventos)}</dd><small>{num(v.personas_afectadas_total)} personas afectadas</small></div>
+        <div><dt>Con alerta a tiempo</dt><dd>{num(v.eventos_con_alerta)}</dd><small>{num(v.personas_afectadas_con_alerta)} personas</small></div>
+        <div><dt>Estación no representa la zona</dt><dd>{num(v.eventos_estacion_no_representa)}</dd><small>casi no registró lluvia</small></div>
+      </dl>
+      <ul className="ll-val-lista">
+        {v.detalle.map((d) => (
+          <li key={d.id_evento}>
+            <button type="button" className="ll-val-ev" onClick={() => onIr(d.zona, d.fecha)} title="Ver ese día en el mapa y en la gráfica">
+              <span className="ll-val-cab">
+                <span className={`ll-val-chip ${d.alerta_a_tiempo ? "si" : "no"}`}>{d.alerta_a_tiempo ? "Avisó a tiempo" : "Sin alerta"}</span>
+                <b>{d.zona}</b><span>{d.tipo_evento}</span>
+              </span>
+              <span className="ll-val-dato">
+                {new Date(`${d.fecha}T12:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short" })} · {plural(d.personas_afectadas, "persona", "personas")}
+                {" "}· pico {d.pico_mm_h !== null ? num(d.pico_mm_h, 1) : "sin dato"} de {num(d.umbral_mm_h)} mm/h
+              </span>
+              {d.estacion_no_representa && (
+                <span className="ll-val-dato">El evento reporta {num(d.lluvia_evento_24h ?? 0, 1)} mm en 24 h; la
+                  estación {d.estacion}, {num(d.lluvia_estacion_dia ?? 0, 1)} mm ese día</span>
+              )}
             </button>
           </li>
         ))}
       </ul>
-      {unicos.length > 4 && (
-        <button className="btn-enlace" onClick={() => setTodos(!todos)}>
-          {todos ? "Ver menos" : `Ver los ${unicos.length}`}</button>
-      )}
-    </section>
+      <p className="ll-val-hallazgo"><b>Hallazgo.</b> {v.hallazgo}</p>
+      <p className="nota">{v.nota}</p>
+    </>
   );
 }
 
@@ -376,9 +500,36 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
   const casasZona = (id: string) => vivo?.zonas.find((x) => x.zona === id);
   const enAlerta = zonas.filter((z) => z.estado === "alerta");
   const sel = zonas.find((z) => z.zona === zonaSel) ?? enAlerta[0] ?? zonas.find((z) => z.estacion) ?? null;
+  const estadoVivo = (z: RespuestaEnVivo["zonas"][number]): EstadoLluvia =>
+    z.en_alerta ? "alerta" : z.en_preaviso ? "preaviso" : z.umbral_zona_mm_h ? "normal" : "sin_umbral";
+
+  // Grupos desplegables: los de alerta y preaviso arrancan abiertos; los demás, cerrados con su resumen a la vista.
+  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
+  const abierto = (k: string) => abiertos[k] ?? (k === "z-alerta" || k === "z-preaviso");
+  const alternar = (k: string) => setAbiertos((x) => ({ ...x, [k]: !(x[k] ?? (k === "z-alerta" || k === "z-preaviso")) }));
+  // Elegir una zona (en el mapa, en un aguacero o en un evento) abre su grupo para que se vea en la lista.
+  const elegirZona = (id: string, estado?: EstadoLluvia) => {
+    setZonaSel(id);
+    const e = estado ?? (modo === "vivo"
+      ? (() => { const z = vivo?.zonas.find((x) => x.zona === id); return z ? estadoVivo(z) : undefined; })()
+      : zonas.find((x) => x.zona === id)?.estado);
+    if (e) setAbiertos((x) => ({ ...x, [`z-${e}`]: true }));
+  };
+  useEffect(() => {
+    if (zonaSel) document.querySelector(`[data-zona="${zonaSel}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [zonaSel]);
 
   if (error) return <p className="error-suave pagina">{error}</p>;
   if (!info || t === null) return <p className="cargando pagina">Cargando la lluvia de las estaciones…</p>;
+
+  const ordenadas = [...zonas].sort((a, b) => ORDEN_ESTADO.indexOf(a.estado) - ORDEN_ESTADO.indexOf(b.estado)
+    || ((b.mm ?? 0) / (b.umbral_mm_h ?? 1e9)) - ((a.mm ?? 0) / (a.umbral_mm_h ?? 1e9)));
+  const grupos = ORDEN_ESTADO.map((e) => ({ e, xs: ordenadas.filter((z) => z.estado === e) })).filter((g) => g.xs.length);
+  const unicos = aguacerosUnicos(info.episodios);
+  const masFuerte = unicos.reduce<Episodio | null>((m, e) => (!m || e.pico_mm > m.pico_mm ? e : m), null);
+  const diasAguacero = new Set(unicos.map((e) => e.inicio.slice(0, 10))).size;
+  const v = info.validacion;
+  const irA = (ms: number) => { setJugando(false); setT(Math.min(hasta, Math.max(desde, ms))); };
 
   return (
     <div className="cuerpo">
@@ -392,127 +543,174 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
             onClick={() => { setJugando(false); setModo("vivo"); }}>Ahora (en vivo)</button>
         </div>
         {modo === "vivo" ? (
-          vivo && vivo.modo === "en_vivo" ? (
+          vivo && vivo.modo === "en_vivo" ? (() => {
+            const ordenVivo = [...vivo.zonas].sort((a, b) => b.en_alerta - a.en_alerta || b.en_preaviso - a.en_preaviso
+              || ((b.mm_h ?? 0) / (b.umbral_zona_mm_h ?? 1e9)) - ((a.mm_h ?? 0) / (a.umbral_zona_mm_h ?? 1e9)));
+            const gruposVivo = ORDEN_ESTADO.map((e) => ({ e, xs: ordenVivo.filter((z) => estadoVivo(z) === e) })).filter((g) => g.xs.length);
+            const conectadas = vivo.fuentes.filter((x) => x.estado === "ok").length;
+            return (
             <>
               <VivoAhora r={vivo} />
-              <EnviarAlertas sel={zonaSel} onSel={setZonaSel} zonas={vivo.zonas
+              <EnviarAlertas sel={zonaSel} onSel={(z) => elegirZona(z)} zonas={vivo.zonas
                 .filter((z) => z.en_alerta > 0 || (z.mm_h !== null && z.umbral_zona_mm_h !== null && z.mm_h >= z.umbral_zona_mm_h))
                 .map((z) => ({ zona: z.zona, nombre: z.nombre, mm: z.mm_h, umbral: z.umbral_zona_mm_h, personas: z.personas_en_alerta }))} />
-              <div className="ll-leyenda">
-                <span className="ll-pastilla e-normal"><IconoEstado estado="normal" />Normal</span>
-                <span className="ll-pastilla e-preaviso"><IconoEstado estado="preaviso" />Preaviso</span>
-                <span className="ll-pastilla e-alerta"><IconoEstado estado="alerta" />Alerta</span>
-                <Info etiqueta="¿Cómo se decide en vivo?">Cada casa tiene su propio umbral (cercanía al arroyo o ladera,
-                  estado de la vivienda, eventos previos). Preaviso al 75 % de ese umbral; alerta al superarlo. Una alerta
-                  oficial del IDEAM también cuenta. Con varias fuentes, vale la mayor lluvia.</Info>
-              </div>
-              <details className="ll-fuentes">
-                <summary>Fuentes de datos: {vivo.fuentes.filter((x) => x.estado === "ok").length} de {vivo.fuentes.length} conectadas</summary>
-                <FuentesVivo fuentes={vivo.fuentes} />
-              </details>
 
-              <h3 className="ll-subtitulo">Zonas<Info etiqueta="¿En qué orden?">Primero las que necesitan atención. Toque una para ver su detalle.</Info></h3>
-              <ul className="ll-zonas">
-                {[...vivo.zonas].sort((a, b) => b.en_alerta - a.en_alerta || b.en_preaviso - a.en_preaviso
-                  || ((b.mm_h ?? 0) / (b.umbral_zona_mm_h ?? 1e9)) - ((a.mm_h ?? 0) / (a.umbral_zona_mm_h ?? 1e9))).map((z) => {
-                  const est: EstadoLluvia = z.en_alerta ? "alerta" : z.en_preaviso ? "preaviso" : z.umbral_zona_mm_h ? "normal" : "sin_umbral";
-                  const pastilla = z.en_alerta ? plural(z.en_alerta, "casa en alerta", "casas en alerta")
-                    : z.en_preaviso ? plural(z.en_preaviso, "casa en preaviso", "casas en preaviso")
-                      : est === "sin_umbral" ? "Incendio" : "Normal";
+              <h3 className="ll-subtitulo">Zonas por estado<Info etiqueta="¿Cómo se decide en vivo?">Cada casa tiene su propio
+                umbral (cercanía al arroyo o ladera, estado de la vivienda, eventos previos). Preaviso al 75 % de ese umbral;
+                alerta al superarlo. Una alerta oficial del IDEAM también cuenta. Con varias fuentes, vale la mayor lluvia.
+                Toque una zona para ver qué dicen las fuentes.</Info></h3>
+              <div className="ll-grupos">
+                {gruposVivo.map(({ e, xs }) => {
+                  const casas = xs.reduce((a, z) => a + (e === "preaviso" ? z.en_preaviso : z.en_alerta), 0);
+                  const max = Math.max(...xs.map((z) => z.mm_h ?? 0));
                   return (
-                    <li key={z.zona}>
-                      <button className={`ll-zona${z.zona === zonaSel ? " activo" : ""}`} aria-pressed={z.zona === zonaSel}
-                        aria-expanded={z.zona === zonaSel} onClick={() => setZonaSel(z.zona === zonaSel ? null : z.zona)}>
-                        <span className={`ll-pastilla e-${est}`}><IconoEstado estado={est} />{pastilla}</span>
-                        <span className="ll-zona-nombre"><b>{z.zona}</b> {z.nombre}</span>
-                        <Medidor mm={z.mm_h} umbral={z.umbral_zona_mm_h} estado={est} />
-                        <span className="ll-zona-pie">
-                          {z.acumulado_72h !== null ? `${num(z.acumulado_72h, 0)} mm en las últimas 72 h · ` : ""}
-                          fuente: {z.fuente ?? "sin dato"}
-                          {z.alerta_deslizamiento && <b className="ll-oficial"> · alerta oficial {z.alerta_deslizamiento} por deslizamiento</b>}
-                          {z.alerta_incendio && <b className="ll-oficial"> · alerta oficial {z.alerta_incendio} por incendio</b>}
-                        </span>
-                      </button>
-                      {z.zona === zonaSel && z.notas && z.notas.length > 0 && (
-                        <div className="ll-notas">
-                          <span className="ll-rotulo">Qué dicen las fuentes</span>
-                          <ul className="vivo-notas">{z.notas.map((n) => <li key={n}>{n}</li>)}</ul>
-                        </div>
-                      )}
-                    </li>
+                    <Grupo key={e} id={`ll-vivo-${e}`} abierto={abierto(`z-${e}`)} onAlternar={() => alternar(`z-${e}`)}
+                      disco={<DiscoEstado estado={e} />} titulo={TITULO_GRUPO[e]} n={xs.length} nEtiqueta={plural(xs.length, "zona", "zonas")}
+                      resumen={[REGLA_VIVO[e], (e === "alerta" || e === "preaviso") && <b>{plural(casas, "casa", "casas")}</b>,
+                        e !== "sin_umbral" && (max > 0 ? `máx ${num(max, 1)} mm/h` : "sin lluvia")]}>
+                      <ul className="ll-filas">
+                        {xs.map((z) => (
+                          <li key={z.zona} data-zona={z.zona}>
+                            <button className={`ll-fila${z.zona === zonaSel ? " activo" : ""}`} aria-pressed={z.zona === zonaSel}
+                              aria-expanded={z.zona === zonaSel} onClick={() => setZonaSel(z.zona === zonaSel ? null : z.zona)}>
+                              <span className="ll-fila-nombre"><b>{z.zona}</b> {z.nombre}</span>
+                              <Medidor mm={z.mm_h} umbral={z.umbral_zona_mm_h} estado={e} />
+                              <span className="ll-fila-pie">
+                                {z.en_alerta > 0 && <b className="ll-casas">{plural(z.en_alerta, "casa", "casas")} en alerta · </b>}
+                                {z.en_preaviso > 0 && <>{plural(z.en_preaviso, "casa", "casas")} en preaviso · </>}
+                                {z.acumulado_72h !== null ? `${num(z.acumulado_72h, 0)} mm en 72 h · ` : ""}
+                                fuente: {z.fuente ?? "sin dato"}
+                                {z.alerta_deslizamiento && <b className="ll-oficial"> · alerta oficial {z.alerta_deslizamiento} por deslizamiento</b>}
+                                {z.alerta_incendio && <b className="ll-oficial"> · alerta oficial {z.alerta_incendio} por incendio</b>}
+                              </span>
+                            </button>
+                            {z.zona === zonaSel && z.notas && z.notas.length > 0 && (
+                              <div className="ll-notas">
+                                <span className="ll-rotulo">Qué dicen las fuentes</span>
+                                <ul className="vivo-notas">{z.notas.map((n) => <li key={n}>{n}</li>)}</ul>
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </Grupo>
                   );
                 })}
-              </ul>
-              <CasasVivo r={vivo} zona={zonaSel} />
+              </div>
+
+              <h3 className="ll-subtitulo">Más detalle</h3>
+              <div className="ll-grupos">
+                <Grupo id="ll-vivo-casas" abierto={abierto("casas")} onAlternar={() => alternar("casas")} disco={<DiscoNeutro icono="casa" />}
+                  titulo="Casas que alertan primero" n={vivo.resumen.en_alerta.inmuebles} nEtiqueta="casas en alerta propia"
+                  resumen={[`${plural(vivo.resumen.en_alerta.inmuebles, "casa", "casas")} en alerta propia`,
+                    `${num(vivo.resumen.suben_a_critico.inmuebles)} suben a crítico`, zonaSel && `zona ${zonaSel}`]}>
+                  <ResumenVivo r={vivo} />
+                  <CasasVivo r={vivo} zona={zonaSel} />
+                </Grupo>
+                <Grupo id="ll-vivo-fuentes" abierto={abierto("fuentes")} onAlternar={() => alternar("fuentes")} disco={<DiscoNeutro icono="antena" />}
+                  titulo="Fuentes de datos"
+                  resumen={[`${num(conectadas)} de ${num(vivo.fuentes.length)} conectadas`]}>
+                  <FuentesVivo fuentes={vivo.fuentes} />
+                </Grupo>
+              </div>
             </>
-          ) : <p className="cargando">Consultando las fuentes en vivo…</p>
+            );
+          })() : <p className="cargando">Consultando las fuentes en vivo…</p>
         ) : (<>
         <EstadoAhora zonas={zonas} hora={etiqueta(t)} />
-        <EnviarAlertas sel={zonaSel ?? sel?.zona ?? null} onSel={setZonaSel}
+        <EnviarAlertas sel={zonaSel ?? sel?.zona ?? null} onSel={(z) => elegirZona(z)}
           zonas={enAlerta.map((z) => ({ zona: z.zona, nombre: z.nombre, mm: z.mm, umbral: z.umbral_mm_h, personas: z.personas }))} />
-        <div className="ll-leyenda">
-          <span className="ll-pastilla e-normal"><IconoEstado estado="normal" />Normal</span>
-          <span className="ll-pastilla e-preaviso"><IconoEstado estado="preaviso" />Preaviso 75 %</span>
-          <span className="ll-pastilla e-alerta"><IconoEstado estado="alerta" />Alerta 100 %</span>
-          <Info etiqueta="¿Cómo se decide la alerta?">La lluvia de una hora en la estación de la zona se compara con el
-            umbral de la zona (mm/h). Desde el 75 %: preaviso. Al llegar al umbral: alerta. Las zonas de incendio no
-            dependen de la lluvia.</Info>
-        </div>
 
         <div className="ll-reproductor">
           <span className="ll-rotulo">Hora de la simulación</span>
           <div className="reproductor">
             <button className="btn-icono" aria-label="Hora anterior" disabled={t <= desde}
-              onClick={() => { setJugando(false); setT(Math.max(desde, t - HORA_MS)); }}>
+              onClick={() => irA(t - HORA_MS)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
                 strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg>
             </button>
             <button className="btn-principal" onClick={() => setJugando(!jugando)}>{jugando ? "Pausar" : "Reproducir"}</button>
             <button className="btn-icono" aria-label="Hora siguiente" disabled={t >= hasta}
-              onClick={() => { setJugando(false); setT(Math.min(hasta, t + HORA_MS)); }}>
+              onClick={() => irA(t + HORA_MS)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
                 strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg>
             </button>
             <b className="reloj">{etiqueta(t)}</b>
           </div>
           <input type="range" min={desde} max={hasta} step={HORA_MS} value={t}
-            onChange={(e) => { setJugando(false); setT(Number(e.target.value)); }} aria-label="Hora de la reproducción" />
+            onChange={(e) => irA(Number(e.target.value))} aria-label="Hora de la reproducción" />
         </div>
 
-        <Aguaceros episodios={info.episodios} onIr={(e) => { setJugando(false); setT(new Date(e.inicio).getTime()); setZonaSel(e.zona); }} />
-
-        <h3 className="ll-subtitulo">Zonas<Info etiqueta="¿En qué orden?">Primero las que necesitan atención. Toque una para ver su detalle.</Info></h3>
-        <ul className="ll-zonas">
-          {[...zonas].sort((a, b) => ORDEN_ESTADO.indexOf(a.estado) - ORDEN_ESTADO.indexOf(b.estado)
-            || ((b.mm ?? 0) / (b.umbral_mm_h ?? 1e9)) - ((a.mm ?? 0) / (a.umbral_mm_h ?? 1e9))).map((z) => {
-            const casas = casasZona(z.zona)?.en_alerta ?? 0;
+        <h3 className="ll-subtitulo">Zonas por estado<Info etiqueta="¿Cómo se decide la alerta?">La lluvia de una hora en la
+          estación de la zona se compara con el umbral de la zona (mm/h). Desde el 75 %: preaviso. Al llegar al umbral:
+          alerta. Las zonas de incendio no dependen de la lluvia. La barra muestra la lluvia frente al umbral; la rayita marca
+          el 75 %. Toque una zona para ver su lluvia por hora.</Info></h3>
+        <div className="ll-grupos">
+          {grupos.map(({ e, xs }) => {
+            const personas = xs.reduce((a, z) => a + z.personas, 0);
+            const max = Math.max(...xs.map((z) => z.mm ?? 0));
             return (
-              <li key={z.zona}>
-                <button className={`ll-zona${z.zona === sel?.zona ? " activo" : ""}`} aria-pressed={z.zona === sel?.zona}
-                  onClick={() => setZonaSel(z.zona)}>
-                  <span className={`ll-pastilla e-${z.estado}`}><IconoEstado estado={z.estado} />{z.estado === "sin_umbral" ? "Incendio" : NOMBRE_ESTADO[z.estado]}</span>
-                  <span className="ll-zona-nombre"><b>{z.zona}</b> {z.nombre}</span>
-                  <Medidor mm={z.mm} umbral={z.umbral_mm_h} estado={z.estado} />
-                  <span className="ll-zona-pie">{plural(z.inmuebles, "inmueble", "inmuebles")} · {plural(z.personas, "persona", "personas")}
-                    {z.estacion ? ` · estación ${z.estacion}` : ""}
-                    {casas > 0 && <b className="ll-casas"> · {plural(casas, "casa", "casas")} en alerta propia</b>}</span>
-                </button>
-              </li>
+              <Grupo key={e} id={`ll-zonas-${e}`} abierto={abierto(`z-${e}`)} onAlternar={() => alternar(`z-${e}`)}
+                disco={<DiscoEstado estado={e} />} titulo={TITULO_GRUPO[e]} n={xs.length} nEtiqueta={plural(xs.length, "zona", "zonas")}
+                resumen={[REGLA_GRUPO[e], <b>{plural(personas, "persona", "personas")}</b>,
+                  e !== "sin_umbral" && e !== "sin_dato" && (max > 0 ? `máx ${num(max, 1)} mm/h` : "sin lluvia")]}>
+                <ul className="ll-filas">
+                  {xs.map((z) => {
+                    const casas = casasZona(z.zona)?.en_alerta ?? 0;
+                    return (
+                      <li key={z.zona} data-zona={z.zona}>
+                        <button className={`ll-fila${z.zona === sel?.zona ? " activo" : ""}`} aria-pressed={z.zona === sel?.zona}
+                          onClick={() => setZonaSel(z.zona)}>
+                          <span className="ll-fila-nombre"><b>{z.zona}</b> {z.nombre}</span>
+                          <Medidor mm={z.mm} umbral={z.umbral_mm_h} estado={z.estado} />
+                          <span className="ll-fila-pie">
+                            {[plural(z.inmuebles, "inmueble", "inmuebles"), plural(z.personas, "persona", "personas"),
+                              z.acumulado_24h !== null && `${num(z.acumulado_24h, 1)} mm en 24 h`, z.estacion,
+                              casas > 0 && <b className="ll-casas">{plural(casas, "casa", "casas")} en alerta propia</b>]
+                              .filter(Boolean).map((x, i) => <span key={i} className="ll-trozo">{x}</span>)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Grupo>
             );
           })}
-        </ul>
-        {vivo && vivo.modo === "repeticion" && (
-          <>
-            <ResumenVivo r={vivo} />
-            <CasasVivo r={vivo} zona={sel?.zona ?? null} />
-          </>
-        )}
+        </div>
+
+        <h3 className="ll-subtitulo">Septiembre en detalle</h3>
+        <div className="ll-grupos">
+          {unicos.length > 0 && masFuerte && (
+            <Grupo id="ll-aguaceros" abierto={abierto("aguaceros")} onAlternar={() => alternar("aguaceros")} disco={<DiscoNeutro icono="lluvia" />}
+              titulo="Aguaceros sobre el umbral" n={unicos.length} nEtiqueta={plural(unicos.length, "aguacero", "aguaceros")}
+              resumen={[`En ${plural(diasAguacero, "día", "días")}`, <>el más fuerte <b>{num(masFuerte.pico_mm, 1)} mm/h</b></>,
+                `${masFuerte.zona}, ${new Date(masFuerte.inicio).toLocaleDateString("es-CO", { day: "numeric", month: "short" })}`]}>
+              <Aguaceros episodios={info.episodios} onIr={(e) => { irA(new Date(e.inicio).getTime()); elegirZona(e.zona, "alerta"); }} />
+            </Grupo>
+          )}
+          {v && v.detalle.length > 0 && (
+            <Grupo id="ll-validacion" abierto={abierto("validacion")} onAlternar={() => alternar("validacion")} disco={<DiscoNeutro icono="revision" />}
+              titulo="¿La regla habría avisado?" n={v.eventos} nEtiqueta={plural(v.eventos, "evento", "eventos")}
+              resumen={[<><b>{num(v.eventos_con_alerta)} de {plural(v.eventos, "evento", "eventos")}</b> con alerta a tiempo</>, `${num(v.personas_afectadas_total)} personas afectadas`]}>
+              <Validacion v={v} onIr={(zona, fecha) => { irA(new Date(`${fecha}T00:00`).getTime()); elegirZona(zona); }} />
+            </Grupo>
+          )}
+          {vivo && vivo.modo === "repeticion" && (
+            <Grupo id="ll-casas" abierto={abierto("casas")} onAlternar={() => alternar("casas")} disco={<DiscoNeutro icono="casa" />}
+              titulo="Casas sobre su propio umbral" n={vivo.resumen.en_alerta.inmuebles} nEtiqueta="casas en alerta propia"
+              resumen={[`${plural(vivo.resumen.en_alerta.inmuebles, "casa", "casas")} en alerta propia`,
+                `${num(vivo.resumen.suben_a_critico.inmuebles)} suben a crítico`]}>
+              <ResumenVivo r={vivo} />
+              <CasasVivo r={vivo} zona={sel?.zona ?? null} />
+            </Grupo>
+          )}
+        </div>
         </>)}
         </div>
       </aside>
       <div className="zona-mapa columna">
         <div className="mapa-lluvia">
-          <Mapa amenazas={amenazas} colorZona={colores} onZona={setZonaSel}
+          <Mapa amenazas={amenazas} colorZona={colores} onZona={(id) => elegirZona(id)}
             capas={vivo ? <CapaVivo r={vivo} /> : null}
             estaciones={modo === "vivo" ? undefined : info.estaciones.map((e) => {
               const z = zonas.find((x) => x.estacion === e.id);

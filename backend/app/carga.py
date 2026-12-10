@@ -582,7 +582,7 @@ def cargar_crudos(directorio: Path | None = None) -> Datos:
     }
     metadatos = {
         "titulo": "Datos de muestra del reto de prevención del riesgo",
-        "nota": "Datos 100 % sintéticos entregados por los organizadores: no corresponden a personas ni predios reales.",
+        "nota": "Datos de muestra entregados por los organizadores: no corresponden a personas ni predios reales.",
         "sintetico": True,
         "fecha_corte": FECHA_CORTE.isoformat(),
     }
@@ -790,7 +790,7 @@ def _cargar_entrega(d: Path) -> Datos:
     }
     metadatos = {
         "titulo": "Datos del reto limpiados por el equipo de datos",
-        "nota": "Datos 100 % sintéticos entregados por los organizadores: no corresponden a personas ni predios reales.",
+        "nota": "Datos de muestra entregados por los organizadores: no corresponden a personas ni predios reales.",
         "fuente": "Entrega del equipo de datos (contrato de datos v1.4.0)",
         "sintetico": True,
         "fecha_corte": FECHA_CORTE.isoformat(),

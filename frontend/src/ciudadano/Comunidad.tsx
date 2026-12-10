@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotonCerrar } from "../componentes/cierre";
 import { api, conteo as conteoTxt, fechaHora, num } from "../api";
-import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
+import { type COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
 import Info from "../componentes/Info";
 import type { Consulta, ConteoPublico, PreguntaFrecuente, Reporte, ReporteCreado, Respuesta, Seguimiento, Transcripcion } from "../tipos";
@@ -21,7 +21,6 @@ export const PELIGRO: Record<string, string> = { baja: "bajo", media: "medio", a
 export function NivelChip({ nivel, puntaje }: { nivel: keyof typeof COLOR_NIVEL; puntaje?: number }) {
   return (
     <span className="nivel-chip">
-      <span className="punto" style={{ background: COLOR_NIVEL[nivel] }} />
       Riesgo {NOMBRE_NIVEL[nivel].toLowerCase()}{puntaje !== undefined && <b> · {puntaje} de 100</b>}
     </span>
   );
@@ -56,7 +55,7 @@ function Conteos({ titulo, total, personas, conteo }: { titulo: string; total: n
       <b>{titulo}</b> <small>{num(total)} viviendas · {num(personas)} personas</small>
       <ul className="datos-construccion">
         {[...NIVELES].reverse().map((n) => (
-          <li key={n}><span><span className="punto" style={{ background: COLOR_NIVEL[n] }} /> {NOMBRE_NIVEL[n]}</span>
+          <li key={n}><span>{NOMBRE_NIVEL[n]}</span>
             <b>{conteoTxt(conteo[n])}</b></li>
         ))}
       </ul>
@@ -81,18 +80,18 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
   const { sector } = consulta;
   return (
     <div className="resultado">
-      <h2>Peligros mapeados aquí
+      <h3 className="tp-etiqueta">Peligros mapeados aquí
         <Info etiqueta="¿Qué es un peligro mapeado?">
           Los mapas de la ciudad lo llaman «amenaza»: qué tan probable es que el agua, un deslizamiento o el fuego afecten
           esta zona. Baja, media o alta.
         </Info>
-      </h2>
+      </h3>
       {consulta.amenazas.length ? (
         <ul className="amenazas-lugar">
           {consulta.amenazas.map((a) => (
             <li key={a.tipo}>
               <svg width="22" height="10" aria-hidden>
-                <line x1="1" y1="5" x2="21" y2="5" stroke={COLOR_AMENAZA[a.tipo]} strokeWidth="2.4"
+                <line x1="1" y1="5" x2="21" y2="5" stroke="currentColor" strokeWidth="2.4"
                   strokeDasharray={TRAZO_TIPO[a.tipo]?.replace(" ", ",") ?? undefined} />
               </svg>
               Peligro <b>{PELIGRO[a.nivel] ?? a.nivel}</b> de {a.nombre_tipo.toLowerCase()}
@@ -106,21 +105,20 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
         </p>
       )}
 
+      {/* Muchas cifras juntas: detrás de un desplegable cerrado (guía §1, «una cifra por bloque»). */}
       {(sector || consulta.barrio) && (
-        <div className="tarjeta">
-          <div className="tarjeta-cab">
-            <span>Viviendas en cada nivel
-              <Info etiqueta="¿Por qué solo totales?">
-                Por privacidad no se muestra ninguna vivienda ni familia: solo totales. Si un nivel tiene de 1 a 4 viviendas
-                se escribe «&lt;5».
-              </Info>
-            </span>
-          </div>
+        <details className="consejo">
+          <summary>Viviendas en cada nivel</summary>
+          <p className="nota">Por privacidad solo se muestran totales.
+            <Info etiqueta="¿Por qué solo totales?">
+              No se muestra ninguna vivienda ni familia. Si un nivel tiene de 1 a 4 viviendas se escribe «&lt;5».
+            </Info>
+          </p>
           {sector && <Conteos titulo={`Zona ${sector.id} · ${sector.nombre}`} total={sector.inmuebles}
             personas={sector.personas} conteo={sector.conteo} />}
           {consulta.barrio && <Conteos titulo={`Barrio ${consulta.barrio.barrio}`} total={consulta.barrio.inmuebles}
             personas={consulta.barrio.personas} conteo={consulta.barrio.conteo} />}
-        </div>
+        </details>
       )}
 
       {sector && (
@@ -162,7 +160,11 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
 
 // --- Preguntas -------------------------------------------------------------------------------------------------
 
+/** Filas visibles de una lista (guía §1: 5 como máximo); el resto queda detrás de «Ver más». */
+const MAX_FILAS = 5;
+
 export function Preguntas({ preguntas }: { preguntas: PreguntaFrecuente[] }) {
+  const [todas, setTodas] = useState(false);
   const [texto, setTexto] = useState("");
   const [r, setR] = useState<Respuesta | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -176,11 +178,11 @@ export function Preguntas({ preguntas }: { preguntas: PreguntaFrecuente[] }) {
   };
   return (
     <div>
-      <h2>Pregúntale a la app</h2>
+      <h3 className="tp-etiqueta">Pregúntale a la app</h3>
       <form className="form-pregunta" onSubmit={preguntar}>
         <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={300}
           placeholder="Ej.: ¿qué hago si se me agrieta la pared?" aria-label="Tu pregunta" />
-        <button className="btn-principal" disabled={cargando || texto.trim().length < 3}>
+        <button className="tp-button-secondary" disabled={cargando || texto.trim().length < 3}>
           {cargando ? "Buscando…" : "Preguntar"}
         </button>
       </form>
@@ -205,13 +207,17 @@ export function Preguntas({ preguntas }: { preguntas: PreguntaFrecuente[] }) {
           </div>
         </div>
       )}
-      <h3>Preguntas frecuentes</h3>
-      {preguntas.map((p) => (
+      <h3 className="tp-etiqueta">Preguntas frecuentes</h3>
+      {(todas ? preguntas : preguntas.slice(0, MAX_FILAS)).map((p) => (
         <details key={p.clave} className="consejo">
           <summary>{p.pregunta}</summary>
           <p>{p.respuesta}</p>
         </details>
       ))}
+      {!todas && preguntas.length > MAX_FILAS && (
+        <button type="button" className="tp-button-text" onClick={() => setTodas(true)}>
+          Ver más preguntas ({preguntas.length - MAX_FILAS})</button>
+      )}
     </div>
   );
 }
@@ -221,12 +227,11 @@ export function Preguntas({ preguntas }: { preguntas: PreguntaFrecuente[] }) {
 const ICONO_GRANDE = { width: 30, height: 30, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8,
   strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
-/** Seis botones grandes. Varios van al mismo tipo del servidor; el nombre del botón queda en la descripción. */
-// Íconos compartidos con los marcadores del panel (componentes/categoriasReporte.ts); aquí, el color de cada botón.
-const COLOR_RAPIDO: Record<string, string> = { arroyo: "#3b82f6", calle: "#06b6d4", cano: "#14b8a6", grieta: "#d97706",
-  arbol: "#22c55e", humo: "#ef4444" };
+/** Seis botones grandes. Varios van al mismo tipo del servidor; el nombre del botón queda en la descripción.
+ *  Íconos compartidos con los marcadores del panel (componentes/categoriasReporte.ts), sin color: la guía reserva
+ *  el semáforo para el bloque de estado. */
 const RAPIDOS = RAPIDAS.map((c) => ({
-  k: c.clave, tipo: c.tipo, nombre: c.nombre, color: COLOR_RAPIDO[c.clave],
+  k: c.clave, tipo: c.tipo, nombre: c.nombre,
   icono: <svg {...ICONO_GRANDE} dangerouslySetInnerHTML={{ __html: c.icono }} />,
 }));
 
@@ -327,7 +332,7 @@ function MisReportes({ lista, onAgregar }: { lista: ReporteGuardado[]; onAgregar
                   aria-expanded={abierto === r.codigo}>
                   <span className="fr-texto"><b>{r.nombre}</b>
                     <small>{r.codigo} · {fechaHora(r.creado_en)}</small></span>
-                  <span className={`estado-reporte er-${estado ?? "nd"}`}>
+                  <span className="estado-reporte">
                     {s === "error" ? "Sin conexión" : estado ? NOMBRE_ESTADO[estado] ?? estado : "…"}</span>
                 </button>
                 {abierto === r.codigo && s && s !== "error" && (
@@ -345,7 +350,7 @@ function MisReportes({ lista, onAgregar }: { lista: ReporteGuardado[]; onAgregar
       <form className="buscar-codigo" onSubmit={buscar}>
         <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} placeholder="¿Tienes un código? R-XXXXXX"
           aria-label="Código del reporte" maxLength={10} />
-        <button className="btn-vidrio" disabled={codigo.trim().length < 4}>Buscar</button>
+        <button className="tp-button-secondary" disabled={codigo.trim().length < 4}>Buscar</button>
       </form>
       {error && <p className="nota error-suave">{error}</p>}
     </div>
@@ -436,7 +441,7 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
   return (
     <div className="reporte-rapido">
       <div className="reporte-cab">
-        <div className="seg-ios" role="tablist" aria-label="Reportes">
+        <div className="cz-pestanas cz-pestanas--hoja" role="tablist" aria-label="Reportes">
           <button role="tab" aria-selected={vista === "nuevo"} className={vista === "nuevo" ? "activo" : ""} onClick={() => setVista("nuevo")}>
             Nuevo reporte</button>
           <button role="tab" aria-selected={vista === "mios"} className={vista === "mios" ? "activo" : ""} onClick={() => setVista("mios")}>
@@ -449,8 +454,8 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
 
       {vista === "nuevo" && creado && (
         <div className="reporte-enviado">
-          <span className="check-grande" aria-hidden>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+          <span className="cz-estado-icono cz-caja--hecho" aria-hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
               strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
           </span>
           <h2>Reporte enviado</h2>
@@ -460,8 +465,8 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
             {creado.fotos > 0 && ` · ${creado.fotos === 1 ? "1 foto" : `${creado.fotos} fotos`}`}</p>
           {creado.datos_retirados > 0 && <p className="nota">Se borraron {creado.datos_retirados} dato(s) personal(es) de la nota.</p>}
           <div className="fila-botones">
-            <button className="btn-secundario" onClick={() => { reiniciar(); setVista("mios"); }}>Ver mis reportes</button>
-            <button className="btn-secundario" onClick={reiniciar}>Otro reporte</button>
+            <button className="tp-button-secondary" onClick={() => { reiniciar(); setVista("mios"); }}>Ver mis reportes</button>
+            <button className="tp-button-text" onClick={reiniciar}>Otro reporte</button>
           </div>
         </div>
       )}
@@ -473,8 +478,7 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
           <div className="rejilla-rapida" role="radiogroup" aria-label="Qué pasa">
             {RAPIDOS.map((r) => (
               <button key={r.k} role="radio" aria-checked={elegido?.k === r.k}
-                className={`boton-rapido${elegido?.k === r.k ? " activo" : ""}`}
-                style={{ "--c": r.color } as React.CSSProperties} onClick={() => { setElegido(r); setDictado(null); }}>
+                className={`boton-rapido${elegido?.k === r.k ? " activo" : ""}`} onClick={() => { setElegido(r); setDictado(null); }}>
                 <span className="br-icono">{r.icono}</span>
                 <span className="br-nombre">{r.nombre}</span>
               </button>
@@ -511,7 +515,7 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
                 <textarea value={nota} onChange={(e) => setNota(e.target.value)} maxLength={500} rows={2} autoFocus
                   placeholder="Detalle opcional. Sin nombres ni teléfonos." aria-label="Detalle opcional" />
               ) : (
-                <button className="enlace-nota" onClick={() => setVerNota(true)}>
+                <button className="tp-button-text" onClick={() => setVerNota(true)}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
                     <path d="M12 5v14M5 12h14" /></svg>
                   Agregar detalle</button>
@@ -546,7 +550,7 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
                 </p>
               )}
               {error && <p className="nota error-suave" role="alert">{error}</p>}
-              <button className="btn-enviar" disabled={!punto || !!bloqueo || enviando || preparando} onClick={enviar}>
+              <button className="tp-button-primary" disabled={!punto || !!bloqueo || enviando || preparando} onClick={enviar}>
                 {enviando ? "Enviando…" : !punto ? "Toca el mapa para marcar el lugar"
                   : !bloqueo ? "Enviar reporte" : !gps ? (bloqueo.startsWith("Verificando") ? "Verificando tu ubicación…" : "Activa tu GPS para enviar")
                     : "Acércate al lugar para enviar"}
@@ -628,7 +632,7 @@ function useDictado(alTexto: (r: Transcripcion) => void) {
 function BotonDictar({ voz }: { voz: Dictado }) {
   return (
     <div className="dictar">
-      <button className={`btn-dictar${voz.fase === "grabando" ? " grabando" : ""}`} disabled={voz.fase === "transcribiendo"}
+      <button className={`tp-button-secondary btn-dictar${voz.fase === "grabando" ? " grabando" : ""}`} disabled={voz.fase === "transcribiendo"}
         onClick={voz.fase === "grabando" ? voz.parar : voz.empezar}
         aria-label={voz.fase === "grabando" ? "Detener y transcribir" : "Dictar el reporte"}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"

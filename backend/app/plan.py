@@ -145,12 +145,15 @@ class Opcion:
 @dataclass
 class Decision:
     """Quién eligió la opción de la zona y por qué."""
-    por: str = "regla"              # qvac | regla
+    por: str = "regla"              # qvac | regla | alcaldia
     razon: str = ""
-    razon_de: str = "regla"         # qvac | plantilla | regla
+    razon_de: str = "regla"         # qvac | plantilla | regla | alcaldia
     modelo: str | None = None
     latencia_s: float | None = None
     motivo: str | None = None       # por qué no decidió QVAC, o por qué se reemplazó su razón
+    # Si eligió la alcaldía: la opción que recomendaron QVAC o la regla y esa decisión, para mostrarla y poder volver.
+    recomendada: str | None = None
+    previa: Decision | None = None
 
 
 @dataclass

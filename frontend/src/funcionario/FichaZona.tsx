@@ -1,5 +1,8 @@
-/** Zona activa de «Plan por zona»: cabecera, una franja con la medida recomendada y su meta simulada, el fundamento a
- * pedido y tres pestañas (plan de trabajo, alternativas, comunidad). Las cifras vienen del plan del servidor.
+/** Zona activa de «Plan por zona», pensada para comparar y decidir sin desplazarse: cabecera compacta con una fila de
+ * indicadores de la zona hoy, los planes en tarjetas comparables (la recomendada destacada; si hay menos de tres
+ * admisibles, se completan con las descartadas más cercanas, marcadas con su regla) y una barra de decisión. El resto
+ * se abre a pedido: «Ver plan completo» (medidas y costos, actividades y responsables, requisitos, efecto y
+ * procedencia), «Fundamento», «Comunidad» y «Ver todas las opciones». Las cifras vienen del plan del servidor.
  *
  * Qué hace cada acción (verificado en el servidor):
  * - «Enviar plan a campo» / «Actualizar versión en campo»: POST /enviar-campo. Copia la propuesta actual a campo; lo
@@ -17,7 +20,7 @@ import { MensajesComunidad, Narracion } from "../componentes/Narrador";
 import { FotosTarea, Historial, NOMBRE_ESTADO_TAREA } from "../componentes/SeguimientoCampo";
 import type { CifraPorRevisar, Componente, EstadoTarea, Nivel, Plan, PlanCampo, PlanDetallado, ResultadoDespacho, ZonaPlan } from "../tipos";
 import { DespachoAlerta } from "./DespachoAlerta";
-import { cifra, millones, nombreCorto, Pestanas, plural, usePanel } from "./planComunes";
+import { cifra, millones, Modal, nombreCorto, Pestanas, plural } from "./planComunes";
 
 export type FiltroMapa = { zona: string; nivel?: Nivel };
 
@@ -91,46 +94,440 @@ function razonPuesto(zonas: ZonaPlan[], z: ZonaPlan): { criterio: string; desemp
   return { criterio, desempates };
 }
 
-// --- Franja: medida recomendada y meta simulada --------------------------------------------------------------
+// --- Cabecera: la zona hoy (una sola fila; lo que logra cada plan va en su tarjeta) ------------------------------
 
-function Meta({ z }: { z: ZonaPlan }) {
-  const c0 = z.conteo_antes.critico, c1 = z.conteo_despues.critico;
-  const m = z.meta;
-  if (c0 === null || c0 === undefined || c1 === null || c1 === undefined) return <p className="pz-meta-cifra">Sin dato de inmuebles críticos</p>;
-  if (c0 === 0) {
-    return (
-      <>
-        <p className="pz-meta-cifra"><b>0</b> inmuebles en riesgo crítico</p>
-        <p className="pz-meta-pie">{m.inmuebles_que_bajan_de_nivel
-          ? `${plural(m.inmuebles_que_bajan_de_nivel, "inmueble baja", "inmuebles bajan")} al menos un nivel (${per(m.personas_que_bajan_de_nivel)})`
-          : `${inm(z.conteo_antes.alto)} en riesgo alto; ninguno cambia de nivel`}</p>
-      </>
-    );
-  }
+function Diagnostico({ z, onCampo }: { z: ZonaPlan; onCampo: () => void }) {
+  const c0 = z.conteo_antes.critico, alto = z.conteo_antes.alto;
+  const rc = z.campo;
   return (
-    <>
-      <p className="pz-meta-cifra"><b>{num(c0)} <span aria-hidden="true">→</span><span className="solo-lectores"> a </span> {num(c1)}</b> inmuebles en riesgo crítico</p>
-      <p className="pz-meta-pie">{c1 === 0
-        ? `Salen de crítico las ${per(m.personas_en_criticos_antes)} que viven en ellos`
-        : `Salen de crítico ${cifra(m.personas_que_salen_de_critico)} de las ${per(m.personas_en_criticos_antes)} que viven en ellos`}</p>
-    </>
+    <dl className="pz-diag">
+      <div><dt>Personas en la zona</dt><dd><b>{num(z.personas)}</b><small>{inm(z.inmuebles)} · {hog(z.hogares)}</small></dd></div>
+      <div><dt>En riesgo crítico hoy</dt><dd><b>{cifra(c0)}</b><small>{c0 === 0 ? "inmuebles: ninguno" : `inmuebles · ${per(z.meta.personas_en_criticos_antes).toLowerCase()}`}</small></dd></div>
+      <div><dt>En riesgo alto hoy</dt><dd><b>{cifra(alto)}</b><small>inmuebles</small></dd></div>
+      <div><dt>Vulnerabilidad en críticos</dt><dd><b>{num(z.vulnerables_en_criticos ?? 0)}</b>
+        <small title="Menores de 5, adultos mayores y personas con discapacidad: una persona puede sumar más de una">condiciones (pueden solaparse)</small></dd></div>
+      <div><dt>Plan en campo</dt>
+        {rc ? (
+          <dd><b><button type="button" className="pz-diag-enlace" onClick={onCampo}
+            title="Abrir las actividades y su estado en campo">{num(rc.conteo.hecha ?? 0)} de {num(rc.total)}</button></b>
+            <small>tareas hechas · versión {rc.version}</small></dd>
+        ) : <dd><b>Sin enviar</b><small>las tareas empiezan al enviar</small></dd>}
+      </div>
+    </dl>
+  );
+}
+
+// --- Planes comparables ----------------------------------------------------------------------------------------
+
+type Opcion = NonNullable<ZonaPlan["opciones"]>[number];
+
+const OBRA_CORTA: Record<string, string> = {
+  inundacion: "Limpieza del cauce", deslizamiento: "Muros y drenaje", incendio_forestal: "Franja cortafuego",
+};
+const PIEZA_CORTA: Record<string, string> = {
+  CANAL: "Canalización", MEJORAR: "Mejoramiento de viviendas", REUBICAR_NM: "Reasentar lo no mitigable",
+  REUBICAR_ALTA: "Reasentar críticos en amenaza alta", VIGILAR: "Vigilancia y control urbano",
+};
+const PIEZA_TITULO: Record<string, string> = {
+  CANAL: "Canalizar", MEJORAR: "Mejorar viviendas", REUBICAR_NM: "Reasentar no mitigables", REUBICAR_ALTA: "Reasentar críticos",
+  VIGILAR: "Vigilar",
+};
+const piezaCorta = (p: string, tipo: string) => (p === "OBRA" ? OBRA_CORTA[tipo] ?? "Obra de mitigación" : PIEZA_CORTA[p] ?? p);
+const piezaTitulo = (p: string, tipo: string) => (p === "OBRA" ? OBRA_CORTA[tipo] ?? "Obra" : PIEZA_TITULO[p] ?? p);
+const porPiezas = (o: Opcion) => o.nombre.includes(" + ");
+
+/** Nombre corto del plan: el que le dio QVAC o la regla; si el nombre es la lista de piezas («A + B + C»), las piezas
+ *  en corto sin la vigilancia (que casi todas llevan). */
+function tituloOpcion(o: Opcion, tipo: string) {
+  if (porPiezas(o)) {
+    const ps = o.piezas.map((p) => p.codigo).filter((p) => p !== "VIGILAR");
+    return (ps.length ? ps : ["VIGILAR"]).map((p) => piezaTitulo(p, tipo)).join(" + ");
+  }
+  const i = o.nombre.indexOf(":");
+  return i > 0 ? o.nombre.slice(0, i) : o.nombre;
+}
+
+/** Enfoque: el que escribió QVAC; si no hay, la medida y todas sus piezas. */
+function enfoqueOpcion(o: Opcion, tipo: string) {
+  if (o.enfoque) return o.enfoque;
+  const ps = o.piezas.map((p) => p.codigo);
+  if (!ps.length) return `${o.medida_nombre}, sin otras medidas.`;
+  return `${o.medida_nombre}: ${ps.map((p) => piezaCorta(p, tipo).toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1")}.`;
+}
+
+/** Plazo de ejecución con los horizontes de la plantilla del plan (planificador.plan_plantilla): visitas, limpieza y
+ *  arranque del reasentamiento en los primeros 3 meses; mejoramiento y muros o cortafuego (si se aprueban) de 3 a 12
+ *  meses; canalización de 1 a 3 años, si el estudio la aprueba. No es una garantía: es el horizonte de la guía. El
+ *  traslado de hogares no tiene plazo de cierre en los datos: esas opciones no compiten por «la más corta». */
+const HORIZONTE = ["Primeros 3 meses", "De 3 a 12 meses", "De 1 a 3 años"];
+function plazoOpcion(o: Opcion, tipo: string): { h: number; texto: string; cond: string; comparable: boolean } {
+  const ps = o.piezas.map((p) => p.codigo);
+  const traslado = o.hogares_reubicados > 0;
+  let h = 0, cond = "";
+  if (ps.includes("MEJORAR")) h = 1;
+  if (ps.includes("OBRA")) {
+    if (tipo === "inundacion") cond = "limpieza antes de las lluvias y cada año";
+    else { h = Math.max(h, 1); cond = tipo === "incendio_forestal" ? "si hay permisos ambientales" : "si se aprueba el estudio geotécnico"; }
+  }
+  if (ps.includes("CANAL")) { h = 2; cond = "si se aprueba el estudio hidráulico; con cofinanciación"; }
+  if (traslado) return { h, texto: h ? HORIZONTE[h] : "Inicia en 3 meses", cond: "el traslado de hogares no tiene plazo en los datos", comparable: false };
+  if (!cond) cond = "sin obra que aprobar";
+  return { h, texto: HORIZONTE[h], cond, comparable: true };
+}
+
+/** La regla que descarta una opción y el hecho que la dispara («Traslada 24 hogares», «Deja 12 inmuebles…»). */
+function descarte(t: string) {
+  const m = t.match(/Regla (\d)([^:]*):\s*(.+?)\.?$/);
+  return { n: m?.[1] ?? null, ley: m?.[2]?.trim() ?? "", regla: m?.[3] ?? null, hecho: t.split(/, |; |\. /)[0].replace(/\.$/, "") };
+}
+
+type Mejor = Partial<Record<"impacto" | "personas" | "inversion" | "mant" | "plazo", boolean>>;
+/** La mejor cifra de cada fila entre las opciones admisibles (solo si hay con qué comparar y no empatan todas). */
+function mejores(ops: Opcion[], tipo: string): Map<string, Mejor> {
+  const r = new Map<string, Mejor>(ops.map((o) => [o.codigo, {}]));
+  if (ops.length < 2) return r;
+  const marcar = (k: keyof Mejor, v: (o: Opcion) => number) => {
+    const vs = ops.map(v);
+    const mejor = Math.max(...vs);
+    if (vs.every((x) => x === mejor)) return;
+    ops.forEach((o, i) => { if (vs[i] === mejor) r.get(o.codigo)![k] = true; });
+  };
+  marcar("impacto", (o) => -o.criticos_quedan * 1e6 + o.bajan_de_nivel);
+  marcar("personas", (o) => o.personas_que_salen);
+  marcar("inversion", (o) => -o.costo_cop);
+  marcar("mant", (o) => -o.costo_10_anos_cop);
+  marcar("plazo", (o) => { const p = plazoOpcion(o, tipo); return p.comparable ? -p.h : -9; });
+  return r;
+}
+
+const mas = (d: number) => (d > 0 ? "más" : "menos");
+/** Qué cambia frente a la recomendada, solo con cifras de las dos opciones. */
+function frente(o: Opcion, r: Opcion): string {
+  const p: string[] = [];
+  const dp = o.personas_que_salen - r.personas_que_salen;
+  p.push(dp === 0 ? "mismas personas fuera de riesgo crítico" : `${plural(Math.abs(dp), "persona", "personas")} ${mas(dp)} fuera de riesgo crítico`);
+  const db = o.bajan_de_nivel - r.bajan_de_nivel;
+  if (db) p.push(`${plural(Math.abs(db), "inmueble", "inmuebles")} ${mas(db)} ${Math.abs(db) === 1 ? "baja" : "bajan"} de nivel`);
+  const dh = o.hogares_reubicados - r.hogares_reubicados;
+  if (dh) p.push(`traslada ${plural(Math.abs(dh), "hogar", "hogares")} ${mas(dh)}`);
+  const dc = o.costo_10_anos_cop - r.costo_10_anos_cop;
+  p.push(dc === 0 ? "mismo costo en 10 años" : `${millones(Math.abs(dc))} millones ${mas(dc)} en 10 años`);
+  return `Frente a la ${r.letra}: ${p.join(", ")}.`;
+}
+
+/** Las tarjetas: todas las admisibles (la recomendada primero) y, si son menos de tres, las descartadas más cercanas
+ *  para comparar, sin repetir una opción con el mismo efecto y costo que otra ya a la vista. */
+function opcionesVisibles(ops: Opcion[]): Opcion[] {
+  const adm = ops.filter((o) => !o.descartada_por); // en el orden del servidor (A, B, C): elegir no reordena las tarjetas
+  const firma = (o: Opcion) => [o.costo_10_anos_cop, o.personas_que_salen, o.bajan_de_nivel, o.hogares_reubicados, o.criticos_quedan].join("|");
+  const vistas = [...adm];
+  const firmas = new Set(vistas.map(firma));
+  for (const o of ops) {
+    if (vistas.length >= 3) break;
+    if (!o.descartada_por || firmas.has(firma(o))) continue;
+    vistas.push(o);
+    firmas.add(firma(o));
+  }
+  return vistas;
+}
+
+/** Marca de la mejor cifra de la fila entre las opciones que cumplen las reglas. */
+function MarcaMejor({ si, texto }: { si?: boolean; texto: string }) {
+  return si ? <span className="pz-mejor" title={`La ${texto} entre las opciones que cumplen las reglas de seguridad`}>mejor</span> : null;
+}
+
+/** Lo que recomendaron QVAC o la regla (aunque la alcaldía haya elegido otra opción). */
+type Recomendacion = NonNullable<NonNullable<ZonaPlan["decision"]>["recomendada"]>;
+function recomendacion(z: ZonaPlan): Recomendacion | null {
+  const d = z.decision;
+  if (!d) return null;
+  if (d.por === "alcaldia") return d.recomendada;
+  const el = z.opciones?.find((o) => o.elegida);
+  return el ? { codigo: el.codigo, letra: el.letra, por: d.por, razon: d.razon, razon_de: d.razon_de as Recomendacion["razon_de"], modelo: d.modelo,
+    latencia_s: d.latencia_s, motivo: d.motivo } : null;
+}
+const quienRecomienda = (r: Recomendacion) => (r.por === "qvac" ? `QVAC (${nombreModelo(r.modelo)})` : "la regla del programa");
+
+/** Etiqueta de estado de una opción: elegida (la que se envía a campo), recomendada, admisible o descartada. */
+function EtiquetaOpcion({ o, esRec }: { o: Opcion; esRec: boolean }) {
+  if (o.descartada_por) return <span className="pz-op-chip pz-op-chip-desc">No cumple las reglas</span>;
+  if (o.elegida) return esRec ? <><span className="pz-op-chip">Recomendada</span> Opción {o.letra} · elegida</>
+    : <><span className="pz-op-chip">Elegida por la alcaldía</span> Opción {o.letra}</>;
+  if (esRec) return <><span className="pz-op-chip pz-op-chip-neutra">Recomendada</span> Opción {o.letra}</>;
+  return <>Opción {o.letra} · cumple las reglas</>;
+}
+
+function TarjetaOpcion({ o, z, rec, info, mejor, onVer, onElegir, eligiendo }: {
+  o: Opcion; z: ZonaPlan; rec: Opcion | undefined; info: Recomendacion | null; mejor: Mejor; onVer: () => void;
+  onElegir: () => void; eligiendo: string | null;
+}) {
+  const desc = Boolean(o.descartada_por);
+  const c0 = z.conteo_antes.critico ?? 0;
+  const pl = plazoOpcion(o, z.tipo);
+  const esRec = o.codigo === info?.codigo;
+  const id = `op-${z.id}-${o.codigo}`;
+  const regla = o.descartada_por ? descarte(o.descartada_por) : null;
+  return (
+    <article className={`pz-op${o.elegida ? " pz-op-rec" : ""}${desc ? " pz-op-desc" : ""}`} aria-labelledby={id}>
+      <header className="pz-op-cab">
+        <p className="pz-op-etq"><EtiquetaOpcion o={o} esRec={esRec} /></p>
+        <h4 id={id} title={o.nombre}><span className="pz-clamp">{tituloOpcion(o, z.tipo)}</span></h4>
+      </header>
+      <p className="pz-op-enfoque" title={enfoqueOpcion(o, z.tipo)}><span className="pz-clamp">{enfoqueOpcion(o, z.tipo)}</span></p>
+      <dl className="pz-op-datos">
+        <div>
+          <dt>Impacto esperado <MarcaMejor si={mejor.impacto} texto="de mayor impacto" /></dt>
+          {c0 > 0
+            ? <dd><b>{num(c0)} <span aria-hidden="true">→</span><span className="solo-lectores"> a </span> {num(o.criticos_quedan)}</b>
+              <small>críticos · {plural(o.bajan_de_nivel, "inmueble baja", "inmuebles bajan")} de nivel</small></dd>
+            : <dd><b>{num(o.bajan_de_nivel)}</b><small>{o.bajan_de_nivel === 1 ? "inmueble baja" : "inmuebles bajan"} al menos un nivel</small></dd>}
+        </div>
+        <div>
+          <dt>Personas beneficiadas <MarcaMejor si={mejor.personas} texto="que más personas beneficia" /></dt>
+          <dd><b>{c0 > 0 ? num(o.personas_que_salen) : "—"}</b>
+            <small>{c0 > 0 ? "salen de riesgo crítico" : "nadie en riesgo crítico hoy"} · {o.hogares_reubicados
+              ? `traslada ${hog(o.hogares_reubicados)}` : "sin trasladar hogares"}</small></dd>
+        </div>
+        <div>
+          <dt>Inversión inicial <MarcaMejor si={mejor.inversion} texto="de menor inversión" /></dt>
+          <dd><b>{millones(o.costo_cop)} <span className="pz-op-unidad">millones</span></b></dd>
+        </div>
+        <div>
+          <dt>Mantenimiento <MarcaMejor si={mejor.mant} texto="de menor costo a 10 años" /></dt>
+          <dd><b>{o.costo_anual_cop ? <>{millones(o.costo_anual_cop)} <span className="pz-op-unidad">millones/año</span></> : "Sin costo anual"}</b>
+            <small>{millones(o.costo_10_anos_cop)} millones en 10 años</small></dd>
+        </div>
+        <div>
+          <dt>Ejecución <MarcaMejor si={mejor.plazo} texto="de ejecución más corta" /></dt>
+          <dd><b>{pl.texto}</b><small>{pl.cond}</small></dd>
+        </div>
+      </dl>
+      <p className="pz-op-porque" title={esRec ? info?.razon : o.descartada_por ?? undefined}><span className="pz-clamp">
+        {esRec && info
+          ? <><b>Por qué se recomienda: </b>{info.razon || o.por_que.replace(/^Simulado: /, "")}
+            <span className="pz-op-quien"> — {quienRecomienda(info)}</span></>
+          : regla
+            ? <><b>No cumple la regla {regla.n ?? ""}{regla.ley ? ` ${regla.ley}` : ""}. </b>{regla.hecho}.</>
+            : <>{o.elegida && <b>Elegida por la alcaldía. </b>}{rec ? frente(o, rec) : o.por_que}</>}
+      </span></p>
+      <div className="pz-op-pie">
+        <button type="button" className="pildora pz-op-ver" onClick={onVer} aria-haspopup="dialog">Ver plan completo</button>
+        {!desc && !o.elegida && (
+          <button type="button" className="pildora pz-op-elegir" onClick={onElegir} disabled={eligiendo !== null}>
+            {eligiendo === o.codigo ? "Eligiendo…" : esRec ? "Volver a esta" : "Elegir esta"}</button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+// --- Plan completo (a pedido) ------------------------------------------------------------------------------------
+
+type PestanaPlan = "medidas" | "actividades" | "requisitos" | "efecto";
+
+/** Totales de la opción: lo que cuesta empezar, mantener y sostener 10 años, y cuánto por persona que sale de crítico. */
+function CostosOpcion({ o }: { o: Opcion }) {
+  const porPersona = o.personas_que_salen ? `${millones(o.costo_cop / o.personas_que_salen)} millones` : "No aplica";
+  return (
+    <dl className="pz-totales">
+      <div><dt>Inversión inicial</dt><dd>{millones(o.costo_cop)} millones</dd></div>
+      <div><dt>Mantenimiento al año</dt><dd>{millones(o.costo_anual_cop)} millones</dd></div>
+      <div><dt>Costo a 10 años</dt><dd>{millones(o.costo_10_anos_cop)} millones</dd></div>
+      <div><dt>Inversión por persona que sale de crítico</dt><dd>{porPersona}</dd></div>
+    </dl>
+  );
+}
+
+function Requisitos({ z, o }: { z: ZonaPlan; o: Opcion }) {
+  const pd = z.plan_detallado;
+  const ops = z.opciones ?? [];
+  const pl = plazoOpcion(o, z.tipo);
+  return (
+    <div className="pz-bloques">
+      <section>
+        <h4>Antes de ejecutar {pd?.guia?.por_confirmar.length ? <span className="pz-sub">· {pd.guia.por_confirmar.length} por confirmar</span> : null}</h4>
+        {pd?.guia?.por_confirmar.length
+          ? <><ul>{pd.guia.por_confirmar.map((t) => <li key={t}>{t}</li>)}</ul>
+            <p className="nota">Fuente: guía de conocimiento ({pd.guia.fuente.split("/").slice(-2).join("/")}).</p></>
+          : <p>La guía de conocimiento no trae condiciones previas para estas medidas.</p>}
+      </section>
+      <section>
+        <h4>Regla que justifica cada medida</h4>
+        <ul>{z.componentes.map((c) => <li key={c.accion}><b>{accionOperativa(c, z)}:</b> {c.regla}</li>)}</ul>
+      </section>
+      <section>
+        <h4>Reglas de seguridad y plazo</h4>
+        <p>Cumple las reglas de seguridad 1 a 5 ({plural(ops.filter((x) => !x.descartada_por).length, "opción admisible", "opciones admisibles")},
+          {" "}{plural(ops.filter((x) => x.descartada_por).length, "descartada", "descartadas")}).</p>
+        <p>Ejecución: {pl.texto.toLowerCase()} ({pl.cond}). El plazo sigue los horizontes de la guía del plan; no es una garantía:
+          una obra puede necesitar estudios, licencias, presupuesto y contratación.</p>
+      </section>
+    </div>
+  );
+}
+
+function Efecto({ z, o, rec, info }: { z: ZonaPlan; o: Opcion; rec: Opcion | undefined; info: Recomendacion | null }) {
+  const esRec = o.codigo === info?.codigo;
+  const elegida = z.opciones?.find((x) => x.elegida);
+  const m = z.meta;
+  const pd = z.plan_detallado;
+  const objetivo = o.elegida ? pd?.secciones.find((s) => s.titulo === "OBJETIVO")?.puntos ?? [] : [];
+  const c0 = z.conteo_antes.critico ?? 0;
+  return (
+    <div className="pz-bloques">
+      <section className="pz-bloque-ancho">
+        <h4>Efecto simulado con el modelo de riesgo</h4>
+        <dl className="pz-totales">
+          <div><dt>Críticos que quedan</dt><dd>{num(o.criticos_quedan)} de {num(c0)}</dd></div>
+          <div><dt>Personas que salen de crítico</dt><dd>{num(o.personas_que_salen)}</dd></div>
+          <div><dt>Condiciones de vulnerabilidad que salen</dt><dd>{num(o.vulnerables_que_salen)}</dd></div>
+          <div><dt>Inmuebles que bajan de nivel</dt><dd>{num(o.bajan_de_nivel)}</dd></div>
+          <div><dt>Inmuebles que quedan en riesgo alto</dt><dd>{num(o.altos_quedan)}</dd></div>
+          <div><dt>Hogares trasladados</dt><dd>{num(o.hogares_reubicados)}</dd></div>
+        </dl>
+        <p>{(o.enfoque ? o.por_que.replace(o.enfoque, "").trim() : o.por_que).replace(/^Simulado: /, "Efecto simulado: ")}</p>
+        {o.elegida && c0 > 0 && (
+          <p>Entre quienes salen de crítico: {cifra(m.menores_5_que_salen_de_critico)} menores de 5, {cifra(m.adultos_mayores_que_salen_de_critico)} adultos
+            mayores y {cifra(m.discapacidad_que_salen_de_critico)} con discapacidad (una persona puede estar en más de un grupo: no se suman).</p>
+        )}
+      </section>
+      {objetivo.length > 0 && (
+        <section>
+          <h4>Objetivo redactado {pd?.por === "qvac" ? "por QVAC" : "(plantilla)"}</h4>
+          {objetivo.map((x) => <div key={x.texto}><p>«{x.texto}»</p><PorRevisar r={x.revisar} origen="Este texto de la propuesta" /></div>)}
+        </section>
+      )}
+      <section>
+        <h4>{esRec ? "Por qué es la recomendada" : o.elegida ? "Elegida por la alcaldía" : o.descartada_por ? "Por qué se descartó" : "Frente a la recomendada"}</h4>
+        {esRec && info
+          ? <ul>
+            <li>{info.por === "qvac" ? `La recomendó QVAC (${nombreModelo(info.modelo)}${info.latencia_s ? `, ${num(info.latencia_s, 1)} s en este equipo` : ""})`
+              : "La recomendó la regla del programa"} entre las admisibles: «{info.razon}»{info.razon_de === "plantilla" ? " (razón de plantilla)" : ""}.</li>
+            {info.motivo && <li>{info.motivo}</li>}
+            {!o.elegida && elegida && <li>La alcaldía eligió la opción {elegida.letra} «{tituloOpcion(elegida, z.tipo)}» en su lugar.</li>}
+          </ul>
+          : o.elegida ? <p>La alcaldía eligió esta opción en lugar de la recomendada{rec ? ` (${rec.letra})` : ""}. {rec ? frente(o, rec) : ""}</p>
+          : <p>{o.descartada_por ?? (rec ? frente(o, rec) : "")}</p>}
+        {o.descartada_por && rec && <p className="nota">{frente(o, rec)}</p>}
+      </section>
+      <section>
+        <h4>Procedencia</h4>
+        <ul>
+          <li>{o.origen === "qvac" ? "La diseñó QVAC combinando acciones posibles en la zona" : "Es una plantilla de la regla del programa"};
+            el programa la simuló y la costeó{o.descartada_por ? " y la descartó" : " y la admitió"}.</li>
+          {o.elegida && pd && <li>Plan de trabajo {pd.por === "qvac" ? `redactado por QVAC (${nombreModelo(pd.modelo)}) y verificado frase a frase` : "de plantilla"}.
+            {pd.guia && ` Responsables, evidencias y condiciones previas salen de la guía (${pd.guia.fuente.split("/").slice(-2).join("/")}).`}</li>}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function PlanCompleto({ z, o, rec, info, campo, errorCampo, inicial, onElegir, eligiendo }: {
+  z: ZonaPlan; o: Opcion; rec: Opcion | undefined; info: Recomendacion | null; campo: PlanCampo | null; errorCampo: string | null;
+  inicial: PestanaPlan; onElegir: () => void; eligiendo: string | null;
+}) {
+  const elegida = z.opciones?.find((x) => x.elegida);
+  const pestanas: [PestanaPlan, string][] = o.elegida
+    ? [["medidas", "Medidas y costos"], ["actividades", "Actividades y responsables"], ["requisitos", "Requisitos"], ["efecto", "Efecto y procedencia"]]
+    : [["medidas", "Medidas y costos"], ["efecto", "Efecto y procedencia"]];
+  const [p, setP] = useState<PestanaPlan>(pestanas.some(([k]) => k === inicial) ? inicial : "medidas");
+  const pre = `pc-${z.id}-${o.codigo}`;
+  return (
+    <div className="pz pz-completo">
+      <p className="pz-completo-estado">
+        <span className="pz-completo-etq"><EtiquetaOpcion o={o} esRec={o.codigo === info?.codigo} /></span>
+        <span>{enfoqueOpcion(o, z.tipo)}{o.enfoque ? " (enfoque escrito por QVAC)" : ""}</span>
+      </p>
+      <Pestanas etiqueta="Partes del plan" prefijo={pre} valor={p} onCambio={setP} opciones={pestanas} />
+      <div role="tabpanel" id={`${pre}-panel-${p}`} aria-labelledby={`${pre}-tab-${p}`} className="pz-panel" tabIndex={0}>
+        {p === "medidas" && (
+          <div className="pz-bloques">
+            {o.elegida ? <Medida z={z} /> : (
+              <section className="pz-bloque-ancho">
+                <h4>Medidas que incluye</h4>
+                <ul>{o.piezas.map((x) => <li key={x.codigo}>{x.nombre}{x.codigo === "OBRA" && OBRA_CORTA[z.tipo] ? `: ${OBRA_CORTA[z.tipo].toLowerCase()}` : ""}</li>)}
+                  {!o.piezas.length && <li>Comunicación con las familias, sin otras medidas.</li>}</ul>
+                <p className="nota">El programa costea esta opción en total; el desglose por medida se calcula para la opción elegida.</p>
+              </section>
+            )}
+            <section className="pz-bloque-ancho">
+              <h4>Costos de la opción</h4>
+              <CostosOpcion o={o} />
+            </section>
+          </div>
+        )}
+        {p === "actividades" && <PlanDeTrabajo z={z} campo={campo} errorCampo={errorCampo} accion={null} />}
+        {p === "requisitos" && <Requisitos z={z} o={o} />}
+        {p === "efecto" && <Efecto z={z} o={o} rec={rec} info={info} />}
+      </div>
+      {!o.elegida && (
+        <div className="pz-completo-pie">
+          <p className="nota">Las actividades, sus responsables y los requisitos se preparan para la opción elegida
+            {elegida ? ` (${elegida.letra})` : ""}. {o.descartada_por ? "Esta opción no cumple las reglas de seguridad: no se puede elegir."
+              : "Si eliges esta, se preparan para ella; lo enviado a campo no cambia hasta que lo envíes."}</p>
+          {!o.descartada_por && (
+            <button type="button" className="btn-principal pz-primaria" onClick={onElegir} disabled={eligiendo !== null}>
+              {eligiendo === o.codigo ? "Eligiendo…" : `Elegir la opción ${o.letra}`}</button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Medida recomendada: cada intervención es una fila desplegable con su costo a la vista; al abrirla, cobertura,
+ *  mantenimiento, detalle del costo y la regla que la justifica. */
+function Medida({ z }: { z: ZonaPlan }) {
+  const elegida = (z.opciones ?? []).find((o) => o.elegida);
+  return (
+    <section className="pz-medida" aria-labelledby={`med-${z.id}`}>
+      <h3 id={`med-${z.id}`} className="pz-seccion-t">{z.decision?.por === "alcaldia" ? "Medidas de la opción elegida" : "Medida recomendada"}
+        <span>{z.medida_nombre}{elegida ? ` · opción ${elegida.letra} «${elegida.nombre}»` : ""}</span></h3>
+      <ul className="pz-componentes">
+        {z.componentes.map((c) => (
+          <li key={c.accion}>
+            <details className="pz-comp">
+              <summary>
+                <span className="pz-comp-texto">{accionOperativa(c, z)}</span>
+                <span className="pz-comp-costo">
+                  {c.costo_cop > 0 || !c.costo_anual_cop ? <span><b>{millones(c.costo_cop)}</b> millones</span>
+                    : <span><b>{millones(c.costo_anual_cop)}</b> millones al año</span>}
+                  {c.costo_cop > 0 && c.costo_anual_cop > 0 && <small>+ {millones(c.costo_anual_cop)} al año</small>}
+                </span>
+                <svg className="pz-comp-flecha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <div className="pz-comp-cuerpo">
+                <dl>
+                  <div><dt>Inmuebles</dt><dd>{cifra(c.inmuebles)}</dd></div>
+                  <div><dt>Hogares</dt><dd>{cifra(c.hogares)}</dd></div>
+                  <div><dt>Personas</dt><dd>{cifra(c.personas)}</dd></div>
+                  <div><dt>Inversión inicial</dt><dd>{millones(c.costo_cop)} millones</dd></div>
+                  <div><dt>Mantenimiento al año</dt><dd>{millones(c.costo_anual_cop)} millones</dd></div>
+                </dl>
+                <p><b>Cómo se calcula:</b> {c.detalle_costo}</p>
+                <p><b>Regla:</b> {c.regla}</p>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+      <p className="nota">Un inmueble puede recibir varias intervenciones: las coberturas se solapan y no se suman.</p>
+    </section>
   );
 }
 
 // --- Fundamento y cobertura ------------------------------------------------------------------------------------
 
+/** Lo que es de la zona y no de un plan: a quién cubre, por qué va en su puesto y con qué costos de referencia. */
 function Fundamento({ z, plan, onVerMapa, qvacListo }: { z: ZonaPlan; plan: Plan; onVerMapa: (f: FiltroMapa) => void; qvacListo: boolean }) {
   const [resumen, setResumen] = useState(false);
-  const d = z.decision;
-  const ops = z.opciones ?? [];
-  const elegida = ops.find((o) => o.elegida);
   const pd = z.plan_detallado;
-  const m = z.meta;
   const { criterio, desempates } = razonPuesto(plan.zonas, z);
-  const objetivo = pd?.secciones.find((s) => s.titulo === "OBJETIVO")?.puntos ?? [];
   const c0 = z.conteo_antes.critico ?? 0;
   return (
-    <div className="pz-fund-cuerpo">
+    <div className="pz pz-fund-cuerpo">
       <section>
         <h4>Cobertura</h4>
         <p><b>{inm(z.inmuebles)}, {hog(z.hogares)}, {per(z.personas)}</b> en {z.barrios.join(", ")}.</p>
@@ -140,49 +537,10 @@ function Fundamento({ z, plan, onVerMapa, qvacListo }: { z: ZonaPlan; plan: Plan
         </p>
       </section>
       <section>
-        <h4>Regla de la medida</h4>
-        <p>{z.por_que.replace(/^Simulado: /, "Efecto simulado: ")} Cumple las reglas de seguridad 1 a 5
-          ({plural(ops.filter((o) => !o.descartada_por).length, "opción admisible", "opciones admisibles")},
-          {" "}{plural(ops.filter((o) => o.descartada_por).length, "descartada", "descartadas")}).</p>
-        <ul>{z.componentes.map((c) => <li key={c.accion}><b>{accionOperativa(c, z)}:</b> {c.regla}</li>)}</ul>
-      </section>
-      <section>
-        <h4>Quién propuso y quién eligió</h4>
-        <ul>
-          {elegida && <li>La opción {elegida.letra} «{elegida.nombre}» {elegida.origen === "qvac"
-            ? "la diseñó QVAC combinando acciones posibles en la zona" : "es una plantilla de la regla del programa"}; el programa la simuló y la admitió.</li>}
-          {d && <li>{d.por === "qvac" ? `Entre las admisibles la eligió QVAC (${nombreModelo(d.modelo)}${d.latencia_s ? `, ${num(d.latencia_s, 1)} s en este equipo` : ""})`
-            : "Entre las admisibles la eligió la regla del programa"}: «{d.razon}»{d.razon_de === "plantilla" ? " (razón de plantilla)" : ""}.</li>}
-          {d?.motivo && <li>{d.motivo}</li>}
-          {pd && <li>Plan de trabajo {pd.por === "qvac" ? `redactado por QVAC (${nombreModelo(pd.modelo)}) y verificado frase a frase` : "de plantilla"}.
-            {pd.guia && ` Responsables, evidencias y condiciones previas salen de la guía (${pd.guia.fuente.split("/").slice(-2).join("/")}).`}</li>}
-        </ul>
-      </section>
-      <section>
         <h4>Puesto {z.orden} de {plan.zonas.length}</h4>
         <p>{criterio}</p>
         {desempates.length > 0 && <ul>{desempates.map((t) => <li key={t}>{t}</li>)}</ul>}
       </section>
-      {c0 > 0 && (
-        <section>
-          <h4>Grupos que salen de riesgo crítico</h4>
-          <p>{cifra(m.menores_5_que_salen_de_critico)} menores de 5 · {cifra(m.adultos_mayores_que_salen_de_critico)} adultos mayores ·
-            {" "}{cifra(m.discapacidad_que_salen_de_critico)} con discapacidad. Una persona puede estar en más de un grupo: no se suman.</p>
-          {m.inmuebles_que_bajan_de_nivel ? <p>Además, {plural(m.inmuebles_que_bajan_de_nivel, "inmueble baja", "inmuebles bajan")} al menos un
-            nivel ({per(m.personas_que_bajan_de_nivel)}){m.reubicados ? `; ${plural(m.reubicados, "inmueble se reubica", "inmuebles se reubican")}` : ""}.</p> : null}
-        </section>
-      )}
-      {objetivo.length > 0 && (
-        <section>
-          <h4>Objetivo redactado {pd?.por === "qvac" ? "por QVAC" : "(plantilla)"}</h4>
-          {objetivo.map((x) => (
-            <div key={x.texto}>
-              <p>«{x.texto}»</p>
-              <PorRevisar r={x.revisar} origen="Este texto de la propuesta" />
-            </div>
-          ))}
-        </section>
-      )}
       <details className="pz-mas">
         <summary>Costos de referencia{pd && pd.quitadas.length > 0 ? " y frases que no pasaron la verificación" : ""}</summary>
         <ul className="pz-costos-ref">{Object.values(plan.resumen.costos_referencia).map((c) => (
@@ -293,40 +651,6 @@ function ListaTareas({ tareas, siguiente, origen }: { tareas: Tarea[]; siguiente
   );
 }
 
-function Catalogo({ z }: { z: ZonaPlan }) {
-  return (
-    <>
-      <div className="pz-tabla-desliza" role="region" aria-label="Intervenciones y costos" tabIndex={0}>
-        <table className="tabla pz-tabla pz-tabla-bloques">
-          <caption className="solo-lectores">Intervenciones de la opción elegida, cobertura y costos en millones de COP</caption>
-          <thead>
-            <tr><th>Intervención</th><th className="num">Inmuebles</th><th className="num">Hogares</th><th className="num">Personas</th>
-              <th className="num">Inversión inicial (millones)</th><th className="num">Mantenimiento al año (millones)</th></tr>
-          </thead>
-          <tbody>
-            {z.componentes.map((c) => (
-              <tr key={c.accion}>
-                <th scope="row">{c.accion}<small>{c.detalle_costo}</small></th>
-                <td className="num" data-etq="Inmuebles">{cifra(c.inmuebles)}</td>
-                <td className="num" data-etq="Hogares">{cifra(c.hogares)}</td>
-                <td className="num" data-etq="Personas">{cifra(c.personas)}</td>
-                <td className="num" data-etq="Inversión inicial (millones)">{millones(c.costo_cop)}</td>
-                <td className="num" data-etq="Mantenimiento al año (millones)">{millones(c.costo_anual_cop)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr><th scope="row" colSpan={4}>Total de la zona</th>
-              <td className="num" data-etq="Inversión inicial (millones)">{millones(z.costo_cop)}</td>
-              <td className="num" data-etq="Mantenimiento al año (millones)">{millones(z.costo_anual_cop)}</td></tr>
-          </tfoot>
-        </table>
-      </div>
-      <p className="nota">Un inmueble puede recibir varias intervenciones: las coberturas se solapan y no se suman.</p>
-    </>
-  );
-}
-
 function PlanDeTrabajo({ z, campo, errorCampo, accion }: { z: ZonaPlan; campo: PlanCampo | null; errorCampo: string | null; accion: ReactNode }) {
   const [ver, setVer] = useState<"campo" | "propuesta">("campo");
   useEffect(() => setVer("campo"), [z.id]);
@@ -376,18 +700,6 @@ function PlanDeTrabajo({ z, campo, errorCampo, accion }: { z: ZonaPlan; campo: P
         : (!mostrandoCampo || campo) && <p className="nota">Esta versión no tiene tareas para campo.</p>}
       {siguiente === undefined && tareas.length > 0 && bloqueadas.length === 0 && <p className="nota">Todas las tareas de esta versión están hechas.</p>}
       <div className="pz-mas-lista">
-        <details className="pz-mas">
-          <summary>Intervenciones y costos <span className="pz-sub">· {millones(z.costo_cop)} millones de inversión inicial
-            {z.costo_anual_cop ? ` + ${millones(z.costo_anual_cop)} millones al año` : ""}</span></summary>
-          <Catalogo z={z} />
-        </details>
-        {planVisto?.guia && planVisto.guia.por_confirmar.length > 0 && (
-          <details className="pz-mas">
-            <summary>Condiciones previas <span className="pz-sub">· {planVisto.guia.por_confirmar.length} por confirmar antes de ejecutar</span></summary>
-            <ul>{planVisto.guia.por_confirmar.map((t) => <li key={t}>{t}</li>)}</ul>
-            <p className="nota">Fuente: guía de conocimiento ({planVisto.guia.fuente.split("/").slice(-2).join("/")}).</p>
-          </details>
-        )}
         {mide.length > 0 && (
           <details className="pz-mas">
             <summary>Indicadores <span className="pz-sub">· cómo se mide</span></summary>
@@ -449,10 +761,8 @@ function FilaAlternativa({ f }: { f: FilaAlt }) {
   );
 }
 
-function Alternativas({ z, qvacListo, onPlan }: { z: ZonaPlan; qvacListo: boolean; onPlan: (p: Plan) => void }) {
-  const [proponiendo, setProponiendo] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => setError(null), [z.id]);
+/** Todas las opciones de la zona en una tabla: admisibles, de referencia y descartadas, con su detalle a pedido. */
+function TodasLasOpciones({ z }: { z: ZonaPlan }) {
   const ops = z.opciones ?? [];
   const quien = (o: { origen: string }) => (o.origen === "qvac" ? "QVAC" : "la regla del programa");
   const c0 = z.conteo_antes.critico ?? null;
@@ -463,7 +773,7 @@ function Alternativas({ z, qvacListo, onPlan }: { z: ZonaPlan; qvacListo: boolea
       ["Inversión inicial", `${millones(o.costo_cop)} millones`], ["Mantenimiento anual", `${millones(o.costo_anual_cop)} millones`],
       ["Costo a 10 años", `${millones(o.costo_10_anos_cop)} millones`], ["Críticos que quedan", num(o.criticos_quedan)],
       ["Personas que salen de crítico", num(o.personas_que_salen)], ["Hogares trasladados", num(o.hogares_reubicados)],
-      ["Procedencia", `Propuesta por ${quien(o)}${o.elegida ? ` · elegida por ${z.decision?.por === "qvac" ? "QVAC" : "la regla del programa"}` : ""}`],
+      ["Procedencia", `Propuesta por ${quien(o)}${o.elegida ? ` · elegida por ${z.decision?.por === "qvac" ? "QVAC" : z.decision?.por === "alcaldia" ? "la alcaldía" : "la regla del programa"}` : ""}`],
     ],
     nota: o.descartada_por ? `Descartada: ${o.descartada_por}` : o.por_que.replace(/^Simulado: /, "Efecto simulado: "),
   });
@@ -486,13 +796,6 @@ function Alternativas({ z, qvacListo, onPlan }: { z: ZonaPlan; qvacListo: boolea
       {filas.map((f) => <FilaAlternativa key={f.clave} f={f} />)}
     </tbody>
   );
-  const proponer = () => {
-    setProponiendo(true);
-    setError(null);
-    api.decidirZona(z.id).then(onPlan)
-      .catch((e) => setError(`QVAC no cambió la propuesta: ${String(e.message ?? e)} El plan sigue igual.`))
-      .finally(() => setProponiendo(false));
-  };
   return (
     <div className="pz-alternativas">
       <div className="pz-tabla-desliza">
@@ -509,13 +812,6 @@ function Alternativas({ z, qvacListo, onPlan }: { z: ZonaPlan; qvacListo: boolea
       </div>
       <p className="nota">Abra una opción para ver inversión, mantenimiento, costo a 10 años, críticos, personas, hogares trasladados y
         procedencia. «0» es cero; «Sin dato», que esa comparación no lo calcula; «No aplica», que nadie sale de riesgo crítico.</p>
-      <div className="pz-alt-qvac">
-        <button type="button" className="pildora" onClick={proponer} disabled={!qvacListo || proponiendo} aria-describedby={`qv-${z.id}`}>
-          {proponiendo ? "QVAC está proponiendo…" : "Proponer opciones con QVAC"}</button>
-        <span id={`qv-${z.id}`} className="pz-sub">{qvacListo ? "Cambia la propuesta, no lo enviado a campo."
-          : "QVAC no está disponible en este equipo: las opciones siguen con la regla del programa."}</span>
-      </div>
-      {error && <p className="error-suave" role="alert">{error}</p>}
     </div>
   );
 }
@@ -563,7 +859,7 @@ function Comunidad({ z, campo, onPlanDeTrabajo }: { z: ZonaPlan; campo: PlanCamp
           onCerrar={() => setDespacho(false)} onEnviado={setUltimo} />}
         <p className="nota">El servidor filtra los mensajes directos por acepta_notificaciones = True y enmascara los teléfonos. Una etiqueta de consentimiento no
           acredita por sí sola el cumplimiento legal. La tarea con la comunidad está en{" "}
-          <button type="button" className="enlace" onClick={onPlanDeTrabajo}>Plan de trabajo</button>.</p>
+          <button type="button" className="enlace" onClick={onPlanDeTrabajo}>las actividades del plan</button>.</p>
       </section>
 
       <section aria-labelledby={`gen-${z.id}`}>
@@ -586,20 +882,21 @@ function Comunidad({ z, campo, onPlanDeTrabajo }: { z: ZonaPlan; campo: PlanCamp
 
 // --- Zona activa -----------------------------------------------------------------------------------------------
 
-type Vista = "plan" | "alternativas" | "comunidad";
+type Ventana = { tipo: "plan"; codigo: string; pestana: PestanaPlan } | { tipo: "fundamento" | "comunidad" | "todas" } | null;
 
 export default function FichaZona({ z, plan, onPlan, onVerMapa, cambiarZona }: {
   z: ZonaPlan; plan: Plan; onPlan: (p: Plan) => void; onVerMapa: (f: FiltroMapa) => void;
   /** Botón «Cambiar zona» (lo pone la página, que guarda la zona elegida). */
   cambiarZona: ReactNode;
 }) {
-  const [vista, setVista] = useState<Vista>("plan");
+  const [ventana, setVentana] = useState<Ventana>(null);
   const [enviando, setEnviando] = useState(false);
+  const [proponiendo, setProponiendo] = useState(false);
+  const [eligiendo, setEligiendo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [campo, setCampo] = useState<PlanCampo | null>(null);
   const [errorCampo, setErrorCampo] = useState<string | null>(null);
-  const fund = usePanel();
-  useEffect(() => { setVista("plan"); setError(null); fund.setAbierto(false); }, [z.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setVentana(null); setError(null); }, [z.id]);
   const marca = z.campo ? `${z.campo.version}-${z.campo.ultimo_cambio}` : null;
   useEffect(() => {
     setCampo(null);
@@ -611,7 +908,21 @@ export default function FichaZona({ z, plan, onPlan, onVerMapa, cambiarZona }: {
   }, [z.id, marca]);
 
   const qvacListo = plan.resumen.creacion.qvac === "listo";
+  const ops = z.opciones ?? [];
+  const elegida = ops.find((o) => o.elegida);
+  const info = recomendacion(z);
+  const rec = ops.find((o) => o.codigo === info?.codigo);
+  const porAlcaldia = z.decision?.por === "alcaldia";
+  const admisibles = ops.filter((o) => !o.descartada_por);
+  const vistas = opcionesVisibles(ops);
+  const mejor = mejores(admisibles, z.tipo);
+  const descartadasVistas = vistas.filter((o) => o.descartada_por).length;
+  const totalOpciones = ops.length + z.alternativas.filter((a) => a.clave !== "propuesta").length;
+  const nTareas = z.plan_detallado ? tareasPropuesta(z.plan_detallado).length : 0;
+  const nombreRec = elegida ? `la opción ${elegida.letra} «${tituloOpcion(elegida, z.tipo)}»` : "el plan propuesto";
+
   const enviar = () => {
+    let pregunta: string;
     if (z.campo) {
       // Mismo criterio que seguimiento.enviar: una tarea conserva su estado solo si su texto sigue en la propuesta.
       const nuevos = new Set(z.plan_detallado ? tareasPropuesta(z.plan_detallado).map((t) => t.texto) : []);
@@ -623,61 +934,115 @@ export default function FichaZona({ z, plan, onPlan, onVerMapa, cambiarZona }: {
           + (conAvance ? ` ${plural(conAvance, "tarea con avance registrado sale", "tareas con avance registrado salen")} de la versión vigente (su historial se conserva).` : "")
           + ` La nueva versión tendrá ${nuevos.size} tareas.`
         : " Las tareas con el mismo texto conservan su estado; las nuevas empiezan pendientes.";
-      if (!window.confirm(`¿Actualizar la versión ${z.campo.version} en campo con la propuesta actual?${detalle}`)) return;
+      pregunta = `¿Actualizar la versión ${z.campo.version} en campo con ${nombreRec}?${detalle}`;
+    } else {
+      pregunta = `¿Enviar a campo ${nombreRec} de ${z.id}? El equipo de campo recibirá ${plural(nTareas, "tarea pendiente", "tareas pendientes")}.`
+        + " Después, cualquier cambio se envía como una nueva versión.";
     }
+    if (!window.confirm(pregunta)) return;
     setEnviando(true);
     setError(null);
-    api.enviarCampo(z.id).then(() => api.plan()).then((p) => { onPlan(p); setVista("plan"); })
+    api.enviarCampo(z.id).then(() => api.plan()).then((p) => { onPlan(p); setVentana(null); })
       .catch((e) => setError(`No se pudo enviar a campo: ${String(e.message ?? e)}`)).finally(() => setEnviando(false));
   };
-  const total = plan.zonas.length;
-  const accion = !z.campo
-    ? <button type="button" className="btn-principal pz-primaria" onClick={enviar} disabled={enviando}>{enviando ? "Enviando…" : "Enviar plan a campo"}</button>
-    : z.campo.al_dia === false
+  const elegir = (o: Opcion) => {
+    setEligiendo(o.codigo);
+    setError(null);
+    api.elegirOpcion(z.id, o.codigo).then((p) => { onPlan(p); setVentana(null); })
+      .catch((e) => setError(`No se pudo elegir la opción ${o.letra}: ${String(e.message ?? e)}`))
+      .finally(() => setEligiendo(null));
+  };
+  const proponer = () => {
+    setProponiendo(true);
+    setError(null);
+    api.decidirZona(z.id).then(onPlan)
+      .catch((e) => setError(`QVAC no cambió la propuesta: ${String(e.message ?? e)} El plan sigue igual.`))
+      .finally(() => setProponiendo(false));
+  };
+
+  const rc = z.campo;
+  const accion = !rc
+    ? <button type="button" className="btn-principal pz-primaria" onClick={enviar} disabled={enviando || !elegida}>
+      {enviando ? "Enviando…" : `Enviar ${elegida ? `opción ${elegida.letra}` : "plan"} a campo`}</button>
+    : rc.al_dia === false
       ? <button type="button" className="btn-principal pz-primaria" onClick={enviar} disabled={enviando}>{enviando ? "Actualizando…" : "Actualizar versión en campo"}</button>
       : <a className="btn-principal pz-primaria" href="/campo" title="El avance lo registra el equipo de campo con su propia clave">Abrir vista de campo</a>;
-  const elegida = (z.opciones ?? []).find((o) => o.elegida);
-  const admisibles = (z.opciones ?? []).filter((o) => !o.descartada_por).length;
+  const quienEligio = porAlcaldia ? "elegida por la alcaldía" : "la recomendada";
+  const estadoDecision = !rc
+    ? <><b>{nombreRec[0].toUpperCase() + nombreRec.slice(1)}</b>, {quienEligio} · {plural(nTareas, "tarea", "tareas")} para campo.</>
+    : rc.al_dia === false
+      ? <>Campo sigue con la versión {rc.version}{rc.nombre_opcion ? ` («${rc.nombre_opcion}»)` : ""}; la propuesta es {nombreRec}, {quienEligio}.</>
+      : <>{nombreRec[0].toUpperCase() + nombreRec.slice(1)} está en campo: versión {rc.version}, {num(rc.conteo.hecha ?? 0)} de {num(rc.total)} tareas hechas.</>;
+
+  const opVentana = ventana?.tipo === "plan" ? ops.find((o) => o.codigo === ventana.codigo) : undefined;
+  const verPlan = (o: Opcion, pestana: PestanaPlan = "medidas") => setVentana({ tipo: "plan", codigo: o.codigo, pestana });
+  const verActividades = () => elegida && verPlan(elegida, "actividades");
   return (
     <section className="pz-zona" aria-labelledby="pz-zona-titulo">
       <header className="pz-zona-cab">
-        <div className="pz-zona-titulo">
-          <p className="pz-puesto">Puesto {z.orden} de {total}</p>
-          <h2 id="pz-zona-titulo" tabIndex={-1}>{z.nombre}</h2>
-          <p className="pzz-codigo">{z.id} · {z.nombre_tipo} · {z.localidad}</p>
+        <div className="pz-zona-fila">
+          <div className="pz-zona-titulo">
+            <p className="pz-puesto">Puesto {z.orden} de {plan.zonas.length} · {z.id} · {z.nombre_tipo} · {z.localidad}</p>
+            <h2 id="pz-zona-titulo" tabIndex={-1}>{z.nombre}</h2>
+          </div>
+          <div className="pz-zona-botones">
+            <button type="button" className="pildora" aria-haspopup="dialog" onClick={() => setVentana({ tipo: "fundamento" })}>Fundamento</button>
+            <button type="button" className="pildora" aria-haspopup="dialog" onClick={() => setVentana({ tipo: "comunidad" })}>Comunidad</button>
+            {cambiarZona}
+          </div>
         </div>
-        {cambiarZona}
+        <Diagnostico z={z} onCampo={verActividades} />
       </header>
 
-      <div className="pz-franja">
-        <div className="pz-franja-medida">
-          <p className="pzz-rotulo">Medida recomendada · <span>{z.medida_nombre}{elegida ? `, opción ${elegida.letra} «${elegida.nombre}»` : ""}</span></p>
-          <ul className="pz-acciones">{z.componentes.map((c) => <li key={c.accion}>{accionOperativa(c, z)}</li>)}</ul>
+      <div className="pz-elegir">
+        <div className="pz-elegir-cab">
+          <h3>Planes para esta zona</h3>
+          <span className="pz-sub">{plural(admisibles.length, "cumple", "cumplen")} las reglas de seguridad
+            {descartadasVistas ? ` · ${plural(descartadasVistas, "descartada", "descartadas")} a la vista para comparar` : ""}</span>
+          <button type="button" className="enlace" aria-haspopup="dialog" onClick={() => setVentana({ tipo: "todas" })}>
+            Ver todas las opciones ({totalOpciones})</button>
         </div>
-        <div className="pz-franja-meta">
-          <p className="pzz-rotulo">Meta simulada</p>
-          <Meta z={z} />
-        </div>
-        <button {...fund.boton} className="pz-ver-fund">{fund.abierto ? "Ocultar fundamento y cobertura" : "Ver fundamento y cobertura"}</button>
+        {vistas.length > 0 ? (
+          <div className="pz-opciones" style={{ "--n": vistas.length } as React.CSSProperties}>
+            {vistas.map((o) => <TarjetaOpcion key={o.codigo} o={o} z={z} rec={rec} info={info} mejor={mejor.get(o.codigo) ?? {}}
+              onVer={() => verPlan(o)} onElegir={() => elegir(o)} eligiendo={eligiendo} />)}
+          </div>
+        ) : <p className="nota">Esta zona no tiene opciones simuladas.</p>}
       </div>
-      {fund.abierto && (
-        <div {...fund.panel} className="pz-fundamento" role="region" aria-label="Fundamento y cobertura">
-          <Fundamento z={z} plan={plan} onVerMapa={onVerMapa} qvacListo={qvacListo} />
-          <button type="button" className="enlace pz-fund-cerrar" onClick={fund.cerrar}>Cerrar fundamento</button>
+
+      <div className="pz-decision">
+        <p className="pz-decision-texto">{estadoDecision}</p>
+        <div className="pz-decision-botones">
+          <button type="button" className="pildora" onClick={proponer} disabled={!qvacListo || proponiendo} aria-describedby={`qv-${z.id}`}>
+            {proponiendo ? "QVAC está proponiendo…" : "Proponer opciones con QVAC"}</button>
+          <span id={`qv-${z.id}`} className="solo-lectores">{qvacListo ? "Cambia la propuesta y deja sin efecto la elección de la alcaldía; no cambia lo enviado a campo."
+            : "QVAC no está disponible en este equipo: las opciones siguen con la regla del programa."}</span>
+          {accion}
         </div>
-      )}
+      </div>
       {error && <p className="error-suave" role="alert">{error}</p>}
 
-      <Pestanas etiqueta={`Detalle de ${z.id}`} prefijo={`z-${z.id}`} valor={vista} onCambio={setVista} opciones={[
-        ["plan", "Plan de trabajo"],
-        ["alternativas", `Alternativas · ${admisibles}`],
-        ["comunidad", "Comunidad"],
-      ]} />
-      <div role="tabpanel" id={`z-${z.id}-panel-${vista}`} aria-labelledby={`z-${z.id}-tab-${vista}`} className="pz-panel" tabIndex={0}>
-        {vista === "plan" && <PlanDeTrabajo z={z} campo={campo} errorCampo={errorCampo} accion={accion} />}
-        {vista === "alternativas" && <Alternativas z={z} qvacListo={qvacListo} onPlan={onPlan} />}
-        {vista === "comunidad" && <Comunidad z={z} campo={campo} onPlanDeTrabajo={() => setVista("plan")} />}
-      </div>
+      {ventana?.tipo === "plan" && opVentana && (
+        <Modal ancho onCerrar={() => setVentana(null)} titulo={`Plan completo · ${opVentana.letra ? `Opción ${opVentana.letra} · ` : ""}${tituloOpcion(opVentana, z.tipo)}`}>
+          <PlanCompleto z={z} o={opVentana} rec={rec} info={info} campo={campo} errorCampo={errorCampo} inicial={ventana.pestana}
+            onElegir={() => elegir(opVentana)} eligiendo={eligiendo} />
+        </Modal>
+      )}
+      {ventana?.tipo === "fundamento" && (
+        <Modal ancho onCerrar={() => setVentana(null)} titulo={`Fundamento · ${z.id}`}>
+          <Fundamento z={z} plan={plan} onVerMapa={onVerMapa} qvacListo={qvacListo} />
+        </Modal>
+      )}
+      {ventana?.tipo === "comunidad" && (
+        <Modal ancho onCerrar={() => setVentana(null)} titulo={`Comunidad · ${z.id}`}>
+          <div className="pz"><Comunidad z={z} campo={campo} onPlanDeTrabajo={verActividades} /></div>
+        </Modal>
+      )}
+      {ventana?.tipo === "todas" && (
+        <Modal ancho onCerrar={() => setVentana(null)} titulo={`Todas las opciones · ${z.id}`}>
+          <div className="pz"><TodasLasOpciones z={z} /></div>
+        </Modal>
+      )}
     </section>
   );
 }

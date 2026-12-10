@@ -165,3 +165,48 @@ def test_plan_y_campo_marcan_cifras_sin_cambiar_lo_enviado(cliente):
     pub = c.get("/api/publico/plan")
     assert pub.status_code == 200 and '"revisar"' not in pub.text
     assert marcados, "con las decisiones de QVAC del equipo, ZI-01 tiene cifras por revisar"
+
+
+def test_la_alcaldia_elige_una_opcion_admisible_y_puede_volver_a_la_recomendada(cliente):
+    """Solo se elige lo que cumple las reglas; la elección sobrevive a recargar el plan y volver la deshace.
+    No escribe en la caché real: el guardado se anula y la caché se restaura al final."""
+    c, M, HF, _ = cliente
+    mp = pytest.MonkeyPatch()
+    mp.setattr(M.CREADOR, "_guardar", lambda: None)
+    cache = copy.deepcopy(M.CREADOR._cache)
+    try:
+        zonas = c.get("/api/funcionario/plan", headers=HF).json()["zonas"]
+        z = next((z for z in zonas if sum(not o["descartada_por"] for o in z["opciones"]) >= 2), None)
+        if z is None:
+            pytest.skip("ninguna zona tiene dos opciones admisibles con estos datos")
+        ruta = f"/api/funcionario/plan/zonas/{z['id']}/elegir"
+        rec = next(o for o in z["opciones"] if o["elegida"])
+        otra = next(o for o in z["opciones"] if not o["descartada_por"] and not o["elegida"])
+        desc = next((o for o in z["opciones"] if o["descartada_por"]), None)
+
+        assert c.post(ruta, json={"codigo": otra["codigo"]}).status_code in (401, 403)
+        assert c.post(ruta, json={"codigo": "no_existe"}, headers=HF).status_code == 404
+        if desc:
+            r = c.post(ruta, json={"codigo": desc["codigo"]}, headers=HF)
+            assert r.status_code == 409 and "reglas de seguridad" in r.json()["detail"]
+
+        r = c.post(ruta, json={"codigo": otra["codigo"]}, headers=HF)
+        assert r.status_code == 200
+        z2 = next(x for x in r.json()["zonas"] if x["id"] == z["id"])
+        assert z2["decision"]["por"] == "alcaldia"
+        assert next(o for o in z2["opciones"] if o["elegida"])["codigo"] == otra["codigo"]
+        assert z2["decision"]["recomendada"]["codigo"] == rec["codigo"]
+        assert z2["decision"]["recomendada"]["por"] == z["decision"]["por"]
+        assert z2["costo_cop"] == otra["costo_cop"]
+
+        M.recalcular()  # misma caché, mismos datos: la elección sigue
+        assert _zona(c, HF, z["id"])["decision"]["por"] == "alcaldia"
+
+        z4 = next(x for x in c.post(ruta, json={"codigo": rec["codigo"]}, headers=HF).json()["zonas"] if x["id"] == z["id"])
+        assert z4["decision"]["por"] == z["decision"]["por"] and z4["decision"]["recomendada"] is None
+        assert next(o for o in z4["opciones"] if o["elegida"])["codigo"] == rec["codigo"]
+    finally:
+        M.CREADOR._cache.clear()
+        M.CREADOR._cache.update(cache)
+        mp.undo()
+        M.recalcular()

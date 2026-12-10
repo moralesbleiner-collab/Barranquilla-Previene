@@ -8,7 +8,7 @@ import type { GeoJSONAmenazas, Nivel, Plan, RespuestaPlan, ZonaPlan } from "../t
 import { NIVELES, NOMBRE_NIVEL } from "../tipos";
 import FichaZona, { type FiltroMapa } from "./FichaZona";
 import Informe from "./Informe";
-import { Menu, millones, Modal, usePanel } from "./planComunes";
+import { Menu, millones, Modal, plural, usePanel } from "./planComunes";
 import "./plan_zona.css";
 
 /** Inmuebles y personas por nivel hoy y con el plan (los grupos vulnerables se muestran aparte: pueden solaparse). */
@@ -250,6 +250,69 @@ function SelectorZona({ zonas, sel, onSel }: { zonas: ZonaPlan[]; sel: string | 
   );
 }
 
+/** Nombre sin el tipo delante («Inundación San Isidro» → «San Isidro»), con mayúscula inicial. */
+const sinTipo = (n: string) => {
+  const x = n.replace(/^(Inundación|Deslizamiento|Incendio forestal)\s+/i, "");
+  return x.charAt(0).toUpperCase() + x.slice(1);
+};
+
+/** Lista lateral de las zonas (escritorio): agrupadas por amenaza en grupos desplegables, en el orden del motor.
+ *  Cada zona dice su puesto, los críticos antes → después y cómo va en campo. */
+function ListaZonas({ zonas, sel, onSel }: { zonas: ZonaPlan[]; sel: string | null; onSel: (id: string) => void }) {
+  const grupos = zonas.reduce<{ tipo: string; nombre: string; zs: ZonaPlan[] }[]>((gs, z) => {
+    const g = gs.find((x) => x.tipo === z.tipo);
+    if (g) g.zs.push(z);
+    else gs.push({ tipo: z.tipo, nombre: z.nombre_tipo, zs: [z] });
+    return gs;
+  }, []);
+  const [cerrados, setCerrados] = useState<Record<string, boolean>>({});
+  return (
+    <nav className="pz-zonas" aria-label="Zonas del plan">
+      <p className="pzz-rotulo pz-zonas-t">Orden de intervención · {zonas.length} zonas</p>
+      {grupos.map((g) => {
+        const abierto = !cerrados[g.tipo];
+        const criticos = g.zs.reduce((t, z) => t + (z.conteo_antes.critico ?? 0), 0);
+        return (
+          <section key={g.tipo} className={`pz-zg${abierto ? " abierto" : ""}`}>
+            <h3 className="pz-zg-h">
+              <button type="button" className="pz-zg-cab" aria-expanded={abierto} aria-controls={`zg-${g.tipo}`}
+                onClick={() => setCerrados((c) => ({ ...c, [g.tipo]: abierto }))}>
+                <span className="pz-zg-nombre">{g.nombre}</span>
+                <span className="pz-sub">{plural(g.zs.length, "zona", "zonas")} · {plural(criticos, "crítico", "críticos")}</span>
+                <svg className="pz-comp-flecha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </h3>
+            {abierto && (
+              <ul id={`zg-${g.tipo}`} className="pz-zg-lista">
+                {g.zs.map((z) => {
+                  const c0 = z.conteo_antes.critico, c1 = z.conteo_despues.critico;
+                  const rc = z.campo;
+                  return (
+                    <li key={z.id}>
+                      <button type="button" className={`pz-zi${z.id === sel ? " activa" : ""}`} aria-current={z.id === sel ? "true" : undefined}
+                        onClick={() => onSel(z.id)}>
+                        <span className="pz-zi-n">{z.orden}</span>
+                        <span className="pz-zi-texto">
+                          <b>{sinTipo(z.nombre)}</b>
+                          <small>
+                            {c0 != null && c1 != null ? <>{num(c0)} → {num(c1)} críticos</> : "Sin dato de críticos"}
+                            {" · "}{rc ? `${num(rc.conteo.hecha ?? 0)}/${num(rc.total)} en campo` : "sin enviar"}
+                          </small>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** Preguntarle al plan: QVAC traduce la pregunta a filtros y orden sobre campos fijos; la tabla sale de los datos. */
 function PreguntarPlan({ onZona }: { onZona: (id: string) => void }) {
   const [texto, setTexto] = useState("");
@@ -334,8 +397,8 @@ function PreguntarPlan({ onZona }: { onZona: (id: string) => void }) {
   );
 }
 
-export default function PlanZonas({ plan, onPlan, amenazas, sintetico, sel, onSel, onVerMapa }: {
-  plan: Plan; onPlan: (p: Plan) => void; amenazas: GeoJSONAmenazas | null; sintetico: boolean;
+export default function PlanZonas({ plan, onPlan, amenazas, sel, onSel, onVerMapa }: {
+  plan: Plan; onPlan: (p: Plan) => void; amenazas: GeoJSONAmenazas | null;
   /** La zona elegida vive en el panel: así se conserva al ir al mapa y volver. */
   sel: string | null; onSel: (id: string) => void; onVerMapa: (f: FiltroMapa) => void;
 }) {
@@ -353,7 +416,7 @@ export default function PlanZonas({ plan, onPlan, amenazas, sintetico, sel, onSe
     window.setTimeout(() => { // después de que el panel se cierra y la zona se dibuja
       const h = document.getElementById("pz-zona-titulo");
       h?.focus({ preventScroll: true });
-      h?.scrollIntoView({ behavior: "smooth", block: "start" });
+      h?.scrollIntoView({ behavior: "smooth", block: "nearest" }); // sin mover la página si ya está a la vista
     }, 60);
   };
   return (
@@ -361,7 +424,7 @@ export default function PlanZonas({ plan, onPlan, amenazas, sintetico, sel, onSe
       <header className="pz-cab">
         <div className="pz-cab-titulo">
           <h2>Plan por zona</h2>
-          <p className="pz-sello">Escenario simulado · {sintetico ? "Datos sintéticos" : "Datos del reto"}</p>
+          <p className="pz-sello">Escenario simulado · Datos del reto</p>
         </div>
         <div className="pz-cab-acciones">
           <button {...impacto.boton} className="pildora">
@@ -388,8 +451,11 @@ export default function PlanZonas({ plan, onPlan, amenazas, sintetico, sel, onSe
       )}
 
       {zona ? (
-        <FichaZona z={zona} plan={plan} onPlan={onPlan} onVerMapa={onVerMapa}
-          cambiarZona={<SelectorZona zonas={plan.zonas} sel={zona.id} onSel={onSel} />} />
+        <div className="pz-layout">
+          <ListaZonas zonas={plan.zonas} sel={zona.id} onSel={abrir} />
+          <FichaZona z={zona} plan={plan} onPlan={onPlan} onVerMapa={onVerMapa}
+            cambiarZona={<SelectorZona zonas={plan.zonas} sel={zona.id} onSel={onSel} />} />
+        </div>
       ) : <p className="nota">El plan no tiene zonas.</p>}
 
       {pregunta && (

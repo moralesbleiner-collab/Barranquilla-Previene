@@ -10,7 +10,7 @@ import logging
 import os
 from pathlib import Path
 
-ESTILO_MAPBOX = "mapbox://styles/mapbox/dark-v11"
+ESTILO_MAPBOX = "mapbox://styles/mapbox/light-v11"  # tema claro «Ciudad clara»
 _log = logging.getLogger(__name__)
 
 

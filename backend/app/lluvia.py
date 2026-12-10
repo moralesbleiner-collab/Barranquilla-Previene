@@ -158,7 +158,7 @@ class Lluvia:
                          "(lluvia_mm_24h), pero la estación asignada a la zona casi no registró lluvia ese día: la "
                          "estación no representa esa zona. Recomendación: un pluviómetro en cada zona de ladera y una "
                          "regla de lluvia acumulada para deslizamientos, que responden a la lluvia de varios días."),
-            "nota": ("Validación con datos sintéticos de un solo mes: sirve para mostrar el método, no para calibrar "
+            "nota": ("Validación con datos de un solo mes: sirve para mostrar el método, no para calibrar "
                      "umbrales reales. Un episodio sin evento registrado no es necesariamente una falsa alarma."),
         }
 

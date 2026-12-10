@@ -340,9 +340,9 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
 
   if (eligiendo) {
     return (
-      <div className="rs-elegir tp-glass" role="status">
+      <div className="rs-elegir tp-glass tp-glass--flota" role="status">
         <Pin /> Toca el mapa para fijar {eligiendo === "de" ? "el origen" : "el destino"}
-        <button type="button" onClick={() => setEligiendo(null)}>Cancelar</button>
+        <button type="button" className="tp-button-text" onClick={() => setEligiendo(null)}>Cancelar</button>
       </div>
     );
   }
@@ -387,7 +387,7 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
     </ul>
   ) : (
     <>
-      <div className="rs-segmento" role="tablist" aria-label="Destinos sugeridos">
+      <div className="cz-pestanas cz-pestanas--hoja" role="tablist" aria-label="Destinos sugeridos">
         {([["refugios", "Refugios seguros"], ["guardadas", "Guardadas"]] as const).map(([k, v]) => (
           <button key={k} type="button" role="tab" aria-selected={lista === k} className={lista === k ? "activo" : ""}
             onClick={() => setLista(k)}>{v}</button>
@@ -398,12 +398,12 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
           {!origen && <li className="rs-vacio">Elige el origen para ver los refugios seguros más cercanos.</li>}
           {origen && !seguros && <li className="rs-vacio">Buscando refugios seguros…</li>}
           {seguros?.puntos.map((p) => {
-            const c = CATEGORIA_AYUDA[p.categoria] ?? { sigla: "?", color: "#b4e5ff" };
+            const c = CATEGORIA_AYUDA[p.categoria] ?? { sigla: "?", color: "#526C8A" };
             return fila(p.id, <span className="rs-sigla" style={{ ["--color-ayuda" as string]: c.color }}>{c.sigla}</span>,
               p.nombre ?? p.rotulo, `${p.rotulo.replace(/\s*\(.*\)$/, "")} · ${distancia(p.distancia_m ?? 0)} en línea recta`,
               () => elegirDestino({ p: { lat: p.lat, lon: p.lon }, nombre: p.nombre ?? p.rotulo, detalle: p.rotulo, sigla: c.sigla, color: c.color,
                 refugio: true }),
-              <span className="rs-insignia verde">Fuera de zona de riesgo</span>);
+              <span className="rs-insignia">Fuera de zona de riesgo</span>);
           })}
           {seguros && !seguros.puntos.length && <li className="rs-vacio">No hay refugios registrados cerca.</li>}
         </ul>
@@ -419,7 +419,7 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
   );
 
   return (
-    <section className={`ruta-segura tp-glass${viendoRutas ? " con-rutas" : ""}`} role="dialog" aria-label="Introduce tu ruta"
+    <section className={`ruta-segura tp-glass tp-glass--flota${viendoRutas ? " con-rutas" : ""}`} role="dialog" aria-label="Introduce tu ruta"
       data-encuadre="auto" {...deslizar}>
       <header className="rs-cab">
         <h2>{viendoRutas ? "Ruta segura" : "Introduce tu ruta"}</h2>
@@ -468,11 +468,13 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
           ) : origen && <p className="rs-contexto calma">Revisando la lluvia en el origen…</p>}
           {res?.destino_en_zona && (
             <p className="rs-advertencia" role="alert">
-              ⚠️ Este destino está dentro de una zona de amenaza
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                strokeLinejoin="round" aria-hidden><path d="M12 3.5 2.5 20h19z" /><path d="M12 10v4.5M12 17.2v.3" /></svg>
+              Este destino está dentro de una zona de amenaza
               <small>{res.destino_en_zona.nombre_tipo} · nivel {res.destino_en_zona.nivel}</small>
             </p>
           )}
-          <div className="rs-segmento rs-perfil" role="tablist" aria-label="Cómo te mueves">
+          <div className="cz-pestanas cz-pestanas--hoja rs-perfil" role="tablist" aria-label="Cómo te mueves">
             {([["walking", "A pie"], ["driving", "En carro"]] as [PerfilRuta, string][]).map(([k, v]) => (
               <button key={k} type="button" role="tab" aria-selected={perfil === k} className={perfil === k ? "activo" : ""}
                 onClick={() => setPerfilElegido({ viaje, perfil: k })}>{v}</button>
@@ -488,7 +490,7 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
                     onClick={() => onSel(r.id)}>
                     <span className="rs-ruta-nombre">{r.etiqueta}</span>
                     <span className="rs-ruta-datos">{r.minutos} min<small>{distancia(r.distancia_m)}</small></span>
-                    <span className={`rs-insignia ${r.insignia.tono}`}>{r.insignia.texto}</span>
+                    <span className="rs-insignia">{r.insignia.texto}</span>
                     {r.detalle && <span className="rs-ruta-detalle">{r.detalle}</span>}
                     {!!r.trafico_min && <span className="rs-ruta-demora">Tráfico actual +{r.trafico_min} min</span>}
                     {/* Qué incidente es y cuánto suma; el marcador está sobre la ruta elegida en el mapa. */}

@@ -190,7 +190,6 @@ export default function Panel() {
       <header className="cabecera">
         <div className="cab-titulo">
           <h1>Barranquilla <span>Previene</span></h1>
-          {estado?.sintetico && <p title={estado.nota}>Datos sintéticos del reto</p>}
         </div>
         <nav className="pestanas-panel" role="tablist" aria-label="Secciones del panel">
           {PESTANAS.map((p) => (
@@ -231,7 +230,7 @@ export default function Panel() {
             }} />
         )}
         {pestana === "plan" && (plan
-          ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas} sintetico={estado?.sintetico ?? true}
+          ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas}
             sel={zonaPlan} onSel={setZonaPlan}
             onVerMapa={(f) => { setSel(null); setFiltroMapa({ ...f, n: (filtroMapa?.n ?? 0) + 1 }); setPestana("mapa"); }} />
           : <p className="cargando pagina">Calculando el plan…</p>)}

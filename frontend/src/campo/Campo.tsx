@@ -1,6 +1,7 @@
 /** Vista del equipo de campo (/campo): los planes que la alcaldía envió, el estado de cada acción y las visitas.
- * Pensada para el celular: una columna, botones grandes, fotos desde la cámara. Poco texto: lo que hay que hacer
- * primero, cifras grandes y explicaciones detrás de «?». */
+ * Pensada para el celular: una columna, áreas táctiles grandes, fotos desde la cámara. Tema «Ciudad clara»
+ * (frontend/public/guia_tema_claro_ciudad_clara.md): una acción principal por pantalla («Lo siguiente»), estados con
+ * icono + palabra en cápsulas neutras, sin barras ni bordes de color. Explicaciones detrás de «?». */
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { alExpirarSesion, api, fechaHora, num, sesion } from "../api";
 import FormVisita, { SENALES } from "../componentes/FormVisita";
@@ -21,9 +22,6 @@ const tituloSeccion = (t: string) => t[0] + t.slice(1).toLowerCase();
 const plural = (n: number, uno: string, varios: string) => `${num(n)} ${n === 1 ? uno : varios}`;
 const movimientoReducido = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-const NOMBRE_PLURAL: Record<EstadoTarea, string> = {
-  pendiente: "Pendientes", en_curso: "En curso", hecha: "Hechas", bloqueada: "Bloqueadas",
-};
 const NOMBRE_PLAN: Record<EstadoPlanCampo, string> = {
   por_iniciar: "Por iniciar", en_ejecucion: "En ejecución", con_bloqueos: "Con bloqueos", terminado: "Terminado",
 };
@@ -87,7 +85,8 @@ function Pastilla({ estado, texto }: { estado: EstadoTarea; texto?: string }) {
 const PastillaPlan = ({ estado }: { estado: EstadoPlanCampo }) =>
   <Pastilla estado={FORMA_PLAN[estado]} texto={NOMBRE_PLAN[estado]} />;
 
-/** Barra por estados (hechas, en curso, bloqueadas, pendientes) con el conteo escrito. Solo spans: va dentro de botones. */
+/** Avance: acciones hechas sobre el total, escrito y en una barra azul (sin colores de semáforo).
+ * Solo spans: va dentro de botones. */
 function BarraAvance({ r }: { r: ResumenCampo }) {
   const pct = r.total ? Math.round((100 * r.conteo.hecha) / r.total) : 0;
   return (
@@ -95,25 +94,9 @@ function BarraAvance({ r }: { r: ResumenCampo }) {
       <span className="cp-avance-texto"><b>{num(r.conteo.hecha)} de {num(r.total)}</b> hechas<span className="cp-pct">{pct} %</span></span>
       <span className="cp-barra" role="progressbar" aria-valuemin={0} aria-valuemax={r.total} aria-valuenow={r.conteo.hecha}
         aria-label={`${r.conteo.hecha} de ${r.total} acciones hechas`}>
-        {r.total > 0 && (["hecha", "en_curso", "bloqueada"] as EstadoTarea[]).map((e) => r.conteo[e] > 0 && (
-          <i key={e} className={`e-${e}`} style={{ width: `${(100 * r.conteo[e]) / r.total}%` }} />
-        ))}
+        {pct > 0 && <i style={{ width: `${pct}%` }} />}
       </span>
     </span>
-  );
-}
-
-/** Cuántas acciones hay en cada estado: número grande, icono y nombre. */
-function Conteo({ r }: { r: ResumenCampo }) {
-  return (
-    <dl className="cp-conteo">
-      {ORDEN_ESTADOS.map((e) => (
-        <div key={e} className={`e-${e}`}>
-          <dt><IconoTarea estado={e} />{NOMBRE_PLURAL[e]}</dt>
-          <dd>{num(r.conteo[e])}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -141,7 +124,7 @@ function Fallo({ titulo, detalle, onReintentar, children }: {
       <p className="cp-vacio-detalle">{detalle}</p>
       <div className="cp-botones">
         {children}
-        {onReintentar && <button type="button" className="cp-accion-sec" onClick={onReintentar}><Icono n="recargar" />Reintentar</button>}
+        {onReintentar && <button type="button" className="cp-accion-principal" onClick={onReintentar}><Icono n="recargar" />Reintentar</button>}
       </div>
     </div>
   );
@@ -203,16 +186,16 @@ function Ingreso({ estado, onListo }: { estado: EstadoDatos | null; onListo: (no
 
 // --- Lista de planes ----------------------------------------------------------------------------------------------
 
+/** Una frase en lugar de tres cifras: cuánto queda por hacer y, si hay, cuántas acciones están bloqueadas. */
 function ResumenPlanes({ planes }: { planes: ResumenCampo[] }) {
   const suma = (f: (r: ResumenCampo) => number) => planes.reduce((a, r) => a + f(r), 0);
   const porHacer = suma((r) => r.conteo.pendiente + r.conteo.en_curso);
   const bloqueadas = suma((r) => r.conteo.bloqueada);
   return (
-    <dl className="cp-conteo cp-conteo-3">
-      <div><dt><Icono n="lista" />Planes</dt><dd>{num(planes.length)}</dd></div>
-      <div className="e-en_curso"><dt><IconoTarea estado="en_curso" />Por hacer</dt><dd>{num(porHacer)}</dd></div>
-      <div className="e-bloqueada"><dt><IconoTarea estado="bloqueada" />Bloqueadas</dt><dd>{num(bloqueadas)}</dd></div>
-    </dl>
+    <p className="cp-resumen">
+      <span><Icono n="lista" />{plural(porHacer, "acción por hacer", "acciones por hacer")} en {plural(planes.length, "plan", "planes")}</span>
+      {bloqueadas > 0 && <span><IconoTarea estado="bloqueada" />{plural(bloqueadas, "bloqueada", "bloqueadas")}</span>}
+    </p>
   );
 }
 
@@ -231,14 +214,14 @@ function ListaPlanes({ planes, amenazas, onAbrir }: {
       <ul className="lista-planes-campo cp-col-lista">
         {[...planes].sort((a, b) => orden(a) - orden(b)).map((r) => (
           <li key={r.zona}>
-            <button className={`e-${FORMA_PLAN[r.estado]}`} onClick={() => onAbrir(r.zona)}>
-              <span className="lpc-cab"><span className="lpc-zona">{r.zona}</span><PastillaPlan estado={r.estado} /></span>
-              <span className="lpc-nombre">{r.nombre}</span>
-              <BarraAvance r={r} />
-              <span className="lpc-pie">
-                <span><Icono n="reloj" />{fechaHora(r.ultimo_cambio)} · v{r.version}</span>
-                <span className="lpc-abrir">Abrir<Icono n="adelante" /></span>
+            <button type="button" onClick={() => onAbrir(r.zona)}
+              title={`Último cambio: ${fechaHora(r.ultimo_cambio)} · versión ${r.version}`}>
+              <span className="lpc-cab">
+                <span className="lpc-nombre">{r.nombre}</span>
+                <span className="lpc-abrir"><span className="solo-lectores">Abrir</span><Icono n="adelante" /></span>
               </span>
+              <span className="lpc-sub"><PastillaPlan estado={r.estado} /><span className="lpc-zona">{r.zona}</span></span>
+              <BarraAvance r={r} />
             </button>
           </li>
         ))}
@@ -259,7 +242,7 @@ function Siguiente({ p, onIr }: { p: PlanCampo; onIr: (t: TareaCampo, estado: Es
   if (!p.tareas.length) return null;
   if (!t && !bloq.length) {
     return (
-      <section className="cp-siguiente e-hecha">
+      <section className="cp-siguiente e-hecha" aria-label="Lo siguiente">
         <p className="cp-rotulo">Lo siguiente</p>
         <p className="cp-sig-titulo"><IconoTarea estado="hecha" />Todo hecho</p>
         <p className="cp-sig-detalle">{plural(p.total, "acción hecha", "acciones hechas")}.</p>
@@ -270,9 +253,8 @@ function Siguiente({ p, onIr }: { p: PlanCampo; onIr: (t: TareaCampo, estado: Es
   const meta = SIGUIENTE[cual.estado] ?? "en_curso";
   return (
     <section className={`cp-siguiente e-${cual.estado}`} aria-label="Lo siguiente">
-      <p className="cp-rotulo">{t ? "Lo siguiente" : "Solo quedan bloqueadas"}</p>
       <div className="cp-sig-fila">
-        <span className="cp-num"><span className="solo-lectores">Acción </span>{p.tareas.indexOf(cual) + 1}</span>
+        <p className="cp-rotulo">{t ? "Lo siguiente" : "Solo quedan bloqueadas"} · Acción {p.tareas.indexOf(cual) + 1}</p>
         <Pastilla estado={cual.estado} />
       </div>
       <p className="cp-sig-texto">{cual.texto}</p>
@@ -355,7 +337,7 @@ function Tarea({ t, n, pedido, onPedidoVisto, onCambio }: {
   return (
     <li ref={caja} className={`tarea-campo t-${t.estado}`}>
       <div className="tc-fila">
-        <span className="cp-num"><span className="solo-lectores">Acción </span>{n}</span>
+        <span className="cp-num">Acción {n}</span>
         <Pastilla estado={t.estado} />
       </div>
       <p className="tc-texto">{t.texto}</p>
@@ -370,12 +352,13 @@ function Tarea({ t, n, pedido, onPedidoVisto, onCambio }: {
       <p className="cp-quien"><Icono n="reloj" />{fechaHora(t.actualizado_en)} · {t.actualizado_por}</p>
       {aviso && <p className="ok" role="status">{aviso}</p>}
       {!abierta ? (
-        <div className="cp-botones">
+        // Dentro de la lista solo botones de texto: la acción principal de la pantalla es «Lo siguiente».
+        <div className="cp-botones cp-botones-texto">
           {paso && (
-            <button type="button" className={`cp-accion-principal a-${paso}`} onClick={() => abrir(paso)}>
+            <button type="button" className={`cp-accion-texto a-${paso}`} onClick={() => abrir(paso)}>
               <IconoTarea estado={paso} />{VERBO[paso]}</button>
           )}
-          <button type="button" className="cp-accion-sec"
+          <button type="button" className="cp-accion-texto"
             onClick={() => abrir(t.estado === "pendiente" ? "en_curso" : t.estado)}>
             {paso ? "Otro estado o nota" : "Actualizar"}</button>
         </div>
@@ -415,7 +398,7 @@ function Tarea({ t, n, pedido, onPedidoVisto, onCambio }: {
           </div>
           {error && <p className="error-suave" role="alert">{error}</p>}
           <div className="cp-botones cp-botones-fila">
-            <button type="button" className="cp-accion-sec" onClick={() => setAbierta(false)} disabled={enviando}>Cancelar</button>
+            <button type="button" className="cp-accion-texto" onClick={() => setAbierta(false)} disabled={enviando}>Cancelar</button>
             <button type="button" className={`cp-accion-principal a-${estado}`} onClick={guardar} disabled={enviando || preparando}>
               {enviando ? "Guardando…" : `Guardar · ${NOMBRE_ESTADO_TAREA[estado]}`}</button>
           </div>
@@ -425,7 +408,7 @@ function Tarea({ t, n, pedido, onPedidoVisto, onCambio }: {
   );
 }
 
-function Inmueble({ i, onCambio }: { i: InmuebleCampo; onCambio: () => void }) {
+function Inmueble({ i, onCambio, onVerMapa }: { i: InmuebleCampo; onCambio: () => void; onVerMapa: () => void }) {
   const [d, setD] = useState<InmuebleVisita | null>(null);
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -433,7 +416,7 @@ function Inmueble({ i, onCambio }: { i: InmuebleCampo; onCambio: () => void }) {
     api.inmuebleCampo(i.id).then(setD).catch((e) => setError(String(e.message ?? e)));
   }, [i.id]);
   return (
-    <li className="inmueble-campo">
+    <li className="inmueble-campo" data-inmueble={i.id}>
       <div className="ic-cab">
         <b>{i.id}</b>
         <Chip nivel={i.nivel} puntaje={i.puntaje} />
@@ -445,15 +428,13 @@ function Inmueble({ i, onCambio }: { i: InmuebleCampo; onCambio: () => void }) {
           {i.fecha_ultima_visita ? `Última visita: ${i.fecha_ultima_visita}` : "Nunca visitado"}</li>
         {i.construccion_nueva && <li className="ic-aviso"><Icono n="casa" />Construcción nueva</li>}
       </ul>
-      {i.acciones.length > 0 && (
-        <div className="ic-acciones"><span className="cp-rotulo">Plan</span>
-          {i.acciones.map((a) => <span key={a} className="ic-etiqueta">{a}</span>)}</div>
-      )}
-      <div className="cp-botones cp-botones-fila">
-        <a className="cp-accion-sec" href={`geo:${i.lat},${i.lon}?q=${i.lat},${i.lon}`}><Icono n="mapa" />Abrir en mapas</a>
-        <button type="button" className="cp-accion-principal" aria-expanded={abierto}
+      {i.acciones.length > 0 && <p className="ic-acciones"><Icono n="lista" />Plan: {i.acciones.join(" · ")}</p>}
+      <div className="cp-botones cp-botones-texto">
+        <button type="button" className="cp-accion-texto" aria-expanded={abierto}
           onClick={() => { setAbierto(!abierto); if (!d) cargar(); }}>
           {abierto ? "Cerrar" : "Registrar visita"}</button>
+        {/* Abre el mapa de la zona dentro de la app, centrado en este inmueble. */}
+        <button type="button" className="cp-accion-texto" onClick={onVerMapa}><Icono n="mapa" />Ver en el mapa</button>
       </div>
       {abierto && error && <p className="error-suave" role="alert">{error}</p>}
       {abierto && !d && !error && <Cargando texto="Cargando el inmueble…" />}
@@ -478,6 +459,7 @@ function Inmueble({ i, onCambio }: { i: InmuebleCampo; onCambio: () => void }) {
   );
 }
 
+/** Un bloque del plan: etiqueta de sección y la lista en una tarjeta. El aviso se marca con icono, no con color. */
 function Lista({ titulo, puntos, tono }: { titulo: string; puntos: string[]; tono?: "aviso" }) {
   return (
     <div className={`cp-bloque${tono ? ` cp-bloque-${tono}` : ""}`}>
@@ -495,23 +477,39 @@ function DetallePlan({ zona, rev, amenazas, onVolver }: {
   const [error, setError] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<"todas" | "visitar">("visitar");
   const [pedido, setPedido] = useState<Pedido | null>(null);
+  // Inmueble resaltado en el mapa y, al volver, el que se debe mostrar en la lista.
+  const [foco, setFoco] = useState<string | null>(null);
+  const [volverA, setVolverA] = useState<string | null>(null);
+  useEffect(() => {
+    if (vista !== "inmuebles" || !volverA) return;
+    document.querySelector(`[data-inmueble="${volverA}"]`)?.scrollIntoView({ block: "center" });
+    setVolverA(null);
+  }, [vista, volverA]);
   const cargar = useCallback(() => {
     api.planCampo(zona).then(setP).catch((e) => setError(String(e.message ?? e)));
   }, [zona]);
   useEffect(() => { cargar(); }, [cargar, rev]);
   const pedidoVisto = useCallback(() => setPedido(null), []);
+  // Título de vista de la guía: flecha de volver (44 px) + título 20 px/700, sin barra ni fondo.
   const volver = (
-    <button type="button" className="cp-volver" onClick={onVolver}><Icono n="atras" />Planes</button>
+    <button type="button" className="cp-volver" onClick={onVolver} aria-label="Volver a mis planes"><Icono n="atras" /></button>
   );
   if (error) {
     return (
       <div className="campo-pagina">
-        {volver}
+        <div className="cp-vista-cab">{volver}<h2>Plan {zona}</h2></div>
         <Fallo titulo="No se pudo abrir el plan" detalle={error} onReintentar={() => { setError(null); cargar(); }} />
       </div>
     );
   }
-  if (!p) return <div className="campo-pagina">{volver}<Cargando texto="Cargando el plan…" /></div>;
+  if (!p) {
+    return (
+      <div className="campo-pagina">
+        <div className="cp-vista-cab">{volver}<h2>Plan {zona}</h2></div>
+        <Cargando texto="Cargando el plan…" />
+      </div>
+    );
+  }
   const secciones = [...new Set(p.tareas.map((t) => t.seccion))];
   const objetivo = p.plan.secciones.find((s) => s.titulo === "OBJETIVO");
   const medir = p.plan.secciones.find((s) => s.titulo === "CÓMO SE MIDE");
@@ -528,29 +526,29 @@ function DetallePlan({ zona, rev, amenazas, onVolver }: {
   ] as const;
   return (
     <div className="campo-pagina cp-ancha">
-      {volver}
       <div className="cp-detalle">
       <div className="cp-det-lado">
       <header className="campo-zona-cab">
-        <p className="cp-rotulo">{p.zona} · {p.plan.nombre_tipo}</p>
-        <h2>{p.plan.nombre_zona}</h2>
-        <p className="czc-donde"><Icono n="mapa" />{p.plan.localidad}
+        <div className="cp-vista-cab">{volver}<h2>{p.plan.nombre_zona}</h2></div>
+        <p className="czc-donde"><Icono n="mapa" />{p.zona} · {p.plan.nombre_tipo} · {p.plan.localidad}
           {barrios.length > 0 && barrios.length <= 2 && ` · ${barrios.join(", ")}`}
           {barrios.length > 2 && <> · {barrios.length} barrios<Info etiqueta="¿Qué barrios?">{barrios.join(", ")}.</Info></>}
         </p>
-        <div className="czc-estado"><PastillaPlan estado={p.estado} /></div>
-        <BarraAvance r={p} />
-        <Conteo r={p} />
       </header>
 
-      <Siguiente p={p} onIr={ir} />
+      {/* Un solo bloque: cómo va el plan y lo que toca ahora (la acción principal de la pantalla). */}
+      <section className="cp-estado-plan" aria-label="Cómo va el plan">
+        <div className="czc-estado"><PastillaPlan estado={p.estado} /></div>
+        <BarraAvance r={p} />
+        <Siguiente p={p} onIr={ir} />
+      </section>
       </div>
 
       <div className="cp-det-cuerpo">
       <div className="segmentos cp-pestanas" role="tablist" aria-label="Plan de la zona">
         {pestanas.map(([k, t, c]) => (
           <button key={k} type="button" role="tab" aria-selected={vista === k} className={vista === k ? "activo" : ""}
-            onClick={() => setVista(k)}>{t}{c !== null && <span className="cp-insignia">{c}</span>}</button>
+            onClick={() => { setVista(k); setFoco(null); }}>{t}{c !== null && <span className="cp-insignia">{c}</span>}</button>
         ))}
       </div>
 
@@ -568,7 +566,8 @@ function DetallePlan({ zona, rev, amenazas, onVolver }: {
         );
       })}
 
-      {vista === "mapa" && <MapaZonaCampo amenazas={amenazas} zona={p.zona} inmuebles={todos} />}
+      {vista === "mapa" && <MapaZonaCampo amenazas={amenazas} zona={p.zona} inmuebles={todos} foco={foco} onFoco={setFoco}
+        onVolver={foco ? () => { setVolverA(foco); setFoco(null); setVista("inmuebles"); } : undefined} />}
 
       {vista === "inmuebles" && (
         <section className="seccion-campo">
@@ -582,7 +581,7 @@ function DetallePlan({ zona, rev, amenazas, onVolver }: {
             <Info etiqueta="¿Qué inmuebles salen?">«Para visitar»: con acciones del plan, construcción nueva o sin visita. Sin
               datos de los hogares; solo cuántas personas viven.</Info>
           </p>
-          {inmuebles.length ? <ul>{inmuebles.map((i) => <Inmueble key={i.id} i={i} onCambio={cargar} />)}</ul>
+          {inmuebles.length ? <ul>{inmuebles.map((i) => <Inmueble key={i.id} i={i} onCambio={cargar} onVerMapa={() => { setFoco(i.id); setVista("mapa"); }} />)}</ul>
             : <Vacio icono="casa" titulo={filtro === "visitar" ? "Nada pendiente por visitar" : "Sin inmuebles en este plan"} />}
         </section>
       )}
@@ -604,7 +603,7 @@ function DetallePlan({ zona, rev, amenazas, onVolver }: {
             <h3>Historial</h3>
             <Historial items={p.historial} />
           </div>
-          <p className="nota">Cifras simuladas con los datos del reto.</p>
+          <p className="nota cp-simulacion">Simulación: cifras con los datos del reto.</p>
         </section>
       )}
       </div>

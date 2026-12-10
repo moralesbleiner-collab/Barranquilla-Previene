@@ -1,52 +1,61 @@
-/* Modal de despacho de alertas (Alertas por lluvia y Plan por zona) */
-.da-cuerpo { display: grid; gap: 12px; margin-top: 8px; }
-.da-zona { margin: 0; color: var(--tp-sub, var(--texto-2)); font-size: 14px; }
+/* Modal de despacho de alertas (Alertas por lluvia y Plan por zona). Tema claro «Ciudad clara»: el modal es la hoja de
+   vidrio; dentro, rellenos neutros y texto en los tonos de la guía. Sin rojo de semáforo fuera del bloque de estado. */
+.da-cuerpo { display: grid; gap: 14px; margin-top: 8px; }
+.da-zona { margin: 0; color: var(--tp-sub); font-size: 14px; }
 .da-zona b { color: var(--tp-ink); }
-.da-sms { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, .22); border: 1px solid var(--tp-edge, rgba(255, 255, 255, .14)); }
-.da-sms figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 650;
-  letter-spacing: .04em; text-transform: uppercase; color: var(--tp-sub, var(--texto-2)); margin-bottom: 6px; }
-.da-sms figcaption span { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.da-sms blockquote { margin: 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; line-height: 1.45;
+/* Vista previa del SMS: superficie blanca sólida, como un mensaje. */
+.da-sms { margin: 0; padding: 12px 14px; border-radius: var(--tp-radius-md); background: var(--tp-surface-solid); border: none;
+  box-shadow: var(--tp-shadow-sm); }
+.da-sms figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 600;
+  color: var(--tp-text-tertiary); margin-bottom: 6px; }
+.da-sms figcaption span { font-weight: 400; color: var(--tp-text-muted); font-variant-numeric: tabular-nums; }
+.da-sms blockquote { margin: 0; font-family: var(--tp-font-mono); font-size: 14px; line-height: 1.45;
   color: var(--tp-ink); overflow-wrap: anywhere; }
-.da-ok { color: #7ddac9; }
-.da-mal { color: #ff8984; }
+.da-ok, .da-mal { color: var(--tp-ink); font-weight: 600; }
 .da-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.da-cifras div { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
-.da-cifras dt { font-size: 12px; color: var(--tp-sub, var(--texto-2)); }
-.da-cifras dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.da-cifras dd.da-texto { font-size: 15px; font-weight: 600; line-height: 1.3; }
-.da-cifras dd small { display: block; font-weight: 400; font-size: 12px; color: var(--tp-sub, var(--texto-2)); }
-.da-canal { padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; }
+.da-cifras div { padding: 10px 12px; border-radius: var(--tp-radius-md); background: var(--fn-relleno, rgba(12, 37, 69, .04)); }
+.da-cifras dt { font-size: 12px; color: var(--tp-text-muted); }
+.da-cifras dd { margin: 2px 0 0; font-size: var(--tp-fs-titulo); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tp-ink); }
+.da-cifras dd.da-texto { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.da-cifras dd small { display: block; font-weight: 400; font-size: 12px; color: var(--tp-text-muted); }
+.da-canal { padding: 10px 12px; border-radius: var(--tp-radius-md); font-size: 14px; line-height: 1.4; color: var(--tp-sub); }
 .da-canal p { margin: 0; }
-.da-canal.real { background: rgba(255, 137, 132, .1); border: 1px solid rgba(255, 137, 132, .35); }
-.da-canal.sim { background: rgba(169, 188, 203, .1); border: 1px solid rgba(169, 188, 203, .3); }
-.da-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.da-check input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: #ff8984; }
+.da-canal b { color: var(--tp-ink); }
+.da-canal.real { background: var(--fn-relleno-2, rgba(12, 37, 69, .07)); border: none; }
+.da-canal.sim { background: var(--fn-relleno, rgba(12, 37, 69, .04)); border: none; }
+.da-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; min-height: 44px; }
+.da-check input { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: var(--tp-primary); }
 .da-acciones { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-.da-resultado { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
-.da-resultado li { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
-.da-resultado li.ok { background: rgba(125, 218, 201, .12); border: 1px solid rgba(125, 218, 201, .35); }
-.da-resultado small { color: var(--tp-sub, var(--texto-2)); overflow-wrap: anywhere; }
-.da-aviso { color: #ffb368; }
+.da-acciones .pildora, .da-acciones .btn-principal { min-height: 48px; }
+.da-resultado { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; font-size: 14px; color: var(--tp-sub);
+  border-radius: var(--tp-radius-md); background: var(--fn-relleno, rgba(12, 37, 69, .04)); overflow: hidden; }
+.da-resultado li { padding: 10px 12px; background: none; border-bottom: 1px solid var(--tp-line); }
+.da-resultado li:last-child { border-bottom: none; }
+.da-resultado li b { color: var(--tp-ink); }
+.da-resultado li.ok { background: var(--tp-surface-solid); border-bottom: 1px solid var(--tp-line); }
+.da-resultado small { color: var(--tp-text-muted); overflow-wrap: anywhere; }
+.da-aviso { color: var(--tp-ink); }
 @media (max-width: 640px) {
   .da-cifras { grid-template-columns: 1fr; }
   .da-acciones button { flex: 1; }
 }
 
-/* «Enviar alerta» en Alertas por lluvia: justo debajo del estado, una fila por zona en alerta */
-.ll-enviar { margin: 10px 0 12px; padding: 12px; border-radius: 18px; background: rgba(255, 137, 132, .1);
-  border: 1px solid rgba(255, 137, 132, .38); }
-.ll-enviar h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; font-weight: 650; }
-.ll-enviar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ll-enviar li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 14px; background: rgba(0, 0, 0, .16); }
-.ll-enviar li.activo { background: rgba(255, 255, 255, .1); }
-.ll-enviar li .btn-principal { flex: none; white-space: nowrap; }
-.ll-enviar-zona { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 2px 0;
-  border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.ll-enviar-zona small { color: var(--tp-sub, var(--texto-2)); font-size: 12.5px; }
-.ll-enviar-zona:focus-visible { outline: 2px solid var(--tp-focus, #8cc8f0); outline-offset: 2px; border-radius: 8px; }
-.ll-enviada { color: #7ddac9; font-weight: 600; }
+/* «Enviar alerta» en Alertas por lluvia: justo debajo del estado, una fila por zona en alerta (bloque neutro). */
+.ll-enviar { margin: 10px 0 14px; padding: 12px; border-radius: var(--tp-radius-md); background: var(--fn-relleno, rgba(12, 37, 69, .04));
+  border: none; }
+.ll-enviar h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--tp-ink); }
+.ll-enviar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.ll-enviar li { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 10px; border-radius: var(--tp-radius-md); background: none; }
+.ll-enviar li + li { border-top: 1px solid var(--tp-line); border-radius: 0; }
+.ll-enviar li.activo { background: var(--tp-selected); border-radius: var(--tp-radius-md); }
+.ll-enviar li .btn-principal, .ll-enviar li .pildora { flex: none; white-space: nowrap; min-height: 44px; }
+.ll-enviar-zona { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 1px; padding: 2px 0; border: 0; background: none; color: var(--tp-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  overflow-wrap: anywhere; }
+.ll-enviar-zona small { color: var(--tp-text-muted); font-size: 13px; }
+.ll-enviar-zona:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 3px; border-radius: 8px; }
+.ll-enviada { color: var(--tp-ink); font-weight: 600; }
 @media (max-width: 420px) {
   .ll-enviar li { flex-wrap: wrap; }
-  .ll-enviar li .btn-principal { flex: 1 1 100%; }
+  .ll-enviar li .btn-principal, .ll-enviar li .pildora { flex: 1 1 100%; }
 }

@@ -1,71 +1,84 @@
-/* Asistente de campo: chat en una tarjeta de cristal (tokens.css), cómodo en el celular. */
-/* Flotante: un botón abajo a la derecha que abre el chat encima de la vista. */
+/* Asistente de campo · tema «Ciudad clara» (guía v1.6): botón flotante y chat en vidrio denso (flota encima de la vista).
+   Dentro del chat no hay más vidrio: burbujas sólidas o tenues, sin bordes de color; separación por sombra y --tp-line. */
+
+/* Botón flotante abajo a la derecha: vidrio denso, radio 14 (sin píldora), texto principal. */
 .as-flotante { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 900;
-  display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 16px; border: none;
-  border-radius: 28px; background: #edf7ff; color: #12324b; font: inherit; font-size: 15px; font-weight: 600;
-  cursor: pointer; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
-.as-flotante:hover { background: #fff; }
-.as-flotante:focus-visible { outline: 3px solid var(--tp-ice, #b4e5ff); outline-offset: 3px; }
+  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 18px 0 14px; border: none;
+  border-radius: var(--tp-radius-lg); background: var(--tp-glass-strong); color: var(--tp-text-primary);
+  box-shadow: var(--tp-glass-edge), var(--tp-shadow-lg); -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter);
+  font: inherit; font-size: var(--tp-fs-nombre); font-weight: 600; cursor: pointer; }
+.as-flotante svg { color: var(--tp-primary); }
+.as-flotante:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 3px; }
+
+/* Panel del chat */
 .asistente { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 900;
-  width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; height: min(72vh, 600px);
-  min-height: 360px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
-  border-radius: 22px; background: linear-gradient(var(--tp-content), var(--tp-content)), var(--tp-atlas-bg, #0b2740); border: 1px solid var(--tp-edge);
-  border-top: .5px solid var(--tp-edge-top, var(--tp-edge)); color: var(--tp-ink); overflow: hidden;
-  -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter); }
-.as-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px 10px;
-  border-bottom: 1px solid var(--tp-line); }
-.as-cab b { font-size: 16px; font-weight: 600; }
-.as-cab span { display: block; font-size: 13px; color: var(--tp-meta); }
-.as-cerrar { flex: none; width: 36px; height: 36px; border-radius: 50%; border: none; display: inline-flex;
-  align-items: center; justify-content: center; background: rgba(201, 229, 253, .13); color: var(--tp-ink); cursor: pointer; }
-.as-cerrar:hover { background: rgba(201, 229, 253, .22); }
+  width: min(420px, calc(100vw - 24px)); height: min(72vh, 600px); min-height: 360px; display: flex; flex-direction: column;
+  overflow: hidden; border: none; border-radius: var(--tp-radius-lg); background: var(--tp-glass-strong); color: var(--tp-text-primary);
+  box-shadow: var(--tp-glass-edge), var(--tp-shadow-lg); -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter); }
+.as-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 8px 10px 16px;
+  box-shadow: inset 0 -1px 0 var(--tp-line); }
+.as-cab b { font-size: var(--tp-fs-nombre); font-weight: 600; }
+.as-cab span { display: block; font-size: var(--tp-fs-meta); color: var(--tp-text-muted); }
+.as-cerrar { flex: none; width: 44px; height: 44px; padding: 0; border: none; border-radius: var(--tp-radius-md); display: inline-flex;
+  align-items: center; justify-content: center; background: none; color: var(--tp-text-primary); cursor: pointer; }
+.as-cerrar:hover { background: var(--tp-hover); }
 
 /* Mensajes */
-.as-mensajes { flex: 1; list-style: none; margin: 0; padding: 12px; overflow-y: auto; display: flex; flex-direction: column;
-  gap: 10px; overscroll-behavior: contain; }
-.as-burbuja { max-width: 88%; padding: 10px 13px; border-radius: 18px; font-size: 15px; line-height: 1.45; }
+.as-mensajes { flex: 1; list-style: none; margin: 0; padding: 16px 12px; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 12px; overscroll-behavior: contain; }
+.as-burbuja { max-width: 88%; padding: 10px 14px; border-radius: var(--tp-radius-lg); font-size: 15px; line-height: 1.45; }
 .as-burbuja p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.as-el { align-self: flex-start; background: rgba(201, 229, 253, .11); border: 1px solid var(--tp-line);
-  border-bottom-left-radius: 6px; }
-.as-yo { align-self: flex-end; background: #edf7ff; color: #12324b; border-bottom-right-radius: 6px; }
-.as-error { border-color: rgba(255, 194, 191, .5); color: #ffc2bf; }
-.as-meta { display: block; margin-top: 4px; font-size: 12px; color: var(--tp-meta); }
+/* Del asistente: superficie sólida blanca con sombra suave. Mías: el azul pálido de fondo, texto principal. */
+.as-el { align-self: flex-start; background: var(--tp-surface-solid); color: var(--tp-text-primary); box-shadow: var(--tp-shadow-sm);
+  border-bottom-left-radius: var(--tp-radius-sm); }
+.as-yo { align-self: flex-end; background: var(--tp-bg-secondary); color: var(--tp-text-primary); border-bottom-right-radius: var(--tp-radius-sm); }
+/* Error: sin rojo (guía §3.6); lo dice el propio texto «No pude responder…». */
+.as-error { color: var(--tp-text-primary); }
+.as-meta { display: block; margin-top: 4px; font-size: var(--tp-fs-meta); color: var(--tp-text-muted); }
 
-/* Botones sugeridos dentro de la burbuja */
-.as-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
-.as-acciones button { min-height: 44px; padding: 0 13px; border-radius: var(--tp-pill-radius); font: inherit; font-size: 14px;
-  font-weight: 560; cursor: pointer; }
-.as-acciones button:disabled { opacity: .45; cursor: not-allowed; }
-.as-chip { background: transparent; color: var(--tp-ice); border: 1px solid rgba(180, 229, 255, .45); }
-.as-chip:hover:not(:disabled) { background: rgba(180, 229, 255, .12); }
-.as-confirmar { background: var(--tp-low); color: #0b2b27; border: none; }
-.as-cancelar { background: rgba(201, 229, 253, .13); color: var(--tp-ink); border: none; }
+/* Botones sugeridos dentro de la burbuja: confirmar es el botón principal; las preguntas, botones de texto. */
+.as-acciones { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; }
+.as-acciones button { min-height: 44px; padding: 0 12px; border: none; border-radius: var(--tp-radius-md); font: inherit;
+  font-size: var(--tp-fs-secundario); cursor: pointer; }
+.as-acciones button:disabled { opacity: .55; cursor: not-allowed; }
+.as-acciones .as-chip { padding: 0 4px; background: none; color: var(--tp-link); font-weight: 500; text-align: left; }
+.as-chip:hover:not(:disabled) { text-decoration: underline; filter: none; }
+.as-confirmar { background: linear-gradient(135deg, #0A6CD2, var(--tp-primary)); color: var(--tp-on-primary); font-weight: 600;
+  box-shadow: 0 6px 16px rgba(0, 100, 203, .22); }
+@media (hover: hover) { .as-confirmar:not(:disabled):hover { background: var(--tp-primary-hover); filter: none; } }
+.as-acciones .as-cancelar { padding: 0 4px; background: none; color: var(--tp-link); font-weight: 500; }
 
 /* Escribiendo… */
 .as-escribiendo { display: flex; gap: 5px; padding: 14px 16px; }
-.as-escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: var(--tp-meta); animation: as-punto 1s infinite ease-in-out; }
+.as-escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: var(--tp-text-tertiary); animation: as-punto 1s infinite ease-in-out; }
 .as-escribiendo span:nth-child(2) { animation-delay: .15s; }
 .as-escribiendo span:nth-child(3) { animation-delay: .3s; }
 @keyframes as-punto { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .as-escribiendo span { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .as-escribiendo span { animation: none; opacity: 1; } }
 
-.as-aviso { margin: 0; padding: 6px 14px; font-size: 13px; color: var(--tp-sub); border-top: 1px solid var(--tp-line); }
+.as-aviso { margin: 0; padding: 8px 16px; font-size: var(--tp-fs-etiqueta); color: var(--tp-text-secondary); box-shadow: inset 0 1px 0 var(--tp-line); }
 
-/* Entrada */
+/* Entrada: campo de la guía (48 px, radio 10, sin borde) + botones de 44 px. */
 .as-entrada { display: flex; gap: 8px; align-items: center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--tp-line); }
-.as-entrada input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: var(--tp-pill-radius);
-  border: 1px solid var(--tp-line); background: var(--tp-field, rgba(255, 255, 255, .06)); color: var(--tp-ink);
-  font: inherit; font-size: 16px; /* 16 px: iOS no hace zoom al escribir */ }
-.as-entrada button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; display: inline-flex;
+  box-shadow: inset 0 1px 0 var(--tp-line); }
+.as-entrada input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: none; border-radius: var(--tp-radius-md);
+  background: var(--tp-surface-solid); box-shadow: var(--tp-glass-edge), var(--tp-shadow-sm); color: var(--tp-text-primary);
+  font: inherit; font-size: var(--tp-fs-cuerpo); /* 16 px: iOS no hace zoom al escribir */ }
+.as-entrada input::placeholder { color: var(--tp-text-muted); }
+.as-entrada button { flex: none; width: 44px; height: 44px; padding: 0; border: none; border-radius: var(--tp-radius-md); display: inline-flex;
   align-items: center; justify-content: center; cursor: pointer; }
-.as-entrada button:disabled { opacity: .45; cursor: not-allowed; }
-.as-enviar { background: #edf7ff; color: #12324b; }
-.as-mic { background: rgba(201, 229, 253, .13); color: var(--tp-ink); }
-.as-mic.grabando { background: var(--tp-critical, #ff6b6b); color: #fff; }
+.as-entrada button:disabled { opacity: .55; cursor: not-allowed; }
+.as-enviar { background: linear-gradient(135deg, #0A6CD2, var(--tp-primary)); color: var(--tp-on-primary); }
+.as-mic { background: none; color: var(--tp-text-primary); }
+.as-mic:hover:not(:disabled) { background: var(--tp-hover); }
+/* Grabando: el botón cambia de icono (cuadrado de detener) y de nombre accesible; fondo de selección, sin rojo. */
+.as-mic.grabando { background: var(--tp-selected); color: var(--tp-link); }
 
 @media (max-width: 480px) {
-  .asistente { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: min(80vh, 600px); border-radius: 18px; }
+  .asistente { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: min(80vh, 600px); }
   .as-flotante { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   .as-burbuja { max-width: 94%; }
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .as-flotante, .asistente { background: var(--tp-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

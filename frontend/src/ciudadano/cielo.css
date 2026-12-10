@@ -1,0 +1,117 @@
+/* Fondo de cielo del inicio ciudadano (Cielo.tsx), al estilo de las apps del clima: atmósfera, no dibujo.
+   Degradado del cielo + luz difusa del sol o la luna (sin disco) + bancos de bruma desenfocada que derivan muy
+   despacio + lluvia fina en dos profundidades. Sustituye las dos luces de .tp-fondo cuando hay pronóstico.
+   Con cielo claro la tinta sigue oscura; con cielo oscuro (noche o tormenta) cabecera y pie pasan a tinta clara y
+   las tarjetas se vuelven más opacas (pares de contraste de la guía, §4.6). Es decoración: el estado lo dice el
+   bloque de estado. */
+
+.ciu[data-cielo]::before, .ciu[data-cielo]::after { display: none; }
+
+.cielo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--cielo-fondo);
+  --cielo-luz: radial-gradient(120% 70% at 85% -10%, rgba(255,247,222,.55) 0%, rgba(255,240,200,.18) 35%, transparent 65%);
+  --cielo-bruma: 255,255,255;  --cielo-bruma-op: .5; }
+
+/* --- Degradados ---------------------------------------------------------------------------------------------------- */
+.cielo--dia.cielo--despejado { --cielo-fondo: linear-gradient(180deg, #4A94E0 0%, #7DB5EC 40%, #B4D6F5 75%, #D6E9F9 100%); }
+.cielo--dia.cielo--parcial   { --cielo-fondo: linear-gradient(180deg, #5B9AD8 0%, #8DBBE6 40%, #BCD7F0 75%, #DCEAF6 100%); }
+.cielo--dia.cielo--nublado   { --cielo-fondo: linear-gradient(180deg, #8C9FB3 0%, #A9B8C8 40%, #C8D2DD 75%, #DEE4EB 100%);
+  --cielo-luz: radial-gradient(120% 70% at 70% -10%, rgba(255,255,255,.35) 0%, transparent 60%); --cielo-bruma-op: .55; }
+.cielo--dia.cielo--lluvia    { --cielo-fondo: linear-gradient(180deg, #75879B 0%, #92A2B3 40%, #B4C0CC 75%, #CDD5DE 100%);
+  --cielo-luz: none; --cielo-bruma: 236,240,245; --cielo-bruma-op: .45; }
+
+.cielo--amanecer.cielo--despejado, .cielo--amanecer.cielo--parcial
+  { --cielo-fondo: linear-gradient(180deg, #7C9DD3 0%, #AFBEDF 35%, #EBC6B4 72%, #F7DCC8 100%);
+    --cielo-luz: radial-gradient(90% 60% at 20% 105%, rgba(255,214,170,.7) 0%, rgba(255,200,160,.2) 40%, transparent 70%); }
+.cielo--atardecer.cielo--despejado, .cielo--atardecer.cielo--parcial
+  { --cielo-fondo: linear-gradient(180deg, #7590CC 0%, #A6A9D2 35%, #E8AE95 72%, #F5CDAE 100%);
+    --cielo-luz: radial-gradient(90% 60% at 80% 105%, rgba(255,190,130,.7) 0%, rgba(255,170,120,.22) 40%, transparent 70%);
+    --cielo-bruma: 255,236,226; }
+.cielo--amanecer.cielo--nublado, .cielo--amanecer.cielo--lluvia,
+.cielo--atardecer.cielo--nublado, .cielo--atardecer.cielo--lluvia
+  { --cielo-fondo: linear-gradient(180deg, #8C99AF 0%, #A9AFC0 40%, #CCC1BE 75%, #E2D9D5 100%);
+    --cielo-luz: none; --cielo-bruma-op: .5; }
+
+.cielo--noche.cielo--despejado, .cielo--noche.cielo--parcial
+  { --cielo-fondo: linear-gradient(180deg, #08122A 0%, #102046 45%, #1C3260 80%, #243C6E 100%);
+    --cielo-luz: radial-gradient(70% 45% at 82% 0%, rgba(190,210,255,.16) 0%, transparent 70%);
+    --cielo-bruma: 120,140,180; --cielo-bruma-op: .28; }
+.cielo--noche.cielo--nublado { --cielo-fondo: linear-gradient(180deg, #141C2A 0%, #222D3F 45%, #2F3C51 80%, #364459 100%);
+  --cielo-luz: none; --cielo-bruma: 110,124,145; --cielo-bruma-op: .4; }
+.cielo--noche.cielo--lluvia  { --cielo-fondo: linear-gradient(180deg, #111926 0%, #1D2838 45%, #2A3647 80%, #313E50 100%);
+  --cielo-luz: none; --cielo-bruma: 100,114,134; --cielo-bruma-op: .4; }
+.cielo--tormenta { --cielo-fondo: linear-gradient(180deg, #232D3A 0%, #333F4E 45%, #455262 80%, #4F5C6C 100%);
+  --cielo-luz: none; --cielo-bruma: 120,132,148; --cielo-bruma-op: .5; }
+.cielo--noche.cielo--tormenta { --cielo-fondo: linear-gradient(180deg, #0E141D 0%, #1A2330 45%, #283342 80%, #2F3B4B 100%); }
+
+/* --- Luz y estrellas ----------------------------------------------------------------------------------------------- */
+.cielo-luz { position: absolute; inset: 0; background: var(--cielo-luz); }
+/* Estrellas: puntos de 1 px muy tenues, en posiciones fijas para que no salten entre renders. */
+.cielo-estrellas { position: absolute; inset: 0 0 40% 0; opacity: .45; animation: cielo-titila 9s ease-in-out infinite alternate;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent);
+  background-image:
+    radial-gradient(1px 1px at 7% 14%, #fff 98%, transparent), radial-gradient(1px 1px at 13% 38%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 21% 9%, #fff 98%, transparent), radial-gradient(1px 1px at 29% 27%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 36% 17%, #fff 98%, transparent), radial-gradient(1px 1px at 44% 44%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 52% 7%, #fff 98%, transparent), radial-gradient(1px 1px at 58% 31%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 66% 19%, #fff 98%, transparent), radial-gradient(1px 1px at 73% 47%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 81% 11%, #fff 98%, transparent), radial-gradient(1px 1px at 88% 34%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 94% 6%, #fff 98%, transparent), radial-gradient(1px 1px at 4% 55%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 33% 60%, #fff 98%, transparent), radial-gradient(1px 1px at 61% 58%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 91% 62%, #fff 98%, transparent), radial-gradient(1px 1px at 47% 24%, #fff 98%, transparent); }
+
+/* --- Bruma: nubes como masas de luz desenfocadas (sin contorno), derivan muy despacio ------------------------------ */
+.cielo-bruma { position: absolute; border-radius: 50%; opacity: var(--cielo-bruma-op);
+  background: radial-gradient(closest-side, rgba(var(--cielo-bruma), .9) 0%, rgba(var(--cielo-bruma), .45) 55%, rgba(var(--cielo-bruma), 0) 100%);
+  filter: blur(22px); animation: cielo-deriva 140s ease-in-out infinite alternate; will-change: transform; }
+.cielo-bruma--1 { top: -6%;  left: -8%;  width: 62vw; height: 30vh; }
+.cielo-bruma--2 { top: 14%;  right: -12%; width: 55vw; height: 26vh; animation-duration: 170s; animation-delay: -60s; }
+.cielo-bruma--3 { top: 42%;  left: -15%; width: 60vw; height: 28vh; animation-duration: 155s; animation-delay: -30s; opacity: calc(var(--cielo-bruma-op) * .8); }
+.cielo-bruma--4 { top: 62%;  right: -10%; width: 70vw; height: 32vh; animation-duration: 190s; animation-delay: -90s; }
+.cielo-bruma--5 { top: 4%;   left: 30%;  width: 50vw; height: 22vh; animation-duration: 160s; animation-delay: -45s; }
+.cielo-bruma--6 { top: 80%;  left: 10%;  width: 80vw; height: 30vh; animation-duration: 200s; animation-delay: -120s; }
+/* Despejado: un solo velo tenue, casi imperceptible. */
+.cielo--despejado .cielo-bruma { opacity: calc(var(--cielo-bruma-op) * .45); }
+
+/* --- Lluvia: hilos finos y largos en dos profundidades ------------------------------------------------------------- */
+.cielo-lluvia { position: absolute; inset: -20% -10%; transform: rotate(10deg); opacity: .32;
+  background-image:
+    radial-gradient(.6px 26px at 50% 50%, rgba(255,255,255,.95), transparent),
+    radial-gradient(.5px 20px at 50% 50%, rgba(255,255,255,.8), transparent);
+  background-size: 41px 140px, 29px 110px;
+  background-position: 0 0, 17px 61px;
+  animation: cielo-lluvia .42s linear infinite; }
+.cielo-lluvia--lejos { opacity: .2; filter: blur(.6px); background-size: 23px 90px, 17px 70px; animation-duration: .7s; }
+.cielo--tormenta .cielo-lluvia { opacity: .42; animation-duration: .32s; }
+.cielo--tormenta .cielo-lluvia--lejos { opacity: .26; animation-duration: .55s; }
+/* Destello suave y espaciado (uno cada 11 s, muy por debajo del límite de 3 por segundo de WCAG 2.3.1). */
+.cielo-relampago { position: absolute; inset: 0; opacity: 0; animation: cielo-relampago 11s linear infinite;
+  background: radial-gradient(80% 50% at 30% 0%, rgba(230,236,255,.9), transparent 70%); }
+
+@keyframes cielo-deriva { from { transform: translate3d(-3vw, 0, 0); } to { transform: translate3d(4vw, 1vh, 0); } }
+@keyframes cielo-lluvia { from { background-position: 0 0, 17px 61px; } to { background-position: 0 140px, 17px 171px; } }
+@keyframes cielo-titila { from { opacity: .35; } to { opacity: .55; } }
+@keyframes cielo-relampago { 0%, 93%, 100% { opacity: 0; } 94% { opacity: .22; } 95% { opacity: .04; } 96% { opacity: .12; } 97% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cielo, .cielo * { animation: none !important; }
+  .cielo-relampago { display: none; }
+}
+@media (max-width: 1023px) {
+  .cielo-bruma { filter: blur(16px); }
+  .cielo-bruma--1, .cielo-bruma--2, .cielo-bruma--3, .cielo-bruma--4, .cielo-bruma--5 { width: 110vw; }
+}
+
+/* --- Tinta sobre el cielo ------------------------------------------------------------------------------------------
+   Cielo claro: la tinta atenuada no llega a 4.5:1 sobre azul medio, así que cabecera y pie usan la tinta principal
+   y un enlace más oscuro. Cielo oscuro: cabecera y pie en tinta clara; tarjetas y navegación más opacas. */
+.ciu[data-cielo] .ciu-cab, .ciu[data-cielo] .pie-clima {
+  --tp-text-muted: var(--tp-text-primary); --tp-text-secondary: var(--tp-text-primary); --tp-link: #0A3F80; }
+.ciu[data-cielo-oscuro] .ciu-cab, .ciu[data-cielo-oscuro] .pie-clima {
+  --tp-text-primary: #FFFFFF; --tp-text-muted: rgba(255,255,255,.88); --tp-text-secondary: #FFFFFF; --tp-link: #CFE6FF;
+  --tp-hover: rgba(255,255,255,.12); }
+.ciu[data-cielo-oscuro] .ciu-cab .cz-logo-cab path { stroke: #FFFFFF; }
+.ciu[data-cielo-oscuro] .columna, .ciu[data-cielo-oscuro] .barra-pildora {
+  --tp-glass: linear-gradient(135deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.88) 100%);
+  --tp-glass-strong: linear-gradient(135deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.9) 100%); }
+/* Con cielo de fondo, la ilustración del clima ya es el fondo: la nube dibujada del bloque de estado sobra. */
+.ciu[data-cielo] .cz-estado-ilus { display: none; }

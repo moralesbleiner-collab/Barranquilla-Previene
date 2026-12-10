@@ -85,7 +85,7 @@ def filas_plan(plan: Plan, d: Datos) -> list[dict]:
             "personas_que_bajan_de_nivel": m["personas_que_bajan_de_nivel"],
             "costo_cop": round(z.costo_cop), "costo_anual_cop": round(z.costo_anual_cop),
             "justificacion_medida": z.por_que, "justificacion_orden": z.por_que_orden,
-            "decidido_por": f"QVAC ({z.decision.modelo})" if z.decision.por == "qvac" else "regla",
+            "decidido_por": f"QVAC ({z.decision.modelo})" if z.decision.por == "qvac" else "alcaldía" if z.decision.por == "alcaldia" else "regla",
             "razon_decision": z.decision.razon,
             "opciones_evaluadas": " | ".join(
                 f"{o.letra or 'descartada'}: {o.nombre}" + (" [diseñada por QVAC]" if o.origen == "qvac" else "")
@@ -110,7 +110,7 @@ def reporte_limpieza_md(d: Datos) -> str:
     lineas = [
         "# Reporte de limpieza de datos",
         "",
-        f"Fuente: `backend/data/{Path(d.origen).name}` (datos sintéticos del reto). Fecha de corte del análisis: "
+        f"Fuente: `backend/data/{Path(d.origen).name}` (datos del reto). Fecha de corte del análisis: "
         f"{d.metadatos['fecha_corte']}.",
         "",
         f"- Filas leídas en inmuebles.csv: {r['filas_leidas']}",

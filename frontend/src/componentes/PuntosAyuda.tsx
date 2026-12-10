@@ -26,10 +26,11 @@ export const CATEGORIA_AYUDA: Record<CategoriaAyuda, { sigla: string; color: str
   refugio: { sigla: "R", color: ENCUENTRO },
   albergue: { sigla: "A", color: ENCUENTRO },
 };
-// Trazado de navegación: borde oscuro y línea sólida celeste, o verde si la ruta sale rápido de la zona de amenaza.
-export const COLOR_RUTA = "#5CE1E6";
-export const COLOR_RUTA_SEGURA = "#4ADE80";
-export const COLOR_BORDE_RUTA = "#0A2239";
+// Trazado de navegación sobre el mapa claro: canto blanco y línea sólida azul (--tp-primary), o verde azulado
+// (--tp-low, provisional) si la ruta sale rápido de la zona de amenaza.
+export const COLOR_RUTA = "#0064CB";
+export const COLOR_RUTA_SEGURA = "#2FA98C";
+export const COLOR_BORDE_RUTA = "#FFFFFF";
 export const colorRuta = (r: RutaAyuda | null | undefined) => (r?.salida_rapida ? COLOR_RUTA_SEGURA : COLOR_RUTA);
 
 /** «350 m» o «1,2 km». */

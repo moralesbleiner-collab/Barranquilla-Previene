@@ -107,6 +107,9 @@ export const api = {
   plan: () => pedir<Plan>("/api/funcionario/plan"),
   decidirZona: (zona: string) =>
     pedir<Plan>(`/api/funcionario/plan/zonas/${encodeURIComponent(zona)}/decidir`, { method: "POST" }),
+  /** La alcaldía elige una opción admisible (elegir la recomendada deshace la elección). */
+  elegirOpcion: (zona: string, codigo: string) =>
+    enviar<Plan>(`/api/funcionario/plan/zonas/${encodeURIComponent(zona)}/elegir`, "POST", { codigo }),
   preguntarPlan: (texto: string) => enviar<RespuestaPlan>("/api/funcionario/plan/preguntar", "POST", { texto }),
   ejemplosPlan: () => pedir<{ ejemplos: string[] }>("/api/funcionario/plan/preguntas"),
   limpieza: () => pedir<Limpieza>("/api/funcionario/limpieza"),

@@ -1,4 +1,4 @@
-/** AtlasController: motor vectorial del mapa con Mapbox GL JS v3 (estética Apple Maps oscuro).
+/** AtlasController: motor vectorial del mapa con Mapbox GL JS v3 (mapa claro y desaturado, tema «Ciudad clara»).
  *  Desacoplado de React: los componentes lo montan y le pasan datos; él maneja fuentes, capas y marcadores.
  *  Privacidad (Ley 1581): con rol "ciudadano" la fuente de inmuebles no existe ni se registra. */
 import mapboxgl from "mapbox-gl";
@@ -43,7 +43,9 @@ export interface Estacion { id: string; lat: number; lon: number; etiqueta: stri
 export interface LugarMapa { id: string; nombre: string; lat: number; lon: number; estado?: Aviso["estado"] }
 
 const CENTRO: [number, number] = [-74.805, 10.975];
-const TINTA = { agua: "#0E2D44", tierra: "#132638", edificios: "#1E374D", niebla: "#10263B", cauce: "#72D5F2", sel: "#96DFFF" };
+// Tonos del mapa claro (tema «Ciudad clara»): tierra = --tp-atlas-bg, cauce = --tp-stream, selección = --tp-primary.
+const TINTA = { agua: "#D3E4F0", tierra: "#EEF3F7", edificios: "#DCE4EC", niebla: "#F8FAFC", cauce: "#4BA3CC", sel: "#0064CB",
+  etiqueta: "#566A80", via: "#FFFFFF" };
 const VACIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 const escapar = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
 
@@ -144,7 +146,7 @@ export class AtlasController implements MapAdapter {
     this.h = h;
   }
 
-  // --- Estilo: agua y tierra con los tokens del atlas, edificios 3D y niebla nocturna --------------------------------
+  // --- Estilo: agua y tierra claras, vías blancas, etiquetas legibles, edificios 3D y bruma clara -------------------
   private primeraEtiqueta(): string | undefined {
     return this.mapa.getStyle().layers?.find((l) => l.type === "symbol" && (l.layout as { "text-field"?: unknown })?.["text-field"])?.id;
   }
@@ -156,6 +158,13 @@ export class AtlasController implements MapAdapter {
         if (capa.type === "background") m.setPaintProperty(capa.id, "background-color", TINTA.tierra);
         else if (capa.type === "fill" && /^(water|water-shadow)$/.test(capa.id)) m.setPaintProperty(capa.id, "fill-color", TINTA.agua);
         else if (capa.type === "fill" && /^(land|landcover|landuse|national-park)/.test(capa.id)) m.setPaintProperty(capa.id, "fill-opacity", 0.35);
+        // Vías blancas y etiquetas en tonos de texto de la guía con halo blanco: el estilo base puede ser oscuro.
+        else if (capa.type === "line" && /^(road|bridge|tunnel)/.test(capa.id) && !/(rail|path|steps|pedestrian)/.test(capa.id))
+          m.setPaintProperty(capa.id, "line-color", TINTA.via);
+        else if (capa.type === "symbol" && (capa.layout as { "text-field"?: unknown })?.["text-field"]) {
+          m.setPaintProperty(capa.id, "text-color", TINTA.etiqueta);
+          m.setPaintProperty(capa.id, "text-halo-color", "#FFFFFF");
+        }
       } catch {
         /* capa sin esa propiedad en este estilo */
       }
@@ -172,7 +181,7 @@ export class AtlasController implements MapAdapter {
         },
       }, this.primeraEtiqueta());
     }
-    m.setFog({ color: TINTA.niebla, "high-color": "#0b1d2e", "horizon-blend": 0.08, "space-color": "#07111c", "star-intensity": 0 });
+    m.setFog({ color: TINTA.niebla, "high-color": "#EAF3FB", "horizon-blend": 0.08, "space-color": "#EAF3FB", "star-intensity": 0 });
   }
 
   // --- Fuentes y capas propias ---------------------------------------------------------------------------------------
@@ -212,7 +221,7 @@ export class AtlasController implements MapAdapter {
     });
     m.addLayer({ id: "inmuebles-clusters", type: "circle", source: "inmuebles-source", filter: ["has", "point_count"],
       paint: {
-        "circle-color": "#142C44", "circle-opacity": 0.88,
+        "circle-color": "#FFFFFF", "circle-opacity": 0.94,
         "circle-radius": ["step", ["get", "point_count"], 15, 20, 19, 80, 24, 200, 29],
         "circle-stroke-width": 2,
         "circle-stroke-color": ["case", [">", ["get", "crit"], 0], COLOR_NIVEL.critico, [">", ["get", "alto"], 0], COLOR_NIVEL.alto, TINTA.sel],
@@ -220,7 +229,7 @@ export class AtlasController implements MapAdapter {
     m.addLayer({ id: "inmuebles-conteo", type: "symbol", source: "inmuebles-source", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-allow-overlap": true,
         "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"] },
-      paint: { "text-color": "#ffffff" } });
+      paint: { "text-color": "#0C2545" } });
     m.addLayer({ id: "inmuebles-puntos", type: "circle", source: "inmuebles-source", filter: ["!", ["has", "point_count"]],
       paint: {
         "circle-color": ["get", "_color"],
@@ -230,7 +239,7 @@ export class AtlasController implements MapAdapter {
       } });
     m.addLayer({ id: "inmueble-sel", type: "circle", source: "inmuebles-source", filter: ["==", ["get", "id"], ""],
       paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 9, 17, 15],
-        "circle-stroke-color": "#eaf5fd", "circle-stroke-width": 3 } });
+        "circle-stroke-color": "#0C2545", "circle-stroke-width": 3 } });
   }
 
   private eventos() {
@@ -350,7 +359,7 @@ export class AtlasController implements MapAdapter {
         type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
         properties: {
           id: p.id, n, d: p.d, b: p.b, z: p.z, r: reubicado, punt: Math.round(vista === "hoy" ? p.p : p.pd), pos: vista === "hoy" ? p.pos : 0,
-          _color: reubicado ? "#1a3348" : COLOR_NIVEL[n], _rad: reubicado ? 3 : radio[n],
+          _color: reubicado ? "#8C9AAA" : COLOR_NIVEL[n], _rad: reubicado ? 3 : radio[n],
           _op: zonaSel !== null && p.z !== zonaSel ? 0.25 : 1,
         },
       };
@@ -509,11 +518,11 @@ export class AtlasController implements MapAdapter {
       m.addSource("rs-source", { type: "geojson", data: datos });
       const redondo = { "line-cap": "round", "line-join": "round" } as const;
       m.addLayer({ id: "rs-alternativas", type: "line", source: "rs-source", filter: ["!", ["get", "sel"]], layout: redondo,
-        paint: { "line-color": "rgba(148, 163, 184, 0.55)", "line-width": 4 } });
+        paint: { "line-color": "#8C9AAA", "line-opacity": 0.75, "line-width": 4 } });
       m.addLayer({ id: "rs-borde", type: "line", source: "rs-source", filter: ["get", "sel"], layout: redondo,
-        paint: { "line-color": "#071A2B", "line-width": 8 } });
+        paint: { "line-color": "#FFFFFF", "line-width": 8 } });
       m.addLayer({ id: "rs-linea", type: "line", source: "rs-source", filter: ["get", "sel"], layout: redondo,
-        paint: { "line-color": "#34D399", "line-width": 4.5 } });
+        paint: { "line-color": "#2FA98C", "line-width": 4.5 } });
       // Franja invisible y ancha para tocar las alternativas con el dedo.
       m.addLayer({ id: "rs-toque", type: "line", source: "rs-source", filter: ["!", ["get", "sel"]], layout: redondo,
         paint: { "line-color": "#000", "line-width": 22, "line-opacity": 0 } });
@@ -623,9 +632,9 @@ export class AtlasController implements MapAdapter {
     if (fuente) fuente.setData(datos);
     else {
       m.addSource("gps-radio-source", { type: "geojson", data: datos });
-      m.addLayer({ id: "gps-radio-relleno", type: "fill", source: "gps-radio-source", paint: { "fill-color": "#3b82f6", "fill-opacity": 0.12 } });
+      m.addLayer({ id: "gps-radio-relleno", type: "fill", source: "gps-radio-source", paint: { "fill-color": "#0064CB", "fill-opacity": 0.1 } });
       m.addLayer({ id: "gps-radio-borde", type: "line", source: "gps-radio-source",
-        paint: { "line-color": "#60a5fa", "line-width": 1.5, "line-opacity": 0.75, "line-dasharray": [2, 2] } });
+        paint: { "line-color": "#0064CB", "line-width": 1.5, "line-opacity": 0.6, "line-dasharray": [2, 2] } });
     }
   }
 

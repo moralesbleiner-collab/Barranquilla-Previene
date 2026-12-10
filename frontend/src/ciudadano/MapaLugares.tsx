@@ -1,7 +1,7 @@
 import { Fragment, Suspense, lazy, useEffect } from "react";
 import { Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
-import { AGUA, MAPA_BASE, estiloAmenaza } from "../componentes/Mapa";
+import { AGUA, CapaIconosZona, MAPA_BASE, estiloAmenaza } from "../componentes/Mapa";
 import { useConfigMapa } from "../atlas/config";
 import { areaTapadaDe } from "../atlas/encuadre";
 import { CapaReportes } from "../componentes/Reportes";
@@ -100,6 +100,7 @@ function MapaLugaresLeaflet({ amenazas, arroyos, lugares, avisos, punto, centro,
           capa.bindTooltip(p.elemento === "cauce" ? `Cauce · ${p.nombre}` : `${p.id_zona} · ${p.nombre_tipo} · amenaza ${p.nivel} (datos del reto)`, { sticky: true });
         }} />
       )}
+      {amenazas && <CapaIconosZona amenazas={amenazas} />}
       {arroyos && (
         <GeoJSON data={arroyos} style={(f) => {
           const p = f!.properties as GeoJSONArroyos["features"][number]["properties"];
@@ -128,8 +129,8 @@ function MapaLugaresLeaflet({ amenazas, arroyos, lugares, avisos, punto, centro,
         const activa = r.id === rs!.sel;
         return activa ? (
           <Fragment key={r.id}>
-            <Polyline positions={linea} pathOptions={{ color: "#071A2B", weight: 8, opacity: 1, lineCap: "round", lineJoin: "round" }} interactive={false} />
-            <Polyline positions={linea} pathOptions={{ color: "#34D399", weight: 4.5, opacity: 1, lineCap: "round", lineJoin: "round" }}>
+            <Polyline positions={linea} pathOptions={{ color: "#FFFFFF", weight: 8, opacity: 1, lineCap: "round", lineJoin: "round" }} interactive={false} />
+            <Polyline positions={linea} pathOptions={{ color: "#0064CB", weight: 4.5, opacity: 1, lineCap: "round", lineJoin: "round" }}>
               <Tooltip permanent direction="center" className="burbuja-leaflet">{r.minutos} min</Tooltip>
             </Polyline>
           </Fragment>
@@ -137,7 +138,7 @@ function MapaLugaresLeaflet({ amenazas, arroyos, lugares, avisos, punto, centro,
           <Polyline key={r.id} positions={linea} eventHandlers={{ click: (e) => {
             L.DomEvent.stopPropagation(e);
             onRuta?.(r.id);
-          } }} pathOptions={{ color: "rgb(148, 163, 184)", opacity: 0.55, weight: 4, lineCap: "round", lineJoin: "round" }}>
+          } }} pathOptions={{ color: "#526C8A", opacity: 0.55, weight: 4, lineCap: "round", lineJoin: "round" }}>
             <Tooltip sticky>{r.minutos} min · toca para elegirla</Tooltip>
           </Polyline>
         );
@@ -146,25 +147,25 @@ function MapaLugaresLeaflet({ amenazas, arroyos, lugares, avisos, punto, centro,
       {rs && <CapaReportesEnVia lista={rs.rutas.find((r) => r.id === rs.sel)?.reportes_en_via} />}
       {rs?.origen && <>
         <CircleMarker center={[rs.origen.lat, rs.origen.lon]} radius={13} interactive={false}
-          pathOptions={{ stroke: false, fillColor: "#34D399", fillOpacity: 0.25 }} />
+          pathOptions={{ stroke: false, fillColor: "#0064CB", fillOpacity: 0.18 }} />
         <CircleMarker center={[rs.origen.lat, rs.origen.lon]} radius={7} interactive={false}
-          pathOptions={{ color: "#fff", weight: 3, fillColor: "#10B981", fillOpacity: 1 }} />
+          pathOptions={{ color: "#fff", weight: 3, fillColor: "#0064CB", fillOpacity: 1 }} />
       </>}
       {rs?.destino && <CircleMarker center={[rs.destino.lat, rs.destino.lon]} radius={8} interactive={false}
-        pathOptions={{ color: "#071A2B", weight: 3, fillColor: "#34D399", fillOpacity: 1 }} />}
+        pathOptions={{ color: "#fff", weight: 3, fillColor: "#0C2545", fillOpacity: 1 }} />}
       {ubicacion?.radio_m && (
         <Circle center={[ubicacion.p.lat, ubicacion.p.lon]} radius={ubicacion.radio_m} interactive={false}
-          pathOptions={{ color: "#60a5fa", weight: 1.5, opacity: 0.7, fillColor: "#3b82f6", fillOpacity: 0.12, dashArray: "4 4" }} />
+          pathOptions={{ color: "#0064CB", weight: 1.5, opacity: 0.7, fillColor: "#0064CB", fillOpacity: 0.08, dashArray: "4 4" }} />
       )}
       {ubicacion && <>
         <CircleMarker center={[ubicacion.p.lat, ubicacion.p.lon]} radius={14} interactive={false}
-          pathOptions={{ stroke: false, fillColor: "#2f80ff", fillOpacity: 0.22 }} />
+          pathOptions={{ stroke: false, fillColor: "#0064CB", fillOpacity: 0.18 }} />
         <CircleMarker center={[ubicacion.p.lat, ubicacion.p.lon]} radius={6.5} interactive={false}
-          pathOptions={{ color: "#fff", weight: 2.5, fillColor: "#2f80ff", fillOpacity: 1 }} />
+          pathOptions={{ color: "#fff", weight: 2.5, fillColor: "#0064CB", fillOpacity: 1 }} />
       </>}
       {punto && (
         <CircleMarker center={[punto.lat, punto.lon]} radius={8} interactive={false}
-          pathOptions={{ color: "#eaf5fd", weight: 3, fillColor: "#539ff0", fillOpacity: 1 }} />
+          pathOptions={{ color: "#fff", weight: 3, fillColor: "#0064CB", fillOpacity: 1 }} />
       )}
     </MapContainer>
   );

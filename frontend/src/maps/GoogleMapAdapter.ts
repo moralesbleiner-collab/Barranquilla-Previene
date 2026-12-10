@@ -3,7 +3,7 @@
  *
  *  Mismas capas que el motor Mapbox: zonas de amenaza y cauces (capa Data), arroyos de OpenStreetMap, inmuebles con
  *  clústeres (solo Alcaldía, por privacidad), gotas de reportes, estaciones, lugares guardados, puntos de ayuda, ruta
- *  de evacuación y rutas seguras (la elegida resaltada, alternativas tocables). Estilo oscuro con los tonos del atlas.
+ *  de evacuación y rutas seguras (la elegida resaltada, alternativas tocables). Estilo claro y desaturado (tema «Ciudad clara»).
  *  Los marcadores son HTML (OverlayView) con las mismas clases CSS que en Mapbox. */
 import { COLOR_AMENAZA, COLOR_NIVEL } from "../componentes/Mapa";
 import { htmlGota } from "../componentes/Reportes";
@@ -23,31 +23,35 @@ declare global {
 }
 
 const CENTRO = { lat: 10.975, lng: -74.805 };
-const TINTA = { agua: "#0E2D44", tierra: "#132638", edificios: "#1E374D", cauce: "#72D5F2", sel: "#96DFFF" };
+// Tonos del mapa claro: tierra = --tp-atlas-bg, cauce = --tp-stream; la selección es interacción (--tp-primary).
+const TINTA = { agua: "#D3E4F0", tierra: "#EEF3F7", edificios: "#DCE4EC", cauce: "#4BA3CC", sel: "#0064CB" };
 const ZOOM_CLUSTER = 15;
 const CELDA_PX = 56;
 const escapar = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
 
-/** Estilo oscuro con los tonos del atlas (--tp-atlas-bg #18394a, agua #0E2D44, tierra #132638). */
-const ESTILO_OSCURO = [
+/** Estilo claro y desaturado (tema «Ciudad clara»): tierra --tp-atlas-bg, agua celeste pálido, vías blancas y
+ *  etiquetas en los tonos de texto de la guía. El mapa base queda en segundo plano para que resalten las marcas. */
+const ESTILO_CLARO = [
   { elementType: "geometry", stylers: [{ color: TINTA.tierra }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#8fb3cc" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#0b1d2e" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#566A80" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#FFFFFF" }] },
   { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#2a4a63" }] },
+  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#C9D4DF" }] },
   { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
-  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#152c40" }] },
-  { featureType: "landscape.natural", elementType: "geometry", stylers: [{ color: "#142c3f" }] },
+  { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#40546C" }] },
+  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#E9EFF4" }] },
+  { featureType: "landscape.natural", elementType: "geometry", stylers: [{ color: "#EAF0F3" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ visibility: "on" }, { color: "#16323f" }] },
-  { featureType: "road", elementType: "geometry.fill", stylers: [{ color: "#28475f" }] },
-  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#10263b" }] },
-  { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#3b6283" }] },
-  { featureType: "road.arterial", elementType: "geometry.fill", stylers: [{ color: "#325572" }] },
-  { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#7c9db5" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ visibility: "on" }, { color: "#E3ECEB" }] },
+  { featureType: "road", elementType: "geometry.fill", stylers: [{ color: "#FFFFFF" }] },
+  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#DCE4EC" }] },
+  { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#FFFFFF" }] },
+  { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#C9D4DF" }] },
+  { featureType: "road.arterial", elementType: "geometry.fill", stylers: [{ color: "#FFFFFF" }] },
+  { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#566A80" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "water", elementType: "geometry", stylers: [{ color: TINTA.agua }] },
-  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#4e7a98" }] },
+  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#526C8A" }] },
 ];
 
 // --- Carga del SDK (una vez) ------------------------------------------------------------------------------------
@@ -156,7 +160,7 @@ export class GoogleMapAdapter implements MapAdapter {
     const g = await cargarGoogle(clave);
     await g.maps.importLibrary("maps");
     const mapa = new g.maps.Map(contenedor, {
-      center: CENTRO, zoom: 12.2, styles: ESTILO_OSCURO, backgroundColor: "#18394a", disableDefaultUI: true,
+      center: CENTRO, zoom: 12.2, styles: ESTILO_CLARO, backgroundColor: TINTA.tierra, disableDefaultUI: true,
       zoomControl: true, zoomControlOptions: { position: g.maps.ControlPosition.RIGHT_TOP }, clickableIcons: false,
       gestureHandling: "greedy", isFractionalZoomEnabled: true, keyboardShortcuts: false,
     });
@@ -188,7 +192,7 @@ export class GoogleMapAdapter implements MapAdapter {
     mapa.controls[g.maps.ControlPosition.RIGHT_TOP].push(indicador);
 
     this.brilloData = new g.maps.Data({ map: mapa });
-    this.brilloData.setStyle({ strokeColor: TINTA.cauce, strokeWeight: 7, strokeOpacity: 0.22, clickable: false, zIndex: 2 });
+    this.brilloData.setStyle({ strokeColor: TINTA.cauce, strokeWeight: 7, strokeOpacity: 0.18, clickable: false, zIndex: 2 });
     this.zonasData = new g.maps.Data({ map: mapa });
     this.zonasData.setStyle((f: G) => {
       const sel = !!f.getProperty("_sel");
@@ -412,7 +416,7 @@ export class GoogleMapAdapter implements MapAdapter {
       const el = document.createElement("div");
       el.className = "g-inmueble";
       const d = Math.round(x.rad * 2 * factor);
-      el.style.cssText = `width:${d}px;height:${d}px;background:${x.reubicado ? "#1a3348" : COLOR_NIVEL[x.n]};opacity:${x.op}`;
+      el.style.cssText = `width:${d}px;height:${d}px;background:${x.reubicado ? "#8C9AAA" : COLOR_NIVEL[x.n]};opacity:${x.op}`;
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this.h.onInmueble?.(x.p.id);
@@ -581,7 +585,7 @@ export class GoogleMapAdapter implements MapAdapter {
       const centro = { lat: p.lat, lng: p.lon };
       if (!this.radioGps) {
         this.radioGps = new this.g.maps.Circle({ map: this.m, center: centro, radius: radioM, clickable: false, zIndex: 4,
-          strokeColor: "#60a5fa", strokeOpacity: 0.75, strokeWeight: 1.5, fillColor: "#3b82f6", fillOpacity: 0.12 });
+          strokeColor: "#0064CB", strokeOpacity: 0.6, strokeWeight: 1.5, fillColor: "#0064CB", fillOpacity: 0.1 });
       } else {
         this.radioGps.setCenter(centro);
         this.radioGps.setRadius(radioM);
@@ -654,11 +658,11 @@ export class GoogleMapAdapter implements MapAdapter {
       const path = r.geometria.coordinates.map(([lon, lat]) => ({ lat, lng: lon }));
       if (r.id === sel) {
         this.lineasRuta.push(
-          new this.g.maps.Polyline({ path, map: this.m, strokeColor: "#071A2B", strokeWeight: 8, strokeOpacity: 1, clickable: false, zIndex: 21 }),
-          new this.g.maps.Polyline({ path, map: this.m, strokeColor: "#34D399", strokeWeight: 4.5, strokeOpacity: 1, clickable: false, zIndex: 22 }),
+          new this.g.maps.Polyline({ path, map: this.m, strokeColor: "#FFFFFF", strokeWeight: 8, strokeOpacity: 1, clickable: false, zIndex: 21 }),
+          new this.g.maps.Polyline({ path, map: this.m, strokeColor: "#2FA98C", strokeWeight: 4.5, strokeOpacity: 1, clickable: false, zIndex: 22 }),
         );
       } else {
-        const linea = new this.g.maps.Polyline({ path, map: this.m, strokeColor: "rgb(148, 163, 184)", strokeWeight: 4, strokeOpacity: 0.55,
+        const linea = new this.g.maps.Polyline({ path, map: this.m, strokeColor: "#8C9AAA", strokeWeight: 4, strokeOpacity: 0.75,
           clickable: false, zIndex: 20 });
         // Franja invisible y ancha para tocar la alternativa con el dedo.
         const toque = new this.g.maps.Polyline({ path, map: this.m, strokeColor: "#000", strokeWeight: 22, strokeOpacity: 0.01,

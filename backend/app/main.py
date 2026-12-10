@@ -91,7 +91,7 @@ async def ciclo_de_vida(_app: FastAPI):
 
 app = FastAPI(title="Barranquilla Previene", version="1.0.0", lifespan=ciclo_de_vida,
               description="Priorización del riesgo por inmueble, plan de prevención por zona y alertas por lluvia. "
-                          "Datos sintéticos del reto. Roles: consulta pública, alcaldía (funcionario) y equipo de campo.")
+                          "Roles: consulta pública, alcaldía (funcionario) y equipo de campo.")
 
 # --- Estado -------------------------------------------------------------------------------------------------
 
@@ -347,8 +347,13 @@ def _comunicacion(inms: list[K.Inmueble]) -> dict:
 
 def _decision_dict(z: PlanZona) -> dict:
     x = z.decision
-    return {"por": x.por, "razon": x.razon, "razon_de": x.razon_de, "modelo": x.modelo, "latencia_s": x.latencia_s,
-            "motivo": x.motivo, "opcion": z.opcion(z.elegida).letra if z.opcion(z.elegida) else ""}
+    d = {"por": x.por, "razon": x.razon, "razon_de": x.razon_de, "modelo": x.modelo, "latencia_s": x.latencia_s,
+         "motivo": x.motivo, "opcion": z.opcion(z.elegida).letra if z.opcion(z.elegida) else "", "recomendada": None}
+    o, p = (z.opcion(x.recomendada) if x.recomendada else None), x.previa
+    if x.por == "alcaldia" and o is not None and p is not None:  # lo que recomendaron QVAC o la regla, y por qué
+        d["recomendada"] = {"codigo": o.codigo, "letra": o.letra, "por": p.por, "razon": p.razon, "razon_de": p.razon_de,
+                            "modelo": p.modelo, "latencia_s": p.latencia_s, "motivo": p.motivo}
+    return d
 
 
 POR_QUE_PUBLICO = {
@@ -667,6 +672,30 @@ async def api_decidir_zona(zona_id: str, rol: str = Depends(solo_funcionario)) -
     if not await CREADOR.decidir_zona(s.plan, z):
         raise HTTPException(504, "QVAC no respondió a tiempo; la zona sigue como estaba.")
     operacion().registrar(rol, "decidir_zona", f"{zona_id}: {z.decision.por} · opción {z.opcion(z.elegida).letra}")
+    return _plan_dict(funcionario=True)
+
+
+class EleccionZona(BaseModel):
+    codigo: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/funcionario/plan/zonas/{zona_id}/elegir")
+async def api_elegir_zona(zona_id: str, e: EleccionZona, rol: str = Depends(solo_funcionario)) -> dict:
+    """La alcaldía elige una de las opciones que cumplen las reglas de seguridad. Cambia la propuesta, no lo enviado
+    a campo. Elegir la recomendada deshace la elección. Devuelve el plan completo actualizado."""
+    s = await asyncio.to_thread(estado)
+    z = next((z for z in s.plan.zonas if z.zona.id == zona_id), None)
+    if z is None:
+        raise HTTPException(404, "Zona no encontrada")
+    try:
+        CREADOR.elegir_alcaldia(s.plan, z, e.codigo)
+    except KeyError:
+        raise HTTPException(404, "Opción no encontrada en esta zona") from None
+    except ValueError as err:
+        raise HTTPException(409, f"Esta opción no cumple las reglas de seguridad: {err}") from None
+    o = z.opcion(z.elegida)
+    operacion().registrar(rol, "elegir_opcion", f"{zona_id}: opción {o.letra} «{o.nombre}» · {z.decision.por}")
+    CREADOR.despertar()  # si QVAC está listo, redacta en segundo plano el plan de acción de la opción elegida
     return _plan_dict(funcionario=True)
 
 

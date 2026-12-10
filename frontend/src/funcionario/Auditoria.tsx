@@ -46,7 +46,7 @@ const MEDIDAS = [
   ["Reportes y notas", "Se piden sin nombre ni teléfono; si alguien escribe un número, correo o cédula, se retira antes de guardar. Igual con las notas de campo."],
   ["Fotos", "Se redibujan en el celular y el servidor les vuelve a quitar la ubicación GPS, el modelo del celular y la fecha."],
   ["Lugares del ciudadano", "«Mis lugares» se guardan solo en el celular. Al pronóstico solo viaja una celda de unos 2 km."],
-  ["Simulación", "Los hogares del dataset no reciben mensajes: sus teléfonos vienen enmascarados y los datos son sintéticos. El único SMS real va al número de prueba verificado en Vonage (VONAGE_TEST_PHONE), y solo si hay credenciales."],
+  ["Simulación", "Los hogares del dataset no reciben mensajes: sus teléfonos vienen enmascarados. El único SMS real va al número de prueba verificado en Vonage (VONAGE_TEST_PHONE), y solo si hay credenciales."],
   ["Antispam", "Un mismo número no recibe más de un SMS automático cada 120 minutos para la misma zona; el envío manual de la alcaldía no espera. Los teléfonos siempre salen enmascarados (57300***6368)."],
 ];
 
@@ -491,7 +491,7 @@ function Bitacora() {
         </Cabeza>
         <p className="au-destacado t-simulacion">
           <Icono nombre="escudo" />
-          <span><b>Ningún mensaje real enviado</b> · sin teléfonos reales, datos sintéticos</span>
+          <span><b>Ningún mensaje real enviado</b> · sin teléfonos reales</span>
         </p>
         {notifs === null ? (error ? null : <Cargando texto="Cargando las notificaciones…" />)
           : notifs.length === 0 ? (

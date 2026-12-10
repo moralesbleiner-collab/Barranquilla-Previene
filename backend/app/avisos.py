@@ -187,6 +187,8 @@ class Serie:
     prob: list[int | None]
     obtenido_en: datetime
     fuente: str = "Open-Meteo"
+    nubes: list[int | None] = field(default_factory=list)   # nubosidad total en %, solo para el fondo del inicio
+    dia: list[bool | None] = field(default_factory=list)    # si hay luz de día a esa hora (Open-Meteo is_day)
 
     def vigente(self, ahora: datetime) -> bool:
         return ahora - self.obtenido_en <= timedelta(hours=REGLAS["vigencia_pronostico_h"])
@@ -204,7 +206,7 @@ async def obtener_open_meteo(celdas: list[tuple[float, float]]) -> list[dict]:
     params = {
         "latitude": ",".join(str(c[0]) for c in celdas),
         "longitude": ",".join(str(c[1]) for c in celdas),
-        "hourly": "precipitation,precipitation_probability",
+        "hourly": "precipitation,precipitation_probability,cloud_cover,is_day",
         "timezone": "America/Bogota",
         "forecast_days": 2,
     }
@@ -218,15 +220,18 @@ async def obtener_open_meteo(celdas: list[tuple[float, float]]) -> list[dict]:
 def _serie_desde_open_meteo(d: dict, ahora: datetime) -> Serie:
     h = d["hourly"]
     hora_actual = ahora.replace(minute=0, second=0, microsecond=0)
-    horas, mm, prob = [], [], []
-    probs = h.get("precipitation_probability") or [None] * len(h["time"])
-    for t, m, p in zip(h["time"], h["precipitation"], probs):
+    horas, mm, prob, nubes, dia = [], [], [], [], []
+    vacio = [None] * len(h["time"])
+    probs = h.get("precipitation_probability") or vacio
+    for t, m, p, n, d in zip(h["time"], h["precipitation"], probs, h.get("cloud_cover") or vacio, h.get("is_day") or vacio):
         dt = datetime.fromisoformat(t).replace(tzinfo=ZONA)
         if dt >= hora_actual:
             horas.append(dt)
             mm.append(float(m or 0.0))
             prob.append(p)
-    return Serie(horas, mm, prob, ahora)
+            nubes.append(None if n is None else int(round(n)))
+            dia.append(None if d is None else bool(d))
+    return Serie(horas, mm, prob, ahora, nubes=nubes, dia=dia)
 
 
 @dataclass
@@ -329,8 +334,15 @@ def _max(serie: Serie | None, horas: int) -> float:
 def _horario(serie: Serie | None, horas: int = 24) -> list[dict] | None:
     if serie is None:
         return None
-    return [{"hora": h.isoformat(), "mm": round(m, 1), "prob": p}
-            for h, m, p in list(zip(serie.horas, serie.mm, serie.prob))[:horas]]
+    filas = []
+    for i, (h, m, p) in enumerate(list(zip(serie.horas, serie.mm, serie.prob))[:horas]):
+        fila = {"hora": h.isoformat(), "mm": round(m, 1), "prob": p}
+        if i < len(serie.nubes):        # nubosidad y luz del día: solo con pronóstico real (no en simulaciones)
+            fila["nubes"] = serie.nubes[i]
+        if i < len(serie.dia):
+            fila["dia"] = serie.dia[i]
+        filas.append(fila)
+    return filas
 
 
 @dataclass
@@ -366,7 +378,7 @@ def evaluar_lugar(lugar: dict, ctx: Contexto, series: dict, escenario: Escenario
         "zona": zona["id"] if zona else None, "nombre_zona": zona["nombre"] if zona else None,
         "amenaza_tipo": zona["tipo"] if zona else None, "amenaza_nivel": zona["nivel"] if zona else None,
         "umbral_mm_h": zona["umbral"] if zona else None,
-        "fuente_amenaza": "datos del reto (sintéticos)" if ctx.es_demo_exposicion else "datos cargados",
+        "fuente_amenaza": "datos del reto" if ctx.es_demo_exposicion else "datos cargados",
     }
 
     s_lugar = series.get(celda(lat, lon))

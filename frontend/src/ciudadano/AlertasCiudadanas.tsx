@@ -62,6 +62,8 @@ export function useAlertasCiudadanas(lugares: LugarGuardado[], amenazas: GeoJSON
   alTocarNativa: (a: AlertaConLugares) => void) {
   const [crudas, setCrudas] = useState<AlertaPublica[]>([]);
   const [radio, setRadio] = useState(200);
+  // El servidor marca la bandeja como simulación cuando las alertas son de prueba: se rotulan «Simulación».
+  const [simulacion, setSimulacion] = useState(false);
   const disp = useMemo(dispositivo, []);
   const tocar = useRef(alTocarNativa);
   tocar.current = alTocarNativa;
@@ -69,6 +71,7 @@ export function useAlertasCiudadanas(lugares: LugarGuardado[], amenazas: GeoJSON
   const cargar = useCallback(() => api.bandejaAlertas(disp).then((b) => {
     setCrudas(b.alertas);
     setRadio(b.radio_reporte_m);
+    setSimulacion(!!b.simulacion);
   }).catch(() => undefined), [disp]);
   useEffect(() => {
     cargar();
@@ -111,13 +114,13 @@ export function useAlertasCiudadanas(lugares: LugarGuardado[], amenazas: GeoJSON
     localStorage.setItem(CLAVE_AVISADAS, JSON.stringify([...avisadas].slice(-200)));
   }, [alertas]);
 
-  return { alertas, relevantes, noLeidas, marcarLeidas, recargar: cargar };
+  return { alertas, relevantes, noLeidas, marcarLeidas, simulacion, recargar: cargar };
 }
 
 const hora = (iso: string) => new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 function IconoNivel({ nivel }: { nivel: number }) {
-  const p = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4,
+  const p = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4,
     strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   if (nivel === 2) return <svg {...p}><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17.2h.01" /></svg>;
   if (nivel === 1) return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5M12 16h.01" /></svg>;
@@ -127,24 +130,24 @@ function IconoNivel({ nivel }: { nivel: number }) {
 /** Botón de campana con el número de alertas activas sin leer. */
 export function Campana({ noLeidas, onAbrir, abierta }: { noLeidas: number; onAbrir: () => void; abierta: boolean }) {
   return (
-    <button className="pildora-cab al-campana" onClick={onAbrir} aria-haspopup="dialog" aria-expanded={abierta}
+    <button className="cz-boton-icono al-campana" onClick={onAbrir} aria-haspopup="dialog" aria-expanded={abierta}
       aria-label={noLeidas ? `Alertas: ${noLeidas} sin leer` : "Alertas"}>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
-      <span>Alertas</span>
       {noLeidas > 0 && <b className="al-contador" aria-hidden>{noLeidas > 9 ? "9+" : noLeidas}</b>}
     </button>
   );
 }
 
-function FilaAlerta({ a, onAbrir }: { a: AlertaConLugares; onAbrir: (a: AlertaConLugares) => void }) {
+function FilaAlerta({ a, simulacion, onAbrir }: { a: AlertaConLugares; simulacion: boolean; onAbrir: (a: AlertaConLugares) => void }) {
   const ruta = a.estado === "activa" && a.nivel !== 3 && !!a.refugio;
   return (
-    <li className={`al-fila n${a.nivel}${a.leida ? "" : " nueva"}`}>
+    <li className="al-fila">
       <button type="button" onClick={() => onAbrir(a)}>
         <span className="al-icono"><IconoNivel nivel={a.nivel} /></span>
         <span className="al-cuerpo">
-          <b>{a.titulo}</b>
+          <b>{a.titulo}{!a.leida && <span className="al-nueva"> · Nueva</span>}</b>
+          {simulacion && <small className="al-origen">Simulación</small>}
           <span>{a.texto}</span>
           <small>{hora(a.creada_en)}{a.lugares.length > 0 && <> · <b>{a.lugares.map((l) => l.nombre).join(", ")}</b></>}
             {a.estado !== "activa" && a.nivel !== 3 ? " · ya terminó" : ""}</small>
@@ -156,8 +159,8 @@ function FilaAlerta({ a, onAbrir }: { a: AlertaConLugares; onAbrir: (a: AlertaCo
 }
 
 /** Panel flotante (tp-glass) con las alertas clasificadas por nivel. × y Escape lo cierran. */
-export function PanelAlertas({ alertas, hayLugares, onCerrar, onAbrir, onAjustes, onVisto }: {
-  alertas: AlertaConLugares[]; hayLugares: boolean; onCerrar: () => void; onAbrir: (a: AlertaConLugares) => void;
+export function PanelAlertas({ alertas, hayLugares, simulacion = false, onCerrar, onAbrir, onAjustes, onVisto }: {
+  alertas: AlertaConLugares[]; hayLugares: boolean; simulacion?: boolean; onCerrar: () => void; onAbrir: (a: AlertaConLugares) => void;
   onAjustes: () => void; onVisto: (ids: number[]) => void;
 }) {
   const origen = useRef<HTMLElement | null>(document.activeElement as HTMLElement | null);
@@ -172,7 +175,7 @@ export function PanelAlertas({ alertas, hayLugares, onCerrar, onAbrir, onAjustes
   const otras = hayLugares ? alertas.filter((a) => !a.lugares.length && a.estado === "activa") : [];
   return (
     <div className="al-fondo" onClick={cerrar}>
-      <div ref={panel} tabIndex={-1} className="al-panel tp-glass" role="dialog" aria-modal="true" aria-labelledby="al-titulo"
+      <div ref={panel} tabIndex={-1} className="al-panel tp-glass tp-glass--flota" role="dialog" aria-modal="true" aria-labelledby="al-titulo"
         onClick={(e) => e.stopPropagation()}>
         <div className="al-cab">
           <h2 id="al-titulo">Alertas</h2>
@@ -185,15 +188,15 @@ export function PanelAlertas({ alertas, hayLugares, onCerrar, onAbrir, onAjustes
           const del = mias.filter((a) => a.nivel === n);
           return del.length > 0 && (
             <section key={n} aria-label={NOMBRE[n]}>
-              <h3 className={`al-nivel n${n}`}><IconoNivel nivel={n} />{NOMBRE[n]}<span>{del.length}</span></h3>
-              <ul className="al-lista">{del.map((a) => <FilaAlerta key={a.id} a={a} onAbrir={onAbrir} />)}</ul>
+              <h3 className="al-nivel"><IconoNivel nivel={n} />{NOMBRE[n]}<span>{del.length}</span></h3>
+              <ul className="al-lista">{del.map((a) => <FilaAlerta key={a.id} a={a} simulacion={simulacion} onAbrir={onAbrir} />)}</ul>
             </section>
           );
         })}
         {otras.length > 0 && (
           <details className="al-otras">
             <summary>Otras zonas de la ciudad · {otras.length}</summary>
-            <ul className="al-lista">{otras.map((a) => <FilaAlerta key={a.id} a={a} onAbrir={onAbrir} />)}</ul>
+            <ul className="al-lista">{otras.map((a) => <FilaAlerta key={a.id} a={a} simulacion={simulacion} onAbrir={onAbrir} />)}</ul>
           </details>
         )}
         <p className="al-pie">Avisos preventivos, no oficiales · Emergencias <b>123</b> ·{" "}
@@ -203,13 +206,19 @@ export function PanelAlertas({ alertas, hayLugares, onCerrar, onAbrir, onAjustes
   );
 }
 
-/** Banner de Inicio: la alerta activa más grave que toca un lugar guardado. */
-export function BannerAlerta({ a, onAbrir }: { a: AlertaConLugares; onAbrir: (a: AlertaConLugares) => void }) {
+/** Texto corto de la fila de Inicio para una alerta (sin color: el semáforo solo vive en el bloque de estado). */
+export function detalleAlerta(a: AlertaConLugares, simulacion: boolean): string {
+  const origen = `${simulacion ? "Simulación · " : ""}Alerta de la Alcaldía`;
+  return a.nivel !== 3 && a.refugio ? `${origen} · Ver ruta segura` : origen;
+}
+
+/** Banner de Inicio sin lugares guardados: la alerta activa más grave de la ciudad, como fila de vidrio neutra. */
+export function BannerAlerta({ a, simulacion = false, onAbrir }: { a: AlertaConLugares; simulacion?: boolean; onAbrir: (a: AlertaConLugares) => void }) {
   return (
-    <button type="button" className={`al-banner n${a.nivel}`} onClick={() => onAbrir(a)}>
+    <button type="button" className="al-banner tp-glass" onClick={() => onAbrir(a)}>
       <span className="al-icono"><IconoNivel nivel={a.nivel} /></span>
       <span className="al-cuerpo">
-        <small className="al-origen">Alerta de la Alcaldía{a.origen === "reporte" ? " · reporte ciudadano validado" : ""}</small>
+        <small className="al-origen">{simulacion ? "Simulación · " : ""}Alerta de la Alcaldía{a.origen === "reporte" ? " · reporte ciudadano validado" : ""}</small>
         <b>{a.titulo}{a.lugares.length > 0 && ` · ${a.lugares.map((l) => l.nombre).join(", ")}`}</b>
         <span>{a.nivel !== 3 && a.refugio ? `Toca para ver la ruta segura a ${a.refugio.nombre ?? "el refugio"}.` : a.texto}</span>
       </span>

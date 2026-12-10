@@ -98,7 +98,7 @@ function Contenido({ plan, narracion, estado, amenazas }: {
           <h1>Plan de prevención del riesgo de Barranquilla</h1>
           <p>Informe para el Concejo Distrital · generado el {fechaHora(new Date().toISOString())} (hora de Bogotá)</p>
         </div>
-        {estado?.sintetico && <span className="sello">DATOS SINTÉTICOS DEL RETO · DEMOSTRACIÓN</span>}
+        {estado?.sintetico && <span className="sello">DEMOSTRACIÓN</span>}
       </header>
 
       <div className="imp-fila imp-4">
@@ -144,7 +144,7 @@ function Contenido({ plan, narracion, estado, amenazas }: {
           {plan.zonas.map((z) => (
             <tr key={z.id}>
               <td>{z.orden}</td><td><b>{z.id}</b> {z.nombre}</td><td>{z.medida_nombre}</td>
-              <td>{z.decision?.por === "qvac" ? "QVAC" : "Regla"}</td>
+              <td>{z.decision?.por === "qvac" ? "QVAC" : z.decision?.por === "alcaldia" ? "Alcaldía" : "Regla"}</td>
               <td className="num">{num(z.conteo_antes.critico ?? 0)}</td>
               <td className="num">{num(z.meta.personas_que_salen_de_critico ?? 0)}</td>
               <td className="num">{cop(z.costo_cop)}</td><td className="num">{cop(z.costo_anual_cop)}</td>

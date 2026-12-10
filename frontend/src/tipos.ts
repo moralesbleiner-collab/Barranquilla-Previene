@@ -286,17 +286,20 @@ export interface ZonaPlan {
   /** Solo funcionario: hogares que autorizaron mensajes directos (acepta_notificaciones), solo conteos. */
   comunicacion?: { hogares: number; autorizan: number; por_canal: Record<string, number> };
   /** Solo público. */
-  decidido_por?: "qvac" | "regla";
+  decidido_por?: "qvac" | "regla" | "alcaldia";
 }
 
 export interface DecisionZona {
-  por: "qvac" | "regla";
+  por: "qvac" | "regla" | "alcaldia";
   razon: string;
-  razon_de: "qvac" | "plantilla" | "regla";
+  razon_de: "qvac" | "plantilla" | "regla" | "alcaldia";
   modelo: string | null;
   latencia_s: number | null;
   motivo: string | null;
   opcion: string;
+  /** Si eligió la alcaldía: la opción que recomendaron QVAC o la regla, y su razón. */
+  recomendada: (Omit<DecisionZona, "opcion" | "recomendada" | "por" | "razon_de"> & {
+    codigo: string; letra: string; por: "qvac" | "regla"; razon_de: "qvac" | "plantilla" | "regla" }) | null;
 }
 
 export interface PlanDetallado {
@@ -662,6 +665,8 @@ export interface HoraLluvia {
   hora: string;
   mm: number;
   prob: number | null;
+  nubes?: number | null;   // nubosidad total en % (solo pronóstico real; no viene en simulaciones)
+  dia?: boolean | null;    // hay luz de día a esa hora (Open-Meteo is_day)
 }
 
 export interface Aviso {
