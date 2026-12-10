@@ -37,6 +37,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import Callable
 
 from . import geo
 from .carga import NOMBRE_TIPO, Datos, Inmueble, Zona
@@ -67,7 +68,18 @@ TIPOS_REUBICABLES = ("inundacion", "deslizamiento")
 HORIZONTE_ANOS = 10            # el costo se compara con inversión + mantenimiento de 10 años
 TOPE_COSTO_MITIGAR = 2.0       # regla 4: mitigar en vez de trasladar si cuesta hasta el doble en 10 años
 PREFERENCIA_REGLA = ("mitigar", "obra_mayor", "reubicar_criticos", "vigilar", "mitigar_preventivo", "comunicar")
+# Piezas con las que QVAC diseña opciones. El programa sabe simular cada una con el modelo de riesgo y costearla con
+# la tabla de costos de referencia: el modelo decide la combinación, nunca las cifras.
+PIEZAS = ("OBRA", "CANAL", "MEJORAR", "REUBICAR_NM", "REUBICAR_ALTA", "VIGILAR")
+DUPLICADA = "Mismo efecto y costo que otra opción de la lista."
+NOMBRE_PIEZA = {"OBRA": "Obra de mitigación", "CANAL": "Canalización del tramo crítico", "MEJORAR": "Mejoramiento de viviendas",
+                "REUBICAR_NM": "Reasentar lo no mitigable", "REUBICAR_ALTA": "Reasentar críticos en amenaza alta",
+                "VIGILAR": "Vigilancia y control urbano"}
 
+
+# Las zonas de incendio forestal no tienen umbral de lluvia: la amenaza es la sequía (ver lluvia.py).
+ALERTAS = {"inundacion": "alertas por lluvia", "deslizamiento": "alertas por lluvia",
+           "incendio_forestal": "avisos de prevención de quemas"}
 
 def plural(n: int, singular: str, plural_: str | None = None) -> str:
     return f"{n} {singular if n == 1 else (plural_ or singular + 's')}"
@@ -112,6 +124,10 @@ class Opcion:
     metricas: dict
     letra: str = ""            # A, B, C… solo las admisibles
     descartada_por: str = ""   # regla que incumple; vacío = admisible
+    origen: str = "regla"      # qvac (diseñada por el modelo) | regla (plantilla del programa)
+    piezas: tuple[str, ...] = ()
+    enfoque: str = ""          # frase de QVAC con la idea de la opción (validada); los efectos van en por_que
+    equivale: str = ""         # código de la opción de la regla con el mismo efecto (QVAC la diseñó igual)
 
     @property
     def costo_cop(self) -> float:
@@ -154,6 +170,10 @@ class PlanZona:
     elegida: str = ""
     decision: Decision = field(default_factory=Decision)
     diagnostico: dict = field(default_factory=dict)
+    menu: list[tuple[str, str]] = field(default_factory=list)   # piezas disponibles en la zona: (código, qué hace)
+    hay_alto_o_nuevas: bool = False
+    armador: Callable[[str, str, tuple[str, ...]], Opcion] | None = field(default=None, repr=False, compare=False)
+    plan_detallado: dict | None = None   # plan de acción redactado (QVAC o plantilla) para la opción elegida
 
     @property
     def costo_cop(self) -> float:
@@ -165,6 +185,24 @@ class PlanZona:
 
     def opcion(self, codigo: str) -> Opcion | None:
         return next((o for o in self.opciones if o.codigo == codigo), None)
+
+    def agregar_opciones(self, nuevas: list[Opcion]) -> None:
+        """Suma las opciones diseñadas por QVAC y vuelve a aplicar TODAS las reglas de seguridad sobre el conjunto
+        (las de la regla sirven de referencia: si QVAC olvida una pieza que salva vidas, su opción se descarta).
+        Una opción de la regla con el mismo efecto que una de QVAC se quita: queda la de QVAC."""
+        previas = [o for o in self.opciones if o.origen != "qvac"]
+        for o in previas:
+            o.descartada_por, o.letra = "", ""
+        self.opciones = [*nuevas, *previas]
+        _descartar(self.opciones, self.hay_alto_o_nuevas)
+        self.opciones = [o for o in self.opciones if not (o.origen == "regla" and o.descartada_por == DUPLICADA)]
+        # Admisibles primero y de la más barata a la más cara en 10 años: así se leen (y se eligen) por costo.
+        self.opciones.sort(key=lambda o: (bool(o.descartada_por), o.costo_horizonte_cop if not o.descartada_por else 0))
+        _letras(self.opciones)
+        actual = self.opcion(self.elegida)
+        if actual is None or actual.descartada_por:
+            o = preferida(self.opciones)
+            self.elegir(o.codigo, Decision("regla", o.por_que, "regla"))
 
     def elegir(self, codigo: str, decision: Decision) -> None:
         """Aplica una opción admisible a la zona. Una opción descartada nunca se aplica, la elija quien la elija."""
@@ -228,9 +266,13 @@ def _miles(x: float) -> str:
 
 
 def preferida(opciones: list[Opcion]) -> Opcion:
-    """La opción que elige la regla cuando no decide QVAC: la primera admisible según PREFERENCIA_REGLA."""
+    """La opción que elige la regla cuando no decide QVAC: la primera admisible según PREFERENCIA_REGLA (las
+    diseñadas por QVAC, después y en su orden)."""
     admisibles = [o for o in opciones if not o.descartada_por]
-    return min(admisibles, key=lambda o: PREFERENCIA_REGLA.index(o.codigo))
+    def rango(o: Opcion) -> int:
+        codigo = o.equivale or o.codigo
+        return PREFERENCIA_REGLA.index(codigo) if codigo in PREFERENCIA_REGLA else len(PREFERENCIA_REGLA)
+    return min(admisibles, key=lambda o: (rango(o), opciones.index(o)))
 
 
 def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
@@ -335,7 +377,7 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
             acepta = sum(h.acepta_notificaciones for i in con_hogares for h in i.hogares)
             total_h = sum(len(i.hogares) for i in con_hogares)
             comps.append(_componente(
-                "comunicar", "Plan familiar de emergencia, rutas de evacuación y alertas por lluvia",
+                "comunicar", f"Plan familiar de emergencia, rutas de evacuación y {ALERTAS[zona.tipo]}",
                 f"Todos los hogares de la zona. Mensaje directo a los {acepta} de {total_h} hogares que aceptaron "
                 f"notificaciones; a los demás, alerta general de zona y visita.", con_hogares,
                 detalle_costo="Costo operativo: no está en la tabla de costos de referencia."))
@@ -369,6 +411,7 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
         o = armar("mitigar", f"Mitigar: {accion_local} y mejoramiento de viviendas"
                   + (f"; reubicar {plural(len(nm), 'inmueble no mitigable', 'inmuebles no mitigables')}" if nm else ""),
                   "local", True, nm)
+        o.piezas = ("OBRA", "MEJORAR", *(("REUBICAR_NM",) if nm else ()), "VIGILAR")
         bajan_mit = sum(1 for i in criticos if ev_local[i.id].nivel != "critico")
         if o.medida == "reubicar":
             o.por_que = (f"{plural(len(nm), 'inmueble crítico', 'inmuebles críticos')} de "
@@ -387,6 +430,7 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
             o = armar("obra_mayor", f"Obra mayor: canalizar {_miles(tramo)} m del cauce y mejorar viviendas"
                       + (f"; reubicar {plural(len(nm_m), 'inmueble no mitigable', 'inmuebles no mitigables')}"
                          if nm_m else ""), "mayor", True, nm_m)
+            o.piezas = ("CANAL", "MEJORAR", *(("REUBICAR_NM",) if nm_m else ()), "VIGILAR")
             m = o.metricas
             o.por_que = (f"La canalización baja más la amenaza que la limpieza del cauce: {m['criticos_que_bajan']} de "
                          f"{len(criticos)} críticos salen de riesgo crítico y {m['bajan_de_nivel']} inmuebles bajan de "
@@ -398,6 +442,7 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
             if reub_alta:
                 o = armar("reubicar_criticos", f"Reubicar {plural(len(reub_alta), 'inmueble crítico', 'inmuebles críticos')}"
                           f" en amenaza alta y mejorar viviendas, sin obra", None, True, reub_alta)
+                o.piezas = ("MEJORAR", "REUBICAR_ALTA", "VIGILAR")
                 m = o.metricas
                 o.por_que = (f"Se reasienta a los hogares de {plural(len(reub_alta), 'inmueble crítico', 'inmuebles críticos')}"
                              f" en amenaza alta y se mejoran las viviendas en riesgo alto, sin obra: "
@@ -405,12 +450,14 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
                 opciones.append(o)
         o = armar("vigilar", "Solo vigilar y comunicar", None, False, set())
         o.medida = "vigilar"
+        o.piezas = ("VIGILAR",)
         o.por_que = "Solo visitas técnicas y comunicación, sin obra, mejoramiento ni reubicación."
         opciones.append(o)
     else:
         if altos_crit or nuevas:
             o = armar("vigilar", "Vigilar y controlar la ocupación, y comunicar", None, False, set())
             o.medida = "vigilar"
+            o.piezas = ("VIGILAR",)
             o.por_que = (f"No tiene inmuebles críticos, pero sí {plural(len(altos), 'inmueble', 'inmuebles')} en riesgo "
                          f"alto y {plural(len(nuevas), 'construcción nueva', 'construcciones nuevas')}: hay que vigilar y "
                          f"evitar que la ocupación crezca.")
@@ -418,6 +465,7 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
         if altos:
             o = armar("mitigar_preventivo", f"Prevenir: {accion_local} y mejoramiento de viviendas en riesgo alto",
                       "local", True, set())
+            o.piezas = ("OBRA", "MEJORAR", "VIGILAR")
             o.por_que = (f"No tiene inmuebles críticos; la obra y el mejoramiento bajan de nivel a "
                          f"{plural(o.metricas['bajan_de_nivel'], 'inmueble', 'inmuebles')} antes de que el riesgo crezca.")
             opciones.append(o)
@@ -425,6 +473,48 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
         o.medida = "comunicar"
         o.por_que = "Solo tiene riesgo medio o bajo: basta con preparar a las familias."
         opciones.append(o)
+
+    reub_alta_todos = {i.id for i in criticos if i.nivel_amenaza == "alta"} if zona.tipo in TIPOS_REUBICABLES else set()
+    tramo_mayor = _tramo_critico_m(zona, criticos) if mayor and criticos else 0.0
+
+    def desde_piezas(codigo: str, nombre: str, piezas: tuple[str, ...]) -> Opcion:
+        """Arma, simula y costea una opción a partir de piezas (las que diseña QVAC)."""
+        ps = set(piezas)
+        tipo_obra = "mayor" if "CANAL" in ps and mayor and tramo_mayor > 0 else ("local" if "OBRA" in ps else None)
+        mejorar = "MEJORAR" in ps and bool(ids_mej_todos)
+        if "REUBICAR_ALTA" in ps and reub_alta_todos:
+            reub = set(reub_alta_todos)
+        elif "REUBICAR_NM" in ps and criticos:
+            ids_o = ({i.id for i in inms} if tipo_obra == "mayor" else {i.id for i in con_obra_local}
+                     if tipo_obra == "local" else set())
+            factor = mayor["factor_amenaza"] if tipo_obra == "mayor" else obra["factor_amenaza"] if tipo_obra else 1.0
+            reub = no_mitigables(evaluar(ids_o, factor, ids_mej_todos if mejorar else set(), set()))
+        else:
+            reub = set()
+        o = armar(codigo, nombre, tipo_obra, mejorar, reub, vigilar="VIGILAR" in ps)
+        o.piezas = tuple(p for p in PIEZAS if p in ps)
+        o.origen = "qvac"
+        m = o.metricas
+        traslado = ("no se traslada a ningún hogar" if not m["hogares_reubicados"] else
+                    f"se traslada{'' if m['hogares_reubicados'] == 1 else 'n'} {plural(m['hogares_reubicados'], 'hogar', 'hogares')}")
+        o.por_que = (f"Simulado: {m['criticos_que_bajan']} de {len(criticos)} inmuebles críticos salen de riesgo crítico, "
+                     f"{plural(m['bajan_de_nivel'], 'inmueble baja', 'inmuebles bajan')} de nivel y {traslado}.")
+        return o
+
+    menu = [("OBRA", f"{obra['accion']} ({'toda la zona' if obra['alcance'] == 'zona' else 'viviendas en riesgo alto o crítico sin muro'})")]
+    if tramo_mayor > 0:
+        menu.append(("CANAL", f"Obra mayor: canalizar {_miles(tramo_mayor)} m del tramo crítico del cauce "
+                              f"(baja más la amenaza que la limpieza; reemplaza a OBRA)"))
+    if ids_mej_todos:
+        menu.append(("MEJORAR", f"Mejoramiento estructural de {plural(len(ids_mej_todos), 'vivienda', 'viviendas')} "
+                                f"en riesgo alto o crítico con estado malo o regular o material precario"))
+    if criticos and zona.tipo in TIPOS_REUBICABLES:
+        menu.append(("REUBICAR_NM", "Reasentar solo los hogares de inmuebles que siguen críticos con la obra elegida "
+                                    "(riesgo no mitigable)"))
+    if reub_alta_todos:
+        menu.append(("REUBICAR_ALTA", f"Reasentar los hogares de los {plural(len(reub_alta_todos), 'inmueble crítico', 'inmuebles críticos')} "
+                                      f"en amenaza alta, con o sin obra"))
+    menu.append(("VIGILAR", "Visitas técnicas y control urbano de construcciones nuevas, informales o con datos vacíos"))
 
     _descartar(opciones, hay_alto_o_nuevas=bool(altos_crit or nuevas))
 
@@ -457,7 +547,8 @@ def planificar_zona(d: Datos, modelo: Modelo, zona: Zona, inms: list[Inmueble],
         "altos": len(altos), "construcciones_nuevas": len(nuevas),
     }
     pz = PlanZona(zona, "", "", [], [i.id for i in inms], alternativas, ev0, {}, opciones=opciones,
-                  diagnostico=diagnostico)
+                  diagnostico=diagnostico, menu=menu, hay_alto_o_nuevas=bool(altos_crit or nuevas),
+                  armador=desde_piezas)
     elegida = preferida(opciones)
     pz.elegir(elegida.codigo, Decision("regla", elegida.por_que, "regla"))
     return pz
@@ -510,16 +601,24 @@ def _descartar(opciones: list[Opcion], hay_alto_o_nuevas: bool) -> None:
             o.descartada_por = (f"«{p.nombre}» saca de riesgo a las mismas personas o más, baja de nivel a más "
                                 f"inmuebles, traslada menos hogares y cuesta menos. Regla 5: no elegir una opción "
                                 f"peor en todo.")
-    vistas: set[tuple] = set()
+    vistas: dict[tuple, Opcion] = {}
     for o in opciones:  # dos opciones con el mismo efecto y costo son una sola
         if o.descartada_por:
             continue
         firma = (round(o.costo_cop), round(o.costo_anual_cop), tuple(sorted(o.reubicados)),
                  tuple(sorted((k, e.nivel) for k, e in o.despues.items())))
         if firma in vistas:
-            o.descartada_por = "Mismo efecto y costo que otra opción de la lista."
-        vistas.add(firma)
-    letras = iter("ABCDEFGH")
+            o.descartada_por = DUPLICADA
+            primera = vistas[firma]
+            if primera.origen == "qvac" and o.origen == "regla":
+                primera.equivale = o.codigo
+        else:
+            vistas[firma] = o
+    _letras(opciones)
+
+
+def _letras(opciones: list[Opcion]) -> None:
+    letras = iter("ABCDEFGHIJ")
     for o in opciones:
         o.letra = "" if o.descartada_por else next(letras)
 

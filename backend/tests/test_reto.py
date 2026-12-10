@@ -235,19 +235,24 @@ def test_detalle_de_inmueble_minimizado_y_en_bitacora(cliente):
 
 
 def test_visita_de_campo_actualiza_el_riesgo(cliente):
-    c, M, H = cliente
+    c, M, HF = cliente
+    # La visita la registra el equipo de campo, no la alcaldía.
+    assert c.post("/api/campo/visitas", headers=HF, json={"id_inmueble": "INM-00001"}).status_code == 401
+    tc = c.post("/api/sesion", json={"clave": "campo-demo-2026", "nombre": "Equipo 1"}).json()["token"]
+    H = {"Authorization": f"Bearer {tc}"}
     i = next(x for x in M.estado().datos.inmuebles if x.estado_estructural is None and x.num_personas)
-    r = c.post("/api/funcionario/visitas", headers=H, json={
+    r = c.post("/api/campo/visitas", headers=H, json={
         "id_inmueble": i.id, "estado_estructural": "Malo", "senales": ["grietas"],
         "notas": "La señora pidió que la llamen al 3001234567"})
     assert r.status_code == 201
     v = r.json()
     assert v["datos_retirados"] == 1 and "3001234567" not in v["visita"]["notas"]
     assert v["despues"]["puntaje"] > v["antes"]["puntaje"]  # de 0,5 (sin dato) a 1 (malo)
+    assert v["visita"]["por"] == "Equipo 1"
     nuevo = M.estado().por_id[i.id]
     assert nuevo.estado_estructural == "Malo" and "estado_faltante" not in nuevo.marcas
-    assert c.post("/api/funcionario/visitas", headers=H, json={"id_inmueble": "NO-EXISTE"}).status_code == 404
-    assert c.post("/api/funcionario/visitas", headers=H,
+    assert c.post("/api/campo/visitas", headers=H, json={"id_inmueble": "NO-EXISTE"}).status_code == 404
+    assert c.post("/api/campo/visitas", headers=H,
                   json={"id_inmueble": i.id, "estado_estructural": "Pésimo"}).status_code == 422
 
 

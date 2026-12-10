@@ -1,0 +1,96 @@
+{
+  "fuente": "OpenStreetMap (Overpass API)",
+  "atribucion": "OpenStreetMap, © colaboradores, ODbL",
+  "licencia": "ODbL 1.0",
+  "fecha_datos_osm": "2026-12-09T23:51:06Z",
+  "fecha_datos_osm_ultima": "2026-12-10T00:10:13Z",
+  "generado_en": "2026-12-10T00:11:53+00:00",
+  "caja": [
+    10.90325,
+    -74.88358,
+    11.06929,
+    -74.74907
+  ],
+  "margen_m": 2000,
+  "cuadrantes_calles": [
+    [
+      10.90325,
+      -74.88358,
+      10.94476,
+      -74.83874
+    ],
+    [
+      10.90325,
+      -74.83874,
+      10.94476,
+      -74.79391
+    ],
+    [
+      10.90325,
+      -74.79391,
+      10.94476,
+      -74.74907
+    ],
+    [
+      10.94476,
+      -74.88358,
+      10.98627,
+      -74.83874
+    ],
+    [
+      10.94476,
+      -74.83874,
+      10.98627,
+      -74.79391
+    ],
+    [
+      10.94476,
+      -74.79391,
+      10.98627,
+      -74.74907
+    ],
+    [
+      10.98627,
+      -74.88358,
+      11.02778,
+      -74.83874
+    ],
+    [
+      10.98627,
+      -74.83874,
+      11.02778,
+      -74.79391
+    ],
+    [
+      10.98627,
+      -74.79391,
+      11.02778,
+      -74.74907
+    ],
+    [
+      11.02778,
+      -74.88358,
+      11.06929,
+      -74.83874
+    ],
+    [
+      11.02778,
+      -74.83874,
+      11.06929,
+      -74.79391
+    ]
+  ],
+  "puntos": 560,
+  "puntos_por_categoria": {
+    "bomberos": 7,
+    "centro_comunitario": 20,
+    "clinica": 46,
+    "colegio": 294,
+    "hospital": 78,
+    "policia": 60,
+    "universidad": 55
+  },
+  "vias": 21314,
+  "nodos": 71290,
+  "nota": "Cartografía complementaria de OpenStreetMap, no un registro oficial de albergues. Colegios, universidades y centros comunitarios son posibles albergues: confirmar con la alcaldía."
+}

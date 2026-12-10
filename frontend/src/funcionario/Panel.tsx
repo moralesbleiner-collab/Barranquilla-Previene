@@ -1,20 +1,23 @@
-/** Panel de la oficina de gestión del riesgo (rol funcionario): ingreso con clave, barra flotante y tres secciones.
+/** Panel de la alcaldía (oficina de gestión del riesgo, rol funcionario): ingreso con clave, barra flotante y tres
+ * secciones. Planea y envía los planes a campo; la ejecución y las visitas están en la vista de campo (/campo).
  * Los reportes ciudadanos se abren desde el botón de bandeja de la barra. */
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { alExpirarSesion, api, sesion } from "../api";
 import Mapa from "../componentes/Mapa";
 import { BandejaReportes, CapaReportes } from "../componentes/Reportes";
 import type { Bandeja, EstadoDatos, GeoJSONAmenazas, Plan, PuntoInmueble } from "../tipos";
+import Auditoria from "./Auditoria";
 import Lluvia from "./Lluvia";
 import PlanZonas from "./PlanZonas";
 import Priorizacion from "./Priorizacion";
 import "./panel.css";
 
-type Pestana = "mapa" | "plan" | "lluvia" | "reportes";
+type Pestana = "mapa" | "plan" | "lluvia" | "auditoria" | "reportes";
 const PESTANAS: { id: Pestana; nombre: string; corto: string }[] = [
   { id: "mapa", nombre: "Mapa y priorización", corto: "Mapa" },
   { id: "plan", nombre: "Plan por zona", corto: "Plan" },
   { id: "lluvia", nombre: "Alertas por lluvia", corto: "Alertas" },
+  { id: "auditoria", nombre: "Auditoría", corto: "Auditoría" },
 ];
 
 const ICONO = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8,
@@ -156,6 +159,10 @@ export default function Panel() {
             title="Reportes ciudadanos">
             <svg {...ICONO}><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z" /></svg>
           </button>
+          <a className="btn-claro btn-vista" href="/campo" aria-label="Vista de campo" title="Vista del equipo de campo (otra clave)">
+            <svg {...ICONO}><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
+            <span>Vista de campo</span>
+          </a>
           <a className="btn-claro btn-vista" href="/" aria-label="Vista ciudadana" title="Vista ciudadana">
             <svg {...ICONO}><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
             <span>Vista ciudadana</span>
@@ -172,6 +179,7 @@ export default function Panel() {
         )}
         {pestana === "plan" && (plan ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas} /> : <p className="cargando pagina">Calculando el plan…</p>)}
         {pestana === "lluvia" && <Lluvia amenazas={amenazas} />}
+        {pestana === "auditoria" && <Auditoria onAbrir={(id) => { setSel(id); setPestana("mapa"); }} />}
         {pestana === "reportes" && <Reportes amenazas={amenazas} />}
       </main>
     </div>

@@ -5,6 +5,7 @@ import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
 import type { Consulta, ConteoPublico, PreguntaFrecuente, ReporteCreado, Respuesta, Seguimiento, Transcripcion } from "../tipos";
 import { NIVELES, NOMBRE_NIVEL } from "../tipos";
+import { type FotoLista, MAX_FOTOS, prepararFoto } from "./fotos";
 import { Grabadora, MAX_SEGUNDOS, vozPosible } from "./voz";
 
 export type Punto = { lat: number; lon: number };
@@ -307,6 +308,8 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
   const [error, setError] = useState<string | null>(null);
   // Categoría puesta por la voz: siempre una de la lista del servidor (o «otro»). Tocar un botón la reemplaza.
   const [dictado, setDictado] = useState<Transcripcion | null>(null);
+  const [fotos, setFotos] = useState<FotoLista[]>([]);
+  const [preparando, setPreparando] = useState(false);
   // Si la nota es solo el dictado anterior (p. ej. salió mal y se vuelve a dictar), el nuevo dictado la reemplaza.
   const ultimoDictado = useRef("");
   const voz = useDictado((r) => {
@@ -317,7 +320,33 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
     setElegido(null);
   });
 
+  const quitarFoto = (url: string) => setFotos((l) => {
+    URL.revokeObjectURL(url);
+    return l.filter((f) => f.url !== url);
+  });
+  const agregarFotos = async (lista: FileList | null) => {
+    if (!lista?.length) return;
+    setError(null);
+    setPreparando(true);
+    const nuevas: FotoLista[] = [];
+    try {
+      for (const archivo of Array.from(lista).slice(0, MAX_FOTOS - fotos.length)) nuevas.push(await prepararFoto(archivo));
+      if (lista.length > MAX_FOTOS - fotos.length) setError(`Se pueden adjuntar hasta ${MAX_FOTOS} fotos.`);
+    } catch (x) {
+      setError(String((x as Error).message ?? x));
+    } finally {
+      setFotos((l) => [...l, ...nuevas].slice(0, MAX_FOTOS));
+      setPreparando(false);
+    }
+  };
+  // Al cerrar la hoja se liberan las vistas previas.
+  const fotosVivas = useRef(fotos);
+  fotosVivas.current = fotos;
+  useEffect(() => () => fotosVivas.current.forEach((f) => URL.revokeObjectURL(f.url)), []);
+
   const reiniciar = () => {
+    fotos.forEach((f) => URL.revokeObjectURL(f.url));
+    setFotos([]);
     setCreado(null);
     setElegido(null);
     setDictado(null);
@@ -334,7 +363,7 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
     const pedido = elegido
       ? { tipo: elegido.tipo, descripcion: nota.trim() ? `${elegido.nombre}. ${nota.trim()}` : `${elegido.nombre} (reporte rápido desde el mapa)` }
       : { tipo: null, descripcion: nota.trim() || dictado!.texto };
-    api.reportar({ lat: punto.lat, lon: punto.lon, ...pedido })
+    api.reportar({ lat: punto.lat, lon: punto.lon, ...pedido, fotos: fotos.map((f) => f.b64) })
       .then((c) => {
         setCreado(c);
         agregar({ codigo: c.codigo, nombre: elegido?.nombre ?? c.nombre_tipo, creado_en: c.creado_en });
@@ -362,7 +391,8 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
           <h2>Reporte enviado</h2>
           {creado.aviso_urgente && <p className="alerta-urgente">{creado.aviso_urgente}</p>}
           <p className="nota">Código <b className="codigo-corto">{creado.codigo}</b> · {creado.nombre_tipo}
-            {creado.sector && ` · zona ${creado.sector}`}</p>
+            {creado.sector && ` · zona ${creado.sector}`}
+            {creado.fotos > 0 && ` · ${creado.fotos === 1 ? "1 foto" : `${creado.fotos} fotos`}`}</p>
           {creado.datos_retirados > 0 && <p className="nota">Se borraron {creado.datos_retirados} dato(s) personal(es) de la nota.</p>}
           <div className="fila-botones">
             <button className="btn-secundario" onClick={() => { reiniciar(); setVista("mios"); }}>Ver mis reportes</button>
@@ -403,6 +433,8 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
               {dictado && (
                 <div className="nota">
                   {dictado.mejorado_por === "qvac" ? "QVAC ordenó y corrigió lo que dijiste, sin agregar nada." : "Se limpió lo que dijiste (muletillas y repeticiones)."}
+                  {dictado.lugares_corregidos.length > 0 && (" Lugares corregidos con los datos de la ciudad: " +
+                    dictado.lugares_corregidos.map((l) => `«${l.antes}» → «${l.despues}»`).join(", ") + ".")}
                   {" "}Revísalo antes de enviar.
                   <details className="dictado-original"><summary>Ver lo que dictaste</summary>{dictado.texto_dictado}</details>
                 </div>
@@ -413,8 +445,31 @@ export function HojaReportar({ punto, ubicacion }: { punto: Punto | null; ubicac
               ) : (
                 <button className="enlace-nota" onClick={() => setVerNota(true)}>＋ Agregar detalle</button>
               )}
+              <div className="fotos-reporte">
+                {fotos.map((f, i) => (
+                  <figure key={f.url}>
+                    <img src={f.url} alt={`Foto ${i + 1} del reporte`} />
+                    <button type="button" onClick={() => quitarFoto(f.url)} aria-label={`Quitar la foto ${i + 1}`}>×</button>
+                  </figure>
+                ))}
+                {fotos.length < MAX_FOTOS && (
+                  <label className={`agregar-foto${preparando ? " ocupado" : ""}`}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
+                      strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" />
+                    </svg>
+                    {preparando ? "Preparando…" : fotos.length ? "Otra foto" : "Agregar foto"}
+                    <input type="file" accept="image/*" multiple disabled={preparando} className="input-foto"
+                      onChange={(e) => { agregarFotos(e.target.files); e.target.value = ""; }} />
+                  </label>
+                )}
+              </div>
+              {fotos.length > 0 && (
+                <p className="nota">Solo la oficina de gestión del riesgo ve las fotos. Se les quita la ubicación y los datos
+                  del celular. Evita que salgan caras, placas o documentos.</p>
+              )}
               {error && <p className="nota error-suave">{error}</p>}
-              <button className="btn-enviar" disabled={!punto || enviando} onClick={enviar}>
+              <button className="btn-enviar" disabled={!punto || enviando || preparando} onClick={enviar}>
                 {enviando ? "Enviando…" : punto ? "Enviar reporte" : "Toca el mapa para marcar el lugar"}
               </button>
             </div>
@@ -445,6 +500,10 @@ function useDictado(alTexto: (r: Transcripcion) => void) {
     grabadora.current = null;
     setFase("transcribiendo");
     const audio = g ? await g.detener().catch(() => null) : null;
+    const avisoMic = g?.cortes
+      ? " Tu micrófono está cortando la voz (deja huecos de silencio entre palabras): desactiva el filtro de ruido del " +
+        "equipo o de los audífonos (p. ej. «Purified Voice» o «cancelación de ruido con IA») y vuelve a dictar."
+      : "";
     if (!audio) {
       setFase("listo");
       setMensaje("No se oyó tu voz. Habla cerca del celular, sin ruido de fondo, y vuelve a intentarlo.");
@@ -452,11 +511,12 @@ function useDictado(alTexto: (r: Transcripcion) => void) {
     }
     api.transcribir(audio).then((r) => {
       if (!r.texto || !r.entendido) {
-        throw new Error("No se entendió el audio. Habla despacio y cerca del celular, o escribe el detalle.");
+        throw new Error("No se entendió el audio. Habla despacio y cerca del celular, o escribe el detalle." + avisoMic);
       }
       alTexto(r);
       setMensaje(`Transcrito por QVAC (Whisper) en ${r.latencia_s.toLocaleString("es-CO")} s. El audio no se guarda.` +
-        (r.datos_retirados ? ` Se borraron ${r.datos_retirados} dato(s) personal(es).` : "") + " Revisa el texto antes de enviar.");
+        (r.datos_retirados ? ` Se borraron ${r.datos_retirados} dato(s) personal(es).` : "") + " Revisa el texto antes de enviar." +
+        avisoMic);
     }).catch((x) => setMensaje(String(x.message ?? x))).finally(() => setFase("listo"));
   };
 

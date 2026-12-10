@@ -71,7 +71,8 @@ export interface EstadoDatos {
 
 export interface Sesion {
   token: string;
-  rol: "funcionario";
+  rol: "funcionario" | "campo";
+  nombre: string;
   expira: string;
 }
 
@@ -139,6 +140,8 @@ export interface Visita {
   puntaje_antes: number;
   nivel_antes: Nivel;
   creada_en: string;
+  /** Quién de campo hizo la visita (las anteriores al equipo de campo no lo tienen). */
+  por?: string | null;
 }
 
 export interface DetalleInmueble {
@@ -188,6 +191,7 @@ export interface DetalleInmueble {
   antes: EvRiesgo;
   despues: EvRiesgo;
   total: number;
+  umbral: UmbralFicha | null;
   zona: { id: string; orden: number; medida: Medida; medida_nombre: string };
   acciones_plan: { medida: Medida; medida_nombre: string; accion: string }[];
   visitas: Visita[];
@@ -237,6 +241,8 @@ export interface Meta {
 export type ConteoNulo = Record<Nivel | "reubicado", number | null>;
 
 export interface ZonaPlan {
+  /** Solo funcionario: cómo va el plan en campo (null si la alcaldía aún no lo envió). */
+  campo?: ResumenCampo | null;
   orden: number;
   id: string;
   nombre: string;
@@ -263,6 +269,8 @@ export interface ZonaPlan {
   /** Solo funcionario: quién eligió la opción de la zona y todas las opciones simuladas. */
   decision?: DecisionZona;
   opciones?: OpcionZona[];
+  /** Solo funcionario: plan de acción de la opción elegida (redactado por QVAC y verificado, o de plantilla). */
+  plan_detallado?: PlanDetallado;
   /** Solo público. */
   decidido_por?: "qvac" | "regla";
 }
@@ -275,6 +283,21 @@ export interface DecisionZona {
   latencia_s: number | null;
   motivo: string | null;
   opcion: string;
+}
+
+export interface PlanDetallado {
+  secciones: {
+    titulo: string;
+    puntos: { texto: string; de: "qvac" | "plantilla"; responsable?: string; evidencia?: string }[];
+  }[];
+  por: "qvac" | "plantilla";
+  motivo: string | null;
+  modelo: string | null;
+  latencia_s: number | null;
+  opcion: string;
+  quitadas: { frase: string; motivo: string }[];
+  /** Lo que la guía de conocimiento dice de forma fija (lo agrega el programa, no el modelo). */
+  guia?: { fuente: string; fuente_roles: string; familias: string[]; por_confirmar: string[] };
 }
 
 export interface OpcionZona {
@@ -297,6 +320,10 @@ export interface OpcionZona {
   altos_quedan: number;
   reubicados: number;
   hogares_reubicados: number;
+  /** qvac: la diseñó el modelo combinando piezas; regla: plantilla del programa. */
+  origen: "qvac" | "regla";
+  enfoque: string | null;
+  piezas: { codigo: string; nombre: string }[];
 }
 
 export interface CreacionPlan {
@@ -309,6 +336,9 @@ export interface CreacionPlan {
   zonas?: number;
   por_qvac?: number;
   por_regla?: number;
+  opciones_qvac?: number;
+  opciones_qvac_admisibles?: number;
+  planes_qvac?: number;
 }
 
 export interface FilaIndicador {
@@ -375,6 +405,8 @@ export interface EntradaBitacora {
   rol: string;
   accion: string;
   recurso: string;
+  /** Quién: el nombre en campo; «Alcaldía» en el rol funcionario (clave compartida). */
+  persona: string | null;
 }
 
 export interface Notificacion {
@@ -552,6 +584,8 @@ export interface Seguimiento {
   creado_en: string;
   actualizado_en: string;
   sector: string | null;
+  /** Cuántas fotos trae el reporte (solo la oficina puede verlas). */
+  fotos: number;
 }
 
 export interface ReporteCreado extends Seguimiento {
@@ -686,6 +720,8 @@ export interface Transcripcion {
   datos_retirados: number;
   /** false si no quedó nada que reportar (silencio, ruido o una frase que Whisper inventa sola) */
   entendido: boolean;
+  /** vías y nombres de barrios o arroyos corregidos con los datos de la ciudad */
+  lugares_corregidos: { antes: string; despues: string }[];
   modelo: string;
   latencia_s: number;
 }
@@ -703,4 +739,161 @@ export interface RespuestaPlan {
   respuesta: string;
   columnas: { campo: string; nombre: string }[];
   filas: (Record<string, string | number> & { nombre: string; tipo_nombre: string; medida_nombre: string })[];
+}
+
+// --- Seguimiento en campo -----------------------------------------------------------------------------------------
+
+export type EstadoTarea = "pendiente" | "en_curso" | "hecha" | "bloqueada";
+export type EstadoPlanCampo = "por_iniciar" | "en_ejecucion" | "con_bloqueos" | "terminado";
+
+export interface ResumenCampo {
+  zona: string;
+  nombre: string;
+  tipo: TipoAmenaza;
+  version: number;
+  enviado_en: string;
+  enviado_por: string;
+  estado: EstadoPlanCampo;
+  estado_nombre: string;
+  total: number;
+  conteo: Record<EstadoTarea, number>;
+  ultimo_cambio: string;
+}
+
+export interface TareaCampo {
+  id: number;
+  zona: string;
+  version: number;
+  orden: number;
+  seccion: string;
+  texto: string;
+  responsable: string | null;
+  evidencia: string | null;
+  estado: EstadoTarea;
+  nota: string;
+  actualizado_en: string;
+  actualizado_por: string;
+  fotos: number;
+}
+
+export interface HistorialCampo {
+  id: number;
+  tarea: number | null;
+  zona: string;
+  fecha: string;
+  estado: EstadoTarea | "enviado";
+  nota: string;
+  fotos: number;
+  por: string;
+  texto: string | null;
+}
+
+export interface InmuebleCampo {
+  id: string;
+  direccion_aprox: string | null;
+  barrio: string;
+  lat: number;
+  lon: number;
+  nivel: Nivel;
+  puntaje: number;
+  posicion: number;
+  personas: number;
+  construccion_nueva: boolean;
+  fecha_ultima_visita: string | null;
+  acciones: string[];
+}
+
+export interface PlanCampo extends ResumenCampo {
+  plan: PlanDetallado & {
+    nombre_zona: string; tipo: TipoAmenaza; nombre_tipo: string; localidad: string; barrios: string[];
+    medida_nombre: string; nombre_opcion: string;
+  };
+  tareas: TareaCampo[];
+  historial: HistorialCampo[];
+  /** Solo en la vista de campo. */
+  inmuebles?: InmuebleCampo[];
+}
+
+/** Lo que campo necesita para registrar una visita (sin datos de hogares). */
+export interface InmuebleVisita {
+  id: string;
+  direccion_aprox: string | null;
+  barrio: string;
+  id_zona: string;
+  tipo: TipoAmenaza;
+  nombre_tipo: string;
+  nivel_amenaza: string;
+  material: string | null;
+  estado_estructural: string | null;
+  muro_contencion: boolean | null;
+  num_pisos: number | null;
+  personas: number;
+  puntaje: number;
+  nivel: Nivel;
+  posicion: number;
+  lat: number;
+  lon: number;
+  fecha_ultima_visita: string | null;
+  visitas: Visita[];
+}
+
+// --- Umbral propio de cada inmueble y riesgo en vivo -------------------------------------------------------------
+
+export type EstadoVivo = "normal" | "preaviso" | "alerta";
+
+export interface VivoInmueble {
+  intensidad: number;
+  estado: EstadoVivo;
+  puntaje: number;
+  nivel: Nivel;
+  puntaje_en_vivo: number;
+  nivel_en_vivo: Nivel;
+  motivo: string;
+}
+
+export interface ComponenteUmbral {
+  clave: string;
+  nombre: string;
+  dato: string;
+  valor: number;
+  tipico?: number;
+  peso: number;
+  reduccion: number;
+  mm_h?: number;
+}
+
+export interface UmbralFicha {
+  umbral_zona_mm_h: number | null;
+  umbral_mm_h: number | null;
+  umbral_acumulado_mm: number | null;
+  horas_acumulado: number;
+  susceptibilidad: number;
+  componentes: ComponenteUmbral[];
+  en_vivo: VivoInmueble | null;
+}
+
+export interface FuenteEnVivo {
+  clave: string;
+  nombre: string;
+  tipo: string;
+  estado: "pendiente" | "ok" | "sin_clave" | "apagada" | "error";
+  motivo: string | null;
+  consultada: string | null;
+  zonas_con_dato: number;
+}
+
+export interface ConteoVivo { inmuebles: number; personas: number; vulnerables: number }
+
+export interface RespuestaEnVivo {
+  modo: "en_vivo" | "repeticion";
+  hora: string | null;
+  resumen: { en_alerta: ConteoVivo; en_preaviso: ConteoVivo; suben_a_critico: ConteoVivo; suben_de_nivel: ConteoVivo;
+    criticos_en_vivo: ConteoVivo };
+  zonas: { zona: string; nombre: string; tipo: string; umbral_zona_mm_h: number | null; mm_h: number | null;
+    acumulado_72h: number | null; fuente: string | null; alerta_deslizamiento: string | null; alerta_incendio: string | null; fuente_alerta: string | null; en_alerta: number; en_preaviso: number;
+    suben_a_critico: number; personas_en_alerta: number; notas?: string[] }[];
+  inmuebles: ({ id: string; zona: string; barrio: string; lat: number; lon: number; personas: number; vulnerables: number;
+    umbral_mm_h: number | null; umbral_zona_mm_h: number | null } & VivoInmueble)[];
+  total_activos: number;
+  fuentes: FuenteEnVivo[];
 }

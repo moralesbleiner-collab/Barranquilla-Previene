@@ -239,12 +239,14 @@
       "critico"
     ]
   },
-  "costo_plan_cop": 11910350000,
+  "costo_plan_cop": 11904400000,
   "costo_anual_cop": 954519204,
   "plan_creado_por": {
     "qvac": 9,
     "regla": 5,
-    "modelo_qvac": "QWEN3_1_7B_INST_Q4"
+    "modelo_qvac": "QWEN3_1_7B_INST_Q4",
+    "opciones_disenadas_por_qvac": 41,
+    "planes_de_accion_por_qvac": 14
   },
   "validacion_lluvia": {
     "periodo": {

@@ -340,6 +340,12 @@ class Resultado:
 # «[música]». Español fijo: el modelo no adivina el idioma.
 CONFIG_WHISPER = {"language": "es", "strategy": "beam_search", "beam_size": 5, "temperature": 0.0,
                   "suppress_nst": True}
+# Parakeet (otro motor de QVAC): reconoce el idioma solo y no admite vocabulario de contexto.
+CONFIG_PARAKEET: dict[str, Any] = {}
+
+
+def es_parakeet(nombre_modelo: str) -> bool:
+    return nombre_modelo.upper().startswith("PARAKEET")
 
 
 @dataclass
@@ -409,7 +415,8 @@ class MotorQVAC:
             self.error = f"{type(exc).__name__}: {exc}"
             log.warning("QVAC no disponible, se usará el texto determinista: %s", self.error)
 
-    async def _completar(self, mensajes: list[dict[str, str]], predict: int) -> tuple[str | None, str | None]:
+    async def _completar(self, mensajes: list[dict[str, str]], predict: int,
+                          timeout_s: float | None = None) -> tuple[str | None, str | None]:
         from tetherto.qvac_sdk import cancel, completion
 
         assert self._lock is not None
@@ -418,7 +425,7 @@ class MotorQVAC:
                              generation_params={"temperature": 0.2, "seed": 7, "predict": predict},
                              capture_thinking=True)
             try:
-                final = await asyncio.wait_for(asyncio.shield(run.final), timeout=self.timeout_s)
+                final = await asyncio.wait_for(asyncio.shield(run.final), timeout=timeout_s or self.timeout_s)
             except asyncio.TimeoutError:
                 try:
                     await cancel(self._transport, request_id=run.request_id)
@@ -431,12 +438,13 @@ class MotorQVAC:
         texto = re.sub(r"<think>.*?</think>", "", final.content_text or "", flags=re.S).strip()
         return texto, None
 
-    async def completar(self, mensajes: list[dict[str, str]], predict: int) -> tuple[str | None, str | None, float]:
+    async def completar(self, mensajes: list[dict[str, str]], predict: int,
+                        timeout_s: float | None = None) -> tuple[str | None, str | None, float]:
         """Llamable desde cualquier loop. Devuelve (texto, motivo_de_fallo, latencia)."""
         if self.estado != "listo" or self._loop is None:
             return None, f"QVAC {self.estado}", 0.0
         t0 = time.perf_counter()
-        fut = asyncio.run_coroutine_threadsafe(self._completar(mensajes, predict), self._loop)
+        fut = asyncio.run_coroutine_threadsafe(self._completar(mensajes, predict, timeout_s), self._loop)
         texto, fallo = await asyncio.wrap_future(fut)
         return texto, fallo, round(time.perf_counter() - t0, 2)
 
@@ -484,7 +492,8 @@ class MotorQVAC:
 
                 t0 = time.perf_counter()
                 self._voz_id = await load_model(self._transport, model_src=getattr(modelos, self.modelo_voz),
-                                                model_config=CONFIG_WHISPER)
+                                                model_config=CONFIG_PARAKEET if es_parakeet(self.modelo_voz)
+                                                else CONFIG_WHISPER)
                 self.estado_voz = "listo"
                 log.info("QVAC voz lista: modelo=%s carga=%.1fs", self.modelo_voz, time.perf_counter() - t0)
             except Exception as exc:  # noqa: BLE001 - sin voz, el reporte se escribe a mano
@@ -499,7 +508,7 @@ class MotorQVAC:
         if self.estado_voz != "listo" or self._voz_id is None:
             raise RuntimeError(self.error_voz or "modelo de voz no disponible")
         pedido = {"type": "transcribe", "modelId": self._voz_id, "audioChunk": {"type": "base64", "value": audio_b64}}
-        if prompt:
+        if prompt and not es_parakeet(self.modelo_voz):
             pedido["prompt"] = prompt
         req = TranscribeRequest.model_validate(pedido)
         partes: list[str] = []

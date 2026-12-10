@@ -13,11 +13,11 @@ import os
 import threading
 from collections import Counter
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, Response
@@ -29,18 +29,31 @@ from . import carga as K
 from . import ciudadano as C
 from . import consultas as Q
 from . import entregables as ENT
+from . import fotos as FT
 from . import narrador as N
 from . import operacion as O
 from . import planificador as PL
 from . import push as PU
+from . import rutas_asistente
+from .rutas_ayuda import crear_router as router_ayuda
+from . import seguimiento as SG
+from . import fuentes_ideam as FI
+from . import fuentes_nasa as FN
+from . import senales as SE
+from . import umbral as U
 from . import voz as VZ
 from .geo import distancia_m
 from .lluvia import Lluvia, expuestos, simular_notificaciones
 from .modelo import NIVELES, Evaluacion, Factor, Modelo, explicar, parametros, priorizar
-from .plan import MEDIDAS, Plan, PlanZona, conteo, meta, planificar
+from .plan import ALERTAS, MEDIDAS, NOMBRE_PIEZA, Plan, PlanZona, conteo, meta, planificar
 
 MOTOR = N.MotorQVAC()
 SESIONES = O.Sesiones()
+# Señales en vivo por zona (lluvia, deslizamientos, fuego, alertas oficiales). Ver senales.py.
+# Señales en vivo: lluvia (Open-Meteo, estaciones IDEAM, NASA IMERG), focos de calor (NASA FIRMS), alertas
+# oficiales del IDEAM y contexto (NASA POWER). Las claves van en backend/.env (ver app/__init__.py).
+TABLERO = SE.Tablero([SE.OpenMeteoZonas(), FI.LluviaIdeam(), FN.ImergNasa(), FN.FirmsNasa(),
+                      FI.AlertasIdeam(), FN.PowerNasa()])
 K_MIN = 5  # conteos públicos de 1 a 4 se suprimen
 
 
@@ -51,7 +64,12 @@ async def ciclo_de_vida(_app: FastAPI):
     tarea = asyncio.create_task(CREADOR.bucle(lambda: estado().plan))
     # Notificaciones push: revisa el pronóstico de las celdas suscritas cada 10 minutos.
     tarea_push = asyncio.create_task(servicio_push().bucle(_series_push, _escenario))
+    # Señales en vivo: cada fuente se consulta a su ritmo; solo se envían centros y cajas de las zonas.
+    tarea_senales = (asyncio.create_task(TABLERO.bucle(SE.info_zonas(estado().datos)))
+                     if os.environ.get("PREVIENE_SENALES", "1") != "0" else None)
     yield
+    if tarea_senales:
+        tarea_senales.cancel()
     tarea.cancel()
     tarea_push.cancel()
     await MOTOR.cerrar()
@@ -59,7 +77,7 @@ async def ciclo_de_vida(_app: FastAPI):
 
 app = FastAPI(title="Barranquilla Previene", version="1.0.0", lifespan=ciclo_de_vida,
               description="Priorización del riesgo por inmueble, plan de prevención por zona y alertas por lluvia. "
-                          "Datos sintéticos del reto. Roles: consulta pública y funcionario.")
+                          "Datos sintéticos del reto. Roles: consulta pública, alcaldía (funcionario) y equipo de campo.")
 
 # --- Estado -------------------------------------------------------------------------------------------------
 
@@ -86,6 +104,7 @@ class Estado:
     plan: Plan
     lluvia: Lluvia
     por_id: dict[str, K.Inmueble]
+    umbrales: dict[str, U.UmbralInmueble] = field(default_factory=dict)  # umbral de lluvia propio
 
 
 _ESTADO: dict[str, Estado] = {}
@@ -105,7 +124,7 @@ def estado() -> Estado:
                 orden = priorizar(antes)
                 plan = planificar(d, m, antes)
                 CREADOR.aplicar_cache(plan)  # decisiones de QVAC ya tomadas con estos mismos datos
-                s = _ESTADO["s"] = Estado(d, m, antes, orden, plan, Lluvia(d), d.por_id)
+                s = _ESTADO["s"] = Estado(d, m, antes, orden, plan, Lluvia(d), d.por_id, U.umbrales(d, antes))
     return s
 
 
@@ -147,30 +166,51 @@ def solo_funcionario(rol: str = Depends(rol_actual)) -> str:
     return rol
 
 
+def quien(authorization: str | None = Header(default=None)) -> str:
+    """Nombre de quien tiene la sesión: el de la persona en campo; «Alcaldía» en el rol funcionario (clave compartida)."""
+    return SESIONES.nombre(_token(authorization))
+
+
+def solo_campo(rol: str = Depends(rol_actual)) -> str:
+    if rol != "campo":
+        raise HTTPException(401, "Esta información requiere una sesión del equipo de campo.")
+    return rol
+
+
+def campo_o_funcionario(rol: str = Depends(rol_actual)) -> str:
+    if rol not in ("campo", "funcionario"):
+        raise HTTPException(401, "Esta información requiere una sesión de la alcaldía o del equipo de campo.")
+    return rol
+
+
 class Ingreso(BaseModel):
     clave: str = Field(min_length=1, max_length=200)
+    nombre: str = Field(default="", max_length=80)
 
 
 @app.post("/api/sesion")
 def api_ingresar(i: Ingreso) -> dict:
-    s = SESIONES.crear(i.clave)
+    try:
+        s = SESIONES.crear(i.clave, i.nombre)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
     if s is None:
         operacion().registrar("publico", "ingreso_fallido", "sesion")
         raise HTTPException(401, "Clave incorrecta")
-    operacion().registrar("funcionario", "ingreso", "sesion")
+    operacion().registrar(s["rol"], "ingreso", "sesion", s["nombre"])
     return s
 
 
 @app.get("/api/sesion")
-def api_sesion(rol: str = Depends(rol_actual)) -> dict:
-    return {"rol": rol, "roles": O.ROLES}
+def api_sesion(rol: str = Depends(rol_actual), authorization: str | None = Header(default=None)) -> dict:
+    return {"rol": rol, "nombre": SESIONES.nombre(_token(authorization)), "roles": O.ROLES}
 
 
 @app.delete("/api/sesion")
 def api_salir(authorization: str | None = Header(default=None)) -> dict:
     t = _token(authorization)
-    if t and SESIONES.rol(t) == "funcionario":
-        operacion().registrar("funcionario", "salida", "sesion")
+    if t and (rol := SESIONES.rol(t)) in ("funcionario", "campo"):
+        operacion().registrar(rol, "salida", "sesion", SESIONES.nombre(t))
     if t:
         SESIONES.cerrar(t)
     return {"rol": "publico"}
@@ -240,8 +280,11 @@ def _zona_dict(z: PlanZona, s: Estado, funcionario: bool) -> dict:
                 "costo_anual_cop": round(o.costo_anual_cop), "costo_10_anos_cop": round(o.costo_horizonte_cop),
                 "elegida": o.codigo == z.elegida,
                 "descartada_por": o.descartada_por or None,
+                "origen": o.origen, "enfoque": o.enfoque or None,
+                "piezas": [{"codigo": k, "nombre": NOMBRE_PIEZA[k]} for k in o.piezas],
                 **{k: v for k, v in o.metricas.items() if k != "criticos_alta_quedan"},
             } for o in z.opciones],
+            "plan_detallado": PL.con_guia(z.plan_detallado or PL.plan_plantilla(z), z),
         })
     else:
         d.update({
@@ -274,6 +317,10 @@ def _plan_dict(funcionario: bool) -> dict:
     s = estado()
     p, por_id = s.plan, s.por_id
     zonas = [_zona_dict(z, s, funcionario) for z in p.zonas]
+    if funcionario:  # cómo va cada zona en campo (None si la alcaldía aún no envió su plan)
+        en_campo = {x["zona"]: x for x in operacion().seguimiento.planes()}
+        for d in zonas:
+            d["campo"] = en_campo.get(d["id"])
     curva, costo, crit, per = [], 0.0, 0, 0
     for z in p.zonas:
         m = meta(z.antes, z.despues, por_id)
@@ -336,7 +383,7 @@ def api_amenazas() -> dict:
 
 @app.get("/api/modelo")
 def api_modelo() -> dict:
-    return {**parametros(), "medidas": MEDIDAS}
+    return {**parametros(), "medidas": MEDIDAS, "umbral_inmueble": U.parametros()}
 
 
 @app.get("/api/publico/plan")
@@ -367,7 +414,7 @@ def _zona_publica(zona_id: str) -> dict | None:
         "id": z.zona.id, "nombre": z.zona.nombre, "tipo": z.zona.tipo, "nombre_tipo": K.NOMBRE_TIPO[z.zona.tipo],
         "localidad": z.zona.localidad, "barrios": z.zona.barrios, "orden": z.orden, "total_zonas": len(s.plan.zonas),
         "medida": z.medida, "medida_nombre": MEDIDAS[z.medida],
-        "accion": principal.accion if principal else "Plan familiar de emergencia y alertas por lluvia",
+        "accion": principal.accion if principal else f"Plan familiar de emergencia y {ALERTAS[z.zona.tipo]}",
         "por_que": POR_QUE_PUBLICO[z.medida], "umbral_mm_h": z.zona.umbral_lluvia_mm_h,
         **_resumen_publico(z.inmuebles, s), "aviso": C.AVISO_PROPUESTA,
     }
@@ -498,6 +545,7 @@ def detalle_inmueble(inmueble_id: str) -> dict:
                     for h in i.hogares],
         "antes": _ev(s.antes[i.id], i), "despues": _ev(s.plan.despues[i.id], i),
         "total": len(s.antes),
+        "umbral": _umbral_dict(s, i.id),
         "zona": {"id": z.zona.id, "orden": z.orden, "medida": z.medida, "medida_nombre": MEDIDAS[z.medida]},
         "acciones_plan": [{"medida": c.medida, "medida_nombre": MEDIDAS[c.medida], "accion": c.accion}
                           for c in z.componentes if i.id in c.inmuebles],
@@ -595,8 +643,9 @@ class NuevaVisita(BaseModel):
     notas: str = Field(default="", max_length=600)
 
 
-@app.post("/api/funcionario/visitas", status_code=201)
-def api_crear_visita(v: NuevaVisita, rol: str = Depends(solo_funcionario)) -> dict:
+@app.post("/api/campo/visitas", status_code=201)
+def api_crear_visita(v: NuevaVisita, rol: str = Depends(solo_campo), persona: str = Depends(quien)) -> dict:
+    """Visita de campo: la registra el equipo de campo; la alcaldía la ve en la ficha del inmueble."""
     s = estado()
     i = inmueble_o_404(v.id_inmueble)
     antes = s.antes[i.id]
@@ -605,8 +654,8 @@ def api_crear_visita(v: NuevaVisita, rol: str = Depends(solo_funcionario)) -> di
         id_inmueble=i.id, fecha=(v.fecha or date.today()).isoformat(), estado_estructural=v.estado_estructural,
         material=v.material, muro_contencion=None if v.muro_contencion is None else int(v.muro_contencion),
         senales=",".join(v.senales), notas=notas, datos_retirados=int(bool(retirados)),
-        puntaje_antes=antes.puntaje, nivel_antes=antes.nivel)
-    operacion().registrar(rol, "registrar_visita", i.id)
+        puntaje_antes=antes.puntaje, nivel_antes=antes.nivel, por=persona)
+    operacion().registrar(rol, "registrar_visita", i.id, persona)
     recalcular()
     nuevo = estado().antes[i.id]
     return {"visita": visita, "datos_retirados": retirados,
@@ -617,6 +666,130 @@ def api_crear_visita(v: NuevaVisita, rol: str = Depends(solo_funcionario)) -> di
 @app.get("/api/funcionario/visitas")
 def api_visitas(rol: str = Depends(solo_funcionario)) -> list[dict]:
     return operacion().visitas()
+
+
+# --- Campo: ejecución y seguimiento de los planes ----------------------------------------------------------
+
+def _plan_para_campo(z: PlanZona) -> dict:
+    """Copia del plan de acción que se envía a campo: el plan (con lo de la guía) y los datos de la zona."""
+    o = z.opcion(z.elegida)
+    return {**PL.con_guia(z.plan_detallado or PL.plan_plantilla(z), z),
+            "nombre_zona": z.zona.nombre, "tipo": z.zona.tipo, "nombre_tipo": K.NOMBRE_TIPO[z.zona.tipo],
+            "localidad": z.zona.localidad, "barrios": z.zona.barrios, "medida_nombre": MEDIDAS[z.medida],
+            "nombre_opcion": o.nombre if o else MEDIDAS[z.medida]}
+
+
+@app.post("/api/funcionario/plan/zonas/{zona_id}/enviar-campo")
+def api_enviar_campo(zona_id: str, rol: str = Depends(solo_funcionario)) -> dict:
+    """La alcaldía envía (o actualiza) el plan de acción de una zona al equipo de campo."""
+    z = next((z for z in estado().plan.zonas if z.zona.id == zona_id), None)
+    if z is None:
+        raise HTTPException(404, "Zona no encontrada")
+    try:
+        p = operacion().seguimiento.enviar(zona_id, _plan_para_campo(z), "Alcaldía", O.Operacion.ahora())
+    except SG.CambioNoValido as e:
+        raise HTTPException(409, str(e)) from e
+    operacion().registrar(rol, "enviar_plan_campo", f"{zona_id} versión {p['version']}")
+    return p
+
+
+@app.get("/api/funcionario/campo")
+def api_campo_resumen(rol: str = Depends(solo_funcionario)) -> list[dict]:
+    return operacion().seguimiento.planes()
+
+
+@app.get("/api/funcionario/campo/{zona_id}")
+def api_campo_zona_funcionario(zona_id: str, rol: str = Depends(solo_funcionario)) -> dict:
+    p = operacion().seguimiento.plan(zona_id)
+    if p is None:
+        raise HTTPException(404, "Este plan no se ha enviado a campo")
+    return p
+
+
+def _inmuebles_campo(zona_id: str) -> list[dict]:
+    """Inmuebles de la zona para ubicarlos y visitarlos: sin datos de hogares (solo cuántas personas viven)."""
+    s = estado()
+    z = next(z for z in s.plan.zonas if z.zona.id == zona_id)
+    acciones: dict[str, list[str]] = {}
+    for c in z.componentes:
+        if c.medida != "comunicar":
+            for k in c.inmuebles:
+                acciones.setdefault(k, []).append(c.accion)
+    out = []
+    for e in s.orden:
+        i = s.por_id[e.id]
+        if i.id_zona != zona_id:
+            continue
+        out.append({"id": i.id, "direccion_aprox": i.direccion_aprox, "barrio": i.barrio, "lat": i.lat, "lon": i.lon,
+                    "nivel": e.nivel, "puntaje": e.puntaje, "posicion": e.posicion, "personas": i.num_personas,
+                    "construccion_nueva": i.construccion_nueva,
+                    "fecha_ultima_visita": i.fecha_ultima_visita.isoformat() if i.fecha_ultima_visita else None,
+                    "acciones": acciones.get(i.id, [])})
+    return out
+
+
+@app.get("/api/campo/planes")
+def api_campo_planes(rol: str = Depends(solo_campo)) -> list[dict]:
+    return operacion().seguimiento.planes()
+
+
+@app.get("/api/campo/planes/{zona_id}")
+def api_campo_plan(zona_id: str, rol: str = Depends(solo_campo), persona: str = Depends(quien)) -> dict:
+    p = operacion().seguimiento.plan(zona_id)
+    if p is None:
+        raise HTTPException(404, "La alcaldía no ha enviado el plan de esta zona")
+    operacion().registrar(rol, "ver_plan_campo", zona_id, persona)
+    return {**p, "inmuebles": _inmuebles_campo(zona_id)}
+
+
+class CambioTarea(BaseModel):
+    estado: Literal["pendiente", "en_curso", "hecha", "bloqueada"]
+    nota: str = Field(default="", max_length=600)
+    fotos: list[Annotated[str, Field(max_length=2_100_000)]] = Field(default_factory=list, max_length=FT.MAX_FOTOS)
+
+
+@app.patch("/api/campo/tareas/{tarea_id}")
+def api_campo_tarea(tarea_id: int, c: CambioTarea, rol: str = Depends(solo_campo),
+                    persona: str = Depends(quien)) -> dict:
+    nota, retirados = C.retirar_datos_personales(" ".join(c.nota.split()))
+    try:
+        fotos = FT.decodificar(c.fotos)
+    except FT.FotoNoValida as e:
+        raise HTTPException(422, f"No se pudo adjuntar: {e}") from e
+    try:
+        t = operacion().seguimiento.actualizar(tarea_id, c.estado, nota, fotos, persona, O.Operacion.ahora())
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from e
+    except SG.CambioNoValido as e:
+        raise HTTPException(422, str(e)) from e
+    operacion().registrar(rol, "avance_plan_campo", f"{t['zona']} acción {tarea_id}: {c.estado}", persona)
+    return {"tarea": t, "datos_retirados": retirados}
+
+
+@app.get("/api/campo/tareas/{tarea_id}/fotos/{n}")
+def api_campo_foto(tarea_id: int, n: int, rol: str = Depends(campo_o_funcionario),
+                   persona: str = Depends(quien)) -> Response:
+    jpeg = operacion().seguimiento.foto(tarea_id, n)
+    if jpeg is None:
+        raise HTTPException(404, "No hay una foto con ese número en esa acción")
+    operacion().registrar(rol, "ver_foto_campo", f"acción {tarea_id} foto {n}", persona)
+    return Response(jpeg, media_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/api/campo/inmuebles/{inmueble_id}")
+def api_campo_inmueble(inmueble_id: str, rol: str = Depends(solo_campo), persona: str = Depends(quien)) -> dict:
+    """Lo que campo necesita para la visita: lo observado hoy y las visitas anteriores (sin datos de hogares)."""
+    i = inmueble_o_404(inmueble_id)
+    e = estado().antes[i.id]
+    operacion().registrar(rol, "ver_inmueble", inmueble_id, persona)
+    return {"id": i.id, "direccion_aprox": i.direccion_aprox, "barrio": i.barrio, "id_zona": i.id_zona,
+            "tipo": i.tipo_amenaza, "nombre_tipo": K.NOMBRE_TIPO[i.tipo_amenaza], "nivel_amenaza": i.nivel_amenaza,
+            "material": i.material, "estado_estructural": i.estado_estructural, "muro_contencion": i.muro_contencion,
+            "num_pisos": i.num_pisos, "personas": i.num_personas, "puntaje": e.puntaje, "nivel": e.nivel,
+            "posicion": e.posicion, "lat": i.lat, "lon": i.lon,
+            "fecha_ultima_visita": i.fecha_ultima_visita.isoformat() if i.fecha_ultima_visita else None,
+            "visitas": operacion().visitas(i.id)}
 
 
 class PedidoNotificacion(BaseModel):
@@ -783,6 +956,8 @@ class NuevoReporte(BaseModel):
     lon: float
     tipo: str | None = None          # None: que lo clasifique QVAC (o las palabras clave)
     descripcion: str = Field(min_length=5, max_length=600)
+    # JPEG en base64, redibujados por el celular (hasta 1.600 px); el servidor les vuelve a quitar los metadatos.
+    fotos: list[Annotated[str, Field(max_length=2_100_000)]] = Field(default_factory=list, max_length=FT.MAX_FOTOS)
 
 
 @app.post("/api/reportes", status_code=201)
@@ -790,6 +965,10 @@ async def api_crear_reporte(r: NuevoReporte) -> dict:
     _punto_valido(r.lat, r.lon)
     if r.tipo is not None and r.tipo not in C.TIPOS_REPORTE:
         raise HTTPException(422, "Tipo de reporte no válido")
+    try:
+        fotos = FT.decodificar(r.fotos)
+    except FT.FotoNoValida as e:
+        raise HTTPException(422, f"No se pudo adjuntar: {e}. Toma la foto de nuevo o envía el reporte sin ella.") from None
     descripcion, retirados = C.retirar_datos_personales(" ".join(r.descripcion.split()))
     if r.tipo:
         tipo, por = r.tipo, "persona"
@@ -800,7 +979,7 @@ async def api_crear_reporte(r: NuevoReporte) -> dict:
     nuevo = reportes().crear(lat=r.lat, lon=r.lon, tipo=tipo, tipo_elegido_por=por, urgente=urgente,
                              descripcion=descripcion, datos_retirados=retirados,
                              sector=c["sector"]["id"] if c["sector"] else None,
-                             amenazas=[f"{a['tipo']}:{a['nivel']}" for a in c["amenazas"]])
+                             amenazas=[f"{a['tipo']}:{a['nivel']}" for a in c["amenazas"]], fotos=fotos)
     return {
         **C.seguimiento_publico(nuevo),
         "tipo_elegido_por": por,
@@ -830,6 +1009,18 @@ def api_bandeja(rol: str = Depends(solo_funcionario)) -> dict:
     }
 
 
+@app.get("/api/funcionario/reportes/{codigo}/fotos/{n}")
+def api_foto_reporte(codigo: str, n: int, rol: str = Depends(solo_funcionario)) -> Response:
+    """Foto de un reporte, ya sin metadatos. Solo la oficina; cada vista queda en la bitácora."""
+    jpeg = reportes().foto(codigo, n)
+    if jpeg is None:
+        raise HTTPException(404, "No hay una foto con ese número en ese reporte")
+    operacion().registrar(rol, "ver_foto_reporte", f"{codigo.strip().upper()} foto {n}")
+    return Response(jpeg, media_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": f'inline; filename="{codigo.strip().upper()}-{n}.jpg"'})
+
+
 class CambioEstado(BaseModel):
     estado: str
 
@@ -851,9 +1042,27 @@ class Audio(BaseModel):
     audio_b64: str = Field(min_length=100, max_length=2_000_000)  # ~45 s de WAV mono a 16 kHz
 
 
+def _guardar_muestra(audio_b64: str, texto: str | None) -> None:
+    """Solo para comparar modelos de voz en desarrollo (PREVIENE_VOZ_MUESTRAS=1; apagado por defecto): guarda el WAV
+    y lo transcrito en backend/reportes/muestras_voz/, que no se sube al repositorio. En producción no se guarda."""
+    if os.environ.get("PREVIENE_VOZ_MUESTRAS") != "1":
+        return
+    import base64
+
+    carpeta = _RAIZ / "reportes" / "muestras_voz"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    nombre = datetime.now(AV.ZONA).strftime("%Y%m%d-%H%M%S")
+    try:
+        (carpeta / f"{nombre}.wav").write_bytes(base64.b64decode(audio_b64))
+        (carpeta / f"{nombre}.{MOTOR.modelo_voz}.txt").write_text(texto or "", encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
 @app.post("/api/reportes/transcribir")
 async def api_transcribir(a: Audio) -> dict:
     texto, fallo, latencia = await MOTOR.transcribir(a.audio_b64, VZ.PROMPT_WHISPER)
+    _guardar_muestra(a.audio_b64, texto)
     if texto is None:
         raise HTTPException(503, f"No se pudo pasar el audio a texto ({fallo}). Escribe el reporte a mano.")
     # Datos personales fuera, redacción mejorada sin agregar nada y categoría SOLO de la lista (o «otro»).
@@ -1032,6 +1241,116 @@ async def api_push_probar(f: FinPush) -> dict:
 def api_push_estado() -> dict:
     i = servicio_push().info()
     return {k: v for k, v in i.items() if k != "clave_publica"}
+
+
+# --- Umbral propio de cada inmueble y riesgo en vivo -------------------------------------------------------------
+
+def _umbral_dict(s: Estado, inmueble_id: str) -> dict | None:
+    u = s.umbrales.get(inmueble_id)
+    if u is None:
+        return None
+    vivo = _vivos(s, _senales_actuales(s))[0].get(inmueble_id)
+    return {"umbral_zona_mm_h": u.umbral_zona_mm_h, "umbral_mm_h": u.umbral_mm_h,
+            "umbral_acumulado_mm": u.umbral_acumulado_mm, "horas_acumulado": U.HORAS_ACUMULADO,
+            "susceptibilidad": u.susceptibilidad, "componentes": u.componentes,
+            "en_vivo": _vivo_dict(vivo) if vivo else None}
+
+
+def _vivo_dict(v: U.EnVivo) -> dict:
+    return {"intensidad": v.intensidad, "estado": v.estado, "puntaje": v.puntaje, "nivel": v.nivel,
+            "puntaje_en_vivo": v.puntaje_en_vivo, "nivel_en_vivo": v.nivel_en_vivo, "motivo": v.motivo}
+
+
+def _senales_repeticion(s: Estado, hora: datetime) -> dict[str, U.Senales]:
+    """Señales de una hora de la serie de septiembre de 2026 (estaciones del reto): para reproducir el mes."""
+    t = hora.replace(tzinfo=None, minute=0, second=0, microsecond=0)
+    out = {}
+    for z in s.datos.zonas.values():
+        e = s.lluvia.estacion.get(z.id)
+        if e:
+            out[z.id] = U.Senales(s.lluvia.mm(e.id, t), s.lluvia.acumulado(e.id, t, U.HORAS_ACUMULADO),
+                                  f"Estación {e.id} (datos del reto)")
+    return out
+
+
+def _senales_actuales(s: Estado) -> dict[str, U.Senales]:
+    return TABLERO.senales()
+
+
+def _fuego_por_inmueble(s: Estado) -> dict[str, float]:
+    focos = TABLERO.focos()
+    if not focos:
+        return {}
+    out = {}
+    for i in s.datos.inmuebles:
+        out[i.id] = min(distancia_m(i.lat, i.lon, f["lat"], f["lon"]) for f in focos)
+    return out
+
+
+def _vivos(s: Estado, senales: dict[str, U.Senales], con_fuego: bool = True) -> tuple[dict[str, U.EnVivo], dict]:
+    vivos = U.evaluar_zonas(s.datos, s.antes, s.umbrales, senales, _fuego_por_inmueble(s) if con_fuego else None)
+    return vivos, U.resumen(s.datos, vivos)
+
+
+def _notas_fuentes(d: dict | None) -> list[str]:
+    """Lo que dice cada fuente sobre la zona, en frases cortas (estación usada, contexto, alertas oficiales)."""
+    if not d:
+        return []
+    notas = [x["detalle"] for x in d["lluvia"] if x.get("detalle")]
+    notas += [x["detalle"] for x in d.get("contexto", [])]
+    for a in d["alertas"]:
+        notas.append(f"{a.get('titulo', 'Alerta oficial')}{' — ya vencida' if a.get('estado') == 'vencida' else ''}")
+    return list(dict.fromkeys(notas))
+
+
+@app.get("/api/funcionario/en-vivo")
+def api_en_vivo(hora: datetime | None = None, rol: str = Depends(solo_funcionario)) -> dict:
+    """Riesgo en vivo de cada inmueble con su umbral propio. Sin `hora`: señales actuales (fuentes en vivo).
+    Con `hora`: reproduce esa hora de septiembre de 2026 con las estaciones del reto."""
+    s = estado()
+    senales = _senales_repeticion(s, hora) if hora else _senales_actuales(s)
+    vivos, res = _vivos(s, senales, con_fuego=hora is None)
+    detalle_fuentes = {} if hora else TABLERO.por_zona()
+    zonas = []
+    for z in s.datos.zonas.values():
+        sz = senales.get(z.id) or U.Senales()
+        vz = [v for v in vivos.values() if s.por_id[v.id].id_zona == z.id]
+        zonas.append({"zona": z.id, "nombre": z.nombre, "tipo": z.tipo, "umbral_zona_mm_h": z.umbral_lluvia_mm_h,
+                      "mm_h": sz.mm_h, "acumulado_72h": sz.acumulado_72h, "fuente": sz.fuente_lluvia, "alerta_deslizamiento": sz.alerta_deslizamiento,
+                      "alerta_incendio": sz.alerta_incendio, "fuente_alerta": sz.fuente_alerta,
+                      "en_alerta": sum(v.estado == "alerta" for v in vz),
+                      "en_preaviso": sum(v.estado == "preaviso" for v in vz),
+                      "suben_a_critico": sum(v.nivel != "critico" and v.nivel_en_vivo == "critico" for v in vz),
+                      "personas_en_alerta": sum(s.por_id[v.id].num_personas for v in vz if v.estado == "alerta"),
+                      "notas": _notas_fuentes(detalle_fuentes.get(z.id))})
+    activos = sorted((v for v in vivos.values() if v.estado != "normal" or v.nivel_en_vivo != v.nivel),
+                     key=lambda v: (-v.puntaje_en_vivo, v.id))
+    inmuebles = []
+    for v in activos[:300]:
+        i, u = s.por_id[v.id], s.umbrales[v.id]
+        inmuebles.append({"id": v.id, "zona": i.id_zona, "barrio": i.barrio, "lat": i.lat, "lon": i.lon,
+                          "personas": i.num_personas, "vulnerables": i.vulnerables, "umbral_mm_h": u.umbral_mm_h,
+                          "umbral_zona_mm_h": u.umbral_zona_mm_h, **_vivo_dict(v)})
+    return {"modo": "repeticion" if hora else "en_vivo", "hora": hora.isoformat() if hora else None,
+            "resumen": res, "zonas": zonas, "inmuebles": inmuebles, "total_activos": len(activos),
+            "fuentes": TABLERO.estado_fuentes(), "parametros": U.parametros()}
+
+
+@app.get("/api/publico/fuentes")
+def api_fuentes() -> dict:
+    """Estado de las fuentes en vivo y lo que dicen por zona (agregado: no hay datos de personas)."""
+    return {"fuentes": TABLERO.estado_fuentes(), "zonas": TABLERO.por_zona()}
+
+
+# Asistente de campo dentro del aplicativo: entiende mensajes cortos y propone cambios que la persona confirma.
+app.include_router(rutas_asistente.crear_router(
+    solo_campo, quien, lambda: operacion().seguimiento, MOTOR,
+    registrar=lambda *a: operacion().registrar(*a)))
+
+
+# Puntos de ayuda (OpenStreetMap) y ruta a pie que evita cruzar arroyos.
+app.include_router(router_ayuda(solo_funcionario, lambda: estado().datos,
+                                lambda rol, accion, recurso: operacion().registrar(rol, accion, recurso)))
 
 
 # Si existe el frontend compilado (frontend/dist), se sirve en la misma dirección: útil para la demo.

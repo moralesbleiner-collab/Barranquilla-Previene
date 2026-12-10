@@ -1,5 +1,7 @@
 /** Lista priorizada de inmuebles con filtros (localidad, barrio, zona, tipo, nivel), mapa y ficha. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { CapaAyuda } from "../componentes/PuntosAyuda";
+import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import { api, num } from "../api";
 import Mapa, { CreditosMapa, type Vista } from "../componentes/Mapa";
 import type { GeoJSONAmenazas, Nivel, PuntoInmueble, TipoAmenaza } from "../tipos";
@@ -61,13 +63,16 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
       .catch((e) => setError(String(e.message ?? e)));
   };
   const nFiltros = Object.values(f).filter(Boolean).length;
+  const [ayuda, setAyuda] = useState<{ puntos: PuntoAyuda[]; ruta: RutaAyuda | null }>({ puntos: [], ruta: null });
+  useEffect(() => setAyuda({ puntos: [], ruta: null }), [sel]);
   const hayFiltro = nFiltros > 0;
 
   return (
     <div className="cuerpo">
       <aside className="panel">
         {sel ? (
-          <Ficha id={sel} onCerrar={() => onSel(null)} onCambio={onCambio} />
+          <Ficha id={sel} onCerrar={() => onSel(null)} onCambio={onCambio}
+            onAyuda={(puntos, ruta) => setAyuda({ puntos, ruta })} />
         ) : (
           <>
             <h2>Priorización</h2>
@@ -155,7 +160,9 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
           </div>
         </div>
         <Mapa amenazas={amenazas} puntos={visibles} vista={vista} zonaSel={f.zona || null} inmuebleSel={sel}
-          onInmueble={(id) => onSel(id)} />
+          onInmueble={(id) => onSel(id)}>
+          {sel && <CapaAyuda puntos={ayuda.puntos} ruta={ayuda.ruta} />}
+        </Mapa>
         <LeyendaMapa>
           <strong>{vista === "hoy" ? "Riesgo hoy" : "Riesgo con el plan"}</strong>
           <Leyenda />

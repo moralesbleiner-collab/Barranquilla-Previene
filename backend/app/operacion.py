@@ -5,11 +5,15 @@ Roles:
 - funcionario: entra con una clave y recibe una sesión de 8 horas. Ve inmuebles, la priorización y los hogares
   minimizados (conteos, grupo SISBÉN, tenencia, canal, consentimiento y teléfono enmascarado). Cada consulta a un
   inmueble o a datos de hogares queda en la bitácora.
+- campo: el equipo de campo entra con su propia clave y su nombre. Ve los planes que la alcaldía le envió, marca el
+  estado de cada acción y registra visitas. De los inmuebles ve lo necesario para ubicarlos y visitarlos (sin datos
+  de hogares: ni SISBÉN, ni tenencia, ni teléfono).
 
-La clave se define con PREVIENE_CLAVE_FUNCIONARIO. Si no está definida se usa la clave de demostración
-CLAVE_DEMO (valor de prueba documentado en el README; no usar en producción).
+Las claves se definen con PREVIENE_CLAVE_FUNCIONARIO y PREVIENE_CLAVE_CAMPO. Si ninguna está definida se usan las
+claves de demostración CLAVE_DEMO y CLAVE_DEMO_CAMPO (valores de prueba documentados en el README; no usar en
+producción). Si solo se define la del funcionario, la de campo de demostración no sirve.
 
-Visitas de campo: un funcionario registra desde el celular lo que observó (estado estructural, material, muro,
+Visitas de campo: el equipo de campo registra desde el celular lo que observó (estado estructural, material, muro,
 señales de riesgo). La visita actualiza el inmueble y el riesgo se recalcula. Las notas pasan por el mismo filtro
 que borra datos personales de los reportes ciudadanos.
 """
@@ -24,12 +28,16 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .seguimiento import Seguimiento
+
 ZONA_HORARIA = ZoneInfo("America/Bogota")
 CLAVE_DEMO = "previene-demo-2026"
+CLAVE_DEMO_CAMPO = "campo-demo-2026"
 DURACION_SESION_S = 8 * 3600
 ROLES = {
     "publico": "Consulta pública: agregados por zona y barrio.",
-    "funcionario": "Funcionario de gestión del riesgo: inmuebles, priorización, hogares minimizados, visitas.",
+    "funcionario": "Alcaldía (gestión del riesgo): inmuebles, priorización, hogares minimizados, planes por zona.",
+    "campo": "Equipo de campo: ejecuta los planes enviados por la alcaldía, marca el avance y registra visitas.",
 }
 ESTADOS_ESTRUCTURALES = ("Bueno", "Regular", "Malo")
 MATERIALES = ("Bloque/concreto", "Mixto", "Bahareque", "Madera", "Materiales recuperados")
@@ -44,20 +52,41 @@ def clave_es_demo() -> bool:
     return not os.environ.get("PREVIENE_CLAVE_FUNCIONARIO")
 
 
+def clave_campo() -> str | None:
+    """Clave del equipo de campo; la de demostración solo vale si tampoco hay clave de funcionario definida."""
+    return os.environ.get("PREVIENE_CLAVE_CAMPO") or (CLAVE_DEMO_CAMPO if clave_es_demo() else None)
+
+
+def _igual(a: str, b: str | None) -> bool:
+    return b is not None and secrets.compare_digest(a.encode(), b.encode())
+
+
 class Sesiones:
     def __init__(self):
-        self._sesiones: dict[str, tuple[str, float]] = {}
+        self._sesiones: dict[str, tuple[str, float, str]] = {}
         self._lock = threading.Lock()
 
-    def crear(self, clave: str) -> dict | None:
-        if not secrets.compare_digest(clave.encode(), clave_funcionario().encode()):
+    def crear(self, clave: str, nombre: str = "") -> dict | None:
+        """Sesión según la clave: funcionario (alcaldía) o campo. Campo firma sus cambios con el nombre."""
+        if _igual(clave, clave_funcionario()):
+            rol, nombre = "funcionario", "Alcaldía"
+        elif _igual(clave, clave_campo()):
+            rol, nombre = "campo", " ".join(nombre.split())[:60]
+            if len(nombre) < 2:
+                raise ValueError("Escribe tu nombre o código de funcionario de campo.")
+        else:
             return None
         token = secrets.token_urlsafe(24)
         expira = time.time() + DURACION_SESION_S
         with self._lock:
-            self._sesiones[token] = ("funcionario", expira)
-        return {"token": token, "rol": "funcionario",
+            self._sesiones[token] = (rol, expira, nombre)
+        return {"token": token, "rol": rol, "nombre": nombre,
                 "expira": datetime.fromtimestamp(expira, ZONA_HORARIA).isoformat(timespec="seconds")}
+
+    def nombre(self, token: str | None) -> str:
+        with self._lock:
+            s = self._sesiones.get(token or "")
+        return s[2] if s else ""
 
     def rol(self, token: str | None) -> str:
         if not token:
@@ -98,15 +127,20 @@ class Operacion:
                     id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT, zona TEXT, motivo TEXT, directos INTEGER,
                     sin_consentimiento INTEGER, por_canal TEXT);
             """)
+            if "persona" not in {r[1] for r in self._con.execute("PRAGMA table_info(bitacora)")}:
+                self._con.execute("ALTER TABLE bitacora ADD COLUMN persona TEXT")  # quién, en el rol de campo
+            if "por" not in {r[1] for r in self._con.execute("PRAGMA table_info(visitas)")}:
+                self._con.execute("ALTER TABLE visitas ADD COLUMN por TEXT")  # quién hizo la visita (campo)
+        self.seguimiento = Seguimiento(self._con, self._lock)
 
     @staticmethod
     def ahora() -> str:
         return datetime.now(ZONA_HORARIA).isoformat(timespec="seconds")
 
-    def registrar(self, rol: str, accion: str, recurso: str) -> None:
+    def registrar(self, rol: str, accion: str, recurso: str, persona: str = "") -> None:
         with self._lock, self._con:
-            self._con.execute("INSERT INTO bitacora (fecha, rol, accion, recurso) VALUES (?, ?, ?, ?)",
-                              (self.ahora(), rol, accion, recurso))
+            self._con.execute("INSERT INTO bitacora (fecha, rol, accion, recurso, persona) VALUES (?, ?, ?, ?, ?)",
+                              (self.ahora(), rol, accion, recurso, persona or None))
 
     def bitacora(self, limite: int = 200) -> list[dict]:
         with self._lock:
@@ -119,9 +153,9 @@ class Operacion:
         with self._lock, self._con:
             cur = self._con.execute(
                 "INSERT INTO visitas (id_inmueble, fecha, estado_estructural, material, muro_contencion, senales, "
-                "notas, datos_retirados, puntaje_antes, nivel_antes, creada_en) VALUES (:id_inmueble, :fecha, "
+                "notas, datos_retirados, puntaje_antes, nivel_antes, creada_en, por) VALUES (:id_inmueble, :fecha, "
                 ":estado_estructural, :material, :muro_contencion, :senales, :notas, :datos_retirados, "
-                ":puntaje_antes, :nivel_antes, :creada_en)", v)
+                ":puntaje_antes, :nivel_antes, :creada_en, :por)", {"por": None, **v})
         return {"id": cur.lastrowid, **v}
 
     def visitas(self, id_inmueble: str | None = None) -> list[dict]:

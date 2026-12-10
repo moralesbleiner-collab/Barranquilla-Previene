@@ -13,9 +13,10 @@ COLUMNAS_PRIORIZACION = ("id_inmueble", "puntaje", "nivel", "posicion", "id_zona
                          "tipo_amenaza", "nivel_amenaza", "personas", "menores_5", "adultos_mayores",
                          "personas_discapacidad", "medida_zona", "puntaje_con_plan", "nivel_con_plan")
 COLUMNAS_PLAN = ("orden", "id_zona", "nombre_zona", "tipo_amenaza", "medida", "inmuebles", "hogares", "personas",
-                 "criticos_antes", "criticos_despues", "personas_en_criticos_antes", "personas_que_salen_de_critico",
+                 "criticos_antes", "criticos_que_bajan", "criticos_despues", "personas_en_criticos_antes",
+                 "personas_que_salen_de_critico", "inmuebles_que_bajan_de_nivel", "personas_que_bajan_de_nivel",
                  "costo_cop", "costo_anual_cop", "justificacion_medida", "justificacion_orden", "decidido_por",
-                 "razon_decision", "opciones_evaluadas")
+                 "razon_decision", "opciones_evaluadas", "plan_redactado_por", "plan_de_accion")
 
 
 def filtrar(d: Datos, orden: list[Evaluacion], localidad: str | None = None, barrio: str | None = None,
@@ -49,26 +50,45 @@ def filas_priorizacion(d: Datos, evs: list[Evaluacion], plan: Plan) -> list[dict
     return filas
 
 
+def texto_plan_accion(pd: dict) -> str:
+    """El plan de acción en una celda: «ETAPA: punto; punto | ETAPA: …»; los puntos de plantilla van marcados."""
+    return " | ".join(
+        f"{s['titulo']}: " + "; ".join(
+            x["texto"] + (" [plantilla]" if pd["por"] == "qvac" and x["de"] == "plantilla" else "")
+            + (f" [responsable sugerido: {x['responsable']}; evidencia: {x['evidencia']}]" if x.get("responsable") else "")
+            for x in s["puntos"])
+        for s in pd["secciones"]) + "".join(
+        f" | POR CONFIRMAR: {'; '.join(pd['guia']['por_confirmar'])}" if pd.get("guia", {}).get("por_confirmar") else "")
+
+
 def filas_plan(plan: Plan, d: Datos) -> list[dict]:
+    from .planificador import con_guia, plan_plantilla  # aquí, para no cargar el planificador al importar
+
     por_id = d.por_id
     filas = []
     for z in plan.zonas:
         m = meta(z.antes, z.despues, por_id)
+        pd = con_guia(z.plan_detallado or plan_plantilla(z), z)
         hogares = sum(len(por_id[k].hogares) for k in z.inmuebles)
         filas.append({
             "orden": z.orden, "id_zona": z.zona.id, "nombre_zona": z.zona.nombre, "tipo_amenaza": z.zona.tipo,
             "medida": MEDIDAS[z.medida], "inmuebles": len(z.inmuebles), "hogares": hogares,
             "personas": sum(por_id[k].num_personas for k in z.inmuebles),
-            "criticos_antes": m["criticos_antes"], "criticos_despues": m["criticos_despues"],
-            "personas_en_criticos_antes": m["personas_en_criticos_antes"],
+            "criticos_antes": m["criticos_antes"], "criticos_que_bajan": m["criticos_que_bajan"],
+            "criticos_despues": m["criticos_despues"], "personas_en_criticos_antes": m["personas_en_criticos_antes"],
             "personas_que_salen_de_critico": m["personas_que_salen_de_critico"],
+            "inmuebles_que_bajan_de_nivel": m["inmuebles_que_bajan_de_nivel"],
+            "personas_que_bajan_de_nivel": m["personas_que_bajan_de_nivel"],
             "costo_cop": round(z.costo_cop), "costo_anual_cop": round(z.costo_anual_cop),
             "justificacion_medida": z.por_que, "justificacion_orden": z.por_que_orden,
             "decidido_por": f"QVAC ({z.decision.modelo})" if z.decision.por == "qvac" else "regla",
             "razon_decision": z.decision.razon,
             "opciones_evaluadas": " | ".join(
-                f"{o.letra or 'descartada'}: {o.nombre}" + (" (elegida)" if o.codigo == z.elegida else "")
+                f"{o.letra or 'descartada'}: {o.nombre}" + (" [diseñada por QVAC]" if o.origen == "qvac" else "")
+                + (" (elegida)" if o.codigo == z.elegida else "")
                 for o in z.opciones),
+            "plan_redactado_por": f"QVAC ({pd['modelo']})" if pd["por"] == "qvac" else "plantilla",
+            "plan_de_accion": texto_plan_accion(pd),
         })
     return filas
 

@@ -3,12 +3,13 @@ import type {
   EstadoReporte, EstadoZonaLluvia, Evaluacion, GeoJSONAmenazas, GeoJSONArroyos, InfoLluvia, Limpieza, LugarGuardado,
   Mensajes, Modelo, Narracion, Notificacion, Plan, PreguntaFrecuente, PuntoInmueble, RegistroNotificacion, Reporte,
   ReporteCreado, Respuesta, Sector, Seguimiento, Sesion, Visita, RespuestaPlan,
-  Transcripcion,
+  Transcripcion, EstadoTarea, InmuebleVisita, PlanCampo, ResumenCampo, TareaCampo, RespuestaEnVivo, FuenteEnVivo,
 } from "./tipos";
 
-const CLAVE_SESION = "previene.sesion";
+// La alcaldía y campo guardan su sesión por separado: en el mismo navegador pueden estar abiertas las dos vistas.
+const CLAVE_SESION = window.location.pathname.replace(/\/+$/, "").endsWith("/campo") ? "previene.sesion.campo" : "previene.sesion";
 
-/** Token de la sesión de funcionario (solo en esta pestaña: sessionStorage). */
+/** Token de la sesión de funcionario o de campo (solo en esta pestaña: sessionStorage). */
 export const sesion = {
   token: () => sessionStorage.getItem(CLAVE_SESION),
   guardar: (t: string) => sessionStorage.setItem(CLAVE_SESION, t),
@@ -63,6 +64,12 @@ async function descargar(ruta: string, nombre: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/** Imagen de una ruta protegida como URL local (el token va en la cabecera; un <img src> no puede enviarlo). */
+async function imagenProtegida(ruta: string): Promise<string> {
+  const r = await respuesta(await fetch(ruta, { headers: autorizacion() }));
+  return URL.createObjectURL(await r.blob());
+}
+
 export type FiltrosPriorizacion = Partial<Record<"localidad" | "barrio" | "zona" | "tipo" | "nivel", string>>;
 
 const consulta = (f: Record<string, string | undefined>) => {
@@ -85,9 +92,12 @@ export const api = {
   serieLluvia: (estacion: string) =>
     pedir<{ hora: string; mm: number }[]>(`/api/lluvia/serie?estacion=${encodeURIComponent(estacion)}`),
   qvac: () => pedir<EstadoQvac>("/api/qvac"),
+  enVivo: (hora?: string) =>
+    pedir<RespuestaEnVivo>(`/api/funcionario/en-vivo${hora ? `?hora=${encodeURIComponent(hora)}` : ""}`),
+  fuentes: () => pedir<{ fuentes: FuenteEnVivo[]; zonas: Record<string, unknown> }>("/api/publico/fuentes"),
 
   // Sesión
-  ingresar: (clave: string) => enviar<Sesion>("/api/sesion", "POST", { clave }),
+  ingresar: (clave: string, nombre = "") => enviar<Sesion>("/api/sesion", "POST", { clave, nombre }),
   salir: () => pedir<{ rol: string }>("/api/sesion", { method: "DELETE" }),
 
   // Funcionario
@@ -101,9 +111,9 @@ export const api = {
   limpieza: () => pedir<Limpieza>("/api/funcionario/limpieza"),
   nuevas: () => pedir<ConstruccionNueva[]>("/api/funcionario/construcciones-nuevas"),
   visitas: () => pedir<Visita[]>("/api/funcionario/visitas"),
-  registrarVisita: (v: Record<string, unknown>) =>
-    enviar<{ visita: Visita; datos_retirados: number; antes: { puntaje: number; nivel: string; posicion: number };
-      despues: { puntaje: number; nivel: string; posicion: number } }>("/api/funcionario/visitas", "POST", v),
+  enviarCampo: (zona: string) =>
+    pedir<PlanCampo>(`/api/funcionario/plan/zonas/${encodeURIComponent(zona)}/enviar-campo`, { method: "POST" }),
+  campoZona: (zona: string) => pedir<PlanCampo>(`/api/funcionario/campo/${encodeURIComponent(zona)}`),
   notificar: (zona: string, mm?: number | null) =>
     enviar<Notificacion>("/api/funcionario/notificaciones", "POST", { zona, mm: mm ?? null }),
   notificaciones: () => pedir<RegistroNotificacion[]>("/api/funcionario/notificaciones"),
@@ -116,8 +126,21 @@ export const api = {
   narrarInmueble: (id: string) => pedir<Narracion>(`/api/narrar/inmueble/${encodeURIComponent(id)}`),
   mensajes: (zona: string) => pedir<Mensajes>(`/api/narrar/mensajes?zona=${encodeURIComponent(zona)}`),
   bandeja: () => pedir<Bandeja>("/api/funcionario/reportes"),
+  fotoReporte: (codigo: string, n: number) =>
+    imagenProtegida(`/api/funcionario/reportes/${encodeURIComponent(codigo)}/fotos/${n}`),
   cambiarEstado: (codigo: string, estado: EstadoReporte) =>
     enviar<Reporte>(`/api/funcionario/reportes/${encodeURIComponent(codigo)}`, "PATCH", { estado }),
+
+  // Campo
+  planesCampo: () => pedir<ResumenCampo[]>("/api/campo/planes"),
+  planCampo: (zona: string) => pedir<PlanCampo>(`/api/campo/planes/${encodeURIComponent(zona)}`),
+  cambiarTarea: (id: number, c: { estado: EstadoTarea; nota: string; fotos: string[] }) =>
+    enviar<{ tarea: TareaCampo; datos_retirados: number }>(`/api/campo/tareas/${id}`, "PATCH", c),
+  fotoTarea: (id: number, n: number) => imagenProtegida(`/api/campo/tareas/${id}/fotos/${n}`),
+  inmuebleCampo: (id: string) => pedir<InmuebleVisita>(`/api/campo/inmuebles/${encodeURIComponent(id)}`),
+  registrarVisita: (v: Record<string, unknown>) =>
+    enviar<{ visita: Visita; datos_retirados: number; antes: { puntaje: number; nivel: string; posicion: number };
+      despues: { puntaje: number; nivel: string; posicion: number } }>("/api/campo/visitas", "POST", v),
 
   // Vista ciudadana
   sectores: () => pedir<Sector[]>("/api/ciudadano/sectores"),
@@ -125,7 +148,7 @@ export const api = {
   explicar: (lat: number, lon: number) => pedir<Narracion>(`/api/ciudadano/explicar?${punto(lat, lon)}`),
   preguntas: () => pedir<PreguntaFrecuente[]>("/api/ciudadano/preguntas"),
   preguntar: (texto: string) => enviar<Respuesta>("/api/ciudadano/preguntar", "POST", { texto }),
-  reportar: (r: { lat: number; lon: number; tipo: string | null; descripcion: string }) =>
+  reportar: (r: { lat: number; lon: number; tipo: string | null; descripcion: string; fotos: string[] }) =>
     enviar<ReporteCreado>("/api/reportes", "POST", r),
   seguimiento: (codigo: string) => pedir<Seguimiento>(`/api/reportes/${encodeURIComponent(codigo.trim())}`),
   transcribir: (audio_b64: string) => enviar<Transcripcion>("/api/reportes/transcribir", "POST", { audio_b64 }),

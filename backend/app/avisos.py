@@ -40,7 +40,8 @@ REGLAS = {
 }
 
 ORDEN = ["verde", "amarillo", "naranja", "rojo"]
-TITULO = {"verde": "Sin amenaza detectada", "amarillo": "Infórmate", "naranja": "Prepárate", "rojo": "Actúa",
+# «Sin aviso activo» y no «sin amenaza»: la amenaza permanente de la zona (p. ej. «Amenaza media · inundación») sigue ahí.
+TITULO = {"verde": "Sin aviso activo", "amarillo": "Infórmate", "naranja": "Prepárate", "rojo": "Actúa",
           "gris": "Información insuficiente"}
 COLOR = {"verde": "Verde", "amarillo": "Amarillo", "naranja": "Naranja", "rojo": "Rojo", "gris": "Gris"}
 ACCION = {

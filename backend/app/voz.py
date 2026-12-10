@@ -5,19 +5,25 @@
 2. Se retiran los datos personales (teléfonos, correos, cédulas) ANTES de que el texto llegue al modelo.
 3. Se descartan las frases que Whisper inventa con silencio o ruido («Subtítulos realizados por…», o repetir el
    contexto): la app pide repetir o escribir.
-4. Se mejora la redacción para que el reporte sea coherente: QVAC corrige ortografía, puntuación y orden, y quita
+4. Se corrigen las vías y los nombres de barrios y arroyos mal transcritos con los datos de la ciudad
+   («cabrera 38» → «carrera 38»).
+5. Se mejora la redacción para que el reporte sea coherente: QVAC corrige ortografía, puntuación y orden, y quita
    muletillas y repeticiones. El programa verifica que NO agregó nada: ni cifras, ni palabras que el vecino no dijo
    (se admiten correcciones de palabras mal transcritas que se parezcan), ni promesas. Si QVAC no está o su texto no
    pasa la verificación, se hace una limpieza por reglas.
-5. La categoría sale SOLO de la lista cerrada TIPOS_REPORTE: palabras clave y, si no reconocen nada, QVAC eligiendo
+6. La categoría sale SOLO de la lista cerrada TIPOS_REPORTE: palabras clave y, si no reconocen nada, QVAC eligiendo
    un número de esa lista, que además debe tener respaldo en el texto (ciudadano.PISTAS_REPORTE): si el dictado
    salió mal y QVAC elige al azar, no hay respaldo y queda «otro». Si nada encaja, la categoría es «otro».
    Nunca se crea una categoría nueva.
 """
 from __future__ import annotations
 
+import csv
 import difflib
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from . import ciudadano as C
@@ -137,6 +143,87 @@ async def mejorar(motor, texto: str) -> dict[str, Any]:
     return {"texto": nuevo, "mejorado_por": "qvac", "motivo": None}
 
 
+# --- Lugares: corregir con los datos de la ciudad ------------------------------------------------------------------
+
+_DATOS = Path(__file__).resolve().parents[1] / "data"
+VIAS = ("carrera", "calle", "diagonal", "transversal", "avenida", "circunvalar")
+_NUMERO_PALABRA = ("uno", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once",
+                   "doce", "trece", "catorce", "quince", "dieci", "veint", "treint", "cuarent", "cincuent", "sesent",
+                   "setent", "ochent", "novent", "cien")
+# En un nombre, estas palabras deben coincidir exactas; solo las demás se comparan por sonido.
+_FIJAS = {"el", "la", "los", "las", "de", "del", "san", "santa", "y"}
+
+
+@lru_cache(maxsize=1)
+def nombres_de_lugares() -> tuple[str, ...]:
+    """Barrios de los datos del reto y arroyos de OpenStreetMap, de dos palabras o más."""
+    nombres: dict[str, str] = {}
+    try:
+        with open(_DATOS / "reto" / "inmuebles.csv", encoding="utf-8") as f:
+            for fila in csv.DictReader(f):
+                b = " ".join(fila["barrio"].split())
+                if b and not b.isupper():
+                    nombres.setdefault(C.normalizar(b), b)
+                elif b:
+                    nombres.setdefault(C.normalizar(b), b.title().replace(" Del ", " del "))
+    except OSError:
+        pass
+    try:
+        arroyos = json.loads((_DATOS / "arroyos" / "arroyos.geojson").read_text(encoding="utf-8"))
+        for ft in arroyos.get("features", []):
+            n = " ".join(str(ft.get("properties", {}).get("nombre") or "").split())
+            if n.lower().startswith("arroyo ") and not any(ch.isdigit() for ch in n) and " - " not in n:
+                nombres.setdefault(C.normalizar(n), n)
+    except (OSError, ValueError):
+        pass
+    return tuple(n for n in nombres.values() if len(n.split()) >= 2)
+
+
+def _es_numero(w: str) -> bool:
+    w = C.normalizar(w)
+    return w.isdigit() or any(w.startswith(p) for p in _NUMERO_PALABRA)
+
+
+def _suena(a: str, b: str, minimo: float) -> bool:
+    return difflib.SequenceMatcher(None, fonetica(a), fonetica(b)).ratio() >= minimo
+
+
+def corregir_lugares(texto: str) -> tuple[str, list[tuple[str, str]]]:
+    """Corrige vías y nombres de lugares mal transcritos. Devuelve (texto, [(antes, después)])."""
+    toks = list(re.finditer(r"[a-záéíóúüñ0-9]+", texto, re.I))
+    cambios: list[tuple[int, int, str]] = []  # (inicio, fin, reemplazo) en caracteres
+    usados: set[int] = set()
+    # 1) Vías seguidas de un número: «cabrera 38» → «carrera 38», «caye 72» → «calle 72».
+    for i, m in enumerate(toks[:-1]):
+        w = C.normalizar(m.group())
+        if len(w) < 4 or w in VIAS or not _es_numero(toks[i + 1].group()):
+            continue
+        via = max(VIAS, key=lambda v: difflib.SequenceMatcher(None, fonetica(w), fonetica(v)).ratio())
+        if _suena(w, via, 0.75):
+            cambios.append((m.start(), m.end(), via.capitalize() if m.group()[0].isupper() else via))
+            usados.add(i)
+    # 2) Barrios y arroyos de los datos.
+    for nombre in nombres_de_lugares():
+        partes = C.normalizar(nombre).split()
+        n = len(partes)
+        for i in range(len(toks) - n + 1):
+            if any(j in usados for j in range(i, i + n)):
+                continue
+            ventana = [C.normalizar(t.group()) for t in toks[i:i + n]]
+            if ventana == partes or any(w.isdigit() for w in ventana):
+                continue
+            if all((w == p) if p in _FIJAS or len(p) < 4 else _suena(w, p, 0.8) for w, p in zip(ventana, partes)):
+                cambios.append((toks[i].start(), toks[i + n - 1].end(), nombre))
+                usados.update(range(i, i + n))
+    if not cambios:
+        return texto, []
+    hechos = []
+    for ini, fin, nuevo in sorted(cambios, reverse=True):
+        hechos.append((texto[ini:fin], nuevo))
+        texto = texto[:ini] + nuevo + texto[fin:]
+    return texto, hechos[::-1]
+
+
 # --- Antes de mejorar: ¿el dictado se entiende? ------------------------------------------------------------------
 
 # Vocabulario que se le da a Whisper como contexto: orienta la transcripción hacia las palabras de un reporte de
@@ -178,13 +265,15 @@ async def procesar(motor, transcrito: str) -> dict[str, Any]:
     crudo, retirados = C.retirar_datos_personales(" ".join(transcrito.split()))
     if crudo and es_alucinacion(crudo):
         crudo = ""
-    base = {"texto_dictado": crudo, "datos_retirados": retirados}
+    base = {"texto_dictado": crudo, "datos_retirados": retirados, "lugares_corregidos": []}
     if not crudo:
         return {**base, "texto": "", "tipo": "otro", "nombre_tipo": C.TIPOS_REPORTE["otro"],
                 "tipo_elegido_por": "palabras_clave", "mejorado_por": "reglas", "motivo_mejora": None,
                 "entendido": False}
-    m = await mejorar(motor, crudo)
+    # Vías y nombres de barrios o arroyos mal transcritos se corrigen con los datos de la ciudad antes de mejorar.
+    corregido, lugares = corregir_lugares(crudo)
+    m = await mejorar(motor, corregido)
     tipo, por = await categorizar(motor, m["texto"])
-    return {**base, "texto": m["texto"], "tipo": tipo, "nombre_tipo": C.TIPOS_REPORTE[tipo],
+    return {**base, "lugares_corregidos": [{"antes": a, "despues": d} for a, d in lugares], "texto": m["texto"], "tipo": tipo, "nombre_tipo": C.TIPOS_REPORTE[tipo],
             "tipo_elegido_por": por, "mejorado_por": m["mejorado_por"], "motivo_mejora": m["motivo"],
             "entendido": True}

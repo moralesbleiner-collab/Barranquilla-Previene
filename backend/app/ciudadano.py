@@ -3,7 +3,8 @@
 Privacidad. Cualquier persona puede consultar cualquier punto del mapa, así que la vista ciudadana:
 - solo devuelve agregados por zona y por barrio: nunca el puntaje de un inmueble ni datos de un hogar;
 - suprime los conteos pequeños (1 a 4) para que no se pueda señalar a una familia;
-- guarda los reportes sin nombre ni teléfono, y borra de la descripción los datos personales que se escriban.
+- guarda los reportes sin nombre ni teléfono, y borra de la descripción los datos personales que se escriban;
+- guarda las fotos sin metadatos (ubicación GPS, modelo del celular, fecha: ver fotos.py); solo las ve la oficina.
 
 QVAC aquí no escribe respuestas libres: elige entre opciones cerradas (qué pregunta frecuente corresponde,
 qué tipo de reporte es). La respuesta que se muestra siempre es un texto fijo, revisado de antemano.
@@ -441,10 +442,20 @@ class Reportes:
                 " lat REAL NOT NULL, lon REAL NOT NULL, tipo TEXT NOT NULL, tipo_elegido_por TEXT NOT NULL,"
                 " urgente INTEGER NOT NULL, descripcion TEXT NOT NULL, datos_retirados INTEGER NOT NULL,"
                 " sector TEXT, amenazas TEXT NOT NULL, estado TEXT NOT NULL)")
+            columnas = {r[1] for r in self._con.execute("PRAGMA table_info(reportes)")}
+            if "fotos" not in columnas:  # bases creadas antes de que existieran las fotos
+                self._con.execute("ALTER TABLE reportes ADD COLUMN fotos INTEGER NOT NULL DEFAULT 0")
+            self._con.execute(
+                "CREATE TABLE IF NOT EXISTS fotos_reporte ("
+                " codigo TEXT NOT NULL, n INTEGER NOT NULL, jpeg BLOB NOT NULL, ancho INTEGER NOT NULL,"
+                " alto INTEGER NOT NULL, PRIMARY KEY (codigo, n))")
             self._con.commit()
 
     def crear(self, *, lat: float, lon: float, tipo: str, tipo_elegido_por: str, urgente: bool,
-              descripcion: str, datos_retirados: int, sector: str | None, amenazas: list[str]) -> dict:
+              descripcion: str, datos_retirados: int, sector: str | None, amenazas: list[str],
+              fotos: list[tuple[bytes, int, int]] | None = None) -> dict:
+        """fotos: JPEG ya limpios de metadatos (fotos.decodificar), con ancho y alto."""
+        fotos = fotos or []
         t = ahora()
         with self._candado:
             for _ in range(5):
@@ -452,10 +463,13 @@ class Reportes:
                 try:
                     self._con.execute(
                         "INSERT INTO reportes (codigo, creado_en, actualizado_en, lat, lon, tipo, tipo_elegido_por,"
-                        " urgente, descripcion, datos_retirados, sector, amenazas, estado)"
-                        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        " urgente, descripcion, datos_retirados, sector, amenazas, estado, fotos)"
+                        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (codigo, t, t, round(lat, 5), round(lon, 5), tipo, tipo_elegido_por, int(urgente),
-                         descripcion, datos_retirados, sector, ",".join(amenazas), "recibido"))
+                         descripcion, datos_retirados, sector, ",".join(amenazas), "recibido", len(fotos)))
+                    self._con.executemany(
+                        "INSERT INTO fotos_reporte (codigo, n, jpeg, ancho, alto) VALUES (?,?,?,?,?)",
+                        [(codigo, k, sqlite3.Binary(j), w, h) for k, (j, w, h) in enumerate(fotos, 1)])
                     self._con.commit()
                     break
                 except sqlite3.IntegrityError:
@@ -483,6 +497,12 @@ class Reportes:
             filas = self._con.execute("SELECT * FROM reportes ORDER BY urgente DESC, creado_en DESC").fetchall()
         return [self._fila(r) for r in filas]
 
+    def foto(self, codigo: str, n: int) -> bytes | None:
+        with self._candado:
+            r = self._con.execute("SELECT jpeg FROM fotos_reporte WHERE codigo = ? AND n = ?",
+                                  (codigo.strip().upper(), n)).fetchone()
+        return bytes(r[0]) if r else None
+
     def cambiar_estado(self, codigo: str, estado: str) -> dict | None:
         if estado not in ESTADOS_REPORTE:
             raise ValueError(estado)
@@ -501,4 +521,4 @@ def seguimiento_publico(r: dict) -> dict:
     """Lo que ve quien tiene el código: sin coordenadas exactas ni la descripción."""
     return {"codigo": r["codigo"], "tipo": r["tipo"], "nombre_tipo": r["nombre_tipo"], "estado": r["estado"],
             "nombre_estado": r["nombre_estado"], "creado_en": r["creado_en"], "actualizado_en": r["actualizado_en"],
-            "sector": r["sector"]}
+            "sector": r["sector"], "fotos": r["fotos"]}

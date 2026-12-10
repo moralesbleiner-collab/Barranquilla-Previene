@@ -1,0 +1,71 @@
+/* Asistente de campo: chat en una tarjeta de cristal (tokens.css), cómodo en el celular. */
+/* Flotante: un botón abajo a la derecha que abre el chat encima de la vista. */
+.as-flotante { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+  display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 16px; border: none;
+  border-radius: 28px; background: #edf7ff; color: #12324b; font: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.as-flotante:hover { background: #fff; }
+.as-flotante:focus-visible { outline: 3px solid var(--tp-ice, #b4e5ff); outline-offset: 3px; }
+.asistente { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+  width: min(420px, calc(100vw - 24px)); display: flex; flex-direction: column; height: min(72vh, 600px);
+  min-height: 360px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  border-radius: 22px; background: linear-gradient(var(--tp-content), var(--tp-content)), var(--tp-atlas-bg, #0b2740); border: 1px solid var(--tp-edge);
+  border-top: .5px solid var(--tp-edge-top, var(--tp-edge)); color: var(--tp-ink); overflow: hidden;
+  -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter); }
+.as-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--tp-line); }
+.as-cab b { font-size: 16px; font-weight: 600; }
+.as-cab span { display: block; font-size: 13px; color: var(--tp-meta); }
+.as-cerrar { flex: none; width: 36px; height: 36px; border-radius: 50%; border: none; display: inline-flex;
+  align-items: center; justify-content: center; background: rgba(201, 229, 253, .13); color: var(--tp-ink); cursor: pointer; }
+.as-cerrar:hover { background: rgba(201, 229, 253, .22); }
+
+/* Mensajes */
+.as-mensajes { flex: 1; list-style: none; margin: 0; padding: 12px; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 10px; overscroll-behavior: contain; }
+.as-burbuja { max-width: 88%; padding: 10px 13px; border-radius: 18px; font-size: 15px; line-height: 1.45; }
+.as-burbuja p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.as-el { align-self: flex-start; background: rgba(201, 229, 253, .11); border: 1px solid var(--tp-line);
+  border-bottom-left-radius: 6px; }
+.as-yo { align-self: flex-end; background: #edf7ff; color: #12324b; border-bottom-right-radius: 6px; }
+.as-error { border-color: rgba(255, 194, 191, .5); color: #ffc2bf; }
+.as-meta { display: block; margin-top: 4px; font-size: 11px; color: var(--tp-meta); }
+
+/* Botones sugeridos dentro de la burbuja */
+.as-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.as-acciones button { min-height: 38px; padding: 0 13px; border-radius: var(--tp-pill-radius); font: inherit; font-size: 14px;
+  font-weight: 560; cursor: pointer; }
+.as-acciones button:disabled { opacity: .45; cursor: not-allowed; }
+.as-chip { background: transparent; color: var(--tp-ice); border: 1px solid rgba(180, 229, 255, .45); }
+.as-chip:hover:not(:disabled) { background: rgba(180, 229, 255, .12); }
+.as-confirmar { background: var(--tp-low); color: #0b2b27; border: none; }
+.as-cancelar { background: rgba(201, 229, 253, .13); color: var(--tp-ink); border: none; }
+
+/* Escribiendo… */
+.as-escribiendo { display: flex; gap: 5px; padding: 14px 16px; }
+.as-escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: var(--tp-meta); animation: as-punto 1s infinite ease-in-out; }
+.as-escribiendo span:nth-child(2) { animation-delay: .15s; }
+.as-escribiendo span:nth-child(3) { animation-delay: .3s; }
+@keyframes as-punto { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .as-escribiendo span { animation: none; } }
+
+.as-aviso { margin: 0; padding: 6px 14px; font-size: 13px; color: var(--tp-sub); border-top: 1px solid var(--tp-line); }
+
+/* Entrada */
+.as-entrada { display: flex; gap: 8px; align-items: center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--tp-line); }
+.as-entrada input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: var(--tp-pill-radius);
+  border: 1px solid var(--tp-line); background: var(--tp-field, rgba(255, 255, 255, .06)); color: var(--tp-ink);
+  font: inherit; font-size: 16px; /* 16 px: iOS no hace zoom al escribir */ }
+.as-entrada button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer; }
+.as-entrada button:disabled { opacity: .45; cursor: not-allowed; }
+.as-enviar { background: #edf7ff; color: #12324b; }
+.as-mic { background: rgba(201, 229, 253, .13); color: var(--tp-ink); }
+.as-mic.grabando { background: var(--tp-critical, #ff6b6b); color: #fff; }
+
+@media (max-width: 480px) {
+  .asistente { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: min(80vh, 600px); border-radius: 18px; }
+  .as-flotante { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .as-burbuja { max-width: 94%; }
+}

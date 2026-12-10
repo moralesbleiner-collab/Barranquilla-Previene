@@ -64,7 +64,7 @@ def test_lluvia_aguas_arriba_sin_lluvia_local_da_naranja():
 
 def test_lejos_de_arroyos_y_sin_lluvia_es_verde_con_matiz():
     a = AV.evaluar_lugar(LEJOS, ctx(), {AV.celda(LEJOS["lat"], LEJOS["lon"]): SECA}, None, AHORA)
-    assert a["estado"] == "verde" and a["titulo"] == "Sin amenaza detectada"
+    assert a["estado"] == "verde" and a["titulo"] == "Sin aviso activo"
     assert "no significa" in a["accion"]
 
 

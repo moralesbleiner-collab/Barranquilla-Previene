@@ -116,8 +116,10 @@ function Contenido({ plan, narracion, estado, amenazas }: {
         {narracion?.generado_por === "qvac"
           ? `Redactado por QVAC (${narracion.modelo ?? "modelo local"}) a partir de las cifras del plan; las cifras se verificaron contra los datos.`
           : "Texto armado por reglas a partir de las cifras del plan (QVAC no estaba disponible o su texto no pasó la verificación)."}
+        {qvac.opciones_qvac ? ` QVAC diseñó ${qvac.opciones_qvac} opciones (${qvac.opciones_qvac_admisibles ?? 0} cumplen las reglas de seguridad).` : ""}
         {" "}Medida de cada zona: {qvac.por_qvac} elegidas por QVAC entre opciones simuladas y {qvac.por_regla} por la regla
         (cuando solo había una opción admisible o QVAC no respondió).
+        {qvac.planes_qvac ? ` Planes de acción redactados por QVAC y verificados: ${qvac.planes_qvac} de ${qvac.zonas}.` : ""}
       </p>
 
       <div className="inf-dos">

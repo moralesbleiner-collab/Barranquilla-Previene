@@ -24,7 +24,7 @@ class MotorFalso:
         self.modelo = "MODELO_FALSO"
         self.llamadas = 0
 
-    async def completar(self, mensajes, predict):
+    async def completar(self, mensajes, predict, timeout_s=None):
         self.llamadas += 1
         return self.respuesta, None if self.respuesta else "sin respuesta", 0.4
 
@@ -97,13 +97,13 @@ def test_parsear_respuestas():
 
 
 def test_qvac_elige_y_el_plan_cambia(plan):
-    z = _zona_con_eleccion(plan, "obra_mayor")
-    o = z.opcion("obra_mayor")
+    z = _zona_con_eleccion(plan, "reubicar_criticos")
+    o = z.opcion("reubicar_criticos")
     m = o.metricas
     motor = MotorFalso(f"OPCION: {o.letra}\nRAZON: Saca de riesgo crítico a las {m['personas_que_salen']} personas "
                        f"y cuesta {PL._millones(o.costo_cop)} millones.")
     dec, codigo = asyncio.run(PL.decidir(motor, z))
-    assert codigo == "obra_mayor" and dec.por == "qvac" and dec.razon_de == "qvac"
+    assert codigo == "reubicar_criticos" and dec.por == "qvac" and dec.razon_de == "qvac"
     z.elegir(codigo, dec)
     P.recomponer(plan)
     assert z.medida == o.medida and z.componentes is o.componentes
@@ -131,13 +131,13 @@ def test_sin_respuesta_no_decide(plan):
 
 def test_creador_guarda_y_reaplica_decisiones(datos, tmp_path):
     plan = _plan(datos)
-    z = _zona_con_eleccion(plan, "obra_mayor")
-    letra = z.opcion("obra_mayor").letra
+    z = _zona_con_eleccion(plan, "reubicar_criticos")
+    letra = z.opcion("reubicar_criticos").letra
     motor = MotorFalso(f"OPCION: {letra}\nRAZON: Es la opción {letra}.")
     creador = PL.CreadorPlan(motor, tmp_path / "plan_qvac.json")
     asyncio.run(creador._crear(lambda: plan))
     assert creador.estado == "listo" and (tmp_path / "plan_qvac.json").exists()
-    assert z.elegida == "obra_mayor" and z.decision.por == "qvac"
+    assert z.elegida == "reubicar_criticos" and z.decision.por == "qvac"
     info = creador.info(plan)
     assert info["por_qvac"] + info["por_regla"] == len(plan.zonas)
 
@@ -147,7 +147,7 @@ def test_creador_guarda_y_reaplica_decisiones(datos, tmp_path):
     creador2 = PL.CreadorPlan(motor2, tmp_path / "plan_qvac.json")
     assert creador2.aplicar_cache(nuevo) == info["por_qvac"]
     z2 = next(x for x in nuevo.zonas if x.zona.id == z.zona.id)
-    assert z2.elegida == "obra_mayor" and z2.decision.por == "qvac"
+    assert z2.elegida == "reubicar_criticos" and z2.decision.por == "qvac"
     asyncio.run(creador2._crear(lambda: nuevo))
     assert motor2.llamadas == 0
 
@@ -190,12 +190,19 @@ def test_regla_4_ley_1523_no_traslada_si_se_puede_mitigar(plan):
 
 def test_decidir_una_sola_zona(datos, tmp_path):
     plan = _plan(datos)
-    z = _zona_con_eleccion(plan, "obra_mayor")
+    z = _zona_con_eleccion(plan, "reubicar_criticos")
     otras = {x.zona.id: x.elegida for x in plan.zonas if x is not z}
-    letra = z.opcion("obra_mayor").letra
+    letra = z.opcion("reubicar_criticos").letra
     creador = PL.CreadorPlan(MotorFalso(f"OPCION: {letra}\nRAZON: Es la opción {letra}."), tmp_path / "p.json")
     assert asyncio.run(creador.decidir_zona(plan, z))
-    assert z.elegida == "obra_mayor" and z.decision.por == "qvac"
+    assert z.elegida == "reubicar_criticos" and z.decision.por == "qvac"
     assert {x.zona.id: x.elegida for x in plan.zonas if x is not z} == otras  # las demás zonas no cambian
     assert not asyncio.run(PL.CreadorPlan(MotorFalso(None)).decidir_zona(plan, z))  # sin respuesta: nada cambia
-    assert z.elegida == "obra_mayor"
+    assert z.elegida == "reubicar_criticos"
+
+
+def test_eleccion_mas_del_doble_de_cara_sin_beneficio_decide_la_regla(plan):
+    z = _zona_con_eleccion(plan, "obra_mayor")
+    letra = z.opcion("obra_mayor").letra  # la canalización saca a las mismas personas por mucho más
+    dec, codigo = asyncio.run(PL.decidir(MotorFalso(f"OPCION: {letra}\nRAZON: Baja de nivel a más inmuebles."), z))
+    assert codigo is None and dec.por == "regla" and "más del doble" in dec.motivo

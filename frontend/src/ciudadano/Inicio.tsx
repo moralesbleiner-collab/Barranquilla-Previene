@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { api, hora } from "../api";
 import { Narracion } from "../componentes/Narrador";
+import PuntosAyuda from "../componentes/PuntosAyuda";
 import type { Aviso, EstadoAviso, HoraLluvia, LugarGuardado } from "../tipos";
 import { NOMBRE_TIPO } from "../tipos";
 
@@ -223,7 +224,9 @@ export function Widgets({ a, onRiesgo }: { a: Aviso; onRiesgo: () => void }) {
 
 /** Qué hacer: una frase y dos acciones (guía completa y explicación sencilla con QVAC). */
 export function QueHacer({ a, l, clave }: { a: Aviso; l: LugarGuardado; clave: string }) {
-  const [ver, setVer] = useState<"guia" | "facil" | null>(null);
+  const [ver, setVer] = useState<"guia" | "facil" | "ir" | null>(null);
+  // Sin zona de amenaza conocida se buscan puntos para inundación: los avisos de esta vista son por arroyos.
+  const tipo = a.exposicion?.amenaza_tipo ?? "inundacion";
   return (
     <Widget titulo="Qué hacer" icono="hacer" ancho>
       <p className="accion">{primeraFrase(a.accion)}</p>
@@ -231,6 +234,7 @@ export function QueHacer({ a, l, clave }: { a: Aviso; l: LugarGuardado; clave: s
       <div className="botones-hacer">
         <button className="btn-vidrio" onClick={() => setVer("guia")}>Ver guía</button>
         <button className="btn-vidrio btn-qvac" onClick={() => setVer("facil")}>Explícamelo fácil</button>
+        <button className="btn-vidrio" onClick={() => setVer("ir")}>¿A dónde ir?</button>
       </div>
       {ver === "guia" && (
         <Detalle titulo="Qué hacer" onCerrar={() => setVer(null)}>
@@ -238,6 +242,11 @@ export function QueHacer({ a, l, clave }: { a: Aviso; l: LugarGuardado; clave: s
           {a.estado !== "verde" && <p>{a.motivo}{a.ventana && ` Según el pronóstico, ${a.ventana.texto}.`}</p>}
           {a.alerta_oficial && <p><b>{a.alerta_oficial.emisor}:</b> {a.alerta_oficial.texto} Alcance: {a.alerta_oficial.alcance}.</p>}
           <ul className="recomendaciones">{a.recomendaciones.map((r) => <li key={r}>{r}</li>)}</ul>
+        </Detalle>
+      )}
+      {ver === "ir" && (
+        <Detalle titulo="¿A dónde ir?" onCerrar={() => setVer(null)}>
+          <PuntosAyuda origen={{ lat: l.lat, lon: l.lon, tipo }} titulo={`Puntos seguros cerca de ${l.nombre}`} />
         </Detalle>
       )}
       {ver === "facil" && (

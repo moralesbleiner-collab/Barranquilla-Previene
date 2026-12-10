@@ -4,7 +4,8 @@ import { CircleMarker, Tooltip } from "react-leaflet";
 import { api, num } from "../api";
 import Mapa, { CreditosMapa } from "../componentes/Mapa";
 import { LeyendaMapa } from "./comunes";
-import type { EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, Notificacion } from "../tipos";
+import { CapaVivo, CasasVivo, COLOR_VIVO, FuentesVivo, ResumenVivo } from "./EnVivo";
+import type { EstadoLluvia, EstadoZonaLluvia, GeoJSONAmenazas, InfoLluvia, Notificacion, RespuestaEnVivo } from "../tipos";
 
 const COLOR_ESTADO: Record<EstadoLluvia, string> = {
   alerta: "#ff8984", preaviso: "#ffb368", normal: "#7ddac9", sin_umbral: "#a9bccb", sin_dato: "#6b8191",
@@ -165,6 +166,8 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
   const [zonaSel, setZonaSel] = useState<string | null>(null);
   const [notif, setNotif] = useState<Notificacion | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [modo, setModo] = useState<"repeticion" | "vivo">("repeticion");
+  const [vivo, setVivo] = useState<RespuestaEnVivo | null>(null);
   const reloj = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -183,10 +186,24 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
     if (t === null) return;
     let vivo = true;
     api.lluviaEstado(aIso(t)).then((r) => vivo && setZonas(r.zonas)).catch(() => undefined);
+    if (modo === "repeticion") api.enVivo(aIso(t)).then((r) => vivo && setVivo(r)).catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [t]);
+  }, [t, modo]);
+
+  // En vivo: las señales actuales (fuentes en vivo), cada minuto.
+  useEffect(() => {
+    if (modo !== "vivo") return;
+    let activo = true;
+    const cargar = () => api.enVivo().then((r) => activo && setVivo(r)).catch((e) => setError(String(e.message ?? e)));
+    cargar();
+    const id = setInterval(cargar, 60_000);
+    return () => {
+      activo = false;
+      clearInterval(id);
+    };
+  }, [modo]);
 
   useEffect(() => {
     if (!jugando) return;
@@ -196,7 +213,10 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
     };
   }, [jugando, hasta]);
 
-  const colores = useMemo(() => Object.fromEntries(zonas.map((z) => [z.zona, COLOR_ESTADO[z.estado]])), [zonas]);
+  const colores = useMemo(() => modo === "vivo" && vivo
+    ? Object.fromEntries(vivo.zonas.map((z) => [z.zona, z.en_alerta ? COLOR_VIVO.alerta : z.en_preaviso ? COLOR_VIVO.preaviso : COLOR_VIVO.normal]))
+    : Object.fromEntries(zonas.map((z) => [z.zona, COLOR_ESTADO[z.estado]])), [zonas, vivo, modo]);
+  const casasZona = (id: string) => vivo?.zonas.find((x) => x.zona === id);
   const enAlerta = zonas.filter((z) => z.estado === "alerta");
   const sel = zonas.find((z) => z.zona === zonaSel) ?? enAlerta[0] ?? zonas.find((z) => z.estacion) ?? null;
   const v = info?.validacion;
@@ -208,6 +228,40 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
     <div className="cuerpo">
       <aside className="panel">
         <h2>Alertas por lluvia sobre el umbral</h2>
+        <div className="segmentos" role="tablist" aria-label="Qué lluvia mostrar">
+          <button role="tab" aria-selected={modo === "repeticion"} className={modo === "repeticion" ? "activo" : ""}
+            onClick={() => setModo("repeticion")}>Septiembre 2026 (datos del reto)</button>
+          <button role="tab" aria-selected={modo === "vivo"} className={modo === "vivo" ? "activo" : ""}
+            onClick={() => { setJugando(false); setModo("vivo"); }}>Ahora (en vivo)</button>
+        </div>
+        {modo === "vivo" ? (
+          vivo && vivo.modo === "en_vivo" ? (
+            <>
+              <p className="nota">Lluvia de la última hora y de las últimas 72 h en cada zona, de las fuentes conectadas.
+                Cada casa se compara con <b>su propio umbral</b>.</p>
+              <ResumenVivo r={vivo} />
+              <ul className="lista-zonas-lluvia">
+                {[...vivo.zonas].sort((a, b) => b.en_alerta - a.en_alerta || b.en_preaviso - a.en_preaviso).map((z) => (
+                  <li key={z.zona} className={z.zona === zonaSel ? "activo" : ""}>
+                    <button onClick={() => setZonaSel(z.zona)}>
+                      <span className="estado-lluvia" style={{ background: z.en_alerta ? COLOR_VIVO.alerta : z.en_preaviso ? COLOR_VIVO.preaviso : COLOR_VIVO.normal }}>
+                        {z.en_alerta ? `${z.en_alerta} en alerta` : z.en_preaviso ? `${z.en_preaviso} en preaviso` : "Normal"}</span>
+                      <b>{z.zona}</b>
+                      <span className="lluvia-mm">{z.mm_h !== null ? `${num(z.mm_h, 1)} mm/h` : "—"}
+                        {z.acumulado_72h !== null ? ` · ${num(z.acumulado_72h, 0)} mm en 72 h` : ""}</span>
+                      <span className="lluvia-exp">{z.fuente ?? "sin dato"}{z.alerta_deslizamiento ? ` · alerta ${z.alerta_deslizamiento} por deslizamiento` : ""}{z.alerta_incendio ? ` · alerta ${z.alerta_incendio} por incendio` : ""}</span>
+                    </button>
+                    {z.zona === zonaSel && z.notas && z.notas.length > 0 && (
+                      <ul className="vivo-notas">{z.notas.map((n) => <li key={n}>{n}</li>)}</ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <CasasVivo r={vivo} zona={zonaSel} />
+              <FuentesVivo fuentes={vivo.fuentes} />
+            </>
+          ) : <p className="cargando">Consultando las fuentes en vivo…</p>
+        ) : (<>
         <p className="nota">Regla: <b>alerta</b> si la estación que cubre la zona registra lluvia ≥ el umbral de la zona
           (mm/h); <b>preaviso</b> desde el 75 %. Reproducción de septiembre de 2026 con los datos del reto (simulación).</p>
         <div className="reproductor">
@@ -231,7 +285,8 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
                 <span className="estado-lluvia" style={{ background: COLOR_ESTADO[z.estado] }}>{NOMBRE_ESTADO[z.estado]}</span>
                 <b>{z.zona}</b>
                 <span className="lluvia-mm">{z.mm !== null ? `${num(z.mm, 1)} mm/h` : "—"}{z.umbral_mm_h ? ` / ${z.umbral_mm_h}` : ""}</span>
-                <span className="lluvia-exp">{num(z.inmuebles)} inm. · {num(z.personas)} pers.</span>
+                <span className="lluvia-exp">{num(z.inmuebles)} inm. · {num(z.personas)} pers.
+                  {(casasZona(z.zona)?.en_alerta ?? 0) > 0 && <> · <b>{casasZona(z.zona)!.en_alerta} casas en alerta propia</b></>}</span>
               </button>
             </li>
           ))}
@@ -252,6 +307,13 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
             )}
           </div>
         )}
+        {vivo && vivo.modo === "repeticion" && (
+          <>
+            <ResumenVivo r={vivo} />
+            <CasasVivo r={vivo} zona={sel?.zona ?? null} />
+          </>
+        )}
+        </>)}
         {v && (
           <div className="validacion">
             <h3>¿La regla habría avisado a tiempo?</h3>
@@ -279,6 +341,7 @@ export default function Lluvia({ amenazas }: { amenazas: GeoJSONAmenazas | null 
       <div className="zona-mapa columna">
         <div className="mapa-lluvia">
           <Mapa amenazas={amenazas} colorZona={colores} onZona={setZonaSel}>
+            {vivo && <CapaVivo r={vivo} />}
             {info.estaciones.map((e) => {
               const z = zonas.find((x) => x.estacion === e.id);
               return (

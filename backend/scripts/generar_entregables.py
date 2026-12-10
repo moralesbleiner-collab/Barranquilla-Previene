@@ -61,7 +61,11 @@ def main() -> None:
            "costo_plan_cop": round(sum(z.costo_cop for z in plan.zonas)),
            "costo_anual_cop": round(sum(z.costo_anual_cop for z in plan.zonas)),
            "plan_creado_por": {"qvac": por_qvac, "regla": len(plan.zonas) - por_qvac,
-                               "modelo_qvac": creador.motor.modelo if por_qvac else None},
+                               "modelo_qvac": creador.motor.modelo if por_qvac else None,
+                               "opciones_disenadas_por_qvac": sum(1 for z in plan.zonas for o in z.opciones
+                                                                  if o.origen == "qvac"),
+                               "planes_de_accion_por_qvac": sum(1 for z in plan.zonas
+                                                                if (z.plan_detallado or {}).get("por") == "qvac")},
            "validacion_lluvia": {k: v for k, v in lluvia.validar().items() if k != "detalle"}}
     (salida / "indicadores.json").write_text(json.dumps(ind, ensure_ascii=False, indent=2), encoding="utf-8")
 

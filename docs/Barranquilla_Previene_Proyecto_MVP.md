@@ -95,7 +95,7 @@ Separar **exposición territorial permanente** de **amenaza dinámica**. Una viv
 
 | Estado | Significado | Acción ciudadana |
 |---|---|---|
-| Verde — Sin amenaza detectada | Fuentes requeridas vigentes y sin señales relevantes según reglas aprobadas. | Mantenerse informado; no equivale a ausencia de riesgo. |
+| Verde — Sin aviso activo | Fuentes requeridas vigentes y sin señales relevantes según reglas aprobadas. | Mantenerse informado; no equivale a ausencia de riesgo. |
 | Amarillo — Infórmate | Condiciones previstas que podrían favorecer la formación de arroyos. | Revisar el plan familiar y consultar actualizaciones. |
 | Naranja — Prepárate | Evidencia de incremento significativo de amenaza según criterios validados. | Preparar elementos esenciales, evitar desplazamientos por tramos expuestos y consultar instrucciones oficiales. |
 | Rojo — Actúa | Emergencia confirmada por fuente competente o alerta oficial crítica aplicable. | Seguir instrucciones oficiales; no cruzar corrientes de agua a pie ni en vehículo. |

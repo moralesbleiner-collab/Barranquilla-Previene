@@ -1,11 +1,14 @@
 /** Ficha de un inmueble para el funcionario: por qué tiene ese puntaje, qué propone el plan, hogares (minimizados),
- * visitas de campo y la ficha imprimible para la familia. */
+ * visitas de campo (las registra el equipo de campo, en /campo) y la ficha imprimible para la familia. */
 import { useEffect, useRef, useState } from "react";
+import PuntosAyuda from "../componentes/PuntosAyuda";
+import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import { createPortal } from "react-dom";
 import { api, fechaHora, num } from "../api";
 import { Narracion } from "../componentes/Narrador";
-import type { Consulta, DetalleInmueble, Factor } from "../tipos";
+import type { Consulta, DetalleInmueble, Factor, UmbralFicha } from "../tipos";
 import { NOMBRE_NIVEL } from "../tipos";
+import { SENALES } from "../componentes/FormVisita";
 import { Chip, ChipMedida, siNo } from "./comunes";
 
 const f2 = (x: number) => num(x, 2);
@@ -28,6 +31,37 @@ function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
 }
 
 /** Tarjeta desplegable estilo iOS: título, resumen corto y flecha; cerrada por defecto. */
+/** Umbral de lluvia propio de la casa: cuánto le quita (o le suma) cada condición al umbral de la zona. */
+function UmbralPropio({ u }: { u: UmbralFicha }) {
+  const vivo = u.en_vivo;
+  return (
+    <section className="umbral-propio">
+      <div className="tp-cab">
+        <h3>Umbral de lluvia propio</h3>
+        {vivo && vivo.estado !== "normal" && <span className={`vivo-chip e-${vivo.estado}`}>{vivo.estado === "alerta" ? "En alerta ahora" : "Preaviso ahora"}</span>}
+      </div>
+      {u.umbral_mm_h !== null ? (
+        <>
+          <p className="up-cifra"><b>{num(u.umbral_mm_h, 1)} mm/h</b> <span className="nota">· la zona alerta con {num(u.umbral_zona_mm_h ?? 0, 0)} mm/h
+            {u.umbral_acumulado_mm !== null ? ` · en 72 h: ${num(u.umbral_acumulado_mm, 0)} mm` : ""}</span></p>
+          <ul className="up-componentes">
+            {u.componentes.map((c) => (
+              <li key={c.clave}>
+                <span>{c.nombre} <small className="nota">({c.dato})</small></span>
+                <b className={(c.mm_h ?? 0) > 0 ? "baja" : (c.mm_h ?? 0) < 0 ? "sube" : ""}>
+                  {(c.mm_h ?? 0) > 0 ? `−${num(c.mm_h ?? 0, 1)}` : (c.mm_h ?? 0) < 0 ? `+${num(-(c.mm_h ?? 0), 1)}` : "0"} mm/h</b>
+              </li>
+            ))}
+          </ul>
+          <p className="nota">El umbral de la zona es el de la casa típica de la zona. Esta casa lo tiene más bajo si está
+            más cerca del arroyo (o en más pendiente), es más frágil o ya tuvo eventos; más alto si es más firme.</p>
+        </>
+      ) : <p className="nota">Zona sin umbral de lluvia (incendio forestal): la señal en vivo es el fuego visto por satélite cerca.</p>}
+      {vivo && <p className="up-vivo">Ahora: {vivo.motivo}. Riesgo {num(vivo.puntaje, 0)} → <b>{num(vivo.puntaje_en_vivo, 0)}</b> ({NOMBRE_NIVEL[vivo.nivel_en_vivo]}).</p>}
+    </section>
+  );
+}
+
 function Acordeon({ titulo, resumen, children }: { titulo: string; resumen?: React.ReactNode; children: React.ReactNode }) {
   return (
     <details className="acordeon">
@@ -42,73 +76,6 @@ function Acordeon({ titulo, resumen, children }: { titulo: string; resumen?: Rea
   );
 }
 
-const SENALES: Record<string, string> = {
-  grietas: "Grietas", humedad: "Humedad", inclinacion: "Inclinación", socavacion: "Socavación",
-  construccion_nueva: "Construcción nueva",
-};
-
-function FormVisita({ d, onHecho }: { d: DetalleInmueble; onHecho: () => void }) {
-  const [estado, setEstado] = useState(d.estado_estructural ?? "");
-  const [material, setMaterial] = useState(d.material ?? "");
-  const [muro, setMuro] = useState<string>(d.muro_contencion === null ? "" : d.muro_contencion ? "si" : "no");
-  const [senales, setSenales] = useState<string[]>([]);
-  const [notas, setNotas] = useState("");
-  const [enviando, setEnviando] = useState(false);
-  const [res, setRes] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const enviar = () => {
-    setEnviando(true);
-    setError(null);
-    api.registrarVisita({
-      id_inmueble: d.id, estado_estructural: estado || null, material: material || null,
-      muro_contencion: muro === "" ? null : muro === "si", senales, notas,
-    }).then((r) => {
-      setRes(`Visita guardada. Riesgo: ${num(r.antes.puntaje, 1)} → ${num(r.despues.puntaje, 1)} (puesto ${r.antes.posicion} → ${r.despues.posicion}).`
-        + (r.datos_retirados ? " Se borraron datos personales de las notas." : ""));
-      onHecho();
-    }).catch((e) => setError(String(e.message ?? e))).finally(() => setEnviando(false));
-  };
-  return (
-    <div className="form-visita">
-      <label>Estado estructural
-        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-          <option value="">Sin cambio</option>
-          {["Bueno", "Regular", "Malo"].map((x) => <option key={x}>{x}</option>)}
-        </select>
-      </label>
-      <label>Material predominante
-        <select value={material} onChange={(e) => setMaterial(e.target.value)}>
-          <option value="">Sin cambio</option>
-          {["Bloque/concreto", "Mixto", "Bahareque", "Madera", "Materiales recuperados"].map((x) => <option key={x}>{x}</option>)}
-        </select>
-      </label>
-      {d.tipo === "deslizamiento" && (
-        <label>Muro de contención
-          <select value={muro} onChange={(e) => setMuro(e.target.value)}>
-            <option value="">Sin cambio</option><option value="si">Sí</option><option value="no">No</option>
-          </select>
-        </label>
-      )}
-      <fieldset>
-        <legend>Señales observadas</legend>
-        {Object.entries(SENALES).map(([k, v]) => (
-          <label key={k} className="check">
-            <input type="checkbox" checked={senales.includes(k)}
-              onChange={() => setSenales((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))} /> {v}
-          </label>
-        ))}
-      </fieldset>
-      <label>Notas (sin nombres ni teléfonos: se borran solos)
-        <textarea value={notas} maxLength={600} rows={2} onChange={(e) => setNotas(e.target.value)} />
-      </label>
-      <button className="btn-principal" disabled={enviando} onClick={enviar}>
-        {enviando ? "Guardando…" : "Guardar visita y recalcular"}
-      </button>
-      {res && <p className="ok">{res}</p>}
-      {error && <p className="error-suave">{error}</p>}
-    </div>
-  );
-}
 
 /** Ficha para entregar a la familia: solo la vivienda, su riesgo, lo que propone el plan y qué hacer. */
 function FichaFamilia({ d, consejos, onCerrar }: { d: DetalleInmueble; consejos: Consulta | null; onCerrar: () => void }) {
@@ -176,13 +143,15 @@ function FichaFamilia({ d, consejos, onCerrar }: { d: DetalleInmueble; consejos:
   );
 }
 
-export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar: () => void; onCambio: () => void }) {
+export default function Ficha({ id, onCerrar, onAyuda }: {
+  id: string; onCerrar: () => void; onCambio?: () => void;
+  /** Para dibujar en el mapa los puntos de ayuda y la ruta a pie. */
+  onAyuda?: (puntos: PuntoAyuda[], ruta: RutaAyuda | null) => void;
+}) {
   const [d, setD] = useState<DetalleInmueble | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [verVisita, setVerVisita] = useState(false);
   const [imprimir, setImprimir] = useState(false);
   const [consejos, setConsejos] = useState<Consulta | null>(null);
-  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let vivo = true;
@@ -191,7 +160,7 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
     return () => {
       vivo = false;
     };
-  }, [id, version]);
+  }, [id]);
 
   if (error) return <div className="ficha"><p className="error-suave">{error}</p></div>;
   if (!d) return <div className="ficha"><p className="cargando">Cargando ficha…</p></div>;
@@ -235,6 +204,8 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
           <p><span>{d.menores_5 + d.adultos_mayores + d.personas_discapacidad} vulnerables</span></p>
         </div>
       </div>
+      {d.umbral && <UmbralPropio u={d.umbral} />}
+      <PuntosAyuda origen={{ inmuebleId: d.id }} onCambio={onAyuda} titulo="A dónde evacuar a pie" />
       <section className="tarjeta-plan">
         <div className="tp-cab">
           <h3>Qué propone el plan</h3>
@@ -247,11 +218,9 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
         <p className="tp-despues">Con el plan: {d.despues.reubicado ? <Chip nivel="reubicado" /> : <Chip nivel={d.despues.nivel} puntaje={d.despues.puntaje} />}</p>
         <div className="fila-botones">
           <button className="btn-principal" onClick={abrirImpresion}>Imprimir ficha para la familia</button>
-          <button className="btn-secundario" onClick={() => setVerVisita(!verVisita)}>
-            {verVisita ? "Cancelar visita" : "Registrar visita"}
-          </button>
         </div>
-        {verVisita && <FormVisita d={d} onHecho={() => { setVersion((v) => v + 1); onCambio(); }} />}
+        <p className="nota">Las visitas las registra el equipo de campo desde su vista (/campo); aquí aparecen al
+          guardarse y el riesgo se recalcula.</p>
         <Narracion clave={`inm:${d.id}:${a.puntaje}`} pedir={() => api.narrarInmueble(d.id)}
           etiqueta="Explicar para la familia (QVAC)" titulo="Explicación para la familia" />
       </section>
@@ -302,7 +271,7 @@ export default function Ficha({ id, onCerrar, onCambio }: { id: string; onCerrar
           <Acordeon titulo="Visitas registradas" resumen={`${d.visitas.length}`}>
             <ul className="lista-visitas">
               {d.visitas.map((v) => (
-                <li key={v.id}>{v.fecha}: {v.estado_estructural ?? "—"} · {v.material ?? "—"}
+                <li key={v.id}>{v.fecha}{v.por ? ` (${v.por})` : ""}: {v.estado_estructural ?? "—"} · {v.material ?? "—"}
                   {v.senales.length > 0 && ` · ${v.senales.map((s) => SENALES[s] ?? s).join(", ")}`}
                   {v.notas && <em> «{v.notas}»</em>} <small>(antes {num(v.puntaje_antes, 1)})</small></li>
               ))}

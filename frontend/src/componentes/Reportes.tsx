@@ -7,6 +7,35 @@ import type { Bandeja, EstadoReporte, Reporte } from "../tipos";
 const ORDEN_ESTADOS: EstadoReporte[] = ["recibido", "en_revision", "atendido", "descartado"];
 const POR = { persona: "la persona", qvac: "QVAC", palabras_clave: "palabras clave" } as Record<string, string>;
 
+/** Fotos de un reporte: se piden solo al abrirlo (cada vista queda en la bitácora). Clic para verla en grande. */
+function FotosReporte({ codigo, n }: { codigo: string; n: number }) {
+  const [urls, setUrls] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    const hechas: string[] = [];
+    Promise.all(Array.from({ length: n }, (_, i) => api.fotoReporte(codigo, i + 1)))
+      .then((u) => { hechas.push(...u); if (vivo) setUrls(u); })
+      .catch((x) => vivo && setError(String(x.message ?? x)));
+    return () => {
+      vivo = false;
+      hechas.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [codigo, n]);
+  if (error) return <p className="nota error-suave">No se pudieron cargar las fotos: {error}</p>;
+  if (!urls.length) return <p className="nota">Cargando fotos…</p>;
+  return (
+    <div className="fotos-bandeja" onClick={(e) => e.stopPropagation()}>
+      {urls.map((u, i) => (
+        <a key={u} href={u} target="_blank" rel="noreferrer" title="Abrir en grande">
+          <img src={u} alt={`Foto ${i + 1} del reporte ${codigo}`} />
+        </a>
+      ))}
+      <p className="nota">Sin metadatos (ubicación, celular). La vista quedó en la bitácora.</p>
+    </div>
+  );
+}
+
 /** Bandeja de reportes ciudadanos: la oficina los revisa y cambia su estado. */
 export function BandejaReportes({ bandeja, sel, onSel, onCambio, onCerrar }: {
   bandeja: Bandeja;
@@ -61,12 +90,15 @@ export function BandejaReportes({ bandeja, sel, onSel, onCambio, onCerrar }: {
             <div className="reporte-cab">
               <b>{r.codigo}</b>
               {r.urgente && <span className="chip-urgente">Posible emergencia</span>}
+              {r.fotos > 0 && <span className="chip-fotos">{r.fotos === 1 ? "1 foto" : `${r.fotos} fotos`}</span>}
               <span className="nota">{fechaHora(r.creado_en)}</span>
             </div>
             <div className="reporte-tipo">{r.nombre_tipo}
               <span className="nota"> · clasificado por {POR[r.tipo_elegido_por] ?? r.tipo_elegido_por}</span>
             </div>
             <p>{r.descripcion}</p>
+            {r.fotos > 0 && r.codigo === sel && <FotosReporte codigo={r.codigo} n={r.fotos} />}
+            {r.fotos > 0 && r.codigo !== sel && <p className="nota">Toca el reporte para ver las fotos.</p>}
             <div className="reporte-pie">
               <span className="nota">{r.sector ?? "Fuera de los sectores del plan"}
                 {r.amenazas.length > 0 && ` · amenaza ${r.amenazas.map((a) => a.replace(":", " ")).join(", ")}`}</span>

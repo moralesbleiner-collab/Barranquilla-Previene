@@ -5,17 +5,18 @@ import "./tokens.css";
 import "./estilos.css";
 import Panel from "./funcionario/Panel";
 import Ciudadano from "./Ciudadano";
+import Campo from "./campo/Campo";
 import { registrarServiceWorker } from "./ciudadano/lugares";
 
-// "/" es la vista pública para la comunidad; "/alcaldia", la herramienta de planeación.
+// Tres vistas: "/" para la comunidad, "/alcaldia" para planear y "/campo" para ejecutar y seguir los planes.
 const ruta = window.location.pathname.replace(/\/+$/, "");
-const esAlcaldia = ruta.endsWith("/alcaldia");
+const vista = ruta.endsWith("/alcaldia") ? <Panel /> : ruta.endsWith("/campo") ? <Campo /> : <Ciudadano />;
 
 // El service worker guarda la app para abrirla sin señal (modo campo) y recibe las notificaciones push.
 registrarServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {esAlcaldia ? <Panel /> : <Ciudadano />}
+    {vista}
   </StrictMode>,
 );

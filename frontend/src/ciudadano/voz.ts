@@ -14,11 +14,15 @@ export class Grabadora {
   private nodo: ScriptProcessorNode | null = null;
   private trozos: Float32Array[] = [];
   private tasa = 48000;
+  /** Tras detener: true si el micrófono entregó huecos de silencio absoluto en medio de la voz. */
+  cortes = false;
 
   async iniciar() {
     this.trozos = [];
     this.flujo = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      // Sin el procesado del navegador: la supresión de ruido y la cancelación de eco deforman la voz (más aún si el
+      // equipo ya trae su propio filtro, como Acer Purified Voice) y Whisper entiende peor. El volumen se ajusta después.
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
     this.ctx = new AudioContext();
     this.tasa = this.ctx.sampleRate;
@@ -51,9 +55,32 @@ export class Grabadora {
       i += t.length;
     }
     this.trozos = [];
+    this.cortes = huecosDeSilencio(todo, this.tasa) >= 0.15;
     const voz = recortarSilencio(await remuestrear(todo, this.tasa, TASA), TASA);
     return voz ? wavBase64(normalizar(voz), TASA) : null;
   }
+}
+
+/** Segundos de silencio digital (muestras exactamente en cero, en tramos de 50 ms o más) entre la primera y la
+ * última voz. Un micrófono real nunca da cero exacto: lo producen filtros de ruido «con IA» del equipo o audífonos
+ * que apagan el audio entre palabras, y se comen el inicio y el final de las palabras. */
+function huecosDeSilencio(x: Float32Array, tasa: number): number {
+  let ini = 0;
+  while (ini < x.length && Math.abs(x[ini]) < 1e-3) ini++;
+  let fin = x.length - 1;
+  while (fin > ini && Math.abs(x[fin]) < 1e-3) fin--;
+  const minimo = Math.round(tasa * 0.05);
+  let total = 0;
+  let racha = 0;
+  for (let i = ini; i <= fin; i++) {
+    if (x[i] === 0) {
+      racha++;
+    } else {
+      if (racha >= minimo) total += racha;
+      racha = 0;
+    }
+  }
+  return total / tasa;
 }
 
 /** Cambia a 16 kHz con el remuestreador del navegador (con filtro antialias de calidad). Sin OfflineAudioContext,
@@ -88,7 +115,7 @@ function recortarSilencio(x: Float32Array, tasa: number): Float32Array | null {
   const orden = [...energias].sort((p, q) => p - q);
   const ruido = orden[Math.floor(orden.length * 0.1)];
   const pico = orden[orden.length - 1];
-  if (pico < 0.01) return null; // solo silencio
+  if (pico < 0.003) return null; // solo silencio
   const umbral = ruido + (pico - ruido) * 0.08;
   const primero = energias.findIndex((e) => e > umbral);
   let ultimo = energias.length - 1;
@@ -99,12 +126,12 @@ function recortarSilencio(x: Float32Array, tasa: number): Float32Array | null {
   return fin - ini >= tasa * 0.4 ? x.subarray(ini, fin) : null;
 }
 
-/** Sube el volumen hasta un pico de 0,9 (sin pasar de ×8): la voz baja o lejana se transcribe mejor. */
+/** Sube el volumen hasta un pico de 0,9 (sin pasar de ×20, ya sin el control de volumen del navegador). */
 function normalizar(x: Float32Array): Float32Array {
   let pico = 0;
   for (let i = 0; i < x.length; i++) pico = Math.max(pico, Math.abs(x[i]));
   if (pico === 0) return x;
-  const g = Math.min(8, 0.9 / pico);
+  const g = Math.min(20, 0.9 / pico);
   const y = new Float32Array(x.length);
   for (let i = 0; i < x.length; i++) y[i] = x[i] * g;
   return y;

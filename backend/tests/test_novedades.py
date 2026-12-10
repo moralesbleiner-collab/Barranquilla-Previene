@@ -53,7 +53,7 @@ class MotorFalso:
     def __init__(self, respuesta):
         self.respuesta = respuesta
 
-    async def completar(self, mensajes, predict):
+    async def completar(self, mensajes, predict, timeout_s=None):
         return self.respuesta, None if self.respuesta else "QVAC no está listo", 0.3
 
 
@@ -178,7 +178,7 @@ class MotorRespuestas:
     def __init__(self, *respuestas):
         self.respuestas = list(respuestas)
 
-    async def completar(self, mensajes, predict):
+    async def completar(self, mensajes, predict, timeout_s=None):
         r = self.respuestas.pop(0) if self.respuestas else None
         return r, None if r else "QVAC no está listo", 0.2
 
@@ -259,3 +259,19 @@ def test_frases_que_whisper_inventa_no_se_reportan(inventado):
 
 def test_quema_conjugada_es_humo_aunque_mencione_basura():
     assert C.tipo_por_palabras("el vecino quemó basura y todo se llenó de humo") == "humo"
+
+
+@pytest.mark.parametrize("dictado,esperado", [
+    ("el arroyo de la caye 72 se desbordó", "el arroyo de la calle 72 se desbordó"),
+    ("en la cabrera 38 hay un caño tapado", "en la carrera 38 hay un caño tapado"),
+    ("hay una grieta en una casa de via paraiso", "hay una grieta en una casa de Villa Paraíso"),
+])
+def test_lugares_mal_transcritos_se_corrigen_con_los_datos(dictado, esperado):
+    texto, cambios = VZ.corregir_lugares(dictado)
+    assert texto == esperado and cambios
+
+
+@pytest.mark.parametrize("frase", ["mi hermana vive en la cabrera de arriba", "en centro hay un caño tapado",
+                                   "el hospitales cerca de la carrera 38"])
+def test_frases_comunes_no_se_tocan(frase):
+    assert VZ.corregir_lugares(frase) == (frase, [])

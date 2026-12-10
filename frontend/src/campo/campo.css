@@ -1,0 +1,94 @@
+/* Vista de campo: una columna para el celular, sobre el mismo fondo y materiales del panel (tokens.css). */
+.app.campo { overflow: hidden; }
+.campo-cab { grid-template-columns: minmax(0, 1fr) auto; }
+.campo-cuerpo { position: absolute; inset: 0; overflow-y: auto;
+  background: var(--tp-veil-plan, none), radial-gradient(ellipse at 70% 30%, #23506a, var(--tp-atlas-bg) 70%); }
+.campo-pagina { max-width: 760px; margin: 0 auto; padding: calc(var(--alto-barra) + 10px) 14px 6rem; color: var(--tp-ink); }
+.campo-pagina h2 { font-size: 26px; font-weight: 480; letter-spacing: -.8px; margin: .2rem 0 .3rem; }
+.campo-pagina h3 { font-size: 16px; font-weight: 600; margin: 1.1rem 0 .5rem; }
+.campo-vacio { background: var(--tp-content); border: 1px solid var(--tp-edge); border-radius: 18px; padding: 1rem; color: var(--tp-sub); }
+.campo-pagina .volver { margin-bottom: .6rem; }
+.campo-pagina > .segmentos { margin: .8rem 0 .2rem; }
+.campo-pagina .segmentos button { min-height: 38px; padding: 0 14px; }
+
+/* Lista de planes enviados */
+.lista-planes-campo { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: 10px; }
+.lista-planes-campo button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
+  border-radius: 20px; border: 1px solid var(--tp-edge); border-top: .5px solid var(--tp-edge-top); background: var(--tp-content);
+  color: var(--tp-ink); font: inherit; -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter); }
+.lista-planes-campo button:hover { background: var(--tp-hover); }
+.lpc-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; }
+
+/* Estado de una acción y del plan: el texto lo dice; el color acompaña */
+.chip-tarea { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 12px; font-weight: 600; white-space: nowrap;
+  padding: 3px 10px; border-radius: var(--tp-pill-radius); border: 1px solid currentColor; }
+.chip-tarea::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip-tarea.t-pendiente, .chip-tarea.p-por_iniciar, .chip-tarea.t-enviado { color: var(--tp-unknown); }
+.chip-tarea.t-en_curso, .chip-tarea.p-en_ejecucion { color: var(--tp-ice); }
+.chip-tarea.t-hecha, .chip-tarea.p-terminado { color: var(--tp-low); }
+.chip-tarea.t-bloqueada, .chip-tarea.p-con_bloqueos { color: var(--tp-critical); }
+
+/* Avance */
+.avance-campo { display: flex; flex-direction: column; gap: 4px; }
+.ac-barra { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.ac-barra span { display: block; height: 100%; border-radius: 4px; background: var(--tp-low); }
+.ac-texto { margin: 0; font-size: 13px; color: var(--tp-sub); }
+.ac-texto b { color: var(--tp-ink); }
+
+.campo-zona-cab p { margin: .2rem 0; color: var(--tp-sub); font-size: 14px; }
+.seccion-campo > ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* Una acción */
+.tarea-campo, .inmueble-campo { padding: 12px 14px; border-radius: 18px; background: var(--tp-content); border: 1px solid var(--tp-edge);
+  border-left: 4px solid var(--tp-unknown); }
+.tarea-campo.t-en_curso { border-left-color: var(--tp-ice); }
+.tarea-campo.t-hecha { border-left-color: var(--tp-low); }
+.tarea-campo.t-bloqueada { border-left-color: var(--tp-critical); }
+.tc-fila { display: flex; gap: 10px; align-items: flex-start; }
+.tc-texto { margin: 0; font-size: 15px; line-height: 1.45; }
+.tc-num { color: var(--texto-suave, #555); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.tarea-campo .nota, .inmueble-campo .nota { margin: .3rem 0 0; }
+.tc-nota, .hc-nota { margin: .4rem 0 0; font-size: 14px; color: var(--tp-sub); font-style: italic; }
+.tarea-campo > .btn-secundario { margin-top: .6rem; min-height: 40px; }
+.tc-form { margin-top: .7rem; display: flex; flex-direction: column; gap: .6rem; }
+.tc-form label { display: flex; flex-direction: column; gap: .3rem; font-size: 13px; color: var(--tp-meta); }
+.tc-form textarea { font: inherit; font-size: 15px; border-radius: 12px; padding: .55rem .7rem; border: 1px solid var(--tp-line);
+  background: var(--tp-field); color: var(--tp-ink); }
+.tc-estados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tc-estados button { min-height: 44px; border-radius: 12px; border: 1px solid var(--tp-line); background: var(--tp-field);
+  color: var(--tp-ink); font: inherit; font-size: 14px; font-weight: 560; }
+.tc-estados button.activo { background: #edf7ff; color: #12324b; border-color: transparent; }
+
+/* Fotos (mismo selector que la app ciudadana) */
+.campo .fotos-reporte { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.campo .fotos-reporte figure { position: relative; margin: 0; width: 72px; height: 72px; border-radius: 14px; overflow: hidden;
+  background: rgba(255, 255, 255, .08); }
+.campo .fotos-reporte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.campo .fotos-reporte figure button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%;
+  border: none; background: rgba(3, 13, 29, .72); color: #fff; font-size: 16px; line-height: 1; display: grid; place-items: center; }
+.campo .agregar-foto { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border-radius: var(--tp-pill-radius); background: rgba(255, 255, 255, .08); border: 1px dashed rgba(255, 255, 255, .28);
+  color: var(--tp-ice); font-size: 14px; font-weight: 560; cursor: pointer; }
+.campo .agregar-foto.ocupado { opacity: .6; cursor: progress; }
+.campo .agregar-foto:focus-within { outline: 2px solid var(--tp-ice); outline-offset: 2px; }
+.campo .input-foto { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+/* Inmuebles */
+.ic-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.inmueble-campo > p { margin: .3rem 0 0; font-size: 14px; }
+.inmueble-campo .fila-botones a { text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.inmueble-campo .form-visita { margin-top: .5rem; }
+
+/* Historial (también en la alcaldía) */
+.historial-campo { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.historial-campo li { padding: 8px 0; border-bottom: 1px solid var(--tp-line); }
+.hc-cab { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hc-cab .nota { margin: 0; }
+.hc-accion { margin: .3rem 0 0; font-size: 14px; }
+.lista-simple { padding-left: 1.1rem; margin: 0; font-size: 14px; line-height: 1.5; }
+
+@media (max-width: 560px) {
+  .app.campo { --alto-barra: 78px; }
+  .campo-cab { left: 8px; right: 8px; padding-left: 14px; }
+  .campo-pagina h2 { font-size: 22px; }
+}

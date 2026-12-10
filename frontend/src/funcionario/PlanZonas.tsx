@@ -2,10 +2,13 @@
  * Divulgación progresiva: todos los datos del plan siguen aquí, pero cada bloque se abre solo cuando se pide. */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { api, cop, num } from "../api";
+import { api, cop, fechaHora, num } from "../api";
 import { COLOR_NIVEL } from "../componentes/Mapa";
 import { MensajesComunidad, Narracion } from "../componentes/Narrador";
-import type { GeoJSONAmenazas, Nivel, Notificacion, OpcionZona, Plan, RespuestaPlan, ZonaPlan } from "../tipos";
+import { Avance, ChipPlanCampo, ChipTarea, FotosTarea, Historial } from "../componentes/SeguimientoCampo";
+import type {
+  GeoJSONAmenazas, Nivel, Notificacion, OpcionZona, Plan, PlanCampo, PlanDetallado, RespuestaPlan, ZonaPlan,
+} from "../tipos";
 import { NIVELES, NOMBRE_NIVEL } from "../tipos";
 import { ChipMedida, Cifra } from "./comunes";
 import Informe from "./Informe";
@@ -27,7 +30,7 @@ function Segmentos<T extends string>({ opciones, valor, onCambio, etiqueta }: {
 }
 
 /** Hoja modal del panel (fuera de los contenedores con desenfoque, para que quede encima de todo). */
-function Modal({ titulo, onCerrar, children }: { titulo: string; onCerrar: () => void; children: React.ReactNode }) {
+function Modal({ titulo, onCerrar, children, ancho = false }: { titulo: string; onCerrar: () => void; children: React.ReactNode; ancho?: boolean }) {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
     window.addEventListener("keydown", tecla);
@@ -35,7 +38,7 @@ function Modal({ titulo, onCerrar, children }: { titulo: string; onCerrar: () =>
   }, [onCerrar]);
   return createPortal(
     <div className="modal-fondo" onClick={onCerrar}>
-      <div className="modal-panel" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
+      <div className={`modal-panel${ancho ? " modal-ancho" : ""}`} role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
         <div className="ficha-cab"><h2>{titulo}</h2><button className="cerrar" onClick={onCerrar} aria-label="Cerrar">×</button></div>
         {children}
       </div>
@@ -177,8 +180,16 @@ function OpcionesZona({ z }: { z: ZonaPlan }) {
     <div key={o.codigo} className={`alt-fila${o.elegida ? " recomendada" : ""}${o.descartada_por ? " descartada" : ""}`}>
       <div className="alt-nombre">
         <b>{o.letra ? `${o.letra}) ` : ""}{o.nombre}</b>
+        <span className={`badge-origen ${o.origen}`}>{o.origen === "qvac" ? "Diseñada por QVAC" : "Propuesta por la regla"}</span>
         {o.elegida && <span className="badge-optima">{d?.por === "qvac" ? "Elegida por QVAC" : "Elegida por la regla"}</span>}
       </div>
+      {o.enfoque && <p className="alt-enfoque">{o.enfoque}</p>}
+      {o.piezas.length > 0 && (
+        <ul className="alt-piezas" aria-label="Acciones que combina">
+          {o.piezas.map((p) => <li key={p.codigo}>{p.nombre}</li>)}
+          <li>Comunicación con las familias</li>
+        </ul>
+      )}
       {o.descartada_por ? <p className="nota">Descartada: {o.descartada_por}</p> : (
         <div className="alt-datos">
           <span><small>Inversión</small>{cop(o.costo_cop)}{o.costo_anual_cop ? <small>+{cop(o.costo_anual_cop)}/año</small> : null}</span>
@@ -208,8 +219,69 @@ function OpcionesZona({ z }: { z: ZonaPlan }) {
           {ops.filter((o) => o.descartada_por).map(fila)}
         </details>
       )}
-      <p className="nota">Cifras simuladas con el modelo de riesgo y los costos de referencia del reto. QVAC solo ve las opciones
-        que cumplen las reglas; si responde una opción que no existe, decide la regla.</p>
+      <p className="nota">QVAC diseña opciones combinando las acciones posibles en la zona; el programa las simula con el modelo
+        de riesgo y los costos de referencia del reto (cifras simuladas) y descarta las que incumplen las reglas de seguridad,
+        las de QVAC y las de la regla por igual. Para elegir, QVAC solo ve las admisibles; si responde una que no existe, que
+        cuesta más del doble sin sacar a más personas de riesgo, o la justifica con algo falso, decide la regla.</p>
+    </div>
+  );
+}
+
+/** Plan de acción de la opción elegida, por etapas. Cada punto dice si lo redactó QVAC o viene de la plantilla. */
+function PlanAccion({ p, z }: { p: PlanDetallado; z: ZonaPlan }) {
+  const opcion = z.opciones?.find((o) => o.codigo === p.opcion);
+  const mixto = p.por === "qvac" && p.secciones.some((s) => s.puntos.some((x) => x.de === "plantilla"));
+  return (
+    <div className="plan-accion">
+      <p className={`pa-origen ${p.por}`}>
+        {p.por === "qvac" ? `Redactado por QVAC (${nombreModelo(p.modelo)})` : "Plan de plantilla"}
+        {opcion ? ` · opción ${opcion.letra}: ${opcion.nombre}` : ""}
+        {p.por === "qvac" && p.latencia_s ? ` · ${num(p.latencia_s, 1)} s en este equipo` : ""}
+      </p>
+      <ol className="pa-etapas">
+        {p.secciones.map((s) => (
+          <li key={s.titulo}>
+            <h4>{s.titulo[0] + s.titulo.slice(1).toLowerCase()}</h4>
+            <ul>
+              {s.puntos.map((x) => (
+                <li key={x.texto} className={x.de}>{x.texto}
+                  {mixto && x.de === "plantilla" && <span className="pa-marca" title="QVAC no cubrió este punto; se completó con la plantilla">plantilla</span>}
+                  {x.responsable && (
+                    <small className="pa-rol" title={p.guia ? `Sugerido por la guía (${p.guia.fuente_roles})` : undefined}>
+                      Responsable sugerido: {x.responsable} · Evidencia: {x.evidencia}
+                    </small>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      {p.guia && p.guia.por_confirmar.length > 0 && (
+        <div className="pa-guia">
+          <h4>Qué falta confirmar antes de ejecutar</h4>
+          <ul>{p.guia.por_confirmar.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+      )}
+      {p.guia && p.guia.familias.length > 0 && (
+        <div className="pa-guia">
+          <h4>Para las familias</h4>
+          <ul>{p.guia.familias.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+      )}
+      {p.guia && (
+        <p className="nota">Responsables, evidencias, pendientes y consejos para las familias salen de la guía de
+          conocimiento ({p.guia.fuente.split("/").slice(-2).join("/")}), no del modelo.</p>
+      )}
+      {p.motivo && <p className="nota">{p.motivo}</p>}
+      {p.quitadas.length > 0 && (
+        <details className="pa-quitadas">
+          <summary>Frases de QVAC que no pasaron la verificación ({p.quitadas.length})</summary>
+          <ul>{p.quitadas.map((q) => <li key={q.frase}>«{q.frase}» <small>— {q.motivo}</small></li>)}</ul>
+        </details>
+      )}
+      <p className="nota">El programa revisa cada frase: solo cifras de los datos de la zona, sin promesas, sin obras que la
+        opción no trae y nombrando todas sus acciones. Cifras simuladas.</p>
     </div>
   );
 }
@@ -219,21 +291,74 @@ type Herramienta = "resumir" | "mensajes" | "alerta";
 /** Críticos que quedan con el plan, solo si bajan (si no hay cambio no se muestra nada). */
 const bajanA = (z: ZonaPlan) => ((z.conteo_despues.critico ?? 0) < (z.conteo_antes.critico ?? 0) ? z.conteo_despues.critico ?? 0 : null);
 
+/** Cómo va el plan de la zona en campo: estado de cada acción, evidencias e historial (solo lectura). */
+function EnCampo({ z }: { z: ZonaPlan }) {
+  const [p, setP] = useState<PlanCampo | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const marca = z.campo?.ultimo_cambio;
+  useEffect(() => {
+    let vivo = true;
+    api.campoZona(z.id).then((x) => vivo && setP(x)).catch((e) => vivo && setError(String(e.message ?? e)));
+    return () => { vivo = false; };
+  }, [z.id, marca]);
+  if (error) return <p className="error-suave">{error}</p>;
+  if (!p) return <p className="cargando">Cargando el avance en campo…</p>;
+  const secciones = [...new Set(p.tareas.map((t) => t.seccion))];
+  return (
+    <div className="en-campo">
+      <p><ChipPlanCampo estado={p.estado} /> <span className="nota">Versión {p.version} enviada {fechaHora(p.enviado_en)}
+        · último cambio {fechaHora(p.ultimo_cambio)}</span></p>
+      <Avance r={p} />
+      {secciones.map((s) => (
+        <section key={s}>
+          <h4>{s[0] + s.slice(1).toLowerCase()}</h4>
+          <ul className="ec-tareas">
+            {p.tareas.filter((t) => t.seccion === s).map((t) => (
+              <li key={t.id} className={`t-${t.estado}`}>
+                <div className="ec-fila"><ChipTarea estado={t.estado} /><span>{t.texto}</span></div>
+                {t.nota && <p className="hc-nota">«{t.nota}»</p>}
+                {t.fotos > 0 && <FotosTarea id={t.id} n={t.fotos} />}
+                {t.estado !== "pendiente" && <p className="nota">{fechaHora(t.actualizado_en)} · {t.actualizado_por}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <details className="ec-historial">
+        <summary>Historial ({p.historial.length})</summary>
+        <Historial items={p.historial} />
+      </details>
+      <p className="nota">El equipo de campo marca el avance desde su vista (/campo). Si QVAC vuelve a crear el plan de la zona, lo
+        enviado a campo no cambia hasta que se actualice; las acciones con el mismo texto conservan su estado.</p>
+    </div>
+  );
+}
+
 function DetalleZona({ z, total, onPlan }: { z: ZonaPlan; total: number; onPlan: (p: Plan) => void }) {
-  const [vista, setVista] = useState<"acciones" | "opciones" | "comparar">("acciones");
+  const [vista, setVista] = useState<"plan" | "campo" | "acciones" | "opciones" | "comparar">("plan");
+  const [enviando, setEnviando] = useState(false);
+  const [errorCampo, setErrorCampo] = useState<string | null>(null);
   const [herramienta, setHerramienta] = useState<Herramienta | null>(null);
   const [decidiendo, setDecidiendo] = useState(false);
   const [errorQvac, setErrorQvac] = useState<string | null>(null);
   useEffect(() => {
-    setVista("acciones");
+    setVista("plan");
     setHerramienta(null);
     setErrorQvac(null);
+    setErrorCampo(null);
   }, [z.id]);
-  const admisibles = (z.opciones ?? []).filter((o) => !o.descartada_por).length;
+  const enviarCampo = () => {
+    if (z.campo && !window.confirm("¿Actualizar el plan en campo? Las acciones con el mismo texto conservan su estado; las que "
+      + "cambiaron empiezan como pendientes.")) return;
+    setEnviando(true);
+    setErrorCampo(null);
+    api.enviarCampo(z.id).then(() => api.plan()).then((p) => { onPlan(p); setVista("campo"); })
+      .catch((e) => setErrorCampo(String(e.message ?? e))).finally(() => setEnviando(false));
+  };
   const decidir = () => {
     setDecidiendo(true);
     setErrorQvac(null);
-    api.decidirZona(z.id).then((p) => { onPlan(p); setVista("opciones"); })
+    api.decidirZona(z.id).then((p) => { onPlan(p); setVista("plan"); })
       .catch((e) => setErrorQvac(String(e.message ?? e))).finally(() => setDecidiendo(false));
   };
   const porPersona = (a: ZonaPlan["alternativas"][number]) =>
@@ -248,17 +373,25 @@ function DetalleZona({ z, total, onPlan }: { z: ZonaPlan; total: number; onPlan:
           <h2>{z.orden}. {z.id} · {z.nombre}</h2>
           <p>{z.nombre_tipo} · {z.localidad}{z.umbral_mm_h ? ` · Umbral ${z.umbral_mm_h} mm/h` : ""}</p>
         </div>
-        <button className="pildora pildora-qvac dz-decidir" onClick={decidir} disabled={decidiendo || admisibles < 2}
-          title={admisibles < 2 ? "Solo una opción cumple las reglas de seguridad: no hay nada que elegir."
-            : "QVAC compara las opciones de esta zona y elige una; el programa verifica su respuesta."}>
-          {decidiendo ? "QVAC decidiendo…" : "Decidir con QVAC"}</button>
+        <button className="pildora pildora-qvac dz-decidir" onClick={decidir} disabled={decidiendo}
+          title="QVAC diseña opciones para esta zona, elige una y redacta el plan de acción; el programa verifica cada paso.">
+          {decidiendo ? "QVAC creando el plan…" : "Crear con QVAC"}</button>
+        <button className="pildora dz-decidir dz-campo" onClick={enviarCampo} disabled={enviando}
+          title="Envía el plan de acción de esta zona al equipo de campo para que lo ejecute y marque el avance.">
+          {enviando ? "Enviando…" : z.campo ? "Actualizar en campo" : "Enviar a campo"}</button>
       </header>
+      {errorCampo && <p className="error-suave">{errorCampo}</p>}
       <div className="dz-kpis">
         <div><span className="dz-valor">{num(z.conteo_antes.critico ?? 0)}</span>
           <span>Críticos{bajanA(z) !== null && <span className="badge-baja">Bajan a {num(bajanA(z)!)}</span>}</span></div>
-        <div><span className="dz-valor">{num(z.meta.personas_que_salen_de_critico ?? 0)}</span><span>Personas</span></div>
+        <div><span className="dz-valor">{num(z.meta.personas_que_salen_de_critico ?? 0)}</span><span>Personas salen de crítico</span></div>
+        <div title="Inmuebles que bajan al menos un nivel (o se reubican) y las personas que viven en ellos">
+          <span className="dz-valor">{num(z.meta.inmuebles_que_bajan_de_nivel ?? 0)}</span>
+          <span>Bajan de nivel · {num(z.meta.personas_que_bajan_de_nivel ?? 0)} personas</span></div>
         <div><span className="dz-valor">{cop(z.costo_cop)}</span><span>Inversión{z.costo_anual_cop ? ` · +${cop(z.costo_anual_cop)}/año` : ""}</span></div>
       </div>
+      <p className="dz-cubre">El plan cubre <b>{num(z.inmuebles)} inmuebles</b>, {num(z.hogares)} hogares y <b>{num(z.personas)} personas</b>
+        {" "}de la zona · prioridad {z.orden} de {total}.</p>
       <details className="dz-porque">
         <summary>
           <ChipMedida medida={z.medida} />
@@ -275,7 +408,9 @@ function DetalleZona({ z, total, onPlan }: { z: ZonaPlan; total: number; onPlan:
       </details>
 
       <Segmentos etiqueta="Detalle de la zona" valor={vista} onCambio={setVista}
-        opciones={[["acciones", `Acciones (${z.componentes.length})`],
+        opciones={[["plan", "Plan de acción"],
+          ...(z.campo ? [["campo", `En campo · ${z.campo.conteo.hecha}/${z.campo.total}`] as ["campo", string]] : []),
+          ["acciones", `Acciones (${z.componentes.length})`],
           ["opciones", `Opciones evaluadas (${(z.opciones ?? []).filter((o) => !o.descartada_por).length})`],
           ...(z.alternativas.length > 0 ? [["comparar", "Mitigar vs. Reubicar"] as ["comparar", string]] : [])]} />
 
@@ -294,6 +429,10 @@ Costo: ${c.detalle_costo}`}>
           ))}
         </ul>
       )}
+
+      {vista === "plan" && z.plan_detallado && <PlanAccion p={z.plan_detallado} z={z} />}
+
+      {vista === "campo" && z.campo && <EnCampo z={z} />}
 
       {vista === "opciones" && <OpcionesZona z={z} />}
 
@@ -355,26 +494,40 @@ function PreguntarPlan({ onZona }: { onZona: (id: string) => void }) {
   const valor = (campo: string, v: string | number, f: RespuestaPlan["filas"][number]) =>
     campo === "medida" ? f.medida_nombre : campo === "tipo" ? f.tipo_nombre
       : campo.endsWith("_millones") ? cop(Number(v) * 1e6) : typeof v === "number" ? num(v) : v;
+  const nueva = () => { setR(null); setTexto(""); setError(null); };
   return (
     <div className="preguntar-plan">
-      <form className="pp-form" onSubmit={(e) => { e.preventDefault(); preguntar(texto); }}>
+      <form className="pp-buscador" onSubmit={(e) => { e.preventDefault(); preguntar(texto); }}>
         <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={300} autoFocus
-          placeholder="Ej.: ¿qué zonas tienen más niños en riesgo crítico y cuestan menos de 500 millones?" aria-label="Pregunta sobre el plan" />
+          placeholder="Pregunta por zonas, riesgo, personas o costos" aria-label="Pregunta sobre el plan" />
         <button className="btn-principal" disabled={cargando || texto.trim().length < 3}>{cargando ? "Consultando…" : "Preguntar"}</button>
       </form>
-      {!r && !cargando && (
-        <div className="pp-ejemplos">{ejemplos.map((e) => <button key={e} className="pildora" onClick={() => preguntar(e)}>{e}</button>)}</div>
+      {!r && !cargando && ejemplos.length > 0 && (
+        <section aria-label="Preguntas de ejemplo">
+          <p className="pp-rotulo">Prueba con una de estas</p>
+          <div className="pp-ejemplos">
+            {ejemplos.map((e) => (
+              <button key={e} className="pp-ejemplo" onClick={() => preguntar(e)}>{e}<span aria-hidden="true">→</span></button>
+            ))}
+          </div>
+        </section>
       )}
+      {!r && !cargando && (
+        <p className="nota">QVAC convierte la pregunta en filtros sobre los datos del plan. Las cifras de la respuesta salen de los datos, no del modelo.</p>
+      )}
+      {cargando && <p className="pp-cargando">Consultando el plan…</p>}
       {error && <p className="error-suave">{error}</p>}
       {r && (
         <>
-          <p className="pp-respuesta">{r.respuesta}</p>
-          <p className="nota">
-            {r.interpretada_por === "qvac"
-              ? <><span className="chip-qvac">QVAC</span> entendió{r.latencia_s ? ` (en ${num(r.latencia_s, 1)} s)` : ""}: </>
-              : <><span className="chip-base">Palabras clave</span> {r.motivo ? `${r.motivo} ` : ""}Se entendió: </>}
-            <b>{r.entendido}</b> La respuesta sale de los datos del plan, no la escribe el modelo.
-          </p>
+          <div className="pp-respuesta-caja">
+            <p className="pp-respuesta">{r.respuesta}</p>
+            <p className="pp-entendido">
+              {r.interpretada_por === "qvac"
+                ? <span className="chip-qvac">QVAC{r.latencia_s ? ` · ${num(r.latencia_s, 1)} s` : ""}</span>
+                : <span className="chip-base">Palabras clave</span>}
+              <span>{r.interpretada_por !== "qvac" && r.motivo ? `${r.motivo} ` : ""}Se entendió: <b>{r.entendido}</b></span>
+            </p>
+          </div>
           {r.filas.length > 0 && (
             <div className="pp-tabla">
               <table className="tabla">
@@ -395,6 +548,10 @@ function PreguntarPlan({ onZona }: { onZona: (id: string) => void }) {
               </table>
             </div>
           )}
+          <div className="pp-pie">
+            <span className="nota">{r.filas.length > 0 ? "Toca una zona para ver su detalle." : ""}</span>
+            <button className="pildora" onClick={nueva}>Nueva pregunta</button>
+          </div>
         </>
       )}
     </div>
@@ -404,7 +561,6 @@ function PreguntarPlan({ onZona }: { onZona: (id: string) => void }) {
 export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPlan: (p: Plan) => void; amenazas: GeoJSONAmenazas | null }) {
   const [sel, setSel] = useState<string | null>(plan.zonas[0]?.id ?? null);
   const [central, setCentral] = useState<"curva" | "niveles">("curva");
-  const [resumen, setResumen] = useState(false);
   const [pregunta, setPregunta] = useState(false);
   const [informe, setInforme] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -425,7 +581,6 @@ export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPl
         </div>
         <div className="acciones-cab">
           <button className="pildora pildora-qvac" onClick={() => setPregunta(true)}>Preguntar al plan</button>
-          <button className="pildora pildora-qvac" onClick={() => setResumen(true)}>Resumir el plan (QVAC)</button>
           <button className="pildora" onClick={() => setInforme(true)}>Informe para el concejo (PDF)</button>
           <button className="pildora pildora-clara" onClick={() => api.descargarPlan().catch((e) => setError(String(e.message ?? e)))}>
             Descargar plan (CSV)</button>
@@ -434,15 +589,18 @@ export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPl
       {error && <p className="error-suave">{error}</p>}
 
       <div className="kpis kpis-plan">
-        <Cifra valor={num(m.criticos_antes)} rotulo="Críticos resueltos" tono="bueno"
-          titulo={`${num(m.criticos_que_bajan)} inmuebles críticos bajan de nivel`}
-          detalle={`Bajan a ${num(m.criticos_despues)} críticos (${num((100 * m.criticos_que_bajan) / Math.max(1, m.criticos_antes))} %)`} />
-        <Cifra valor={num(m.personas_que_salen_de_critico)} rotulo="Personas protegidas" tono="bueno"
+        <Cifra valor={num(m.criticos_que_bajan)} rotulo="Inmuebles que salen de crítico" tono="bueno"
+          titulo="Solo cuenta si el inmueble cambia de nivel: uno que pasa de 90 a 85 y sigue crítico no cuenta."
+          detalle={`De ${num(m.criticos_antes)} críticos hoy; quedan ${num(m.criticos_despues)}`} />
+        <Cifra valor={num(m.personas_que_salen_de_critico)} rotulo="Personas que salen de crítico" tono="bueno"
           titulo={`De ${num(m.personas_en_criticos_antes)} personas hoy en riesgo crítico`}
           detalle={`${num(m.menores_5_que_salen_de_critico)} niños · ${num(m.adultos_mayores_que_salen_de_critico)} mayores · ${num(m.discapacidad_que_salen_de_critico)} disc.`} />
+        <Cifra valor={num(m.personas_que_bajan_de_nivel)} rotulo="Personas que bajan de nivel" tono="bueno"
+          titulo="Personas en inmuebles que bajan al menos un nivel (de crítico a alto, de alto a medio…) o que se reubican."
+          detalle={`En ${num(m.inmuebles_que_bajan_de_nivel)} inmuebles que bajan de nivel`} />
         <Cifra valor={cop(r.costo_cop)} rotulo="Inversión total" detalle={`+${cop(r.costo_anual_cop)}/año mant.`} />
         <Cifra valor={num(m.riesgo_medio_despues, 1)} rotulo="Riesgo promedio"
-          titulo={`${num(m.inmuebles_que_bajan_de_nivel)} inmuebles bajan de nivel`}
+          titulo={`Puntaje promedio de los ${num(r.inmuebles)} inmuebles con el plan`}
           detalle={`${m.riesgo_medio_despues <= m.riesgo_medio_antes ? "−" : "+"}${num(Math.abs(m.riesgo_medio_antes - m.riesgo_medio_despues), 1)} pts respecto a hoy (${num(m.riesgo_medio_antes, 1)})`} />
       </div>
 
@@ -458,11 +616,21 @@ export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPl
       <div className="maestro-detalle" ref={detalleRef}>
         <nav className="lista-zonas" aria-label="Zonas en orden de intervención">
           <h3>Zonas · orden de intervención</h3>
+          {plan.zonas.some((z) => z.campo) && (
+            <p className="nota">En campo: {plan.zonas.filter((z) => z.campo).length} de {plan.zonas.length} zonas
+              {(() => {
+                const b = plan.zonas.filter((z) => z.campo?.estado === "con_bloqueos").length;
+                const t = plan.zonas.filter((z) => z.campo?.estado === "terminado").length;
+                return `${t ? ` · ${t} terminada${t > 1 ? "s" : ""}` : ""}${b ? ` · ${b} con bloqueos` : ""}`;
+              })()}</p>
+          )}
           {plan.zonas.map((z) => (
             <button key={z.id} className={`fila-zona${z.id === sel ? " activa" : ""}`} aria-current={z.id === sel} onClick={() => setSel(z.id)}>
               <span className="fz-titulo"><b>{z.orden} · {z.id}</b> {z.nombre}</span>
               <span className="fz-medida"><ChipMedida medida={z.medida} />
                 {z.decision?.por === "qvac" && <span className="chip-qvac" title={z.decision.razon}>QVAC</span>}<b>{cop(z.costo_cop)}</b></span>
+              {z.campo && <span className="fz-campo"><ChipPlanCampo estado={z.campo.estado} />
+                <small>{z.campo.conteo.hecha}/{z.campo.total} hechas</small></span>}
               <span className="fz-impacto">
                 {num(z.conteo_antes.critico ?? 0)} críticos{(z.conteo_antes.critico ?? 0) > 0 && ` · ${num(z.meta.personas_que_salen_de_critico ?? 0)} pers.`}
                 {bajanA(z) !== null && <span className="badge-baja">Bajan a {num(bajanA(z)!)}</span>}
@@ -480,16 +648,11 @@ export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPl
       </details>
 
       {pregunta && (
-        <Modal titulo="Preguntar al plan" onCerrar={() => setPregunta(false)}>
+        <Modal titulo="Preguntar al plan" onCerrar={() => setPregunta(false)} ancho>
           <PreguntarPlan onZona={(id) => { setPregunta(false); abrirZona(id); }} />
         </Modal>
       )}
       {informe && <Informe plan={plan} amenazas={amenazas} onCerrar={() => setInforme(false)} />}
-      {resumen && (
-        <Modal titulo="Resumen del plan" onCerrar={() => setResumen(false)}>
-          <Narracion auto clave="plan" pedir={api.narrarPlan} etiqueta="Resumir el plan (QVAC)" titulo="Resumen del plan" />
-        </Modal>
-      )}
     </div>
   );
 }

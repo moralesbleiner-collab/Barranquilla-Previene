@@ -5,5 +5,6 @@ frontend/node_modules/
 frontend/dist/
 *.log
 .env
-backend/reportes/
+backend/reportes/*
+!backend/reportes/plan_qvac.json
 *.tsbuildinfo
