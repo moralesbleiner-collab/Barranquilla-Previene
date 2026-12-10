@@ -1,0 +1,160 @@
+/* Vista ciudadana, capa didáctica: estado grande con una sola acción, medidor de lluvia frente al límite de la zona,
+   pasos con icono y áreas táctiles de 44 px. Se carga después de clima.css. */
+
+/* --- Base móvil: texto legible, sin desborde lateral, márgenes seguros ------------------------------------------ */
+.ciu .columna { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.ciu .nota { font-size: 14px; line-height: 1.5; }
+.ciu .resultado .medida { font-size: 12px; }
+.ciu .conteos-publicos small { font-size: 13px; }
+.ciu .btn-mini { min-height: 44px; min-width: 56px; padding: .2rem .85rem; font-size: 14px; }
+.ciu .consejo { font-size: 15px; }
+.ciu .consejo > summary, .ciu .cz-ver-mas > summary { min-height: 44px; display: flex; align-items: center; }
+.ciu .opciones-ubicacion .btn-secundario, .ciu .fila-botones > .btn-secundario, .ciu .fila-botones > .btn-principal,
+.ciu .resultado > .btn-secundario, .ciu .form-pregunta .btn-principal, .ciu .reporte-enviado .btn-secundario {
+  min-height: 46px; font-size: 15px; }
+.ciu .form-pregunta input { font-size: 16px; min-height: 46px; }
+
+/* Áreas táctiles de 44 px sin agrandar el dibujo */
+.ciu .info-btn { position: relative; }
+.ciu .info-btn::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
+.ciu .btn-cerrar::after { inset: -6px; }
+.ciu .w-info::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.ciu .fotos-reporte figure button::after { content: ""; position: absolute; inset: -6px; }
+
+/* El «?» (componentes/Info) abre su ventana con position: fixed. Un ancestro con backdrop-filter (todo el cristal de esta
+   vista) la encerraría y la movería de sitio: mientras está abierta, sus contenedores dejan el desenfoque. */
+.ciu .info-pop { text-shadow: none; text-align: left; }
+.ciu .mapa-leyenda .info-pop { display: block; }
+.ciu :has(.info-btn.activo) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Foco siempre visible, también sobre el cristal */
+.ciu :is(button, a, input, textarea, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--tp-focus, #aadbf0); outline-offset: 2px; }
+.ciu .widget.tocable:focus-visible { outline-offset: 3px; }
+
+/* --- Estado grande (lo primero que se ve) ----------------------------------------------------------------------- */
+.ciu .cz-heroe { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 18px 4px 8px;
+  text-shadow: 0 1px 14px rgba(3, 13, 29, .35); }
+.ciu .cz-heroe-lugar { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0; font-size: 15px;
+  color: rgba(255, 255, 255, .85); }
+.ciu .cz-heroe-lugar svg { flex: none; }
+.ciu .cz-heroe-lugar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ciu .cz-heroe-lugar b { color: #fff; font-weight: 650; }
+.ciu .cz-heroe-estado { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ciu .cz-heroe-icono { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: var(--senal);
+  background: color-mix(in srgb, var(--senal) 18%, rgba(8, 22, 40, .35)); border: 2.5px solid var(--senal);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--senal) 40%, transparent); }
+.ciu .cz-heroe-palabra { margin: 4px 0 0; font-family: var(--tp-font-display); font-size: clamp(36px, 11vw, 54px); font-weight: 600;
+  line-height: 1.05; letter-spacing: -1px; color: #fff; text-wrap: balance; }
+.ciu .cz-heroe-nivel { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0;
+  padding: 6px 14px; border-radius: var(--tp-pill-radius); background: rgba(8, 22, 40, .32); border: 1px solid var(--tp-edge);
+  font-size: 15px; font-weight: 650; color: #fff; text-shadow: none; }
+.ciu .cz-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--senal); flex: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--senal) 30%, transparent); }
+.ciu .cz-heroe-frase { margin: 2px 0 0; max-width: 420px; font-size: 18px; font-weight: 500; line-height: 1.4; color: rgba(255, 255, 255, .95);
+  text-wrap: balance; }
+.ciu .cz-heroe-ayuda, .ciu .cz-bv-como { display: inline-flex; align-items: center; margin: 0; font-size: 14px; color: rgba(255, 255, 255, .78); }
+.ciu .cz-principal { margin-top: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: min(100%, 340px); min-height: 56px; padding: 0 24px; border: none; border-radius: var(--tp-pill-radius);
+  background: #edf7ff; color: #12324b; font-size: 18px; font-weight: 650; text-shadow: none; box-shadow: 0 10px 30px rgba(3, 13, 29, .32); }
+.ciu .cz-principal svg { width: 22px; height: 22px; flex: none; }
+.ciu .cz-heroe.e-naranja .cz-principal, .ciu .cz-heroe.e-rojo .cz-principal {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--senal) 75%, transparent), 0 10px 30px rgba(3, 13, 29, .32); }
+
+/* Etiqueta de simulación: siempre visible donde se muestra un dato simulado */
+.ciu .cz-sim { display: inline-flex; align-items: center; margin-right: 6px; padding: 2px 8px; border-radius: var(--tp-pill-radius);
+  font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; vertical-align: middle;
+  background: rgba(242, 215, 117, .2); color: var(--tp-medium); border: 1px solid rgba(242, 215, 117, .45); text-shadow: none; }
+.ciu .cz-heroe-nivel .cz-sim { margin: 0 0 0 4px; }
+
+/* --- Medidor de lluvia frente al límite de la zona -------------------------------------------------------------- */
+.ciu .cz-medidor { margin: 2px 0 12px; }
+.ciu .cz-medidor-dato { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 16px; }
+.ciu .cz-medidor-dato b { font-size: 30px; font-weight: 600; letter-spacing: -.6px; color: #fff; font-variant-numeric: tabular-nums; }
+.ciu .cz-medidor-cuando { margin: 2px 0 0; font-size: 14px; color: var(--tp-sub); }
+.ciu .cz-barra { position: relative; height: 14px; margin: 14px 0 8px; border-radius: 7px; background: rgba(255, 255, 255, .14); }
+.ciu .cz-barra-relleno { position: absolute; left: 0; top: 0; bottom: 0; min-width: 6px; border-radius: 7px; background: var(--senal);
+  transition: width .5s ease; }
+.ciu .cz-medidor.e-verde .cz-barra-relleno, .ciu .cz-medidor.e-gris .cz-barra-relleno { background: linear-gradient(90deg, #71b3cf, #c3ecf8); }
+.ciu .cz-barra-marca { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(3, 13, 29, .5); }
+.ciu .cz-barra-leyenda { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 14px; color: var(--tp-sub); }
+.ciu .cz-ley-marca { display: inline-block; width: 4px; height: 16px; border-radius: 2px; background: #fff; flex: none; }
+.ciu .cz-medidor-seco { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; font-size: 16px; }
+.ciu .cz-medidor-seco svg { color: #ffe08a; flex: none; }
+.ciu .cz-medidor-seco b { color: #fff; }
+
+/* --- Pasos 1-2-3 con icono -------------------------------------------------------------------------------------- */
+.ciu .cz-pasos { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ciu .cz-pasos li { display: flex; align-items: center; gap: 14px; margin: 0; font-size: 16px; line-height: 1.35; color: var(--tp-ink); }
+.ciu .detalle-texto .cz-pasos { padding: 0; margin-top: 12px; }
+.ciu .detalle-texto .cz-pasos li { font-size: 16px; color: var(--tp-ink); margin: 0; }
+.ciu .cz-paso-icono { position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .12); color: var(--tp-ice); border: 1px solid var(--tp-edge); }
+.ciu .cz-paso-num { position: absolute; top: -5px; left: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: #edf7ff; color: #12324b; font-size: 12.5px; font-weight: 750; }
+.ciu .cz-paso-texto { min-width: 0; }
+.ciu .botones-hacer .btn-vidrio svg { width: 18px; height: 18px; flex: none; }
+
+/* --- Esperando, error y vacío ----------------------------------------------------------------------------------- */
+.ciu .cz-espera { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 12px; text-align: center;
+  font-size: 16px; color: var(--tp-sub); }
+.ciu .cz-espera p { margin: 0; max-width: 320px; }
+.ciu .cz-espera b { color: var(--tp-ink); }
+.ciu .cz-espera > svg, .ciu .cz-gira { color: var(--tp-ice); }
+.ciu .cz-espera.error > svg { color: var(--tp-unknown); }
+.ciu .cz-gira { display: inline-flex; animation: cz-ola 1.6s ease-in-out infinite; }
+@keyframes cz-ola { 50% { opacity: .45; transform: translateY(3px); } }
+.ciu .cz-espera-linea { display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--tp-sub); }
+.ciu .cz-gira-punto { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .25);
+  border-top-color: var(--tp-ice); animation: cz-rueda .9s linear infinite; flex: none; }
+@keyframes cz-rueda { to { transform: rotate(360deg); } }
+.ciu .cz-vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0 14px; font-size: 16px; color: var(--tp-sub); }
+.ciu .cz-vacio svg { color: var(--tp-ice); }
+
+/* --- Bienvenida: tres pasos con icono --------------------------------------------------------------------------- */
+.ciu .bienvenida { gap: 4px; }
+.ciu .bienvenida .heroe-titulo { margin: 0; font-weight: 500; }
+.ciu .cz-pasos-bienvenida { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%;
+  max-width: 440px; margin: 22px 0 8px; padding: 0; text-shadow: none; counter-reset: bv; }
+.ciu .cz-pasos-bienvenida li { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 12px;
+  border-radius: var(--tp-card-radius); background: var(--tp-ultra); border: 1px solid var(--tp-edge); font-size: 15px; font-weight: 600;
+  line-height: 1.25; counter-increment: bv; -webkit-backdrop-filter: var(--tp-glass-filter); backdrop-filter: var(--tp-glass-filter); }
+.ciu .cz-pasos-bienvenida li::before { content: counter(bv); font-size: 13px; font-weight: 750; color: var(--tp-ice); }
+.ciu .cz-bv-icono { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(180, 229, 255, .14);
+  color: var(--tp-ice); }
+.ciu .cz-principal-bv { margin-top: 14px; min-height: 56px; padding: 0 26px; font-size: 17px; font-weight: 650; }
+
+/* --- Hojas: agregar lugar, notificaciones ----------------------------------------------------------------------- */
+.ciu .cz-paso-campo { display: inline-flex; align-items: center; gap: 8px; }
+.ciu .cz-paso-campo b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #edf7ff; color: #12324b;
+  font-size: 12.5px; letter-spacing: 0; }
+.ciu .chip.activo { background: rgba(180, 229, 255, .3); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(180, 229, 255, .7); }
+.ciu .cz-con-icono svg { flex: none; }
+.ciu .cz-listo { display: flex; align-items: center; gap: 6px; color: #b9f6dc; }
+.ciu .cz-interruptor { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; font-size: 16px; font-weight: 560; }
+.ciu .cz-int-punto { width: 12px; height: 12px; border-radius: 50%; flex: none; background: rgba(255, 255, 255, .35); }
+.ciu .cz-interruptor.on .cz-int-punto { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .3); }
+.ciu .lista-escenarios label { min-height: 52px; }
+.ciu .lista-escenarios span { font-size: 15px; }
+.ciu .lista-escenarios small { font-size: 13px; }
+.ciu .cz-ver-mas summary { cursor: pointer; color: var(--tp-ice); font-weight: 600; font-size: 15px; }
+.ciu .cz-sintetico { display: inline-flex; align-items: center; }
+
+/* --- Cartel de aviso nuevo -------------------------------------------------------------------------------------- */
+.ciu .cartel { border-left: 5px solid var(--senal); }
+.ciu .cartel > div > b { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ciu .cartel .cz-sim { margin-right: 2px; }
+
+/* --- Movimiento reducido ---------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ciu .cz-gira, .ciu .cz-gira-punto { animation: none; }
+  .ciu .cz-barra-relleno { transition: none; }
+  .ciu .hoja-modal, .ciu .hoja-reporte, .ciu .envio-rapido { animation: none; }
+}
+
+/* --- Pantallas angostas (≤ 360 px) ------------------------------------------------------------------------------ */
+@media (max-width: 360px) {
+  .ciu .cz-pasos-bienvenida { grid-template-columns: 1fr; }
+  .ciu .cz-pasos-bienvenida li { flex-direction: row; justify-content: flex-start; padding: 10px 14px; }
+  .ciu .cz-heroe-icono { width: 80px; height: 80px; }
+}

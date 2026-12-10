@@ -60,7 +60,7 @@
   border: none; background: transparent; color: var(--tp-ink); font: inherit; text-align: left; padding: .45rem 0; cursor: pointer; }
 .ciu .rs-campo-valor b { font-size: 14.5px; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ciu .rs-campo-valor small { grid-column: 2; font-size: 12px; color: rgba(236, 245, 255, .62); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ciu .rs-etq { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .5px; color: rgba(236, 245, 255, .55); }
+.ciu .rs-etq { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .5px; color: rgba(236, 245, 255, .55); }
 .ciu .rs-pin { flex: none; width: 38px; height: 38px; border-radius: 12px; border: none; background: rgba(255, 255, 255, .1); color: #6ee7b7;
   display: grid; place-items: center; cursor: pointer; }
 .ciu .rs-pin:hover { background: rgba(52, 211, 153, .2); }
@@ -80,7 +80,7 @@
 .ciu .rs-lugar:hover, .ciu .rs-ruta:hover { background: rgba(255, 255, 255, .11); }
 .ciu .rs-lugar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .15rem .6rem; }
 .ciu .rs-lugar .rs-insignia { grid-column: 2; justify-self: start; }
-.ciu .rs-sigla { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
+.ciu .rs-sigla { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px;
   font-weight: 700; color: #0a2239; background: var(--color-ayuda, #b4e5ff); }
 .ciu .rs-texto { display: flex; flex-direction: column; min-width: 0; }
 .ciu .rs-texto b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -93,11 +93,11 @@
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ciu .rs-ruta-datos small { font-size: 12px; font-weight: 560; color: rgba(236, 245, 255, .62); }
 .ciu .rs-ruta-detalle { font-size: 12px; color: rgba(236, 245, 255, .62); }
-.ciu .rs-ruta-demora { font-size: 11.5px; font-weight: 600; color: #fcd34d; }
+.ciu .rs-ruta-demora { font-size: 12px; font-weight: 600; color: #fcd34d; }
 .ciu .rs-ruta.activa .rs-ruta-datos { color: #6ee7b7; }
 .ciu .rs-ruta .rs-insignia { justify-self: start; }
 
-.ciu .rs-insignia { display: inline-flex; align-items: center; gap: .25rem; font-size: 11.5px; font-weight: 620; padding: .14rem .5rem;
+.ciu .rs-insignia { display: inline-flex; align-items: center; gap: .25rem; font-size: 12px; font-weight: 620; padding: .14rem .5rem;
   border-radius: var(--tp-pill-radius); white-space: nowrap; }
 .ciu .rs-insignia.verde { background: rgba(52, 211, 153, .16); color: #6ee7b7; }
 .ciu .rs-insignia.ambar { background: rgba(251, 191, 36, .16); color: #fcd34d; }
@@ -113,7 +113,7 @@
 .ciu .rs-buscar input::placeholder { color: rgba(236, 245, 255, .5); }
 .ciu .rs-pista, .ciu .rs-vacio, .ciu .rs-nota { margin: 0; font-size: 12.5px; color: rgba(236, 245, 255, .66); }
 .ciu .rs-vacio { padding: .5rem .2rem; }
-.ciu .rs-pie { margin: .1rem 0 0; font-size: 11px; line-height: 1.4; color: rgba(236, 245, 255, .5); }
+.ciu .rs-pie { margin: .1rem 0 0; font-size: 12px; line-height: 1.4; color: rgba(236, 245, 255, .5); }
 
 /* Burbujas de tiempo sobre las rutas */
 .burbuja-ruta { transform: translateY(-50%); padding: 3px 9px; border-radius: 999px; font: 700 12.5px/1.2 system-ui, sans-serif;
@@ -125,4 +125,4 @@
   box-shadow: 0 0 0 7px rgba(52, 211, 153, .28), 0 2px 8px rgba(3, 13, 29, .5); }
 .marca-destino { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #34d399;
   border: 3px solid #071a2b; box-shadow: 0 3px 10px rgba(3, 13, 29, .5); }
-.rs-fuente { margin: 6px 2px 0; font-size: 10.5px; color: var(--tp-sub); opacity: .8; }
+.rs-fuente { margin: 6px 2px 0; font-size: 12px; color: var(--tp-sub); opacity: .8; }

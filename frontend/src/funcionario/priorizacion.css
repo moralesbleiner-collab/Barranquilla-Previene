@@ -184,3 +184,16 @@
   .pz-ficha .ac-flecha, .pz-ficha .up-detalle summary svg { transition: none; }
   .pz-ficha .ac-cuerpo { animation: none; }
 }
+
+/* Filas de la lista: número arriba a la izquierda, una idea por línea, sin cortes de palabras */
+.pz-lista button { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+.pz-lista .pos { display: inline-grid; place-items: center; min-width: 28px; height: 24px; margin-top: 1px; padding: 0 6px;
+  border-radius: 12px; background: rgba(201, 229, 253, .1); color: var(--tp-sub, var(--texto-2)); font-size: 12px; font-weight: 650;
+  font-variant-numeric: tabular-nums; text-align: center; }
+.pz-lista .pz-dir { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; hyphens: none; font-size: 15px; }
+.pz-lista .pz-linea { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px;
+  color: var(--tp-sub, var(--texto-2)); line-height: 1.35; }
+.pz-lista .pz-gente { font-variant-numeric: tabular-nums; }
+.pz-lista .pz-gente .pz-codigo { display: inline; font-size: 12px; }
+.pz-lista .pz-fila-nivel { padding-top: 1px; }
+.pz-lista .pz-gente .pz-codigo { display: none; }

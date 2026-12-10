@@ -14,6 +14,8 @@ import "./priorizacion.css";
 type Filtros = { localidad: string; barrio: string; zona: string; tipo: string; nivel: string; especial: string };
 const VACIOS: Filtros = { localidad: "", barrio: "", zona: "", tipo: "", nivel: "", especial: "" };
 const PASO = 60;
+/** «Sin nomenclatura cercana (11.03624, -74.82039)» ocupa tres líneas en la lista: ahí basta con decir que no hay dirección. */
+const direccionCorta = (d: string) => (/^Sin nomenclatura cercana/i.test(d) ? "Sin dirección (ver mapa)" : d);
 const ESPECIALES: Record<string, string> = {
   vulnerables: "Población vulnerable", nuevas: "Construcciones nuevas", sin_visita: "Nunca visitados", faltantes: "Con datos vacíos",
 };
@@ -228,15 +230,16 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
               <ol className="lista-prioridad pz-lista">
                 {visibles.slice(0, mostrar).map((p) => (
                   <li key={p.id}>
-                    <button onClick={() => onSel(p.id)}>
+                    <button onClick={() => onSel(p.id)} title={`${p.d} · ${p.id}`}>
                       <span className="pos"><span className="pz-oculto">Puesto </span>{num(p.pos)}</span>
                       <span className="lp-cuerpo">
-                        <b>{p.d.replace("nomenclatura", "nomen­clatura")}</b>
-                        <span className="pz-detalle">
-                          {p.b} · {NOMBRE_TIPO[p.t as TipoAmenaza]} · {plural(p.per, "persona", "personas")}
+                        <b className="pz-dir">{direccionCorta(p.d)}</b>
+                        <span className="pz-linea">{p.b} · {NOMBRE_TIPO[p.t as TipoAmenaza]}</span>
+                        <span className="pz-linea pz-gente">
+                          {plural(p.per, "persona", "personas")}
                           {p.vul > 0 && <span className="pz-vul"> · {plural(p.vul, "vulnerable", "vulnerables")}</span>}
+                          <span className="pz-codigo"> · {p.id}</span>
                         </span>
-                        <span className="pz-codigo">{p.id}</span>
                       </span>
                       <span className="pz-fila-nivel">
                         <span className="pz-puntos" aria-label={`puntaje ${num(p.p)} de 100`}><b>{num(p.p)}</b><small>/100</small></span>

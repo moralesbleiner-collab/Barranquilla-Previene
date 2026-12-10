@@ -4,6 +4,7 @@ import { BotonCerrar } from "../componentes/cierre";
 import { api, conteo as conteoTxt, fechaHora, num } from "../api";
 import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
+import Info from "../componentes/Info";
 import type { Consulta, ConteoPublico, PreguntaFrecuente, Reporte, ReporteCreado, Respuesta, Seguimiento, Transcripcion } from "../tipos";
 import { NIVELES, NOMBRE_NIVEL } from "../tipos";
 import { type FotoLista, MAX_FOTOS, prepararFoto } from "./fotos";
@@ -13,6 +14,9 @@ import { Grabadora, MAX_SEGUNDOS, vozPosible } from "./voz";
 export type Punto = { lat: number; lon: number };
 
 // --- Mi riesgo -------------------------------------------------------------------------------------------------
+
+/** «Amenaza alta» dicho en palabras de todos los días: «peligro alto» (mismo nivel, solo cambia la palabra). */
+export const PELIGRO: Record<string, string> = { baja: "bajo", media: "medio", alta: "alto" };
 
 export function NivelChip({ nivel, puntaje }: { nivel: keyof typeof COLOR_NIVEL; puntaje?: number }) {
   return (
@@ -66,13 +70,23 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
   error: string | null;
   onReportar: () => void;
 }) {
-  if (cargando) return <p className="cargando">Consultando el lugar…</p>;
-  if (error) return <p className="nota error-suave">{error}</p>;
+  if (cargando) return <p className="cz-espera-linea" role="status"><span className="cz-gira-punto" aria-hidden />Consultando el lugar…</p>;
+  if (error) {
+    return (
+      <p className="nota error-suave" role="alert">No se pudo consultar el lugar.
+        <Info etiqueta="Ver el error">{error}</Info></p>
+    );
+  }
   if (!consulta) return null;
   const { sector } = consulta;
   return (
     <div className="resultado">
-      <h2>En el lugar que elegiste</h2>
+      <h2>Peligros mapeados aquí
+        <Info etiqueta="¿Qué es un peligro mapeado?">
+          Los mapas de la ciudad lo llaman «amenaza»: qué tan probable es que el agua, un deslizamiento o el fuego afecten
+          esta zona. Baja, media o alta.
+        </Info>
+      </h2>
       {consulta.amenazas.length ? (
         <ul className="amenazas-lugar">
           {consulta.amenazas.map((a) => (
@@ -81,30 +95,31 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
                 <line x1="1" y1="5" x2="21" y2="5" stroke={COLOR_AMENAZA[a.tipo]} strokeWidth="2.4"
                   strokeDasharray={TRAZO_TIPO[a.tipo]?.replace(" ", ",") ?? undefined} />
               </svg>
-              Amenaza <b>{a.nivel}</b> de {a.nombre_tipo.toLowerCase()}
+              Peligro <b>{PELIGRO[a.nivel] ?? a.nivel}</b> de {a.nombre_tipo.toLowerCase()}
             </li>
           ))}
         </ul>
       ) : (
         <p className="nota">
-          Este punto no está dentro de las zonas de amenaza cargadas. Eso no descarta todo riesgo: los estudios
-          tienen límites y las lluvias fuertes pueden afectar otras calles.
+          Fuera de las zonas de peligro mapeadas, pero eso no descarta todo riesgo.
+          <Info etiqueta="¿Por qué?">Los estudios tienen límites y las lluvias fuertes pueden afectar otras calles.</Info>
         </p>
       )}
 
       {(sector || consulta.barrio) && (
         <div className="tarjeta">
           <div className="tarjeta-cab">
-            <span>Cuántas viviendas hay en cada nivel</span>
+            <span>Viviendas en cada nivel
+              <Info etiqueta="¿Por qué solo totales?">
+                Por privacidad no se muestra ninguna vivienda ni familia: solo totales. Si un nivel tiene de 1 a 4 viviendas
+                se escribe «&lt;5».
+              </Info>
+            </span>
           </div>
           {sector && <Conteos titulo={`Zona ${sector.id} · ${sector.nombre}`} total={sector.inmuebles}
             personas={sector.personas} conteo={sector.conteo} />}
           {consulta.barrio && <Conteos titulo={`Barrio ${consulta.barrio.barrio}`} total={consulta.barrio.inmuebles}
             personas={consulta.barrio.personas} conteo={consulta.barrio.conteo} />}
-          <p className="nota">
-            Por privacidad no se muestra ninguna vivienda ni familia: solo totales. Si un nivel tiene de 1 a 4 viviendas
-            se escribe «&lt;5».
-          </p>
         </div>
       )}
 
@@ -119,10 +134,19 @@ export function MiRiesgo({ consulta, cargando, error, onReportar }: {
               ? "La herramienta propone que la alcaldía estudie el reasentamiento de los hogares en mayor riesgo."
               : <>La herramienta propone: {sector.accion.charAt(0).toLowerCase() + sector.accion.slice(1)}</>}
           </p>
-          <p className="nota">{sector.por_que}</p>
-          {sector.umbral_mm_h && <p className="nota">Esta zona entra en alerta cuando llueven <b>{sector.umbral_mm_h} mm en una
-            hora</b> o más.</p>}
-          <p className="nota">{sector.aviso}</p>
+          {sector.umbral_mm_h && (
+            <p className="nota">Alerta con <b>{sector.umbral_mm_h} mm</b> de lluvia en una hora.
+              <Info etiqueta="¿Qué es un milímetro de lluvia?">
+                Es la altura que tendría el agua de lluvia en el piso si no corriera. Con esa lluvia en una hora o más, esta
+                zona entra en alerta.
+              </Info>
+            </p>
+          )}
+          <details className="cz-ver-mas">
+            <summary>Ver más</summary>
+            <p className="nota">{sector.por_que}</p>
+            <p className="nota">{sector.aviso}</p>
+          </details>
         </div>
       )}
 
@@ -160,11 +184,13 @@ export function Preguntas({ preguntas }: { preguntas: PreguntaFrecuente[] }) {
           {cargando ? "Buscando…" : "Preguntar"}
         </button>
       </form>
-      <p className="nota">
-        Las respuestas están escritas y revisadas de antemano: la app solo elige cuál corresponde, primero por
-        palabras clave y, si no reconoce ninguna, con QVAC en este equipo. Tu pregunta no se guarda.
+      <p className="nota">Respuestas revisadas de antemano. Tu pregunta no se guarda.
+        <Info etiqueta="¿Cómo responde?">
+          Las respuestas están escritas y revisadas de antemano: la app solo elige cuál corresponde, primero por
+          palabras clave y, si no reconoce ninguna, con QVAC en este equipo.
+        </Info>
       </p>
-      {error && <p className="nota error-suave">{error}</p>}
+      {error && <p className="nota error-suave" role="alert">{error}</p>}
       {r && (
         <div className="tarjeta respuesta">
           {r.aviso_urgente && <p className="alerta-urgente">{r.aviso_urgente}</p>}
@@ -457,24 +483,27 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
           {dictado && !elegido && (
             <div className="categoria-voz" role="status">
               <span className="cv-rotulo">Categoría</span>
-              <b>{dictado.tipo === "otro" ? "Otro" : dictado.nombre_tipo}</b>
-              <small>
-                {dictado.tipo === "otro"
-                  ? "No reconocimos en lo que dijiste un problema de nuestras categorías: se registra como «Otro». " +
-                    "Si el texto de abajo no es lo que dijiste, vuelve a dictarlo despacio y cerca del celular, o corrígelo. "
-                  : `Asignada por ${dictado.tipo_elegido_por === "qvac" ? "QVAC" : "palabras clave"} entre nuestras categorías. `}
-                Si no es correcta, toca uno de los botones.
-              </small>
+              <b>{dictado.tipo === "otro" ? "Otro" : dictado.nombre_tipo}
+                <Info etiqueta="¿Cómo se eligió?">
+                  {dictado.tipo === "otro"
+                    ? "No reconocimos en lo que dijiste un problema de nuestras categorías: se registra como «Otro». " +
+                      "Si el texto de abajo no es lo que dijiste, vuelve a dictarlo despacio y cerca del celular, o corrígelo."
+                    : `Asignada por ${dictado.tipo_elegido_por === "qvac" ? "QVAC" : "palabras clave"} entre nuestras categorías.`}
+                </Info>
+              </b>
+              <small>¿No es correcta? Toca uno de los botones.</small>
             </div>
           )}
           {(elegido || dictado) && (
             <div className="envio-rapido">
               {dictado && (
                 <div className="nota">
-                  {dictado.mejorado_por === "qvac" ? "QVAC ordenó y corrigió lo que dijiste, sin agregar nada." : "Se limpió lo que dijiste (muletillas y repeticiones)."}
-                  {dictado.lugares_corregidos.length > 0 && (" Lugares corregidos con los datos de la ciudad: " +
-                    dictado.lugares_corregidos.map((l) => `«${l.antes}» → «${l.despues}»`).join(", ") + ".")}
-                  {" "}Revísalo antes de enviar.
+                  Revisa el texto antes de enviar.
+                  <Info etiqueta="¿Qué cambió en lo que dije?">
+                    {dictado.mejorado_por === "qvac" ? "QVAC ordenó y corrigió lo que dijiste, sin agregar nada." : "Se limpió lo que dijiste (muletillas y repeticiones)."}
+                    {dictado.lugares_corregidos.length > 0 && (" Lugares corregidos con los datos de la ciudad: " +
+                      dictado.lugares_corregidos.map((l) => `«${l.antes}» → «${l.despues}»`).join(", ") + ".")}
+                  </Info>
                   <details className="dictado-original"><summary>Ver lo que dictaste</summary>{dictado.texto_dictado}</details>
                 </div>
               )}
@@ -482,13 +511,19 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
                 <textarea value={nota} onChange={(e) => setNota(e.target.value)} maxLength={500} rows={2} autoFocus
                   placeholder="Detalle opcional. Sin nombres ni teléfonos." aria-label="Detalle opcional" />
               ) : (
-                <button className="enlace-nota" onClick={() => setVerNota(true)}>＋ Agregar detalle</button>
+                <button className="enlace-nota" onClick={() => setVerNota(true)}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+                    <path d="M12 5v14M5 12h14" /></svg>
+                  Agregar detalle</button>
               )}
               <div className="fotos-reporte">
                 {fotos.map((f, i) => (
                   <figure key={f.url}>
                     <img src={f.url} alt={`Foto ${i + 1} del reporte`} />
-                    <button type="button" onClick={() => quitarFoto(f.url)} aria-label={`Quitar la foto ${i + 1}`}>×</button>
+                    <button type="button" onClick={() => quitarFoto(f.url)} aria-label={`Quitar la foto ${i + 1}`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                        <path d="M6 6l12 12M18 6 6 18" /></svg>
+                    </button>
                   </figure>
                 ))}
                 {fotos.length < MAX_FOTOS && (
@@ -504,10 +539,13 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
                 )}
               </div>
               {fotos.length > 0 && (
-                <p className="nota">Solo la oficina de gestión del riesgo ve las fotos. Se les quita la ubicación y los datos
-                  del celular. Evita que salgan caras, placas o documentos.</p>
+                <p className="nota">Evita que salgan caras, placas o documentos.
+                  <Info etiqueta="¿Quién ve las fotos?">
+                    Solo la oficina de gestión del riesgo ve las fotos. Se les quita la ubicación y los datos del celular.
+                  </Info>
+                </p>
               )}
-              {error && <p className="nota error-suave">{error}</p>}
+              {error && <p className="nota error-suave" role="alert">{error}</p>}
               <button className="btn-enviar" disabled={!punto || !!bloqueo || enviando || preparando} onClick={enviar}>
                 {enviando ? "Enviando…" : !punto ? "Toca el mapa para marcar el lugar"
                   : !bloqueo ? "Enviar reporte" : !gps ? (bloqueo.startsWith("Verificando") ? "Verificando tu ubicación…" : "Activa tu GPS para enviar")
@@ -555,9 +593,8 @@ function useDictado(alTexto: (r: Transcripcion) => void) {
         throw new Error("No se entendió el audio. Habla despacio y cerca del celular, o escribe el detalle." + avisoMic);
       }
       alTexto(r);
-      setMensaje(`Transcrito por QVAC (Whisper) en ${r.latencia_s.toLocaleString("es-CO")} s. El audio no se guarda.` +
-        (r.datos_retirados ? ` Se borraron ${r.datos_retirados} dato(s) personal(es).` : "") + " Revisa el texto antes de enviar." +
-        avisoMic);
+      setMensaje(`Listo: QVAC (Whisper) lo pasó a texto en ${r.latencia_s.toLocaleString("es-CO")} s. El audio no se guarda.` +
+        (r.datos_retirados ? ` Se borraron ${r.datos_retirados} dato(s) personal(es).` : "") + avisoMic);
     }).catch((x) => setMensaje(String(x.message ?? x))).finally(() => setFase("listo"));
   };
 
@@ -602,7 +639,7 @@ function BotonDictar({ voz }: { voz: Dictado }) {
         {voz.fase === "grabando" ? `Detener (${voz.segundos} s de ${MAX_SEGUNDOS})`
           : voz.fase === "transcribiendo" ? "Pasando a texto…" : "Dictar el reporte"}
       </button>
-      {voz.mensaje && <p className="nota">{voz.mensaje}</p>}
+      {voz.mensaje && <p className="nota" role="status">{voz.mensaje}</p>}
     </div>
   );
 }

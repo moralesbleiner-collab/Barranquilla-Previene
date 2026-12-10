@@ -1,10 +1,12 @@
 /** Vista ciudadana (/): avisos preventivos por arroyos para mis lugares, al estilo de una app del tiempo. */
 import { useEffect, useMemo, useState } from "react";
 import "./ciudadano/clima.css";
+import "./ciudadano/cz-ciudadano.css";
 import { api, fechaHora } from "./api";
 import { EstadoQVAC } from "./componentes/Narrador";
+import Info from "./componentes/Info";
 import { HojaReportar, MiRiesgo, Preguntas, useGotasPropias, type Punto } from "./ciudadano/Comunidad";
-import { Bienvenida, Heroe, horaMin, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
+import { Bienvenida, horaMin, Icono, PantallaAviso, SelectorLugares } from "./ciudadano/Inicio";
 import { MAX_LUGARES, notificacionesPosibles, notificar, pushPosible, registrarServiceWorker, useAvisos, useLugares, usePush } from "./ciudadano/lugares";
 import MapaLugares from "./ciudadano/MapaLugares";
 import RutaSegura, { BarraRutaSegura, type DibujoRuta, type RutaInicial } from "./ciudadano/RutaSegura";
@@ -76,23 +78,30 @@ function AgregarLugar({ punto, sectores, onGuardar, onElegirEnMapa, onCerrar }: 
   const [zonaElegida, setZonaElegida] = useState("");
   return (
     <Hoja titulo="Agregar un lugar" onCerrar={onCerrar}>
-      <label className="campo">Nombre
+      <label className="campo"><span className="cz-paso-campo"><b aria-hidden>1</b>¿Qué lugar es?</span>
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} placeholder="Mi casa" />
       </label>
       <div className="sugerencias">
-        {SUGERENCIAS.map((s) => <button key={s} className="chip" onClick={() => setNombre(s)}>{s}</button>)}
+        {SUGERENCIAS.map((s) => <button key={s} className={`chip${nombre === s ? " activo" : ""}`} aria-pressed={nombre === s}
+          onClick={() => setNombre(s)}>{s}</button>)}
       </div>
-      <div className="campo">Ubicación
+      <div className="campo"><span className="cz-paso-campo"><b aria-hidden>2</b>¿Dónde queda?</span>
         <div className="opciones-ubicacion">
-          <button className="btn-secundario" disabled={buscando} onClick={() => {
+          <button className="btn-secundario cz-con-icono" disabled={buscando} onClick={() => {
             setBuscando(true);
             setError(null);
             miUbicacion().then((x) => {
               setP(x);
               setOrigen("Tu ubicación actual");
             }).catch((e) => setError(e.message)).finally(() => setBuscando(false));
-          }}>{buscando ? "Buscando…" : "Usar mi ubicación"}</button>
-          <button className="btn-secundario" onClick={onElegirEnMapa}>Elegir en el mapa</button>
+          }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <circle cx="12" cy="12" r="3.5" /><circle cx="12" cy="12" r="8" /><path d="M12 1.5V4M12 20v2.5M1.5 12H4M20 12h2.5" /></svg>
+            {buscando ? "Buscando…" : "Usar mi ubicación"}</button>
+          <button className="btn-secundario cz-con-icono" onClick={onElegirEnMapa}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" /><path d="M9 4v13.5M15 6.5V20" /></svg>
+            Elegir en el mapa</button>
           <Desplegable value={zonaElegida} placeholder="…o elige una zona de riesgo" ariaLabel="Elegir zona"
             onChange={(v) => {
               const s = sectores.find((x) => x.id === v);
@@ -105,9 +114,15 @@ function AgregarLugar({ punto, sectores, onGuardar, onElegirEnMapa, onCerrar }: 
             options={sectores.map((s) => ({ value: s.id, label: s.nombre }))} />
         </div>
       </div>
-      {origen && <p className="nota">Ubicación: {origen}.</p>}
-      {error && <p className="nota error-suave">{error}</p>}
-      <p className="nota">Se guarda solo en este celular. Para revisar la lluvia, el servidor usa una cuadrícula de unos 2 km: tu ubicación exacta no sale hacia el servicio del pronóstico.</p>
+      {origen && <p className="nota cz-listo" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{origen}</p>}
+      {error && <p className="nota error-suave" role="alert">{error}</p>}
+      <p className="nota">Se guarda solo en este celular.
+        <Info etiqueta="¿Y mi ubicación exacta?">
+          Para revisar la lluvia, el servidor usa una cuadrícula de unos 2 km: tu ubicación exacta no sale hacia el servicio del pronóstico.
+        </Info>
+      </p>
       <button className="btn-principal ancho" disabled={!p || !nombre.trim()} onClick={() => p && onGuardar(nombre.trim(), p)}>
         Guardar lugar
       </button>
@@ -120,14 +135,20 @@ function SeccionNotificaciones({ push }: { push: ReturnType<typeof usePush> }) {
   const [permiso, setPermiso] = useState(posible ? Notification.permission : "denied");
   const [prueba, setPrueba] = useState<string | null>(null);
   if (!posible) {
-    return <p className="nota">Este navegador o esta conexión no permite notificaciones (necesitan HTTPS o localhost). Los avisos se muestran dentro de la app.</p>;
+    return (
+      <p className="nota">Aquí no se pueden activar notificaciones. Los avisos se ven dentro de la app.
+        <Info etiqueta="¿Por qué?">Las notificaciones necesitan una conexión segura (HTTPS) o localhost.</Info>
+      </p>
+    );
   }
   return (
     <>
-      <p className="nota">
-        {permiso === "granted" ? "Activadas. Te avisamos cuando un lugar suba de nivel, mientras la app esté abierta o en segundo plano."
-          : permiso === "denied" ? "Bloqueadas en este navegador. Puedes activarlas en la configuración del sitio."
+      <p className={`cz-interruptor ${permiso === "granted" ? "on" : "off"}`}>
+        <span className="cz-int-punto" aria-hidden />
+        {permiso === "granted" ? "Activadas: te avisamos si un lugar sube de nivel."
+          : permiso === "denied" ? "Bloqueadas. Actívalas en la configuración del sitio."
             : "Desactivadas."}
+        {permiso === "granted" && <Info etiqueta="¿Cuándo llegan?">Mientras la app esté abierta o en segundo plano.</Info>}
       </p>
       <div className="fila-botones">
         {permiso !== "granted" && permiso !== "denied" && (
@@ -143,14 +164,20 @@ function SeccionNotificaciones({ push }: { push: ReturnType<typeof usePush> }) {
       {prueba && <p className="nota">{prueba}</p>}
       <h3 className="sub-hoja">Con la app cerrada</h3>
       {!pushPosible() ? (
-        <p className="nota">Este navegador no admite notificaciones push. En iPhone, primero agrega la app a la pantalla de inicio.</p>
+        <p className="nota">Este navegador no avisa con la app cerrada.
+          <Info etiqueta="¿Cómo lo activo?">En iPhone, primero agrega la app a la pantalla de inicio.</Info>
+        </p>
       ) : (
         <>
-          <p className="nota">
-            {push.activo ? "Activadas: te avisamos si uno de tus lugares pasa a naranja o rojo, aunque la app esté cerrada."
-              : "Te avisamos si uno de tus lugares pasa a naranja o rojo, aunque la app esté cerrada."}{" "}
-            No pedimos teléfono ni correo: el servidor guarda solo una dirección anónima del navegador y celdas de unos 2 km.
-            Tus lugares exactos siguen solo en este celular.
+          <p className={`cz-interruptor ${push.activo ? "on" : "off"}`}>
+            <span className="cz-int-punto" aria-hidden />
+            {push.activo ? "Activadas: te avisamos si un lugar pasa a naranja o rojo."
+              : "Te avisamos si un lugar pasa a naranja o rojo."}
+          </p>
+          <p className="nota">Tus lugares exactos siguen solo en este celular.
+            <Info etiqueta="¿Qué se guarda?">
+              No pedimos teléfono ni correo: el servidor guarda solo una dirección anónima del navegador y celdas de unos 2 km.
+            </Info>
           </p>
           <div className="fila-botones">
             {push.activo ? (
@@ -186,14 +213,15 @@ function SeccionEscenarios({ onCambio }: { onCambio: () => void }) {
   });
   return (
     <>
-      <p className="nota">
-        Para mostrar cómo funcionan los avisos sin esperar a que llueva. Todo lo simulado se marca como «SIMULACIÓN».
-        El escenario se aplica a todos los que usan este servidor.
+      <p className="nota">Mira cómo funcionan los avisos sin esperar la lluvia. Se marcan «SIMULACIÓN».
+        <Info etiqueta="¿A quién afecta?">
+          El escenario se aplica a todas las personas que usan este servidor. Vuelve a «Pronóstico real» al terminar.
+        </Info>
       </p>
       <div className="lista-escenarios">
         <label className={activo === null ? "activo" : ""}>
           <input type="radio" name="esc" checked={activo === null} onChange={() => cambiar(null)} />
-          <span><b>Pronóstico real</b><small>Open-Meteo, actualizado cada 15 minutos.</small></span>
+          <span><b>Pronóstico real</b><small>Open-Meteo, cada 15 minutos.</small></span>
         </label>
         {lista.map((e) => (
           <label key={e.clave} className={activo === e.clave ? "activo" : ""}>
@@ -208,7 +236,7 @@ function SeccionEscenarios({ onCambio }: { onCambio: () => void }) {
 
 export default function Ciudadano() {
   const { lugares, agregar, quitar, renombrar } = useLugares();
-  const { evaluacion, error, cartel, cerrarCartel, evaluar } = useAvisos(lugares);
+  const { evaluacion, error, cargando, cartel, cerrarCartel, evaluar } = useAvisos(lugares);
   const push = usePush(lugares);
   const [estadoDatos, setEstadoDatos] = useState<EstadoDatos | null>(null);
   const [amenazas, setAmenazas] = useState<GeoJSONAmenazas | null>(null);
@@ -308,8 +336,9 @@ export default function Ciudadano() {
       <span className={`pin-ubicacion${puntoReporte ? "" : " falta"}`}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
-        <span>{puntoReporte ? <>En <b>{puntoReporte.texto}</b> · toca el mapa para moverlo (máx. {RADIO_REPORTE_M} m de ti)</>
-          : "Toca el mapa para marcar el lugar"}</span>
+        <span>{puntoReporte ? <>En <b>{puntoReporte.texto}</b>. Toca el mapa para moverlo.</>
+          : "Toca el mapa para marcar el lugar"}
+          <Info etiqueta="¿Dónde puedo reportar?">Solo a menos de {RADIO_REPORTE_M} m de donde estás ahora.</Info></span>
       </span>
       <button type="button" className="chip" onClick={moverReporteAGps}>Mi ubicación</button>
       <AvisoCercania c={cercaReporte} onMover={null} onReintentar={gps.reintentar} tarjeta />
@@ -389,14 +418,20 @@ export default function Ciudadano() {
 
       {cartel && (
         <div className={`cartel e-${cartel.estado}`} role="alert">
-          <Icono estado={cartel.estado} tam={28} />
-          <div><b>{evaluacion?.escenario ? "[SIMULACIÓN] " : ""}{cartel.color} — {cartel.titulo} | {cartel.nombre}</b><span>{cartel.motivo}</span></div>
-          <button onClick={() => {
+          <Icono estado={cartel.estado} tam={30} />
+          <div>
+            <b>{evaluacion?.escenario && <span className="cz-sim">Simulación</span>}{cartel.nombre}: {cartel.titulo}</b>
+            <span>Nivel {cartel.color.toLowerCase()}. {cartel.motivo}</span>
+          </div>
+          <button className="cartel-ver" onClick={() => {
             setSel(cartel.id);
             setPestana("inicio");
             cerrarCartel();
-          }}>Ver</button>
-          <button onClick={cerrarCartel} aria-label="Cerrar aviso">×</button>
+          }} aria-label={`Ver el aviso de ${cartel.nombre}`}>Ver</button>
+          <button className="cartel-cerrar" onClick={cerrarCartel} aria-label="Cerrar aviso">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
         </div>
       )}
 
@@ -404,16 +439,25 @@ export default function Ciudadano() {
         {pestana === "inicio" && (
           <div className="columna">
             {lugares.length === 0 && <Bienvenida onAgregar={() => setAgregando({ punto: null })} />}
-            {lugar && !aviso && <p className="cargando-clima">{error ? `No se pudo evaluar: ${error}` : "Revisando la lluvia y los arroyos…"}</p>}
+            {lugar && !aviso && (error ? (
+              <div className="cz-espera error" role="alert">
+                <Icono estado="gris" tam={44} />
+                <p><b>No pudimos revisar la lluvia.</b> Revisa tu conexión.
+                  <Info etiqueta="Ver el error">{error}</Info></p>
+                <button className="btn-blanco" disabled={cargando} onClick={() => evaluar()}>
+                  {cargando ? "Intentando…" : "Reintentar"}</button>
+              </div>
+            ) : (
+              <div className="cz-espera" role="status">
+                <span className="cz-gira"><Icono estado="vacio" tam={44} /></span>
+                <p>Revisando la lluvia y los arroyos…</p>
+              </div>
+            ))}
             {lugar && aviso && evaluacion && (
               <>
-                <Heroe a={aviso} />
-                <div className="rejilla-widgets">
-                  <QueHacer a={aviso} l={lugar} clave={`${lugar.id}:${evaluacion.escenario?.clave ?? "real"}`}
-                    onIr={(p) => irAPuntoSeguro(lugar, p)} />
-                  <TarjetaLluvia key={aviso.id} a={aviso} />
-                  <Widgets a={aviso} onRiesgo={() => verRiesgo(lugar)} />
-                </div>
+                <PantallaAviso a={aviso} l={lugar} clave={`${lugar.id}:${evaluacion.escenario?.clave ?? "real"}`}
+                  simulacion={evaluacion.escenario?.nombre ?? null}
+                  onIr={(p) => irAPuntoSeguro(lugar, p)} onRiesgo={() => verRiesgo(lugar)} />
                 <p className="pie-clima">
                   Avisos preventivos, no oficiales · Emergencias <b>123</b>
                   {actualizado && <> · Actualizado {horaMin(actualizado)}</>}
@@ -423,7 +467,10 @@ export default function Ciudadano() {
             )}
             {(lugares.length === 0 || (lugar && aviso)) && (
               <p className="pie-enlaces">
-                {estadoDatos?.sintetico && <span title={estadoDatos.nota}>Datos sintéticos del reto</span>}
+                {estadoDatos?.sintetico && (
+                  <span className="cz-sintetico">Datos sintéticos del reto
+                    {estadoDatos.nota && <Info etiqueta="¿Qué son datos sintéticos?" lado="arriba">{estadoDatos.nota}</Info>}</span>
+                )}
                 <button onClick={() => setHoja("preguntas")}>Preguntas frecuentes</button>
                 <button onClick={() => setHoja("fuentes")}>Datos y fuentes</button>
               </p>
@@ -468,7 +515,10 @@ export default function Ciudadano() {
                 </div>
                 <div className="mapa-leyenda">
                   <span><i className="l-agua" />Arroyo</span><span><i className="l-agua punteada" />Subterráneo</span>
-                  <span><i className="l-zona" />Zona de amenaza</span>
+                  <span><i className="l-zona" />Zona de peligro
+                    <Info etiqueta="¿Qué es una zona de peligro?" lado="arriba">
+                      Lo que los mapas de la ciudad llaman «zona de amenaza»: donde el agua u otro peligro puede afectar más.
+                    </Info></span>
                 </div>
                 {puntoMapa && modoMapa === "ver" && (
                   <div className="acciones-punto" role="dialog" aria-label="Acciones del punto elegido" {...deslizarTarjeta}>
@@ -538,7 +588,7 @@ export default function Ciudadano() {
           }} />
       )}
       {riesgo && (
-        <Hoja titulo="Riesgo permanente" onCerrar={() => setRiesgo(null)}>
+        <Hoja titulo="Riesgo del lugar" onCerrar={() => setRiesgo(null)}>
           <MiRiesgo consulta={riesgo.consulta} cargando={riesgo.cargando} error={riesgo.error} onReportar={() => {
             if (riesgo.consulta) setPuntoReporte({ p: { lat: riesgo.consulta.lat, lon: riesgo.consulta.lon }, texto: "el lugar consultado" });
             setRiesgo(null);
@@ -548,18 +598,24 @@ export default function Ciudadano() {
       )}
       {hoja === "lugares" && (
         <Hoja titulo={`Mis lugares (${lugares.length}/${MAX_LUGARES})`} onCerrar={() => setHoja(null)}>
-          {lugares.length === 0 && <p className="nota">Todavía no tienes lugares.</p>}
+          {lugares.length === 0 && (
+            <p className="cz-vacio">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+              Todavía no tienes lugares.
+            </p>
+          )}
           <ul className="lista-lugares">
             {lugares.map((l) => (
               <li key={l.id}>
-                <input defaultValue={l.nombre} maxLength={40} aria-label="Nombre del lugar"
+                <input defaultValue={l.nombre} maxLength={40} aria-label="Nombre del lugar (toca para cambiarlo)"
                   onBlur={(e) => e.target.value.trim() && renombrar(l.id, e.target.value.trim())} />
-                <button className="btn-mini" onClick={() => {
+                <button className="btn-mini" aria-label={`Ver ${l.nombre} en el mapa`} onClick={() => {
                   setHoja(null);
                   setCentro({ lat: l.lat, lon: l.lon });
                   setPestana("mapa");
                 }}>Ver</button>
-                <button className="btn-mini" onClick={() => quitar(l.id)}>Borrar</button>
+                <button className="btn-mini" aria-label={`Borrar ${l.nombre}`} onClick={() => quitar(l.id)}>Borrar</button>
               </li>
             ))}
           </ul>

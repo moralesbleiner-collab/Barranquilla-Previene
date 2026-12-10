@@ -29,11 +29,11 @@
   border-bottom-left-radius: 6px; }
 .as-yo { align-self: flex-end; background: #edf7ff; color: #12324b; border-bottom-right-radius: 6px; }
 .as-error { border-color: rgba(255, 194, 191, .5); color: #ffc2bf; }
-.as-meta { display: block; margin-top: 4px; font-size: 11px; color: var(--tp-meta); }
+.as-meta { display: block; margin-top: 4px; font-size: 12px; color: var(--tp-meta); }
 
 /* Botones sugeridos dentro de la burbuja */
-.as-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-.as-acciones button { min-height: 38px; padding: 0 13px; border-radius: var(--tp-pill-radius); font: inherit; font-size: 14px;
+.as-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.as-acciones button { min-height: 44px; padding: 0 13px; border-radius: var(--tp-pill-radius); font: inherit; font-size: 14px;
   font-weight: 560; cursor: pointer; }
 .as-acciones button:disabled { opacity: .45; cursor: not-allowed; }
 .as-chip { background: transparent; color: var(--tp-ice); border: 1px solid rgba(180, 229, 255, .45); }
