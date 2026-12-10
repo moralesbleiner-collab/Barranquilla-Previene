@@ -133,7 +133,7 @@ def test_tiempo_del_proveedor_mas_demora_por_reportes_en_la_via():
     r = m.calcular(O, D, "driving", [])["rutas"][0]
     assert r["minutos_base"] == 10 and r["trafico_min"] == 3 and r["retraso_reportes_min"] == 0 and r["minutos"] == 10
     reps = [{"lat": 10.9502, "lon": -74.7950, "tipo": "encharcamiento", "estado": "recibido"},
-            {"lat": 10.9502, "lon": -74.7960, "tipo": "arbol", "estado": "en_atencion"},
+            {"lat": 10.9502, "lon": -74.7960, "tipo": "arbol", "estado": "en_revision"},
             {"lat": 10.9502, "lon": -74.7940, "tipo": "encharcamiento", "estado": "atendido"}]  # atendido: no cuenta
     r = m.calcular(O, D, "driving", [], reportes=reps)["rutas"][0]
     assert r["retraso_reportes_min"] == 6 and r["minutos"] == r["minutos_base"] + 6  # +4 inundación, +2 árbol
@@ -214,3 +214,29 @@ def test_buscador_local_sin_duplicados(monkeypatch):
     assert [x["id"] for x in RS.buscar_lugares("universidad norte")] == ["a", "c"]
     assert RS.buscar_lugares("x") == []
     assert distancia_m(*O, *D) > 1000
+
+
+def test_reportes_en_via_con_la_misma_vigencia_que_el_mapa():
+    from datetime import datetime, timedelta, timezone
+    from app import vigencia_reportes as V
+    ahora = datetime.now(timezone.utc)
+    hace = lambda h: (ahora - timedelta(hours=h)).isoformat()  # noqa: E731
+    arbol = {"codigo": "R-ABC234", "lat": 10.9502, "lon": -74.7950, "tipo": "arbol", "estado": "en_revision",
+             "creado_en": hace(3), "descripcion": "Un árbol grande sobre la calle"}
+    viejo = {"codigo": "R-XYZ789", "lat": 10.9502, "lon": -74.7960, "tipo": "encharcamiento", "estado": "recibido",
+             "creado_en": hace(13)}  # el agua baja: 12 h de vigencia
+    m, _ = _motor([RECTA], arroyos=())
+    r = m.calcular(O, D, "driving", [], reportes=[arbol, viejo])["rutas"][0]
+    assert r["reportes_medios"] == 1 and r["reportes_criticos"] == 0 and r["retraso_reportes_min"] == 2
+    (rv,) = r["reportes_en_via"]
+    assert rv["categoria"] == "Árbol o poste caído" and rv["minutos_extra"] == 2 and rv["estado"] == "en_revision"
+    assert (rv["lat"], rv["lng"]) == (10.9502, -74.795) and rv["creado_en"] == arbol["creado_en"]
+    assert rv["id"].startswith("RV-") and "R-ABC234" not in str(rv) and "descripcion" not in rv
+    # La regla es la misma que usa el mapa (campo «vigente» de la bandeja).
+    assert V.vigente(arbol) and not V.vigente(viejo)
+    assert not V.vigente({**arbol, "estado": "atendido"}) and not V.vigente({**arbol, "creado_en": hace(49)})
+    calle = {**viejo, "creado_en": hace(1), "descripcion": "Calle inundada: el agua llega a la rodilla"}
+    r = m.calcular(O, D, "driving", [], reportes=[calle])["rutas"][0]
+    assert r["reportes_en_via"][0]["categoria"] == "Calle inundada" and r["reportes_en_via"][0]["minutos_extra"] == 4
+    limpia = m.calcular(O, D, "driving", [], reportes=[viejo])["rutas"][0]
+    assert limpia["reportes_en_via"] == [] and limpia["retraso_reportes_min"] == 0

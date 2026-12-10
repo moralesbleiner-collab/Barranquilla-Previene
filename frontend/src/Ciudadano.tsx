@@ -7,8 +7,11 @@ import { HojaReportar, MiRiesgo, Preguntas, useGotasPropias, type Punto } from "
 import { Bienvenida, Heroe, horaMin, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
 import { MAX_LUGARES, notificacionesPosibles, notificar, pushPosible, registrarServiceWorker, useAvisos, useLugares, usePush } from "./ciudadano/lugares";
 import MapaLugares from "./ciudadano/MapaLugares";
-import RutaSegura, { BarraRutaSegura, type DibujoRuta } from "./ciudadano/RutaSegura";
+import RutaSegura, { BarraRutaSegura, type DibujoRuta, type RutaInicial } from "./ciudadano/RutaSegura";
+import { CATEGORIA_AYUDA } from "./componentes/PuntosAyuda";
+import type { PuntoAyuda } from "./api_ayuda";
 import { cercania, RADIO_REPORTE_M, useGps, type Cercania } from "./ciudadano/gps";
+import { BotonCerrar, useDeslizarParaCerrar, useEscape } from "./componentes/cierre";
 import Desplegable from "./componentes/Desplegable";
 import type {
   Consulta, EscenarioInfo, EstadoDatos, GeoJSONAmenazas, GeoJSONArroyos, PreguntaFrecuente, Sector,
@@ -31,11 +34,13 @@ function miUbicacion(): Promise<Punto> {
 }
 
 /** Línea bajo «Reportar aquí»: por qué no se puede reportar y el atajo para mover el pin a la ubicación real. */
-function AvisoCercania({ c, onMover, onReintentar, id }: { c: Cercania; onMover: (() => void) | null; onReintentar: () => void; id?: string }) {
+function AvisoCercania({ c, onMover, onReintentar, id, tarjeta = false }: {
+  c: Cercania; onMover: (() => void) | null; onReintentar: () => void; id?: string; tarjeta?: boolean;
+}) {
   if (c.permitido || !c.motivo) return null;
   const sinGps = c.distancia === null && !c.motivo.startsWith("Verificando");
   return (
-    <p className="aviso-cercania" id={id} role="status">
+    <p className={`aviso-cercania${tarjeta ? " tarjeta" : ""}`} id={id} role="status">
       <span>{c.motivo}{c.distancia === null ? "" : "."}</span>
       {c.distancia !== null && onMover && <button type="button" onClick={onMover}>Mover pin a mi ubicación</button>}
       {sinGps && <button type="button" onClick={onReintentar}>Reintentar</button>}
@@ -44,10 +49,12 @@ function AvisoCercania({ c, onMover, onReintentar, id }: { c: Cercania; onMover:
 }
 
 function Hoja({ titulo, onCerrar, children }: { titulo: string; onCerrar: () => void; children: React.ReactNode }) {
+  useEscape(true, onCerrar);
+  const deslizar = useDeslizarParaCerrar(onCerrar);
   return (
     <div className="hoja-fondo" onClick={onCerrar}>
-      <div className="hoja-modal" role="dialog" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
-        <div className="hoja-cab"><h2>{titulo}</h2><button className="cerrar" onClick={onCerrar} aria-label="Cerrar">×</button></div>
+      <div className="hoja-modal" role="dialog" aria-label={titulo} onClick={(e) => e.stopPropagation()} {...deslizar}>
+        <div className="hoja-cab"><h2>{titulo}</h2><BotonCerrar onClick={onCerrar} /></div>
         {children}
       </div>
     </div>
@@ -212,6 +219,7 @@ export default function Ciudadano() {
   // «/mapa» abre directamente el mapa (y «/mapa?ruta» con el panel de ruta segura abierto).
   const [pestana, setPestana] = useState<Pestana>(window.location.pathname.replace(/\/+$/, "").endsWith("/mapa") ? "mapa" : "inicio");
   const [rutaAbierta, setRutaAbierta] = useState(() => new URLSearchParams(window.location.search).has("ruta"));
+  const [rutaInicial, setRutaInicial] = useState<RutaInicial | null>(null);
   const [dibujoRuta, setDibujoRuta] = useState<DibujoRuta | null>(null);
   const [selRuta, setSelRuta] = useState<string | null>(null);
   const [toqueRuta, setToqueRuta] = useState<{ p: Punto; n: number } | null>(null);
@@ -225,7 +233,9 @@ export default function Ciudadano() {
   const [riesgo, setRiesgo] = useState<{ consulta: Consulta | null; cargando: boolean; error: string | null } | null>(null);
   const [hoja, setHoja] = useState<HojaInfo | null>(null);
   // GPS solo mientras se puede reportar: en la pestaña Reportar o con la hoja de un punto tocado en el mapa.
-  const gps = useGps(pestana === "reportar" || (pestana === "mapa" && !!puntoMapa && modoMapa === "ver" && !rutaAbierta));
+  const tarjetaAbierta = pestana === "mapa" && !!puntoMapa && modoMapa === "ver" && !rutaAbierta;
+  const gpsActivo = pestana === "reportar" || tarjetaAbierta;
+  const gps = useGps(gpsActivo);
   const cercaPunto = cercania(gps, puntoMapa);
   const cercaReporte = cercania(gps, puntoReporte?.p ?? null);
 
@@ -302,9 +312,42 @@ export default function Ciudadano() {
           : "Toca el mapa para marcar el lugar"}</span>
       </span>
       <button type="button" className="chip" onClick={moverReporteAGps}>Mi ubicación</button>
-      <AvisoCercania c={cercaReporte} onMover={gps.p ? moverReporteAGps : null} onReintentar={gps.reintentar} />
+      <AvisoCercania c={cercaReporte} onMover={null} onReintentar={gps.reintentar} tarjeta />
     </div>
   );
+
+  // Cierres: devuelven el mapa a su estado limpio (sin pin temporal, sin círculo de 100 m, sin tarjeta).
+  const cerrarTarjeta = () => setPuntoMapa(null);
+  const cerrarReporte = () => {
+    setPuntoReporte(null);
+    setPestana("mapa");
+  };
+  const limpiarMapa = () => {
+    setPuntoMapa(null);
+    setModoMapa("ver");
+    setRutaAbierta(false);
+    setRutaInicial(null);
+  };
+  /** «¿A dónde ir?» → Mapa: Ruta segura a pie desde el lugar elegido en Inicio hasta el punto seguro tocado. */
+  const irAPuntoSeguro = (l: { id: string; nombre: string; lat: number; lon: number }, p: PuntoAyuda) => {
+    const c = CATEGORIA_AYUDA[p.categoria];
+    setRutaInicial({
+      n: Date.now(),
+      origen: { p: { lat: l.lat, lon: l.lon }, nombre: l.nombre, tipo: "lugar", lugarId: l.id },
+      destino: { p: { lat: p.lat, lon: p.lon }, nombre: p.nombre ?? p.rotulo, detalle: p.rotulo, sigla: c?.sigla, color: c?.color, refugio: true },
+      perfil: "walking",
+    });
+    setPuntoMapa(null);
+    setPuntoReporte(null);
+    setModoMapa("ver");
+    setRutaAbierta(true);
+    setPestana("mapa");
+  };
+  useEscape(modoMapa !== "ver" && pestana === "mapa", () => setModoMapa("ver"));
+  useEscape(tarjetaAbierta, cerrarTarjeta);
+  useEscape(pestana === "reportar", cerrarReporte);
+  const deslizarTarjeta = useDeslizarParaCerrar(cerrarTarjeta);
+  const deslizarReporte = useDeslizarParaCerrar(cerrarReporte);
 
   const abrirReportar = () => {
     // Sin punto previo, el reporte empieza en la ubicación GPS (un lugar guardado casi nunca está a 100 m).
@@ -366,7 +409,8 @@ export default function Ciudadano() {
               <>
                 <Heroe a={aviso} />
                 <div className="rejilla-widgets">
-                  <QueHacer a={aviso} l={lugar} clave={`${lugar.id}:${evaluacion.escenario?.clave ?? "real"}`} />
+                  <QueHacer a={aviso} l={lugar} clave={`${lugar.id}:${evaluacion.escenario?.clave ?? "real"}`}
+                    onIr={(p) => irAPuntoSeguro(lugar, p)} />
                   <TarjetaLluvia key={aviso.id} a={aviso} />
                   <Widgets a={aviso} onRiesgo={() => verRiesgo(lugar)} />
                 </div>
@@ -391,7 +435,7 @@ export default function Ciudadano() {
           <div className="mapa-completo">
             <MapaLugares amenazas={amenazas} arroyos={arroyos} lugares={lugares} avisos={avisos}
               punto={pestana === "reportar" ? puntoReporte?.p ?? null : conRuta ? null : puntoMapa} centro={centro}
-              ubicacion={gps.p && !conRuta ? { p: gps.p, radio_m: pestana === "reportar" ? RADIO_REPORTE_M : null } : null}
+              ubicacion={gps.p && gpsActivo ? { p: gps.p, radio_m: pestana === "reportar" ? RADIO_REPORTE_M : null } : null}
               rutaSegura={rutaEnMapa} onRuta={setSelRuta}
               onPunto={pestana === "reportar" ? (p) => setPuntoReporte({ p, texto: "el punto elegido" }) : tocarMapa}
               onLugar={(id) => {
@@ -400,12 +444,17 @@ export default function Ciudadano() {
               }}
               reportes={gotasPropias} onReporte={() => setPestana("reportar")} />
             {conRuta && (
-              <RutaSegura lugares={lugares} avisos={avisos} escenario={!!evaluacion?.escenario} toque={toqueRuta}
-                sel={selRuta} onSel={setSelRuta} onDibujo={setDibujoRuta} onCerrar={() => setRutaAbierta(false)} />
+              <RutaSegura key={rutaInicial?.n ?? "manual"} inicial={rutaInicial} lugares={lugares} avisos={avisos}
+                escenario={!!evaluacion?.escenario} toque={toqueRuta} sel={selRuta} onSel={setSelRuta} onDibujo={setDibujoRuta}
+                onCerrar={() => {
+                  setRutaAbierta(false);
+                  setRutaInicial(null);
+                }} />
             )}
             {pestana === "mapa" && !puntoMapa && modoMapa === "ver" && (
               <BarraRutaSegura oculta={rutaAbierta} onAbrir={() => {
                 setPuntoMapa(null);
+                setRutaInicial(null);
                 setRutaAbierta(true);
               }} />
             )}
@@ -422,7 +471,11 @@ export default function Ciudadano() {
                   <span><i className="l-zona" />Zona de amenaza</span>
                 </div>
                 {puntoMapa && modoMapa === "ver" && (
-                  <div className="acciones-punto">
+                  <div className="acciones-punto" role="dialog" aria-label="Acciones del punto elegido" {...deslizarTarjeta}>
+                    <div className="acciones-cab">
+                      <span>Punto elegido en el mapa</span>
+                      <BotonCerrar onClick={cerrarTarjeta} />
+                    </div>
                     <button className="btn-principal" disabled={lugares.length >= MAX_LUGARES} onClick={() => setAgregando({ punto: puntoMapa })}>Guardar como lugar</button>
                     <div className="fila-botones">
                       <button className="btn-secundario" onClick={() => verRiesgo(puntoMapa)}>Ver riesgo</button>
@@ -441,8 +494,8 @@ export default function Ciudadano() {
               </>
             )}
             {pestana === "reportar" && (
-              <section className="hoja-reporte" aria-label="Reportar un problema">
-                <HojaReportar punto={puntoReporte?.p ?? null} ubicacion={ubicacionReporte} gps={gps.p}
+              <section className="hoja-reporte" aria-label="Reportar un problema" {...deslizarReporte}>
+                <HojaReportar punto={puntoReporte?.p ?? null} ubicacion={ubicacionReporte} gps={gps.p} onCerrar={cerrarReporte}
                   bloqueo={cercaReporte.permitido ? null : cercaReporte.motivo ?? "Toca el mapa para marcar el lugar"} />
               </section>
             )}
@@ -453,6 +506,11 @@ export default function Ciudadano() {
       <nav className="barra-pildora" aria-label="Secciones">
         {([["inicio", "Inicio"], ["mapa", "Mapa"]] as [Pestana, string][]).map(([k, v]) => (
           <button key={k} className={pestana === k ? "activo" : ""} aria-current={pestana === k} onClick={() => {
+            // «Mapa» con el panel de reporte o una tarjeta abierta: los cierra y deja el mapa limpio.
+            if (k === "mapa" && (pestana === "reportar" || pestana === "mapa")) {
+              if (pestana === "reportar") setPuntoReporte(null);
+              limpiarMapa();
+            }
             setPestana(k);
             if (k !== "mapa") setModoMapa("ver");
           }}>
@@ -463,7 +521,8 @@ export default function Ciudadano() {
             {v}
           </button>
         ))}
-        <button className={`btn-reportar${pestana === "reportar" ? " activo" : ""}`} aria-current={pestana === "reportar"} onClick={abrirReportar}>
+        <button className={`btn-reportar${pestana === "reportar" ? " activo" : ""}`} aria-current={pestana === "reportar"}
+          onClick={() => (pestana === "reportar" ? cerrarReporte() : abrirReportar())}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M12 3.5 2.5 20h19z" /><path d="M12 10v4.5M12 17.2v.3" /></svg>
           Reportar

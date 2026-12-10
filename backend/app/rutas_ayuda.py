@@ -38,14 +38,6 @@ def _publica(z: dict) -> dict:
             "personas_sin_punto_1500m": _suprimir(z["personas_sin_punto_1500m"])}
 
 
-def _cerca(datos: K.Datos, lat: float, lon: float, tipo: str, zona_id: str | None, destino: str | None = None) -> dict:
-    cerca = A.puntos_seguros_cerca(lat, lon, tipo, poligonos=datos.poligonos)
-    r = A.ruta(lat, lon, tipo, zona_id, poligonos=datos.poligonos, destino=destino)
-    return {"disponible": cerca["disponible"], "tipo": tipo, "nombre_tipo": K.NOMBRE_TIPO[tipo],
-            "puntos": cerca["puntos"], "ruta": {k: v for k, v in r.items() if k not in ("atribucion", "aviso_fuente", "fecha_datos_osm")},
-            "atribucion": A.ATRIBUCION, "aviso": A.AVISO, "fecha_datos_osm": cerca.get("fecha_datos_osm")}
-
-
 class PuntoMapa(BaseModel):
     lat: float
     lon: float
@@ -98,18 +90,53 @@ def crear_router(dep_funcionario: Callable[..., str], obtener_datos: Callable[[]
         r = resumen()
         return {**r, "zonas": [_publica(z) for z in r["zonas"]]}
 
+    async def rutas_a_pie(lat: float, lon: float, puntos: list[dict]) -> tuple[dict[str, dict], str]:
+        """Ruta a pie del SafeRoutingEngine (proveedor activo con respaldo local) hasta cada punto, en paralelo. Deja en
+        cada punto `ruta_m` y `ruta_min`: la distancia y el tiempo caminados, los mismos que mostrará el mapa."""
+        datos, cauces, reportes = contexto()
+        modo = await modo_en(lat, lon)
+
+        def una(p: dict) -> tuple[str, dict]:
+            res = motor.calcular((lat, lon), (p["lat"], p["lon"]), "walking", datos.poligonos, cauces, reportes, modo)
+            return p["id"], RS.como_ruta_ayuda(res, p)
+
+        rutas: dict[str, dict] = {}
+        if puntos:
+            with ThreadPoolExecutor(max_workers=len(puntos)) as ex:
+                rutas = dict(await run_in_threadpool(lambda: list(ex.map(una, puntos))))
+        for p in puntos:
+            r = rutas.get(p["id"])
+            if r and r.get("disponible"):
+                p["ruta_m"], p["ruta_min"] = r["longitud_m"], r["minutos_a_pie"]
+        return rutas, modo
+
+    def ruta_local(lat: float, lon: float, tipo: str, zona_id: str | None, destino: str | None, poligonos: list) -> dict:
+        """Sin ruta del motor para ningún punto: el motor local (valida que el destino sea seguro)."""
+        r = A.ruta(lat, lon, tipo, zona_id, poligonos=poligonos, destino=destino)
+        return {**{k: v for k, v in r.items() if k not in ("atribucion", "aviso_fuente", "fecha_datos_osm")}, "fuente": "local"}
+
     @router.get("/api/publico/ayuda/cerca")
-    def api_ayuda_cerca(lat: float, lon: float, tipo: TipoAmenaza, destino: str | None = None) -> dict:
-        """Puntos seguros más cercanos a un punto y ruta a pie al más cercano (o al `destino` elegido entre ellos).
-        La ubicación no se guarda."""
+    async def api_ayuda_cerca(lat: float, lon: float, tipo: TipoAmenaza, destino: str | None = None) -> dict:
+        """«¿A dónde ir?»: los 3 puntos seguros con la misma regla que «Refugios seguros» de la Ruta segura (fuera de
+        toda zona de amenaza y del mismo lado de las vías rápidas si hay uno así), ordenados por la distancia caminada
+        real. La ruta es la del más cercano a pie o la del `destino` elegido. La ubicación no se guarda."""
         if not en_area(lat, lon):
             raise HTTPException(422, "La ubicación está fuera del área de Barranquilla")
         lat, lon = round(lat, 5), round(lon, 5)
         datos = obtener_datos()
         zona = next((p for p in amenazas_en(datos.poligonos, lat, lon) if p.tipo == tipo), None)
-        out = _cerca(datos, lat, lon, tipo, zona.id if zona else None, destino)
-        out["en_zona"] = {"id": zona.id, "nombre": zona.nombre, "nivel": zona.nivel} if zona else None
-        return out
+        a = A.ayuda()
+        puntos = RS.refugios_cercanos(lat, lon, list(datos.poligonos), 3, RS.CATEGORIAS_REFUGIO) if a.disponible else []
+        rutas, modo = await rutas_a_pie(lat, lon, puntos)
+        puntos.sort(key=lambda p: (p.get("ruta_m") is None, p.get("ruta_m") or p["distancia_m"]))
+        validas = [p["id"] for p in puntos if rutas.get(p["id"], {}).get("disponible")]
+        elegido = destino if destino in validas else (validas[0] if validas else None)
+        ruta = rutas[elegido] if elegido else ruta_local(lat, lon, tipo, zona.id if zona else None, destino, datos.poligonos)
+        return {"disponible": a.disponible, "tipo": tipo, "nombre_tipo": K.NOMBRE_TIPO[tipo], "modo": modo,
+                "puntos": puntos, "ruta": ruta, "rutas": rutas, "distancia": "a pie por las calles",
+                "en_zona": {"id": zona.id, "nombre": zona.nombre, "nivel": zona.nivel} if zona else None,
+                "atribucion": A.ATRIBUCION, "aviso": A.AVISO,
+                "fecha_datos_osm": A._fuente(a).get("fecha_datos_osm") if a.disponible else None}
 
     def _validar(p: PuntoMapa) -> None:
         if not en_area(p.lat, p.lon):
@@ -184,28 +211,13 @@ def crear_router(dep_funcionario: Callable[..., str], obtener_datos: Callable[[]
         lat, lon = getattr(i, "lat_mapa", i.lat), getattr(i, "lon_mapa", i.lon)
         disponible = A.ayuda().disponible
         puntos = RS.refugios_cercanos(lat, lon, A._del_tipo(datos.poligonos, tipo), 3) if disponible else []
-        modo = await modo_en(lat, lon)
-
-        def una(p: dict) -> tuple[str, dict]:
-            res = motor.calcular((lat, lon), (p["lat"], p["lon"]), "walking", datos.poligonos, cauces, reportes, modo)
-            return p["id"], RS.como_ruta_ayuda(res, p)
-
-        rutas: dict[str, dict] = {}
-        if puntos:
-            with ThreadPoolExecutor(max_workers=len(puntos)) as ex:
-                rutas = dict(await run_in_threadpool(lambda: list(ex.map(una, puntos))))
-        for p in puntos:
-            r = rutas.get(p["id"])
-            if r and r.get("disponible"):
-                p["ruta_m"], p["ruta_min"] = r["longitud_m"], r["minutos_a_pie"]
+        rutas, modo = await rutas_a_pie(lat, lon, puntos)
         validas = {k: v for k, v in rutas.items() if v.get("disponible")}
         elegido = destino if destino in rutas else (min(validas, key=lambda k: validas[k]["puntos"]) if validas else None)
         if elegido:
             ruta = rutas[elegido]
-        else:  # sin puntos en la lista, o un destino que no está en ella: motor local (valida que sea seguro)
-            r = A.ruta(lat, lon, tipo, i.id_zona, poligonos=datos.poligonos, destino=destino)
-            ruta = {**{k: v for k, v in r.items() if k not in ("atribucion", "aviso_fuente", "fecha_datos_osm")},
-                    "fuente": "local"}
+        else:  # sin puntos en la lista, o un destino que no está en ella
+            ruta = ruta_local(lat, lon, tipo, i.id_zona, destino, datos.poligonos)
         return {"id": i.id, "id_zona": i.id_zona, "disponible": disponible, "tipo": tipo, "modo": modo,
                 "nombre_tipo": K.NOMBRE_TIPO[tipo], "origen": {"lat": lat, "lon": lon}, "puntos": puntos,
                 "ruta": ruta, "rutas": rutas, "atribucion": A.ATRIBUCION, "aviso": A.AVISO,

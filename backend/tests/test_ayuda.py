@@ -213,6 +213,14 @@ def test_api_publica_sin_ids_y_con_supresion(barrio):
     assert cerca["puntos"][0]["id"] == "refugio-este"
     assert cerca["ruta"]["disponible"] is True and cerca["en_zona"]["id"] == "ZI-T"
     assert "INM-" not in json.dumps(cerca)
+    # «¿A dónde ir?» usa la misma regla y las mismas distancias que la Ruta segura del mapa: los mismos puntos,
+    # con la distancia caminada del motor y ordenados por ella.
+    mapa = c.post("/api/publico/ruta-segura/lugares", json={"lat": 10.950, "lon": -74.799}).json()
+    assert {p["id"] for p in cerca["puntos"]} == {p["id"] for p in mapa["puntos"]}
+    assert all(p["fuera_de_zona"] and "ruta_m" in p and "ruta_min" in p for p in cerca["puntos"])
+    assert [p["ruta_m"] for p in cerca["puntos"]] == sorted(p["ruta_m"] for p in cerca["puntos"])
+    assert cerca["ruta"]["destino"]["id"] == cerca["puntos"][0]["id"]
+    assert cerca["ruta"]["longitud_m"] == cerca["puntos"][0]["ruta_m"]
     assert c.get("/api/publico/ayuda/cerca", params={"lat": 4.6, "lon": -74.08, "tipo": "inundacion"}).status_code == 422
     assert c.get("/api/publico/ayuda/cerca", params={"lat": 10.95, "lon": -74.8, "tipo": "otro"}).status_code == 422
 

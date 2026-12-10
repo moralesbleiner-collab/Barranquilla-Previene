@@ -14,7 +14,7 @@ import threading
 from collections import Counter
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
@@ -43,6 +43,7 @@ from . import fuentes_nasa as FN
 from . import senales as SE
 from . import umbral as U
 from . import voz as VZ
+from . import vigencia_reportes as VR
 from .geo import distancia_m
 from .lluvia import Lluvia, expuestos, simular_notificaciones
 from .modelo import NIVELES, Evaluacion, Factor, Modelo, explicar, parametros, priorizar
@@ -1036,7 +1037,10 @@ def api_seguimiento(codigo: str) -> dict:
 @app.get("/api/funcionario/reportes")
 def api_bandeja(rol: str = Depends(solo_funcionario)) -> dict:
     lista = reportes().listar()
+    ahora_utc = datetime.now(timezone.utc)
     for r in lista:  # barrio aproximado del punto (agregado público, en caché por coordenada)
+        # La misma regla con la que el motor de rutas decide si el reporte penaliza una ruta.
+        r["vigente"] = VR.vigente(r, ahora_utc)
         b = _consulta(round(r["lat"], 5), round(r["lon"], 5))["barrio"] if C.en_area(r["lat"], r["lon"]) else None
         r["barrio"] = b["barrio"] if b else None
     return {

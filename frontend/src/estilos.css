@@ -549,3 +549,27 @@ select option { background: #19354d; color: var(--tp-ink); }
   .cuerpo .mapboxgl-ctrl-top-right .mapboxgl-ctrl { margin-right: 10px; }
   .atlas-indicador { font-size: 0; gap: 0; padding: 5px; }
 }
+
+/* Reportes ciudadanos sobre la ruta elegida (maps/reportesEnVia.ts): Google, Mapbox y Leaflet. */
+.rv-contenedor { width: 34px; height: 34px; background: none; border: none; }
+.rv-marca { position: relative; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; outline: none; --rv: #fbbf24; }
+.rv-marca.critico { --rv: #fb7185; }
+.rv-halo { position: absolute; inset: -6px; border-radius: 50%; background: color-mix(in srgb, var(--rv) 30%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rv) 70%, transparent); animation: rv-pulso 1.8s ease-out infinite; }
+.rv-icono { position: relative; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(160deg, var(--g1), var(--g2)); border: 2px solid var(--rv); box-shadow: 0 3px 10px rgba(0, 0, 0, .45); }
+.rv-alerta { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; border-radius: 50%; display: grid;
+  place-items: center; background: var(--rv); color: #1b1300; font: 800 10px/1 system-ui, sans-serif;
+  border: 1.5px solid #071a2b; }
+.rv-etiqueta { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 6px 10px; border-radius: 10px; background: rgba(7, 26, 43, .94); color: #f8fcff; font: 600 12.5px/1.25 system-ui, sans-serif;
+  border: 1px solid color-mix(in srgb, var(--rv) 60%, transparent); box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+  opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
+.rv-etiqueta::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: rgba(7, 26, 43, .94); }
+.rv-marca.abierta .rv-etiqueta, .rv-marca:focus-visible .rv-etiqueta { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+.rv-marca.abierta { z-index: 5; }
+.rs-reportes-via { color: #fcd34d; }
+@keyframes rv-pulso { 0% { transform: scale(.75); opacity: .95; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rv-halo { animation: none; } }

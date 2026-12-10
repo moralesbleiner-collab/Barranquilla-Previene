@@ -1,5 +1,6 @@
 /** Ficha de un inmueble para el funcionario: por qué tiene ese puntaje, qué propone el plan, hogares (minimizados),
  * visitas de campo (las registra el equipo de campo, en /campo) y la ficha imprimible para la familia. */
+import { BotonCerrar, useEscape } from "../componentes/cierre";
 import { useEffect, useRef, useState } from "react";
 import PuntosAyuda from "../componentes/PuntosAyuda";
 import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
@@ -201,6 +202,7 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
   /** Para dibujar en el mapa los puntos de ayuda y la ruta a pie. */
   onAyuda?: (puntos: PuntoAyuda[], ruta: RutaAyuda | null) => void;
 }) {
+  useEscape(true, onCerrar);
   const [d, setD] = useState<DetalleInmueble | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [imprimir, setImprimir] = useState(false);
@@ -236,7 +238,7 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
           <h2>{d.direccion_aprox}</h2>
           <p>{d.barrio} · {d.localidad} · {d.id} · {d.id_zona}</p>
         </div>
-        <button className="cerrar" onClick={onCerrar} aria-label="Cerrar ficha">×</button>
+        <BotonCerrar onClick={onCerrar} etiqueta="Cerrar ficha" />
       </div>
 
       <div className="ficha-puntaje">

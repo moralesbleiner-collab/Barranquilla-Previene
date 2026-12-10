@@ -253,11 +253,16 @@
 .ciu .acciones-punto { position: absolute; z-index: 650; left: 12px; right: 12px; bottom: calc(88px + var(--seguro-abajo));
   background: rgba(15, 35, 65, .5); border-radius: var(--tp-card-radius); padding: 12px; display: flex; flex-direction: column; gap: .3rem;
   box-shadow: var(--tp-sheet-shadow); max-width: 420px; margin: 0 auto; }
+.ciu .acciones-punto { overscroll-behavior: contain; }
+.ciu .acciones-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: -2px -2px 2px 4px; }
+.ciu .acciones-cab span { font-size: 13px; font-weight: 620; color: var(--tp-sub); }
 .ciu .acciones-punto .btn-principal { min-height: 42px; }
 .ciu .acciones-punto .fila-botones .btn-secundario { margin-top: .2rem; }
 .ciu .acciones-punto .btn-secundario.bloqueado, .ciu .btn-enviar:disabled { opacity: .45; cursor: not-allowed; }
 .ciu .aviso-cercania { margin: .15rem 0 0; font-size: 12.5px; line-height: 1.4; color: #fcd34d; display: flex; flex-wrap: wrap;
   align-items: baseline; gap: .2rem .6rem; flex-basis: 100%; }
+.ciu .aviso-cercania.tarjeta { margin: 2px 0 0; padding: .5rem .7rem; border-radius: 12px; background: rgba(251, 191, 36, .12);
+  border: 1px solid rgba(252, 211, 77, .4); color: #fde68a; }
 .ciu .aviso-cercania button { border: none; background: none; padding: 0; color: var(--tp-ice); font: inherit; font-weight: 650;
   text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .ciu .pin-lugar { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; }
@@ -274,6 +279,9 @@
   background: rgba(15, 35, 65, .58); padding: 24px 16px calc(96px + var(--seguro-abajo)); box-shadow: var(--tp-sheet-shadow);
   animation: hoja-entra .22s ease; }
 .ciu .reporte-rapido { display: flex; flex-direction: column; gap: 12px; }
+.ciu .reporte-cab { display: flex; align-items: center; gap: 10px; }
+.ciu .reporte-cab .seg-ios { flex: 1; min-width: 0; }
+.ciu .hoja-reporte, .ciu .hoja-modal { overscroll-behavior: contain; }
 .ciu .seg-ios { display: flex; gap: 2px; padding: 2px; border-radius: 11px; background: rgba(118, 128, 140, .26); }
 .ciu .seg-ios button { flex: 1; border: none; background: transparent; color: rgba(236, 245, 255, .78); min-height: 32px;
   border-radius: 9px; font-size: 13.5px; font-weight: 560; }
@@ -369,6 +377,9 @@
   .ciu .heroe { padding-top: 34px; }
 }
 @media (max-width: 700px) {
+  .ciu .acciones-punto { padding-top: 18px; }
+  .ciu .acciones-punto::before { content: ""; position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 40px;
+    height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
   .ciu { background-attachment: scroll; }
   .ciu.pestana-inicio .marca span { display: none; }
   .ciu .pildora-cab { width: 40px; padding: 0; border-radius: 50%; }

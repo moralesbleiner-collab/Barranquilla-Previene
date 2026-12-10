@@ -11,6 +11,7 @@ import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import type { Aviso, GeoJSONAmenazas, GeoJSONArroyos, Nivel, PuntoInmueble, Reporte } from "../tipos";
 import { NOMBRE_NIVEL } from "../tipos";
 import { areaTapadaDe } from "./encuadre";
+import { elementoReporteEnVia, type ReporteEnVia } from "../maps/reportesEnVia";
 import type { Caja, DestinoMapa, MapAdapter, Margen, Punto } from "../maps/MapProvider";
 
 export type Rol = "alcaldia" | "ciudadano";
@@ -32,7 +33,11 @@ export interface Manejadores {
 }
 
 /** Ruta de la vista ciudadana («Ruta segura»): una de hasta tres alternativas. */
-export interface RutaMapa { id: string; minutos: number; geometria: { type: "LineString"; coordinates: [number, number][] } }
+export interface RutaMapa {
+  id: string; minutos: number; geometria: { type: "LineString"; coordinates: [number, number][] };
+  /** Reportes vigentes sobre la ruta: se dibujan mientras esté elegida, aunque la capa de reportes esté apagada. */
+  reportes_en_via?: ReporteEnVia[];
+}
 
 export interface Estacion { id: string; lat: number; lon: number; etiqueta: string }
 export interface LugarMapa { id: string; nombre: string; lat: number; lon: number; estado?: Aviso["estado"] }
@@ -431,8 +436,15 @@ export class AtlasController implements MapAdapter {
 
   // --- Puntos seguros y ruta de evacuación a pie (ficha del inmueble) ------------------------------------------------
   private firmaAyuda = "";
+  /** Reportes vigentes sobre una ruta: ícono con halo de advertencia y etiqueta al tocarlo. */
+  private marcasEnVia(lista: ReporteEnVia[] | undefined): Marker[] {
+    return (lista ?? []).map((r) => new mapboxgl.Marker({ element: elementoReporteEnVia(r), anchor: "center" })
+      .setLngLat([r.lng, r.lat]).addTo(this.mapa));
+  }
+
   setAyuda(puntos: PuntoAyuda[], ruta: RutaAyuda | null) {
-    const firma = JSON.stringify([puntos.map((p) => p.id), ruta?.destino?.id ?? null, ruta?.geometria?.coordinates.length ?? 0]);
+    const firma = JSON.stringify([puntos.map((p) => p.id), ruta?.destino?.id ?? null, ruta?.geometria?.coordinates.length ?? 0,
+      (ruta?.reportes_en_via ?? []).map((r) => r.id)]);
     if (firma === this.firmaAyuda) return;
     this.firmaAyuda = firma;
     const m = this.mapa;
@@ -463,6 +475,7 @@ export class AtlasController implements MapAdapter {
       el.title = `${p.nombre ?? p.rotulo} · ${p.rotulo}${p.distancia_m !== undefined ? ` · ${distancia(p.distancia_m)}` : ""}`;
       return new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat([p.lon, p.lat]).addTo(m);
     });
+    if (linea.features.length) this.ayuda.push(...this.marcasEnVia(ruta!.reportes_en_via));
     if (linea.features.length) {
       const caja = limites(linea.features);
       // Vista cenital: con la cámara inclinada (al elegir un inmueble) el encuadre no alcanza a mostrar la ruta entera.
@@ -528,6 +541,8 @@ export class AtlasController implements MapAdapter {
       el.appendChild(b);
       this.marcasRuta.push(new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat(c).addTo(m));
     });
+    // Los reportes que le suman minutos a la ruta elegida se ven siempre sobre ella, aunque la capa de reportes esté apagada.
+    this.marcasRuta.push(...this.marcasEnVia(rutas.find((r) => r.id === sel)?.reportes_en_via));
     if (origen) {
       // Punto blanco con centro verde y halo, exactamente sobre el origen (la ruta sale de aquí).
       const el = document.createElement("div");

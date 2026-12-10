@@ -13,6 +13,7 @@ import type { GeoJSONAmenazas, GeoJSONArroyos, Nivel, PuntoInmueble, Reporte } f
 import { NOMBRE_NIVEL } from "../tipos";
 import { areaTapadaDe } from "../atlas/encuadre";
 import { marcarFalloGoogle } from "../atlas/config";
+import { elementoReporteEnVia, type ReporteEnVia } from "./reportesEnVia";
 import type { Estacion, LugarMapa, Manejadores, Rol, RutaMapa, VistaRiesgo } from "../atlas/AtlasController";
 import type { Caja, DestinoMapa, MapAdapter, Margen, Punto } from "./MapProvider";
 
@@ -592,8 +593,20 @@ export class GoogleMapAdapter implements MapAdapter {
   }
 
   // --- Ruta de evacuación de la ficha (Alcaldía) ------------------------------------------------------------------
+  /** Reportes vigentes sobre una ruta: ícono con halo de advertencia y etiqueta al tocarlo (por encima de la ruta). */
+  private marcasEnVia(lista: ReporteEnVia[] | undefined): G[] {
+    return (lista ?? []).map((r) => {
+      const el = elementoReporteEnVia(r);
+      el.style.zIndex = "6";
+      const m = new this.Marca({ lat: r.lat, lon: r.lng }, el, "center", true);
+      m.setMap(this.m);
+      return m;
+    });
+  }
+
   setAyuda(puntos: PuntoAyuda[], ruta: RutaAyuda | null) {
-    const firma = JSON.stringify([puntos.map((p) => p.id), ruta?.destino?.id ?? null, ruta?.geometria?.coordinates.length ?? 0]);
+    const firma = JSON.stringify([puntos.map((p) => p.id), ruta?.destino?.id ?? null, ruta?.geometria?.coordinates.length ?? 0,
+      (ruta?.reportes_en_via ?? []).map((r) => r.id)]);
     if (firma === this.firmaAyuda) return;
     this.firmaAyuda = firma;
     for (const x of [...this.lineasAyuda, ...this.marcasAyuda]) x.setMap(null);
@@ -620,6 +633,7 @@ export class GoogleMapAdapter implements MapAdapter {
       m.setMap(this.m);
       return m;
     });
+    if (coords) this.marcasAyuda.push(...this.marcasEnVia(ruta!.reportes_en_via));
     const caja = coords ? cajaDe([{ type: "Feature", properties: {}, geometry: ruta!.geometria! } as GeoJSON.Feature]) : null;
     if (caja) {
       const t = this.padding(40);
@@ -694,6 +708,8 @@ export class GoogleMapAdapter implements MapAdapter {
       m.setMap(this.m);
       this.marcasRuta.push(m);
     }
+    // Los reportes que le suman minutos a la ruta elegida se ven siempre sobre ella, aunque la capa de reportes esté apagada.
+    this.marcasRuta.push(...this.marcasEnVia(rutas.find((r) => r.id === sel)?.reportes_en_via));
     const firma = JSON.stringify(rutas.map((r) => [r.id, r.geometria.coordinates.length, r.geometria.coordinates[1]]));
     if (firma === this.firmaRutas) return;
     this.firmaRutas = firma;

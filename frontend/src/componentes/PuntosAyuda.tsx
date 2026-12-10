@@ -2,7 +2,9 @@ import { useEffect, useId, useState } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import { num } from "../api";
-import { apiAyuda, type AyudaCerca, type CategoriaAyuda, type OrigenAyuda, type PuntoAyuda, type RutaAyuda } from "../api_ayuda";
+import { apiAyuda, type AyudaCerca, type CategoriaAyuda, type OrigenAyuda, type PuntoAyuda, type ReporteEnVia,
+  type RutaAyuda } from "../api_ayuda";
+import { alternarEtiqueta, htmlReporteEnVia, resumenReportesEnVia } from "../maps/reportesEnVia";
 import "./ayuda.css";
 
 // Puntos de ayuda de OpenStreetMap: sigla y color por grupo (salud, socorro, posible albergue, encuentro o refugio).
@@ -60,8 +62,29 @@ export function rutaGeoJSON(ruta: RutaAyuda | null | undefined) {
 }
 
 /** Capas de Leaflet listas para añadir a un mapa: marcadores de los puntos y, si hay, la línea de la ruta. */
+/** Marcadores Leaflet de los reportes en la vía (ícono con halo; al tocarlos, la etiqueta). */
+export function marcasReportesEnVia(lista: ReporteEnVia[] | undefined): L.Marker[] {
+  return (lista ?? []).map((r) => L.marker([r.lat, r.lng], {
+    icon: L.divIcon({ className: "rv-contenedor", html: htmlReporteEnVia(r), iconSize: [34, 34] }),
+    zIndexOffset: 900, keyboard: false,
+  }).on("click", (e) => alternarEtiqueta((e.target as L.Marker).getElement()?.querySelector(".rv-marca"))));
+}
+
+/** Reportes sobre la ruta elegida (vista ciudadana con Leaflet). */
+export function CapaReportesEnVia({ lista }: { lista: ReporteEnVia[] | undefined }) {
+  const mapa = useMap();
+  useEffect(() => {
+    const grupo = L.layerGroup(marcasReportesEnVia(lista)).addTo(mapa);
+    return () => {
+      grupo.remove();
+    };
+  }, [mapa, lista]);
+  return null;
+}
+
 export function capasAyuda(puntos: PuntoAyuda[], ruta: RutaAyuda | null | undefined): L.LayerGroup {
   const grupo = L.layerGroup();
+  if (ruta?.disponible) for (const m of marcasReportesEnVia(ruta.reportes_en_via)) m.addTo(grupo);
   if (ruta?.disponible && ruta.geometria) {
     const linea = ruta.geometria.coordinates.map(([lon, lat]) => [lat, lon] as [number, number]);
     L.polyline(linea, { color: COLOR_BORDE_RUTA, weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(grupo);
@@ -116,6 +139,8 @@ interface Props {
   datos?: AyudaCerca | null;
   /** Avisa qué dibujar en el mapa: los puntos y la ruta (null mientras «Ver ruta» esté apagado). */
   onCambio?: (puntos: PuntoAyuda[], ruta: RutaAyuda | null) => void;
+  /** Sin mapa propio: tocar un punto abre su ruta segura en el Mapa (vista ciudadana, «¿A dónde ir?»). */
+  onIr?: (p: PuntoAyuda) => void;
   titulo?: string;
 }
 
@@ -124,7 +149,7 @@ const tipoPunto = (p: PuntoAyuda) => p.rotulo.replace(/\s*\(.*\)\s*$/, "");
 
 /** Lista de puntos de ayuda seguros más cercanos. Con mapa (onCambio), cada punto se puede tocar para trazar la ruta a
  *  pie hasta él; la distancia y los minutos del punto activo pasan a ser los de la ruta. */
-export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titulo = "Puntos de ayuda cercanos" }: Props) {
+export default function PuntosAyuda({ origen, datos: datosDados, onCambio, onIr, titulo = "Puntos de ayuda cercanos" }: Props) {
   const [pedidos, setPedidos] = useState<AyudaCerca | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -204,7 +229,9 @@ export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titul
           )}
         </div>
         {datos?.disponible && (
-          <p>{conMapa ? "Toca un punto para ver su ruta a pie" : `Fuera de las zonas de ${datos.nombre_tipo.toLowerCase()}`}</p>
+          <p>{conMapa ? "Toca un punto para ver su ruta a pie"
+            : onIr ? "Fuera de las zonas de amenaza · toca uno para ver la ruta segura"
+              : `Fuera de las zonas de ${datos.nombre_tipo.toLowerCase()}`}</p>
         )}
         {datos && info && (
           <div id={idInfo} className="ayuda-info-pop" role="note">
@@ -228,7 +255,7 @@ export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titul
         <ul className="ayuda-lista">
           {datos.puntos.map((p) => {
             const c = CATEGORIA_AYUDA[p.categoria] ?? { sigla: "?", color: ALBERGUE };
-            const esActivo = activo === p.id;
+            const esActivo = conMapa && activo === p.id; // sin mapa propio no hay un punto «elegido»
             const activa = esActivo && ruta?.disponible && ruta.longitud_m !== undefined;
             const porRuta = activa || p.ruta_m !== undefined;
             const metros = activa ? ruta!.longitud_m : p.ruta_m ?? p.distancia_m;
@@ -256,6 +283,13 @@ export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titul
                   <button type="button" className="ayuda-fila" aria-pressed={esActivo && verRuta}
                     title={porRuta ? "Distancia y tiempo por la ruta a pie" : "Distancia en línea recta"}
                     onClick={() => elegir(p)}>{contenido}</button>
+                ) : onIr ? (
+                  <button type="button" className="ayuda-fila con-ir" onClick={() => onIr(p)}
+                    aria-label={`Ver la ruta segura a ${nombrePunto(p)}${metros !== undefined ? `, ${distancia(metros)} a pie` : ""}`}>
+                    {contenido}
+                    <span className="ayuda-ir" aria-hidden>Ver ruta<svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></span>
+                  </button>
                 ) : <div className="ayuda-fila">{contenido}</div>}
               </li>
             );
@@ -267,6 +301,7 @@ export default function PuntosAyuda({ origen, datos: datosDados, onCambio, titul
         <p className="ayuda-insignias">
           <span className={`rs-insignia ${ruta.insignia.tono}`}>{ruta.insignia.texto}</span>
           {ruta.detalle && <small>{ruta.detalle}</small>}
+          {resumenReportesEnVia(ruta.reportes_en_via) && <small className="rs-reportes-via">{resumenReportesEnVia(ruta.reportes_en_via)}</small>}
           {datos?.modo === "emergencia" && <small className="ayuda-modo">Modo emergencia: lluvia sobre el umbral</small>}
         </p>
       )}

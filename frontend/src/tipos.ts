@@ -621,6 +621,8 @@ export interface Reporte extends Seguimiento {
   barrio?: string | null;
   /** Zona de amenaza a la que la oficina vinculó el reporte. */
   zona_vinculada: string | null;
+  /** Sigue activo (recibido o en revisión y dentro de su ventana de horas): solo entonces penaliza las rutas. */
+  vigente?: boolean;
 }
 
 export interface Bandeja {

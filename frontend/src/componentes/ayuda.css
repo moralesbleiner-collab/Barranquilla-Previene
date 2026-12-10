@@ -14,7 +14,13 @@
   box-shadow: inset 3px 0 0 var(--tp-mint); }
 .ayuda-fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; width: 100%;
   padding: .55rem .65rem; border: none; background: none; font: inherit; color: inherit; text-align: left; }
-button.ayuda-fila { cursor: pointer; }
+button.ayuda-fila { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s ease; }
+/* «¿A dónde ir?»: cada punto abre su ruta segura en el Mapa. */
+.ayuda-fila.con-ir { grid-template-columns: auto 1fr auto auto; }
+.ayuda-fila.con-ir:not(:disabled):active { background: rgba(255, 255, 255, .09); transform: none; }
+.ayuda-ir { display: inline-flex; align-items: center; gap: 1px; padding-left: .45rem; border-left: 1px solid var(--tp-line);
+  font-size: 12px; font-weight: 620; color: var(--tp-mint); white-space: nowrap; }
+@media (max-width: 380px) { .ayuda-ir { font-size: 0; gap: 0; } .ayuda-ir svg { width: 16px; height: 16px; } }
 button.ayuda-fila:hover { background: rgba(255, 255, 255, .05); }
 button.ayuda-fila:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: -2px; border-radius: 14px; }
 

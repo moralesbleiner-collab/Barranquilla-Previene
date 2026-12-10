@@ -32,9 +32,13 @@
 }
 .ciu .ruta-segura h2 { margin: 0; font-size: 17px; font-weight: 680; display: flex; align-items: center; gap: .45rem; letter-spacing: -.2px; }
 .ciu .ruta-segura h2 svg { color: #34d399; }
-.ciu .rs-cab { display: flex; align-items: center; justify-content: space-between; }
-.ciu .rs-cerrar { border: none; background: rgba(255, 255, 255, .12); color: var(--tp-ink); width: 30px; height: 30px; border-radius: 50%;
-  font-size: 19px; line-height: 1; cursor: pointer; }
+.ciu .rs-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+/* En el celular es una hoja inferior: asa para deslizarla hacia abajo y cerrarla. */
+@media (max-width: 759px) {
+  .ciu .ruta-segura { padding-top: 22px; }
+  .ciu .ruta-segura::before { content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 40px; height: 4px;
+    border-radius: 2px; background: rgba(255, 255, 255, .35); }
+}
 
 .ciu .rs-contexto { margin: 0; padding: .55rem .75rem; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.35; }
 .ciu .rs-contexto.urgente { background: rgba(251, 133, 94, .2); border: 1px solid rgba(253, 160, 120, .55); color: #ffd7c7; }

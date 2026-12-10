@@ -1,5 +1,6 @@
 /** Piezas de la vista ciudadana: riesgo permanente del lugar, preguntas, reportes y seguimiento. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BotonCerrar } from "../componentes/cierre";
 import { api, conteo as conteoTxt, fechaHora, num } from "../api";
 import { COLOR_AMENAZA, COLOR_NIVEL, TRAZO_TIPO } from "../componentes/Mapa";
 import { Narracion } from "../componentes/Narrador";
@@ -328,8 +329,8 @@ function MisReportes({ lista, onAgregar }: { lista: ReporteGuardado[]; onAgregar
 /** Hoja de reportar sobre el mapa: «Nuevo reporte» en dos toques o «Mis reportes». */
 /** gps: ubicación real del celular (se envía para que el servidor compruebe los 100 m; no se guarda).
  *  bloqueo: por qué no se puede enviar todavía (sin GPS, o el punto a más de 100 m), o null. */
-export function HojaReportar({ punto, ubicacion, gps, bloqueo }: {
-  punto: Punto | null; ubicacion: React.ReactNode; gps: Punto | null; bloqueo: string | null;
+export function HojaReportar({ punto, ubicacion, gps, bloqueo, onCerrar }: {
+  punto: Punto | null; ubicacion: React.ReactNode; gps: Punto | null; bloqueo: string | null; onCerrar: () => void;
 }) {
   const { lista, agregar } = useMisReportes();
   const [vista, setVista] = useState<"nuevo" | "mios">("nuevo");
@@ -408,11 +409,14 @@ export function HojaReportar({ punto, ubicacion, gps, bloqueo }: {
 
   return (
     <div className="reporte-rapido">
-      <div className="seg-ios" role="tablist" aria-label="Reportes">
-        <button role="tab" aria-selected={vista === "nuevo"} className={vista === "nuevo" ? "activo" : ""} onClick={() => setVista("nuevo")}>
-          Nuevo reporte</button>
-        <button role="tab" aria-selected={vista === "mios"} className={vista === "mios" ? "activo" : ""} onClick={() => setVista("mios")}>
-          Mis reportes{lista.length > 0 && ` (${lista.length})`}</button>
+      <div className="reporte-cab">
+        <div className="seg-ios" role="tablist" aria-label="Reportes">
+          <button role="tab" aria-selected={vista === "nuevo"} className={vista === "nuevo" ? "activo" : ""} onClick={() => setVista("nuevo")}>
+            Nuevo reporte</button>
+          <button role="tab" aria-selected={vista === "mios"} className={vista === "mios" ? "activo" : ""} onClick={() => setVista("mios")}>
+            Mis reportes{lista.length > 0 && ` (${lista.length})`}</button>
+        </div>
+        <BotonCerrar onClick={onCerrar} etiqueta="Cerrar el reporte" />
       </div>
 
       {vista === "mios" && <MisReportes lista={lista} onAgregar={agregar} />}

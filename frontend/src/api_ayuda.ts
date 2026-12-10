@@ -19,7 +19,7 @@ export interface PuntoAyuda {
   /** Distancia en línea recta (la de la ruta va en RutaAyuda.longitud_m). */
   distancia_m?: number;
   minutos_a_pie?: number;
-  /** Distancia y minutos por la ruta a pie real (solo en la consulta del funcionario). */
+  /** Distancia y minutos por la ruta a pie real del SafeRoutingEngine (los mismos que muestra la Ruta segura). */
   ruta_m?: number;
   ruta_min?: number;
 }
@@ -27,6 +27,21 @@ export interface PuntoAyuda {
 export interface LineaRuta {
   type: "LineString";
   coordinates: [number, number][]; // [lon, lat]
+}
+
+/** Reporte ciudadano vigente a menos de 45 m de una ruta (lo dibuja el mapa sobre la ruta elegida). */
+export interface ReporteEnVia {
+  /** Identificador opaco (no es el código de seguimiento). */
+  id: string;
+  tipo: "encharcamiento" | "tierra" | "arbol" | "humo";
+  /** «Calle inundada», «Arroyo peligroso», «Árbol o poste caído»… */
+  categoria: string;
+  gravedad: "critico" | "medio";
+  lat: number;
+  lng: number;
+  minutos_extra: number;
+  estado: string;
+  creado_en: string | null;
 }
 
 export interface RutaAyuda {
@@ -48,6 +63,9 @@ export interface RutaAyuda {
   aviso?: string;
   /** Puntos de riesgo del motor de rutas seguras (menos = más segura). */
   puntos?: number;
+  /** Minutos sumados por reportes en la vía y cuáles son. */
+  retraso_reportes_min?: number;
+  reportes_en_via?: ReporteEnVia[];
   insignia?: InsigniaRuta;
   detalle?: string | null;
   modo?: ModoRuta;
@@ -187,6 +205,8 @@ export interface RutaSegura {
   salida_rapida: boolean;
   insignia: InsigniaRuta;
   detalle: string | null;
+  /** Reportes vigentes a menos de 45 m de esta ruta (los que suman puntos y minutos). */
+  reportes_en_via?: ReporteEnVia[];
 }
 
 export interface RespuestaRutaSegura {

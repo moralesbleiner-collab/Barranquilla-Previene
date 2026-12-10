@@ -1,3 +1,4 @@
+import { BotonCerrar } from "./cierre";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
@@ -10,7 +11,8 @@ import { volarA } from "./Mapa";
 const ORDEN_ESTADOS: EstadoReporte[] = ["recibido", "en_revision", "atendido", "descartado"];
 const POR = { persona: "la persona", qvac: "QVAC", palabras_clave: "palabras clave" } as Record<string, string>;
 /** Activos (titilan en el mapa): aún nadie confirmó en campo. */
-export const activo = (r: Reporte) => r.estado === "recibido" || r.estado === "en_revision";
+/** Activo = vigente: la regla del servidor (estado y ventana de horas) con la que el motor de rutas penaliza las vías. */
+export const activo = (r: Reporte) => r.vigente ?? (r.estado === "recibido" || r.estado === "en_revision");
 
 /** «inundacion:alta» → «Inundación alta». */
 const amenazaTxt = (a: string[]) => a.map((x) => {
@@ -85,7 +87,7 @@ export function BandejaReportes({ bandeja, sel, onSel, onCambio, onCerrar }: {
           <h2>Reportes ciudadanos</h2>
           <p className="nota">Llegan desde la vista ciudadana, sin nombre ni teléfono. Los nuevos aparecen solos.</p>
         </div>
-        <button className="cerrar" onClick={onCerrar} aria-label="Cerrar">×</button>
+        <BotonCerrar onClick={onCerrar} etiqueta="Cerrar reportes" />
       </div>
 
       <div className="segmentado filtros-estado" role="group" aria-label="Filtrar por estado">

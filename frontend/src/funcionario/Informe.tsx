@@ -1,5 +1,6 @@
 /** Informe para el concejo en un clic: mapa de zonas, plan, curva de impacto y resumen de QVAC.
  * Se arma con los datos del servidor y se imprime con el navegador («Guardar como PDF»). Siempre fondo claro. */
+import { BotonCerrar, useEscape } from "../componentes/cierre";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, cop, fechaHora, num } from "../api";
@@ -167,6 +168,7 @@ export default function Informe({ plan, amenazas, onCerrar }: { plan: Plan; amen
   const [listo, setListo] = useState(false);
   const cerrar = useRef(onCerrar);
   cerrar.current = onCerrar;
+  useEscape(true, onCerrar);
 
   useEffect(() => {
     Promise.allSettled([
@@ -192,7 +194,7 @@ export default function Informe({ plan, amenazas, onCerrar }: { plan: Plan; amen
         <div className="modal-fondo" onClick={onCerrar}>
           <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Informe para el concejo" onClick={(e) => e.stopPropagation()}>
             <div className="ficha-cab"><h2>Informe para el concejo</h2>
-              <button className="cerrar" onClick={onCerrar} aria-label="Cerrar">×</button></div>
+              <BotonCerrar onClick={onCerrar} /></div>
             <p className="nota">{listo ? "Listo. En el diálogo de impresión elige «Guardar como PDF»."
               : "Preparando el informe: QVAC está redactando el resumen…"}</p>
             {listo && <button className="btn-principal" onClick={() => window.print()}>Imprimir o guardar como PDF</button>}

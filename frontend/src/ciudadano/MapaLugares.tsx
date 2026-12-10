@@ -5,6 +5,7 @@ import { AGUA, MAPA_BASE, estiloAmenaza } from "../componentes/Mapa";
 import { useConfigMapa } from "../atlas/config";
 import { areaTapadaDe } from "../atlas/encuadre";
 import { CapaReportes } from "../componentes/Reportes";
+import { CapaReportesEnVia } from "../componentes/PuntosAyuda";
 import type { Aviso, GeoJSONAmenazas, GeoJSONArroyos, LugarGuardado, Reporte } from "../tipos";
 import type { Punto } from "./Comunidad";
 import type { RutaSegura } from "../api_ayuda";
@@ -142,6 +143,7 @@ function MapaLugaresLeaflet({ amenazas, arroyos, lugares, avisos, punto, centro,
         );
       })}
       {rs && <EncuadrarRutas rutas={rs.rutas} />}
+      {rs && <CapaReportesEnVia lista={rs.rutas.find((r) => r.id === rs.sel)?.reportes_en_via} />}
       {rs?.origen && <>
         <CircleMarker center={[rs.origen.lat, rs.origen.lon]} radius={13} interactive={false}
           pathOptions={{ stroke: false, fillColor: "#34D399", fillOpacity: 0.25 }} />

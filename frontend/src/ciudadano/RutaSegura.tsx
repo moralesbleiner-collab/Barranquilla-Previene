@@ -8,6 +8,8 @@ import { enBarranquilla, routingAdapter, type LugarBuscado } from "../maps/Routi
 import type { DestinoMapa } from "../maps/MapProvider";
 import type { Aviso, LugarGuardado } from "../tipos";
 import type { Punto } from "./Comunidad";
+import { BotonCerrar, useDeslizarParaCerrar, useEscape } from "../componentes/cierre";
+import { resumenReportesEnVia } from "../maps/reportesEnVia";
 import "./ruta_segura.css";
 
 /** Lo que el mapa dibuja: las rutas (la elegida resaltada), el origen exacto y el destino. */
@@ -18,9 +20,12 @@ export interface DibujoRuta {
 }
 
 type TipoOrigen = "gps" | "lugar" | "mapa" | "busqueda";
-interface Origen { p: Punto; nombre: string; detalle?: string | null; tipo: TipoOrigen; lugarId?: string }
+export interface Origen { p: Punto; nombre: string; detalle?: string | null; tipo: TipoOrigen; lugarId?: string }
 /** refugio: elegido de «Refugios seguros» (o propuesto en una evacuación). */
-interface Destino { p: Punto; nombre: string; detalle?: string; sigla?: string; color?: string; refugio?: boolean }
+export interface Destino { p: Punto; nombre: string; detalle?: string; sigla?: string; color?: string; refugio?: boolean }
+/** Ruta pedida desde otra pantalla (p. ej. «¿A dónde ir?» en Inicio): se calcula en cuanto se abre el panel. */
+export interface RutaInicial { n: number; origen: Origen; destino: Destino; perfil?: PerfilRuta }
+const claveViaje = (o: Origen, d: Destino) => `${o.p.lat},${o.p.lon}>${d.p.lat},${d.p.lon}`;
 type Campo = "de" | "a";
 
 const CLAVE_RECIENTES = "previene.rutas.recientes";
@@ -121,7 +126,7 @@ function sigla(categoria?: string) {
   return c ? { sigla: c.sigla, color: c.color } : {};
 }
 
-export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onSel, onDibujo, onCerrar }: {
+export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onSel, onDibujo, onCerrar, inicial = null }: {
   lugares: LugarGuardado[];
   avisos: Aviso[];
   escenario: boolean;
@@ -131,14 +136,15 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
   onSel: (id: string | null) => void;
   onDibujo: (d: DibujoRuta | null) => void;
   onCerrar: () => void;
+  inicial?: RutaInicial | null;
 }) {
   const [cfg] = useConfigMapa();
   const rutas = useMemo(() => routingAdapter(cfg), [cfg]);
-  const [origen, setOrigen] = useState<Origen | null>(null);
-  const [destino, setDestino] = useState<Destino | null>(null);
+  const [origen, setOrigen] = useState<Origen | null>(inicial?.origen ?? null);
+  const [destino, setDestino] = useState<Destino | null>(inicial?.destino ?? null);
   const [buscandoGps, setBuscandoGps] = useState(false);
   const [errorOrigen, setErrorOrigen] = useState<string | null>(null);
-  const [activo, setActivo] = useState<Campo | null>("a");
+  const [activo, setActivo] = useState<Campo | null>(inicial ? null : "a");
   const [texto, setTexto] = useState<Record<Campo, string>>({ de: "", a: "" });
   const [resultados, setResultados] = useState<LugarBuscado[] | null>(null);
   const [eligiendo, setEligiendo] = useState<Campo | null>(null);
@@ -146,12 +152,13 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
   const [seguros, setSeguros] = useState<LugaresSeguros | null>(null);
   const [avisoOrigen, setAvisoOrigen] = useState<Aviso | null>(null);
   // El modo lo propone el tipo de viaje; si la persona lo cambia, se respeta hasta que cambie el origen o el destino.
-  const [perfilElegido, setPerfilElegido] = useState<{ viaje: string; perfil: PerfilRuta } | null>(null);
+  const [perfilElegido, setPerfilElegido] = useState<{ viaje: string; perfil: PerfilRuta } | null>(
+    inicial?.perfil ? { viaje: claveViaje(inicial.origen, inicial.destino), perfil: inicial.perfil } : null);
   const [res, setRes] = useState<RespuestaRutaSegura | null>(null);
   const [calculando, setCalculando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recientes, setRecientes] = useState<Destino[]>(leerRecientes);
-  const viaje = origen && destino ? `${origen.p.lat},${origen.p.lon}>${destino.p.lat},${destino.p.lon}` : "";
+  const viaje = origen && destino ? claveViaje(origen, destino) : "";
   const perfil = perfilElegido?.viaje === viaje ? perfilElegido.perfil : perfilPorDefecto(origen, destino);
   const autoElegido = useRef(false);
   const entradaA = useRef<HTMLInputElement>(null);
@@ -176,7 +183,10 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
       .catch((e: Error) => setErrorOrigen(`${e.message} Elige un lugar guardado o marca el origen en el mapa.`))
       .finally(() => setBuscandoGps(false));
   };
-  useEffect(usarGps, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Con una ruta pedida desde Inicio el origen ya es el lugar guardado: no se pide el GPS.
+  useEffect(() => {
+    if (!inicial) usarGps();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ¿Hay alerta en el origen? Los lugares guardados ya están evaluados; otro punto se evalúa sin guardarlo.
   useEffect(() => {
@@ -316,6 +326,11 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
     if (c === "a") setTimeout(() => entradaA.current?.focus(), 0);
   };
 
+  // Escape: primero cancela «toca el mapa para fijar…»; después cierra el panel.
+  useEscape(true, onCerrar);
+  useEscape(!!eligiendo, () => setEligiendo(null));
+  const deslizar = useDeslizarParaCerrar(onCerrar);
+
   const rutaSel = res?.rutas.find((r) => r.id === sel) ?? null;
   const viendoRutas = !!destino && activo === null;
 
@@ -401,10 +416,10 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
 
   return (
     <section className={`ruta-segura tp-glass${viendoRutas ? " con-rutas" : ""}`} role="dialog" aria-label="Introduce tu ruta"
-      data-encuadre="auto">
+      data-encuadre="auto" {...deslizar}>
       <header className="rs-cab">
         <h2>{viendoRutas ? "Ruta segura" : "Introduce tu ruta"}</h2>
-        <button type="button" className="rs-cerrar" onClick={onCerrar} aria-label="Cerrar">×</button>
+        <BotonCerrar onClick={onCerrar} etiqueta="Cerrar la ruta" />
       </header>
 
       <div className="rs-campos">
@@ -471,11 +486,12 @@ export default function RutaSegura({ lugares, avisos, escenario, toque, sel, onS
                     <span className="rs-ruta-datos">{r.minutos} min<small>{distancia(r.distancia_m)}</small></span>
                     <span className={`rs-insignia ${r.insignia.tono}`}>{r.insignia.texto}</span>
                     {r.detalle && <span className="rs-ruta-detalle">{r.detalle}</span>}
-                    {(!!r.trafico_min || !!r.retraso_reportes_min) && (
-                      <span className="rs-ruta-demora">
-                        {[r.trafico_min ? `Tráfico actual +${r.trafico_min} min` : "",
-                          r.retraso_reportes_min ? `Reportes en la vía +${r.retraso_reportes_min} min` : ""].filter(Boolean).join(" · ")}
-                      </span>
+                    {!!r.trafico_min && <span className="rs-ruta-demora">Tráfico actual +{r.trafico_min} min</span>}
+                    {/* Qué incidente es y cuánto suma; el marcador está sobre la ruta elegida en el mapa. */}
+                    {resumenReportesEnVia(r.reportes_en_via) ? (
+                      <span className="rs-ruta-demora rs-reportes-via">{resumenReportesEnVia(r.reportes_en_via)}</span>
+                    ) : !!r.retraso_reportes_min && (
+                      <span className="rs-ruta-demora">Reportes en la vía +{r.retraso_reportes_min} min</span>
                     )}
                   </button>
                 </li>

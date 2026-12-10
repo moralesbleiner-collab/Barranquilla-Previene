@@ -9,16 +9,18 @@
    · Clima: con alerta (lluvia sobre el umbral, alerta oficial o arroyo con alerta) se usa el modo emergencia; si no,
      el preventivo, con pesos leves que no obligan a rodeos con las calles secas.
    · Arroyos: cruzar uno a cielo abierto suma 70 en emergencia (15 en preventivo); uno canalizado o subterráneo, 10 (2).
-   · Reportes ciudadanos activos (no atendidos ni descartados) a menos de 45 m: calle inundada, arroyo peligroso o
-     socavación suman 80; árbol o poste caído y quemas, 40. Al marcar un reporte como atendido deja de contar en la
-     siguiente consulta (la caché solo guarda las rutas crudas del proveedor, no la puntuación).
+   · Reportes ciudadanos vigentes (vigencia_reportes: recibidos o en revisión y dentro de su ventana de horas) a
+     menos de 45 m: calle inundada, arroyo peligroso o socavación suman 80; árbol o poste caído y quemas, 40. Al marcar
+     un reporte como atendido deja de contar en la siguiente consulta (la caché solo guarda las rutas crudas del
+     proveedor, no la puntuación). Cada ruta trae en `reportes_en_via` los reportes que la afectan, para dibujarlos.
    · Zonas de amenaza: se premia la ruta que sale antes de la zona donde está el origen y se cuentan los metros dentro
      de zonas de nivel alto y medio.
 4. Si hay una sola ruta, es la recomendada; con dos o más, la de menos puntos es la «Más segura» y las otras son
    alternativas. Sin proveedor (sin token o sin conexión), una ruta a pie por las calles de OpenStreetMap.
 
 Privacidad: el origen y el destino se envían al proveedor para calcular la ruta; el servidor no los guarda ni los
-registra. De los reportes solo se usa cuántos hay cerca de cada ruta: no se devuelve su texto ni su ubicación.
+registra. De los reportes que afectan una ruta se devuelven el tipo, el estado, la hora y el punto (para dibujarlos
+sobre la ruta), con un identificador opaco: nunca la descripción, las fotos ni el código de seguimiento.
 """
 from __future__ import annotations
 
@@ -36,6 +38,7 @@ from . import ayuda as A
 from . import carga as K
 from . import red_peatonal as RP
 from . import rutas_mapbox as R
+from . import vigencia_reportes as V
 from .geo import contiene, distancia_m, en_caja, longitud_m
 from .proveedores_rutas import ProveedorRutas, RutaCruda, proveedor_activo
 
@@ -58,7 +61,20 @@ PUNTOS_REPORTE = {"critico": 80, "medio": 40}
 # peligroso, y tierra o muro que se mueve, obligan a esperar o a rodear (+4 min); un árbol o poste caído, o humo en la
 # vía, frenan el paso (+2 min).
 RETRASO_REPORTE_S = {"encharcamiento": 240, "tierra": 240, "arbol": 120, "humo": 120}
-ESTADOS_CERRADOS = ("atendido", "descartado")
+# Cómo se nombra cada tipo en la tarjeta y en el marcador sobre la ruta.
+NOMBRE_EN_VIA = {"encharcamiento": "Calle inundada o arroyo peligroso", "tierra": "Tierra o muro que se mueve",
+                 "arbol": "Árbol o poste caído", "humo": "Quema o humo en la vía"}
+
+
+
+def _nombre_en_via(r: dict) -> str:
+    """El nombre del botón que tocó la persona va al inicio de la descripción («Calle inundada…»): de ahí sale el nombre
+    exacto. La descripción en sí nunca se devuelve."""
+    d = str(r.get("descripcion") or "").strip().lower()
+    for nombre in ("Calle inundada", "Arroyo peligroso"):
+        if r.get("tipo") == "encharcamiento" and d.startswith(nombre.lower()):
+            return nombre
+    return NOMBRE_EN_VIA.get(r.get("tipo", ""), r.get("tipo", ""))
 DESVIO_VIA_RAPIDA_M = 800.0
 CATEGORIAS_REFUGIO = {"hospital", "clinica", "colegio", "policia", "bomberos", "centro_comunitario", "albergue",
                       "refugio", "punto_encuentro"}
@@ -167,12 +183,18 @@ def evaluar(linea: list, poligonos: list, abiertos: list, canalizados: list, rep
     margen = RADIO_REPORTE_M / 111_000
     criticos = medios = 0
     retraso = 0.0
+    en_via: list[dict] = []
     for r in reportes:
         cat = CATEGORIA_REPORTE.get(r.get("tipo", ""))
         if not cat or not (lo[0] - margen <= r["lon"] <= lo[1] + margen and la[0] - margen <= r["lat"] <= la[1] + margen):
             continue
         if any(distancia_m(r["lat"], r["lon"], y, x) <= RADIO_REPORTE_M for x, y, _m in mu):
-            retraso += RETRASO_REPORTE_S.get(r.get("tipo", ""), 0)
+            extra = RETRASO_REPORTE_S.get(r.get("tipo", ""), 0)
+            retraso += extra
+            en_via.append({"id": V.id_publico(r), "tipo": r["tipo"], "categoria": _nombre_en_via(r),
+                           "gravedad": cat, "lat": round(r["lat"], 5), "lng": round(r["lon"], 5),
+                           "minutos_extra": round(extra / 60), "estado": r.get("estado", "recibido"),
+                           "creado_en": r.get("creado_en")})
             if cat == "critico":
                 criticos += 1
             else:
@@ -181,7 +203,7 @@ def evaluar(linea: list, poligonos: list, abiertos: list, canalizados: list, rep
     cruces_c = R._cruces(linea, canalizados) if len(linea) > 1 and canalizados else 0
     return {"cruces_abiertos": cruces_a, "cruces_canalizados": cruces_c, "reportes_criticos": criticos,
             "reportes_medios": medios, "metros_zona_alta": round(metros["alta"]), "metros_zona_media": round(metros["media"]),
-            "salida_zona_m": round(salida), "retraso_reportes_s": retraso}
+            "salida_zona_m": round(salida), "retraso_reportes_s": retraso, "reportes_en_via": en_via}
 
 
 def puntos(e: dict, distancia: float, modo: str) -> float:
@@ -277,7 +299,7 @@ class MotorRutaSegura:
         d_anc = [round(ad[1], 6), round(ad[0], 6)] if ad else None
         abiertos, canalizados = self._arroyos or arroyos()
         abiertos = abiertos + list(cauces_zona or [])  # los cauces de las zonas del reto: a cielo abierto
-        activos = [r for r in (reportes or []) if r.get("estado", "recibido") not in ESTADOS_CERRADOS]
+        activos = V.vigentes(list(reportes or []))  # la misma regla con la que los mapas pintan los reportes
 
         crudas, fuente = self._crudas(o_anc or o_pin, d_anc or d_pin, perfil)
         if not crudas:
@@ -319,7 +341,7 @@ class MotorRutaSegura:
                 "duracion_base_s": round(e["base"]), "minutos_base": max(1, round(e["base"] / 60)),
                 "retraso_reportes_min": round(e["retraso_reportes_s"] / 60), "trafico_min": round(e["trafico"] / 60),
                 **{kk: e[kk] for kk in ("cruces_abiertos", "cruces_canalizados", "reportes_criticos", "reportes_medios",
-                                        "metros_zona_alta", "metros_zona_media", "salida_zona_m")},
+                                        "metros_zona_alta", "metros_zona_media", "salida_zona_m", "reportes_en_via")},
                 # Compatibilidad con la ficha y las tarjetas anteriores.
                 "cruces_arroyo": e["cruces_abiertos"], "reportes_cercanos": e["reportes_criticos"] + e["reportes_medios"],
                 "metros_zona": e["metros_zona_alta"] + e["metros_zona_media"],
@@ -474,6 +496,7 @@ def como_ruta_ayuda(res: dict, punto: dict) -> dict:
         "metros_dentro_zona": r["metros_zona"], "cruces_arroyo": r["cruces_abiertos"],
         "reportes_cercanos": r["reportes_cercanos"], "salida_rapida": r["salida_rapida"], "puntos": r["puntos"],
         "insignia": r["insignia"], "detalle": r["detalle"], "aviso": res.get("nota"),
+        "retraso_reportes_min": r["retraso_reportes_min"], "reportes_en_via": r["reportes_en_via"],
     }
 
 

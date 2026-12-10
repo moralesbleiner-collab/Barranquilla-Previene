@@ -1,9 +1,11 @@
 /** Pantalla principal al estilo de una app del tiempo: el aviso del lugar elegido en grande y, debajo, tarjetas. */
+import { BotonCerrar, useDeslizarParaCerrar, useEscape } from "../componentes/cierre";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { api, hora } from "../api";
 import { Narracion } from "../componentes/Narrador";
 import PuntosAyuda from "../componentes/PuntosAyuda";
+import type { PuntoAyuda } from "../api_ayuda";
 import type { Aviso, EstadoAviso, HoraLluvia, LugarGuardado } from "../tipos";
 import { NOMBRE_TIPO } from "../tipos";
 
@@ -92,11 +94,13 @@ export function Heroe({ a }: { a: Aviso }) {
 
 /** Hoja de detalle: aquí van las notas largas para que los widgets queden de una línea. */
 export function Detalle({ titulo, onCerrar, children }: { titulo: string; onCerrar: () => void; children: React.ReactNode }) {
+  useEscape(true, onCerrar);
+  const deslizar = useDeslizarParaCerrar(onCerrar);
   // Portal a la raíz de la vista: dentro de un widget (con backdrop-filter) un elemento fijo quedaría encerrado en él.
   return createPortal(
     <div className="hoja-fondo" onClick={(e) => { e.stopPropagation(); onCerrar(); }}>
-      <div className="hoja-modal" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
-        <div className="hoja-cab"><h2>{titulo}</h2><button className="cerrar" onClick={onCerrar} aria-label="Cerrar">×</button></div>
+      <div className="hoja-modal" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()} {...deslizar}>
+        <div className="hoja-cab"><h2>{titulo}</h2><BotonCerrar onClick={onCerrar} /></div>
         <div className="detalle-texto">{children}</div>
       </div>
     </div>,
@@ -223,7 +227,11 @@ export function Widgets({ a, onRiesgo }: { a: Aviso; onRiesgo: () => void }) {
 }
 
 /** Qué hacer: una frase y dos acciones (guía completa y explicación sencilla con QVAC). */
-export function QueHacer({ a, l, clave }: { a: Aviso; l: LugarGuardado; clave: string }) {
+export function QueHacer({ a, l, clave, onIr }: {
+  a: Aviso; l: LugarGuardado; clave: string;
+  /** Abre en el Mapa la ruta segura desde este lugar hasta el punto tocado en «¿A dónde ir?». */
+  onIr?: (p: PuntoAyuda) => void;
+}) {
   const [ver, setVer] = useState<"guia" | "facil" | "ir" | null>(null);
   // Sin zona de amenaza conocida se buscan puntos para inundación: los avisos de esta vista son por arroyos.
   const tipo = a.exposicion?.amenaza_tipo ?? "inundacion";
@@ -246,7 +254,11 @@ export function QueHacer({ a, l, clave }: { a: Aviso; l: LugarGuardado; clave: s
       )}
       {ver === "ir" && (
         <Detalle titulo="¿A dónde ir?" onCerrar={() => setVer(null)}>
-          <PuntosAyuda origen={{ lat: l.lat, lon: l.lon, tipo }} titulo={`Puntos seguros cerca de ${l.nombre}`} />
+          <PuntosAyuda origen={{ lat: l.lat, lon: l.lon, tipo }} titulo={`Puntos seguros cerca de ${l.nombre}`}
+            onIr={onIr ? (p) => {
+              setVer(null);
+              onIr(p);
+            } : undefined} />
         </Detalle>
       )}
       {ver === "facil" && (
