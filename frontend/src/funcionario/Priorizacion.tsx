@@ -29,7 +29,7 @@ const unicos = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare
 const plural = (n: number, uno: string, varios: string) => `${num(n)} ${n === 1 ? uno : varios}`;
 
 export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, reportes, verReportes, onVerReportes,
-  onReporte }: {
+  onReporte, inicial }: {
   puntos: PuntoInmueble[];
   amenazas: GeoJSONAmenazas | null;
   sel: string | null;
@@ -39,8 +39,10 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, r
   verReportes: boolean;
   onVerReportes: (v: boolean) => void;
   onReporte: (codigo: string) => void;
+  /** Filtro con que se abre (p. ej., desde «Plan por zona»: los inmuebles de una zona o sus críticos). */
+  inicial?: { zona?: string; nivel?: string };
 }) {
-  const [f, setF] = useState<Filtros>(VACIOS);
+  const [f, setF] = useState<Filtros>(() => ({ ...VACIOS, zona: inicial?.zona ?? "", nivel: inicial?.nivel ?? "" }));
   const [vista, setVista] = useState<Vista>("hoy");
   const [mostrar, setMostrar] = useState(PASO);
   const [error, setError] = useState<string | null>(null);

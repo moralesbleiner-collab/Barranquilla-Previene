@@ -182,9 +182,17 @@ ORDEN_NIVEL = {n: k for k, n in enumerate(reversed(NIVELES))}  # crítico primer
 
 
 def texto_alerta_general(z: Zona, mm: float | None) -> str:
+    if z.tipo == "incendio_forestal":  # no depende de la lluvia: el aviso es por fuego o humo cerca de la zona
+        return (f"[SIMULACIÓN] Alerta por incendio forestal cerca de la zona {z.id} ({z.nombre}). Aléjese del humo y de "
+                f"la vegetación, tenga lista la salida y siga a la autoridad. Emergencias: 123.")
     lluvia = f"lluvia de {mm:g} mm/h" if mm is not None else "lluvia"
     return (f"[SIMULACIÓN] Alerta por {lluvia} sobre el umbral de la zona {z.id} ({z.nombre}). Aléjese de cauces y "
             f"laderas, tenga a mano su kit y siga a la autoridad. Emergencias: 123.")
+
+
+def _motivo_directo(z: Zona) -> str:
+    return ("Incendio forestal cerca: aléjese del humo" if z.tipo == "incendio_forestal"
+            else "Lluvia sobre el umbral")
 
 
 def simular_notificaciones(d: Datos, evs: dict[str, Evaluacion], zona_id: str, mm: float | None = None) -> dict:
@@ -204,7 +212,7 @@ def simular_notificaciones(d: Datos, evs: dict[str, Evaluacion], zona_id: str, m
                 "id_hogar": h.id, "id_inmueble": i.id, "nivel": ev.nivel, "canal": h.canal_contacto,
                 "telefono": h.telefono_enmascarado if h.canal_contacto != "Visita presencial" else None,
                 "mensaje": (f"[SIMULACIÓN] Su vivienda en {i.barrio} está en riesgo {ev.nivel.replace('critico', 'crítico')} "
-                            f"por {z.tipo.replace('_', ' ')}. Lluvia sobre el umbral: prepare la salida y siga a la "
+                            f"por {z.tipo.replace('_', ' ')}. {_motivo_directo(z)}: prepare la salida y siga a la "
                             f"autoridad. Emergencias: 123."),
             })
     por_canal: dict[str, int] = {}

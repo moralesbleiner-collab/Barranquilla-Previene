@@ -10,6 +10,7 @@ import type { Bandeja, EstadoDatos, GeoJSONAmenazas, Plan, PuntoInmueble } from 
 import Auditoria from "./Auditoria";
 import Lluvia from "./Lluvia";
 import PlanZonas from "./PlanZonas";
+import type { FiltroMapa } from "./FichaZona";
 import Priorizacion from "./Priorizacion";
 import "./panel.css";
 
@@ -132,6 +133,9 @@ export default function Panel() {
   const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [verReportes, setVerReportes] = useState(false);
+  // Plan por zona: la zona elegida y el filtro con que se abre el mapa desde una zona (se conservan al ir y volver).
+  const [zonaPlan, setZonaPlan] = useState<string | null>(null);
+  const [filtroMapa, setFiltroMapa] = useState<(FiltroMapa & { n: number }) | null>(null);
   const [selReporte, setSelReporte] = useState<string | null>(null);
   const rep = useBandeja(dentro);
   const nuevos = rep.bandeja?.por_estado.recibido ?? 0;
@@ -219,14 +223,18 @@ export default function Panel() {
       {error && <p className="error">{error}</p>}
       <main className={`contenido-panel vista-${pestana}`}>
         {pestana === "mapa" && (
-          <Priorizacion puntos={puntos} amenazas={amenazas} sel={sel} onSel={setSel} onCambio={cargar}
+          <Priorizacion key={filtroMapa?.n ?? 0} inicial={filtroMapa ?? undefined} puntos={puntos} amenazas={amenazas} sel={sel} onSel={setSel} onCambio={cargar}
             reportes={rep.bandeja?.reportes ?? []} verReportes={verReportes} onVerReportes={setVerReportes}
             onReporte={(c) => {
               setSelReporte(c);
               setPestana("reportes");
             }} />
         )}
-        {pestana === "plan" && (plan ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas} /> : <p className="cargando pagina">Calculando el plan…</p>)}
+        {pestana === "plan" && (plan
+          ? <PlanZonas plan={plan} onPlan={setPlan} amenazas={amenazas} sintetico={estado?.sintetico ?? true}
+            sel={zonaPlan} onSel={setZonaPlan}
+            onVerMapa={(f) => { setSel(null); setFiltroMapa({ ...f, n: (filtroMapa?.n ?? 0) + 1 }); setPestana("mapa"); }} />
+          : <p className="cargando pagina">Calculando el plan…</p>)}
         {pestana === "lluvia" && <Lluvia amenazas={amenazas} />}
         {pestana === "auditoria" && <Auditoria onAbrir={(id) => { setSel(id); setPestana("mapa"); }} />}
         {pestana === "reportes" && <Reportes amenazas={amenazas} bandeja={rep.bandeja} error={rep.error} cargar={rep.cargar}

@@ -283,6 +283,8 @@ export interface ZonaPlan {
   opciones?: OpcionZona[];
   /** Solo funcionario: plan de acción de la opción elegida (redactado por QVAC y verificado, o de plantilla). */
   plan_detallado?: PlanDetallado;
+  /** Solo funcionario: hogares que autorizaron mensajes directos (acepta_notificaciones), solo conteos. */
+  comunicacion?: { hogares: number; autorizan: number; por_canal: Record<string, number> };
   /** Solo público. */
   decidido_por?: "qvac" | "regla";
 }
@@ -300,7 +302,7 @@ export interface DecisionZona {
 export interface PlanDetallado {
   secciones: {
     titulo: string;
-    puntos: { texto: string; de: "qvac" | "plantilla"; responsable?: string; evidencia?: string }[];
+    puntos: { texto: string; de: "qvac" | "plantilla"; responsable?: string; evidencia?: string; revisar?: CifraPorRevisar[] }[];
   }[];
   por: "qvac" | "plantilla";
   motivo: string | null;
@@ -780,9 +782,19 @@ export interface ResumenCampo {
   total: number;
   conteo: Record<EstadoTarea, number>;
   ultimo_cambio: string;
+  /** Código interno y nombre de la opción que se envió. */
+  opcion?: string | null;
+  nombre_opcion?: string | null;
+  /** Solo en el plan del funcionario: false si la propuesta actual cambió y campo aún tiene la versión anterior. */
+  al_dia?: boolean;
 }
 
+/** Cifra de un texto redactado que contradice los datos estructurados (el texto se conserva tal cual). */
+export type CifraPorRevisar = { cita: string; nota: string };
+
 export interface TareaCampo {
+  /** Solo en la vista de la alcaldía: cifras del texto que contradicen los datos. */
+  revisar?: CifraPorRevisar[];
   id: number;
   zona: string;
   version: number;
