@@ -398,7 +398,10 @@ def test_las_consultas_solo_llevan_coordenadas_de_zonas_o_de_la_ciudad():
     for p in (FN.FirmsNasa(clave_api="", transporte=tr), FN.FirmsNasa(clave_api="K", transporte=tr),
               FN.ImergNasa(token="T", transporte=tr), FN.PowerNasa(transporte=tr),
               FI.LluviaIdeam(transporte=tr), FI.AlertasIdeam(transporte=tr)):
-        asyncio.run(p.leer(zonas))
+        if isinstance(p, FI.LluviaIdeam):  # hora fija: las lecturas de prueba son del 9 de diciembre
+            asyncio.run(p.leer(zonas, ahora=datetime(2026, 12, 9, 23, 59, tzinfo=timezone.utc)))
+        else:
+            asyncio.run(p.leer(zonas))
     assert {httpx.URL(u).host for u in urls} == {"firms.modaps.eosdis.nasa.gov", "gpm1.gesdisc.eosdis.nasa.gov",
                                                   "power.larc.nasa.gov", "www.datos.gov.co", "bart.ideam.gov.co"}
     caja = FN.caja_ciudad(zonas)

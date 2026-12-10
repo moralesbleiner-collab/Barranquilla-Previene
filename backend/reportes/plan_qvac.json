@@ -4598,5 +4598,1915 @@
    "quitadas": []
   },
   "fecha": "2026-12-09T18:16:12-05:00"
+ },
+ "9d3b64ee143003035772": {
+  "zona": "ZI-01",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Canalización del tramo crítico + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "CANAL",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y canalización para reducir la amenaza, mejoramiento de viviendas y control de construcciones.",
+    "motivo": null,
+    "latencia_s": 16.99
+   },
+   {
+    "nombre": "Reasentar y mitigar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Reubicar familias críticas y mejorar viviendas en riesgo alto, con seguimiento de construcciones.",
+    "motivo": null,
+    "latencia_s": 16.99
+   },
+   {
+    "nombre": "Estabilizar y vigilar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «evita»",
+    "latencia_s": 16.99
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-09T19:32:16-05:00"
+ },
+ "4352f6fa73783e8d5201": {
+  "zona": "ZI-01",
+  "por": "qvac",
+  "codigo": "qvac_3",
+  "razon": "A cuesta 3.391 millones en 10 años, es la más barata, y baja de nivel a 37 inmuebles, mientras que B cuesta 27.677 millones y baja a 60 inmuebles.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 1.86,
+  "motivo": null,
+  "fecha": "2026-12-09T19:32:18-05:00"
+ },
+ "c4798db6a7704b0c0f4d": {
+  "zona": "ZI-01",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 114 personas (43 vulnerables) de San Isidro, La Esperanza y Villa del Sol, limpiando el cauce y mejorando viviendas, sin trasladar hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Recorrer el cauce con personal competente, registrar obstrucciones y limpiar el cauce y sus desagües antes de la temporada de lluvias.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Visitar los 26 inmuebles y activar el plan familiar de emergencia y las alertas por lluvia para los 92 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 30 viviendas después de su diagnóstico técnico.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Mantener la limpieza del cauce cada año (254 millones al año), revisar nuevas ocupaciones en las orillas y recalcular el riesgo.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar por qué no cruzar arroyos ni calles inundadas y avisar directamente a los 106 hogares que aceptaron notificaciones; a los demás, alerta general de zona y visita.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 114).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 849 millones y limpieza anual cumplida.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 19.07,
+   "opcion": "qvac_3",
+   "quitadas": []
+  },
+  "fecha": "2026-12-09T19:32:37-05:00"
+ },
+ "ee702ed86ff788d9c9cb": {
+  "zona": "ZD-01",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Muros y mejoramiento para reducir riesgo en barrio.",
+    "motivo": null,
+    "latencia_s": 12.9
+   },
+   {
+    "nombre": "Mejoramiento de viviendas + Reasentar lo no mitigable + Vigilancia y control urbano",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_NM",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "nombra «muro», que no está en las piezas elegidas",
+    "latencia_s": 12.9
+   },
+   {
+    "nombre": "Reasentar a los críticos",
+    "piezas": [
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Se traslada a inmuebles críticos en amenaza alta sin esperar obra.",
+    "motivo": null,
+    "latencia_s": 12.9
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-09T19:32:50-05:00"
+ },
+ "03be2fc4af0dc0da3534": {
+  "zona": "ZD-01",
+  "por": "regla",
+  "codigo": "qvac_1",
+  "razon": "Muros y mejoramiento para reducir riesgo en barrio. Simulado: 11 de 11 inmuebles críticos salen de riesgo crítico, 18 inmuebles bajan de nivel y no se traslada a ningún hogar.",
+  "razon_de": "regla",
+  "modelo": null,
+  "latencia_s": null,
+  "motivo": "Solo una opción cumple las reglas de seguridad.",
+  "fecha": "2026-12-09T19:32:50-05:00"
+ },
+ "6a6a8153a9bfbd188170": {
+  "zona": "ZD-01",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 94 personas (40 vulnerables) de Alto Bonito, estabilizando la ladera, sin trasladar hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Visitar los 31 inmuebles con construcciones nuevas o datos vacíos y documentar grietas o filtraciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Solicitar el estudio geotécnico y el diseño de los muros de contención y el drenaje.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y las alertas por lluvia para los 67 inmuebles, 94 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 18 inmuebles después de su evaluación técnica.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Construir los muros de contención y el drenaje frente a las 16 inmuebles, si el estudio los aprueba.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Inspeccionar el talud, mantener los drenajes y revisar nuevas ocupaciones en la ladera.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar a las familias qué grietas o movimientos del terreno reportar y avisar directamente a los 74 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 94), recalculados después de la obra.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 1.254 millones.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 6.47,
+   "opcion": "qvac_1",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:26:38-05:00"
+ },
+ "e76283fa7b6472b15858": {
+  "zona": "ZI-04",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Canalización del tramo crítico + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "CANAL",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y canalización para reducir la amenaza, con mejoramiento de viviendas y control de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.15
+   },
+   {
+    "nombre": "Reasentar y mitigar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Reubicar familias críticas y mejorar viviendas en riesgo alto, con seguimiento de construcciones nuevas.",
+    "motivo": null,
+    "latencia_s": 1.15
+   },
+   {
+    "nombre": "Estabilizar y vigilar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y mejoramiento para estabilizar la zona, con visitas técnicas y control de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.15
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:26:40-05:00"
+ },
+ "f193f720b941ba2dd687": {
+  "zona": "ZI-04",
+  "por": "qvac",
+  "codigo": "qvac_3",
+  "razon": "A cuesta 3.243 millones en 10 años, es la más barata, y baja de nivel a 30 inmuebles, mientras que B cuesta 18.042 millones y baja a 49 inmuebles, pero no traslada hogares.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.73,
+  "motivo": null,
+  "fecha": "2026-12-10T08:26:40-05:00"
+ },
+ "c5a66711f0dafda1cc6e": {
+  "zona": "ZI-04",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 70 personas (23 vulnerables) de Los Almendros y Brisas del Sur, limpiando el cauce y mejorando viviendas, sin trasladar hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Recorrer el cauce con personal competente, registrar obstrucciones y limpiar el cauce y sus desagües antes de la temporada de lluvias.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Visitar los 17 inmuebles y activar el plan familiar de emergencia y las alertas por lluvia para los 19 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 24 viviendas después de su diagnóstico técnico.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Mantener la limpieza del cauce cada año (256 millones al año), revisar nuevas ocupaciones en las orillas y recalcular el riesgo.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar por qué no cruzar arroyos ni calles inundadas y avisar directamente a los 96 hogares que aceptaron notificaciones; a los demás, alerta general de zona y visita.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 70).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 678 millones y limpieza anual cumplida.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.6,
+   "opcion": "qvac_3",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:26:43-05:00"
+ },
+ "c7c5ba8a8aaf48fec066": {
+  "zona": "ZI-05",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Canalización del tramo crítico + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "CANAL",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y canalización para reducir la amenaza, mejoramiento de viviendas y control de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.16
+   },
+   {
+    "nombre": "Reasentar y mitigar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Reubicar familias críticas y mejorar viviendas en riesgo alto, con seguimiento de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.16
+   },
+   {
+    "nombre": "Estabilizar y vigilar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «evita»",
+    "latencia_s": 1.16
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:26:44-05:00"
+ },
+ "16a4eda48a9e36d25409": {
+  "zona": "ZI-05",
+  "por": "qvac",
+  "codigo": "qvac_3",
+  "razon": "A cuesta 3.491 millones en 10 años, es la más barata, y baja de nivel a 38 inmuebles, lo que es más eficiente que B, que cuesta 21.287 millones y baja a 52 inmuebles.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.7,
+  "motivo": null,
+  "fecha": "2026-12-10T08:26:45-05:00"
+ },
+ "f0f2584a5f95b7dfb1ad": {
+  "zona": "ZI-05",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 63 personas (21 vulnerables) de Villa Paraíso y El Porvenir, estabilizando y vigilando la zona, sin trasladar hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Recorrer el cauce con personal competente, registrar obstrucciones y limpiar el cauce y sus desagües antes de la temporada de lluvias.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Visitar los 23 inmuebles y activar el plan familiar de emergencia y las alertas por lluvia para los 82 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 33 viviendas después de su diagnóstico técnico.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Mantener la limpieza del cauce cada año (256 millones al año), revisar nuevas ocupaciones en las orillas y recalcular el riesgo.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar por qué no cruzar arroyos ni calles inundadas y avisar directamente a los 101 hogares que aceptaron notificaciones; a los demás, alerta general de zona y visita.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 63).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 932 millones y limpieza anual cumplida.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.84,
+   "opcion": "qvac_3",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:26:48-05:00"
+ },
+ "6c65d7e8b45c47c59631": {
+  "zona": "ZI-07",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Canalización del tramo crítico + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "CANAL",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y canalización para reducir la amenaza, mejoramiento de viviendas y control de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.18
+   },
+   {
+    "nombre": "Reasentar y mitigar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Reubicar familias críticas y mejorar viviendas en riesgo alto, con seguimiento de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.18
+   },
+   {
+    "nombre": "Estabilizar y vigilar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y mejoramiento para estabilizar la zona, con control de nuevas construcciones y ocupación.",
+    "motivo": null,
+    "latencia_s": 1.18
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:26:49-05:00"
+ },
+ "f2522815b3ecbc18efb1": {
+  "zona": "ZI-07",
+  "por": "qvac",
+  "codigo": "mitigar",
+  "razon": "A cuesta 2.689 millones en 10 años, es la más barata, y baja de nivel a 28 inmuebles, mientras que B cuesta 11.893 millones y baja a 41, pero no traslada hogares.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.66,
+  "motivo": null,
+  "fecha": "2026-12-10T08:26:50-05:00"
+ },
+ "e31ef3e128958e51183e": {
+  "zona": "ZI-07",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Mitigar la inundación en las zonas de Las Garzas, reduciendo el riesgo crítico en 48 personas (19 vulnerables) y mejorar la vivienda en 19 inmuebles, con reubicación de 2 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Realizar inspecciones técnicas del cauce y desagües, registrar obstrucciones y limpiar el cauce con personal competente, antes de la temporada de lluvias.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y las alertas por lluvia para los 66 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Ejecutar la reubicación de 2 hogares en vivienda VIP/VIS, con inversión de 270 millones, tras el concepto técnico y participación de la comunidad.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 19 viviendas después del diagnóstico técnico, con inversión de 532 millones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Continuar la limpieza del cauce y la reubicación de los 2 hogares, con inversión anual de 188 millones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Mantener la limpieza del cauce cada año (188 millones al año), revisar nuevas ocupaciones en las orillas y recalcular el riesgo.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Revisar y actualizar el plan familiar de emergencia y las alertas por lluvia, con participación de la comunidad.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar por qué no cruzar arroyos ni calles inundadas y realizar visitas técnicas para confirmar la situación de los hogares.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Avisar directamente a los 66 hogares que aceptaron notificaciones y a los demás con alerta general de zona y visita.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 48).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 810 millones y limpieza anual cumplida.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Reubicación de 2 hogares y mejora de 19 inmuebles.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": "Se quitó 1 frase que no pasó la verificación.",
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 4.14,
+   "opcion": "mitigar",
+   "quitadas": [
+    {
+     "frase": "Mantener el plan familiar de emergencia y alertas por lluvia para los 60 hogares.",
+     "motivo": "repite otra frase del plan"
+    }
+   ]
+  },
+  "fecha": "2026-12-10T08:26:54-05:00"
+ },
+ "768c093fdb6d1cb0164d": {
+  "zona": "ZI-06",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «proteg»",
+    "latencia_s": 1.06
+   },
+   {
+    "nombre": "Mejoramiento de viviendas + Reasentar lo no mitigable + Vigilancia y control urbano",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_NM",
+     "VIGILAR"
+    ],
+    "enfoque": "Reasentar hogares críticos y mejorar estructuras sin esperar obra.",
+    "motivo": null,
+    "latencia_s": 1.06
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:26:55-05:00"
+ },
+ "3d2459b803188d204263": {
+  "zona": "ZI-06",
+  "por": "qvac",
+  "codigo": "qvac_2",
+  "razon": "A es la más barata en 10 años (1.206 millones) y baja de nivel a 15 inmuebles, siendo la más económica y efectiva en términos de riesgo.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.58,
+  "motivo": null,
+  "fecha": "2026-12-10T08:26:55-05:00"
+ },
+ "e8a909530bba8d8ddc86": {
+  "zona": "ZI-06",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 41 personas (14 vulnerables) en Puerto Nuevo y bajar de nivel 15 inmuebles, trasladando 6 hogares.",
+       "de": "plantilla"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Visitar los 10 inmuebles y activar el plan familiar de emergencia y las alertas por lluvia para los 45 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 14 viviendas y 6 hogares después de su diagnóstico técnico.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Mantener el control urbano para que no surjan nuevas construcciones en la zona de amenaza.",
+       "de": "plantilla"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar por qué no cruzar arroyos ni calles inundadas y avisar directamente a los 52 hogares que aceptaron notificaciones; a los demás, alerta general de zona y visita.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 41).",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": "Se quitaron 4 frases que no pasaron la verificación. Se completaron 2 puntos con la plantilla.",
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.78,
+   "opcion": "qvac_2",
+   "quitadas": [
+    {
+     "frase": "Sacar de riesgo crítico a 41 personas (14 vulnerables) de Puerto Nuevo limpiando el cauce y mejorando viviendas, sin trasladar hogares.",
+     "motivo": "nombra «cauce», que no está en la opción elegida"
+    },
+    {
+     "frase": "Recorrer el cauce con personal competente, registrar obstrucciones y limpiar el cauce y sus desagües antes de la temporada de lluvias.",
+     "motivo": "nombra «cauce», que no está en la opción elegida"
+    },
+    {
+     "frase": "Mantener la limpieza del cauce cada año (95 millones al año), revisar nuevas ocupaciones en las orillas y recalcular el riesgo.",
+     "motivo": "número no presente en los datos: 95"
+    },
+    {
+     "frase": "Inversión ejecutada frente a 1.206 millones y limpieza anual cumplida.",
+     "motivo": "nombra «limpieza», que no está en la opción elegida"
+    }
+   ]
+  },
+  "fecha": "2026-12-10T08:26:58-05:00"
+ },
+ "aa1a85c787074687e337": {
+  "zona": "ZI-02",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Canalización del tramo crítico + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "CANAL",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y canalización para reducir la amenaza, mejoramiento de viviendas y control de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.15
+   },
+   {
+    "nombre": "Reasentar y mitigar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Reubicar familias críticas y mejorar viviendas en riesgo alto, con seguimiento de construcciones.",
+    "motivo": null,
+    "latencia_s": 1.15
+   },
+   {
+    "nombre": "Estabilizar y vigilar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y mejora estructural para estabilizar la zona, con seguimiento de construcciones nuevas.",
+    "motivo": null,
+    "latencia_s": 1.15
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:26:59-05:00"
+ },
+ "10c2566ef22acd800cb4": {
+  "zona": "ZI-02",
+  "por": "qvac",
+  "codigo": "qvac_2",
+  "razon": "A es la más barata en 10 años (1.359 millones) y baja de nivel a 10 inmuebles, lo que es más eficiente que B (2.922 millones) y C (12.277 millones).",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.65,
+  "motivo": null,
+  "fecha": "2026-12-10T08:27:00-05:00"
+ },
+ "19abdd705a0498d84ec0": {
+  "zona": "ZI-02",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 30 personas (12 vulnerables) en El Carmen, El Centro y bajar de nivel 10 inmuebles, trasladando 9 hogares.",
+       "de": "plantilla"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Realizar visitas técnicas y control urbano de la ocupación en los 12 inmuebles y 15 hogares, registrar la situación y activar el plan familiar de emergencia y alertas por lluvia para los 55 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 5 viviendas y 7 hogares después de su diagnóstico técnico, y reasentar a los 5 hogares críticos con amenaza alta.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Mantener el control urbano para que no surjan nuevas construcciones en la zona de amenaza.",
+       "de": "plantilla"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar por qué no cruzar arroyos ni calles inundadas y avisar directamente a los 54 hogares que aceptaron notificaciones; a los demás, alerta general de zona y visita.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 30).",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": "Se quitaron 3 frases que no pasaron la verificación. Se completaron 2 puntos con la plantilla.",
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.73,
+   "opcion": "qvac_2",
+   "quitadas": [
+    {
+     "frase": "Sacar de riesgo crítico a 30 personas (12 vulnerables) de El Carmen y El Centro limpiando el cauce y reasentando familias, sin trasladar hogares.",
+     "motivo": "nombra «cauce», que no está en la opción elegida"
+    },
+    {
+     "frase": "Mantener la limpieza del cauce cada año (95 millones al año), revisar nuevas ocupaciones en las orillas y recalcular el riesgo.",
+     "motivo": "número no presente en los datos: 95"
+    },
+    {
+     "frase": "Inversión ejecutada frente a 1.359 millones y limpieza anual cumplida.",
+     "motivo": "nombra «limpieza», que no está en la opción elegida"
+    }
+   ]
+  },
+  "fecha": "2026-12-10T08:27:03-05:00"
+ },
+ "f0fcc63401c892f50bde": {
+  "zona": "ZI-03",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Canalización del tramo crítico + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "CANAL",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Limpieza y canalización para reducir la amenaza, mejorando viviendas y vigilando construcciones.",
+    "motivo": null,
+    "latencia_s": 1.24
+   },
+   {
+    "nombre": "Reasentar a los críticos",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «segur»",
+    "latencia_s": 1.24
+   },
+   {
+    "nombre": "Estabilizar y mejorar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "REUBICAR_NM",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "nombra «canaliz», que no está en las piezas elegidas",
+    "latencia_s": 1.24
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:04-05:00"
+ },
+ "aa66ae3705b0cc183f3b": {
+  "zona": "ZI-03",
+  "por": "qvac",
+  "codigo": "qvac_2",
+  "razon": "A es la más barata en 10 años (1.173 millones) y baja de nivel a 12 inmuebles, siendo la más económica y eficiente en términos de riesgo y costo.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.6,
+  "motivo": null,
+  "fecha": "2026-12-10T08:27:05-05:00"
+ },
+ "42134765fe51b8cfa90b": {
+  "zona": "ZI-03",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Reubicar 31 personas (12 vulnerables) de los inmuebles críticos y en riesgo alto, mejorando su situación y reduciendo la exposición a inundaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Realizar visitas técnicas y control urbano de la ocupación en los 11 inmuebles y 9 hogares, con registro previo y confirmación de situación.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y alertas por lluvia para los 47 inmuebles y 68 hogares, incluyendo a los 52 que aceptaron notificaciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Iniciar el proceso de reasentamiento en los 4 inmuebles y 7 hogares, con inversión de 945 millones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 8 viviendas y 10 hogares, tras el diagnóstico técnico y con el permiso necesario.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Recalcular el riesgo con nuevas visitas y registros de ocupación.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar la medida de reasentamiento y la importancia de la participación en el proceso, con visión directa a los 52 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Involucrar a la comunidad en la planificación y ejecución de las obras, para mayor aceptación y sostenibilidad.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 31).",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": "Se quitaron 3 frases que no pasaron la verificación.",
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 3.89,
+   "opcion": "qvac_2",
+   "quitadas": [
+    {
+     "frase": "Continuar con el reasentamiento de los 4 inmuebles y 7 hogares, con inversión de 945 millones.",
+     "motivo": "repite otra frase del plan"
+    },
+    {
+     "frase": "Mantener la reasentamiento y limpieza de los inmuebles en riesgo, con visita técnica anual y revisión de nuevas ocupaciones.",
+     "motivo": "nombra «limpieza», que no está en la opción elegida"
+    },
+    {
+     "frase": "Inversión ejecutada frente a 1.173 millones y cumplimiento de la limpieza anual.",
+     "motivo": "nombra «limpieza», que no está en la opción elegida"
+    }
+   ]
+  },
+  "fecha": "2026-12-10T08:27:09-05:00"
+ },
+ "4dfa6027833649a3dfec": {
+  "zona": "ZF-01",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Se construye una franja cortafuego y se mejoran las viviendas en riesgo alto.",
+    "motivo": null,
+    "latencia_s": 1.09
+   },
+   {
+    "nombre": "Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "nombra «traslad», que no está en las piezas elegidas",
+    "latencia_s": 1.09
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:10-05:00"
+ },
+ "7ac562a6b4f90389d9a7": {
+  "zona": "ZF-01",
+  "por": "regla",
+  "codigo": "qvac_1",
+  "razon": "Se construye una franja cortafuego y se mejoran las viviendas en riesgo alto. Simulado: 4 de 4 inmuebles críticos salen de riesgo crítico, 37 inmuebles bajan de nivel y no se traslada a ningún hogar.",
+  "razon_de": "regla",
+  "modelo": null,
+  "latencia_s": null,
+  "motivo": "Solo una opción cumple las reglas de seguridad.",
+  "fecha": "2026-12-10T08:27:10-05:00"
+ },
+ "f44a44f1c0d9015548e6": {
+  "zona": "ZF-01",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Mitigar el riesgo crítico en 28 personas (10 vulnerables) y reducir el número de inmuebles en riesgo a 37.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Solicitar permisos ambientales para la franja cortafuego y limpieza de vegetación en los 50 inmuebles y 231 personas.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia en los 48 inmuebles y 67 hogares, con mensaje directo a los 55 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Realizar visitas técnicas y control urbano en los 12 inmuebles y 18 hogares, con inversión en la obra.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Abrir la franja cortafuego y limpiar la vegetación autorizada, si el permiso se aprueba.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 13 inmuebles y 23 hogares, con inversión en la obra.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Revisar la franja, los nuevos focos de exposición y las nuevas ocupaciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Revisar el plan familiar de emergencia y actualizar las rutas de evacuación.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar a los 67 hogares por qué no quemar basura ni vegetación y avisar directamente a los 55 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 28).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 446 millones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Visitas técnicas y control urbano realizadas en los 12 inmuebles y 18 hogares.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": "Se quitaron 2 frases que no pasaron la verificación.",
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 3.97,
+   "opcion": "qvac_1",
+   "quitadas": [
+    {
+     "frase": "Realizar visitas técnicas y control urbano en los 12 inmuebles y 18 hogares, con inversión en la obra.",
+     "motivo": "repite otra frase del plan"
+    },
+    {
+     "frase": "Realizar visitas técnicas y control urbano en los 12 inmuebles y 18 hogares, con inversión en la obra.",
+     "motivo": "repite otra frase del plan"
+    }
+   ]
+  },
+  "fecha": "2026-12-10T08:27:14-05:00"
+ },
+ "57294257aab82570fd69": {
+  "zona": "ZD-03",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "contenido no permitido (promesas, enlaces o razonamiento interno)",
+    "latencia_s": 1.16
+   },
+   {
+    "nombre": "Reasentar y vigilar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Se traslada a las familias críticas en amenaza alta y se supervisa las construcciones nuevas.",
+    "motivo": null,
+    "latencia_s": 1.16
+   },
+   {
+    "nombre": "Estabilizar y reasentar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "REUBICAR_NM",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «proteg»",
+    "latencia_s": 1.16
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:15-05:00"
+ },
+ "64089525cd7bad368b87": {
+  "zona": "ZD-03",
+  "por": "regla",
+  "codigo": "qvac_1",
+  "razon": "Simulado: 3 de 3 inmuebles críticos salen de riesgo crítico, 17 inmuebles bajan de nivel y no se traslada a ningún hogar.",
+  "razon_de": "regla",
+  "modelo": null,
+  "latencia_s": null,
+  "motivo": "Solo una opción cumple las reglas de seguridad.",
+  "fecha": "2026-12-10T08:27:15-05:00"
+ },
+ "2e3b1e1c61a9fcaef658": {
+  "zona": "ZD-03",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 15 personas (8 vulnerables) de La Colina y Los Pinos, estabilizando la ladera, sin trasladar hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Visitar los 32 inmuebles con construcciones nuevas o datos vacíos y documentar grietas o filtraciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Solicitar el estudio geotécnico y el diseño de los muros de contención y el drenaje.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y las alertas por lluvia para los 79 inmuebles, 108 hogares, 369 personas.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 15 inmuebles después de su evaluación técnica.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Construir los muros de contención y el drenaje frente a las 14 inmuebles, si el estudio los aprueba.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Inspeccionar el talud, mantener los drenajes y revisar nuevas ocupaciones en la ladera.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar a las familias qué grietas o movimientos del terreno reportar y avisar directamente a los 88 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 15), recalculados después de la obra.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 1.078 millones.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 3.09,
+   "opcion": "qvac_1",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:27:18-05:00"
+ },
+ "be7e857bfb6b86e0e538": {
+  "zona": "ZD-04",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Muros y mejoramiento para reducir riesgos en viviendas en riesgo alto.",
+    "motivo": null,
+    "latencia_s": 1.15
+   },
+   {
+    "nombre": "Mejoramiento de viviendas + Reasentar lo no mitigable + Vigilancia y control urbano",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_NM",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "nombra «muro», que no está en las piezas elegidas",
+    "latencia_s": 1.15
+   },
+   {
+    "nombre": "Reasentar a los críticos",
+    "piezas": [
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Se traslada a los 2 inmuebles críticos en amenaza alta sin esperar la obra.",
+    "motivo": null,
+    "latencia_s": 1.15
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:19-05:00"
+ },
+ "63de87f9c59cccdb66a0": {
+  "zona": "ZD-04",
+  "por": "qvac",
+  "codigo": "qvac_2",
+  "razon": "A cuesta 569 millones en 10 años, es la más barata, y baja de nivel a 15 inmuebles, mientras que B cuesta 1.493 millones y baja a 20, pero es más cara.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.63,
+  "motivo": null,
+  "fecha": "2026-12-10T08:27:20-05:00"
+ },
+ "cefac4a2de55b2a10f65": {
+  "zona": "ZD-04",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 24 personas (7 vulnerables) de Nueva Vida y El Mirador, mejorando las viviendas y reduciendo el riesgo en la ladera.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Visitar los 25 inmuebles con construcciones nuevas o datos vacíos y documentar grietas o movimientos del terreno.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Solicitar la evaluación técnica para el mejoramiento estructural de las 20 viviendas y el control urbano de los 25 inmuebles.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y las alertas por lluvia para los 96 hogares de la zona.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 20 viviendas después de su evaluación técnica.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Revisar y actualizar el plan familiar de emergencia y las alertas por lluvia.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar a las familias qué grietas o movimientos del terreno reportar y avisar directamente a los 80 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 24), recalculados después de la obra.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 569 millones.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": "Se quitaron 3 frases que no pasaron la verificación.",
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 3.31,
+   "opcion": "qvac_2",
+   "quitadas": [
+    {
+     "frase": "Construir los muros de contención y el drenaje frente a las 18 viviendas, si el estudio los aprueba.",
+     "motivo": "nombra «muro», que no está en la opción elegida"
+    },
+    {
+     "frase": "Reasentar los 4 inmuebles en riesgo alto o crítico, si es viable.",
+     "motivo": "nombra «reasent», que no está en la opción elegida"
+    },
+    {
+     "frase": "Inspeccionar el talud, mantener los drenajes y revisar nuevas ocupaciones en la ladera.",
+     "motivo": "nombra «drenaje», que no está en la opción elegida"
+    }
+   ]
+  },
+  "fecha": "2026-12-10T08:27:23-05:00"
+ },
+ "6712c402519d78a4bd2d": {
+  "zona": "ZD-02",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Muros y mejoramiento para reducir riesgos en viviendas en riesgo alto.",
+    "motivo": null,
+    "latencia_s": 1.08
+   },
+   {
+    "nombre": "Reasentar y vigilar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Se traslada a las familias críticas en amenaza alta y se controla las construcciones nuevas.",
+    "motivo": null,
+    "latencia_s": 1.08
+   },
+   {
+    "nombre": "Estabilizar y reasentar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "REUBICAR_NM",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «proteg»",
+    "latencia_s": 1.08
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:24-05:00"
+ },
+ "328428c9c7911bbb2b1e": {
+  "zona": "ZD-02",
+  "por": "regla",
+  "codigo": "qvac_1",
+  "razon": "Muros y mejoramiento para reducir riesgos en viviendas en riesgo alto. Simulado: 4 de 4 inmuebles críticos salen de riesgo crítico, 10 inmuebles bajan de nivel y no se traslada a ningún hogar.",
+  "razon_de": "regla",
+  "modelo": null,
+  "latencia_s": null,
+  "motivo": "Solo una opción cumple las reglas de seguridad.",
+  "fecha": "2026-12-10T08:27:24-05:00"
+ },
+ "fd390e9b99c301d28ea2": {
+  "zona": "ZD-02",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 23 personas (6 vulnerables) de Loma Verde estabilizando la ladera, reduciendo el riesgo en inmuebles en riesgo alto o crítico.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Visitar los 32 inmuebles con construcciones nuevas o datos vacíos y documentar grietas o filtraciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Solicitar el estudio geotécnico y el diseño de los muros de contención y el drenaje.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y las alertas por lluvia para los 99 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 10 viviendas después de su evaluación técnica.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Construir los muros de contención y el drenaje frente a las 10 inmuebles, si el estudio los aprueba.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Inspeccionar el talud, mantener los drenajes y revisar nuevas ocupaciones en la ladera.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar a las familias qué grietas o movimientos del terreno reportar y avisar directamente a los 79 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 23), recalculados después de la obra.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 753 millones.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.85,
+   "opcion": "qvac_1",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:27:27-05:00"
+ },
+ "fd241dd4756f5924267e": {
+  "zona": "ZD-05",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "Muros y mejoramiento para reducir riesgo en viviendas en riesgo alto.",
+    "motivo": null,
+    "latencia_s": 1.01
+   },
+   {
+    "nombre": "Reasentar y vigilar",
+    "piezas": [
+     "MEJORAR",
+     "REUBICAR_ALTA",
+     "VIGILAR"
+    ],
+    "enfoque": "Se traslada a las familias en amenaza alta y se vigila las construcciones nuevas.",
+    "motivo": null,
+    "latencia_s": 1.01
+   },
+   {
+    "nombre": "Estabilizar y reasentar",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "REUBICAR_NM"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «proteg»",
+    "latencia_s": 1.01
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:28-05:00"
+ },
+ "0a708bfeb1cd1ce48eea": {
+  "zona": "ZD-05",
+  "por": "regla",
+  "codigo": "qvac_3",
+  "razon": "Simulado: 2 de 2 inmuebles críticos salen de riesgo crítico, 6 inmuebles bajan de nivel y no se traslada a ningún hogar.",
+  "razon_de": "regla",
+  "modelo": null,
+  "latencia_s": null,
+  "motivo": "Solo una opción cumple las reglas de seguridad.",
+  "fecha": "2026-12-10T08:27:28-05:00"
+ },
+ "5ad84a392bbc03aaab5b": {
+  "zona": "ZD-05",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Sacar de riesgo crítico a 14 personas (5 vulnerables) de Las Palmas estabilizando la ladera, sin trasladar hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Visitar los 3 inmuebles con construcción nueva o datos vacíos y documentar grietas o filtraciones.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Solicitar el estudio geotécnico y el diseño de los muros de contención y el drenaje.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia y las alertas por lluvia para los 44 hogares.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Ejecutar el mejoramiento estructural de las 5 viviendas después de su evaluación técnica.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Construir los muros de contención y el drenaje frente a las 6 inmuebles, si el estudio los aprueba.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Inspeccionar el talud, mantener los drenajes y revisar nuevas ocupaciones en la ladera.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Explicar a las familias qué grietas o movimientos del terreno reportar y avisar directamente a los 41 hogares que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0) y personas fuera de riesgo crítico (meta 14), recalculados después de la obra.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 417 millones.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.66,
+   "opcion": "qvac_3",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:27:31-05:00"
+ },
+ "feddefda29a07b347a7c": {
+  "zona": "ZF-02",
+  "paso": "disenar",
+  "disenos": [
+   {
+    "nombre": "Obra de mitigación + Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "OBRA",
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "exageración o promesa no presente en los datos: «evita»",
+    "latencia_s": 0.99
+   },
+   {
+    "nombre": "Mejoramiento de viviendas + Vigilancia y control urbano",
+    "piezas": [
+     "MEJORAR",
+     "VIGILAR"
+    ],
+    "enfoque": "",
+    "motivo": "nombra «traslad», que no está en las piezas elegidas",
+    "latencia_s": 0.99
+   }
+  ],
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "fecha": "2026-12-10T08:27:32-05:00"
+ },
+ "e5e60ab0905f1806074d": {
+  "zona": "ZF-02",
+  "por": "qvac",
+  "codigo": "vigilar",
+  "razon": "A es la más barata en 10 años (3 millones) y no traslada hogares. Las otras opciones son más costosas y no cambian el riesgo crítico, mientras que A mantiene el nivel de riesgo sin generar daños.",
+  "razon_de": "qvac",
+  "modelo": "QWEN3_1_7B_INST_Q4",
+  "latencia_s": 0.63,
+  "motivo": null,
+  "fecha": "2026-12-10T08:27:32-05:00"
+ },
+ "71100479ddbe8bc996f0": {
+  "zona": "ZF-02",
+  "paso": "redactar",
+  "plan": {
+   "secciones": [
+    {
+     "titulo": "OBJETIVO",
+     "puntos": [
+      {
+       "texto": "Mitigar el riesgo de incendio forestal en la zona, con enfoque en la vigilancia y comunicación.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "PRIMEROS 3 MESES",
+     "puntos": [
+      {
+       "texto": "Realizar visitas técnicas y control urbano de la ocupación en los 8 inmuebles y 11 hogares, solicitando permisos y evaluación ambiental.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Activar el plan familiar de emergencia en los 40 inmuebles y 51 hogares, con mensaje directo a los 48 que aceptaron notificaciones.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 3 A 12 MESES",
+     "puntos": [
+      {
+       "texto": "Solicitar y ejecutar el control de la ocupación en los inmuebles informales, si el permiso se aprueba.",
+       "de": "qvac"
+      },
+      {
+       "texto": "Implementar la comunicación y vigilancia en los hogares, con seguimiento regular.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "DE 1 A 3 AÑOS",
+     "puntos": [
+      {
+       "texto": "Revisar la ocupación y la comunicación en los hogares, y recalcular el riesgo con base en los datos de los últimos años.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CON LA COMUNIDAD",
+     "puntos": [
+      {
+       "texto": "Comunicar a los hogares sobre la importancia de no quemar basura y materiales no autorizados, y darle a los 48 que aceptaron notificaciones información directa.",
+       "de": "qvac"
+      }
+     ]
+    },
+    {
+     "titulo": "CÓMO SE MIDE",
+     "puntos": [
+      {
+       "texto": "Inmuebles críticos que quedan (meta 0).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Personas que salen de riesgo crítico (meta 0).",
+       "de": "qvac"
+      },
+      {
+       "texto": "Inversión ejecutada frente a 3 millones.",
+       "de": "qvac"
+      }
+     ]
+    }
+   ],
+   "por": "qvac",
+   "motivo": null,
+   "modelo": "QWEN3_1_7B_INST_Q4",
+   "latencia_s": 2.6,
+   "opcion": "vigilar",
+   "quitadas": []
+  },
+  "fecha": "2026-12-10T08:27:35-05:00"
  }
 }
