@@ -4,10 +4,11 @@ import { CapaAyuda } from "../componentes/PuntosAyuda";
 import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import { api, num } from "../api";
 import Mapa, { CreditosMapa, type Vista } from "../componentes/Mapa";
-import type { GeoJSONAmenazas, Nivel, PuntoInmueble, TipoAmenaza } from "../tipos";
+import type { GeoJSONAmenazas, Nivel, PuntoInmueble, Reporte, TipoAmenaza } from "../tipos";
 import { NIVELES, NOMBRE_NIVEL, NOMBRE_TIPO, TIPOS } from "../tipos";
 import { Chip, Leyenda, LeyendaAmenazas, LeyendaMapa } from "./comunes";
 import Ficha from "./Ficha";
+import Desplegable from "../componentes/Desplegable";
 
 type Filtros = { localidad: string; barrio: string; zona: string; tipo: string; nivel: string; especial: string };
 const VACIOS: Filtros = { localidad: "", barrio: "", zona: "", tipo: "", nivel: "", especial: "" };
@@ -15,12 +16,17 @@ const PASO = 60;
 
 const unicos = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "es"));
 
-export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }: {
+export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio, reportes, verReportes, onVerReportes,
+  onReporte }: {
   puntos: PuntoInmueble[];
   amenazas: GeoJSONAmenazas | null;
   sel: string | null;
   onSel: (id: string | null) => void;
   onCambio: () => void;
+  reportes: Reporte[];
+  verReportes: boolean;
+  onVerReportes: (v: boolean) => void;
+  onReporte: (codigo: string) => void;
 }) {
   const [f, setF] = useState<Filtros>(VACIOS);
   const [vista, setVista] = useState<Vista>("hoy");
@@ -43,7 +49,8 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
 
   const visibles = useMemo(() => {
     const t = q.trim().toLocaleLowerCase("es");
-    return t ? filtrados.filter((p) => p.id.toLocaleLowerCase("es").includes(t) || p.b.toLocaleLowerCase("es").includes(t))
+    return t ? filtrados.filter((p) => p.id.toLocaleLowerCase("es").includes(t) || p.b.toLocaleLowerCase("es").includes(t)
+      || p.d.toLocaleLowerCase("es").includes(t))
       : filtrados;
   }, [filtrados, q]);
 
@@ -70,6 +77,7 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
   return (
     <div className="cuerpo">
       <aside className="panel">
+        <div className="panel-desliza">
         {sel ? (
           <Ficha id={sel} onCerrar={() => onSel(null)} onCambio={onCambio}
             onAyuda={(puntos, ruta) => setAyuda({ puntos, ruta })} />
@@ -81,7 +89,7 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
                   strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
                 <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setMostrar(PASO); }}
-                  placeholder="Buscar código o barrio" aria-label="Buscar inmueble por código o barrio" />
+                  placeholder="Buscar dirección, código o barrio" aria-label="Buscar inmueble por dirección, código o barrio" />
               </label>
               <button className={`btn-filtros${verFiltros ? " activo" : ""}`} aria-expanded={verFiltros}
                 onClick={() => setVerFiltros(!verFiltros)}>
@@ -90,33 +98,23 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
             </div>
             {verFiltros && (
             <div className="filtros-grid">
-              <select value={f.localidad} onChange={(e) => poner("localidad", e.target.value)} aria-label="Localidad">
-                <option value="">Todas las localidades</option>
-                {localidades.map((x) => <option key={x}>{x}</option>)}
-              </select>
-              <select value={f.barrio} onChange={(e) => poner("barrio", e.target.value)} aria-label="Barrio">
-                <option value="">Todos los barrios</option>
-                {barrios.map((x) => <option key={x}>{x}</option>)}
-              </select>
-              <select value={f.zona} onChange={(e) => poner("zona", e.target.value)} aria-label="Zona">
-                <option value="">Todas las zonas</option>
-                {zonas.map((x) => <option key={x}>{x}</option>)}
-              </select>
-              <select value={f.tipo} onChange={(e) => poner("tipo", e.target.value)} aria-label="Tipo de amenaza">
-                <option value="">Todas las amenazas</option>
-                {TIPOS.map((t) => <option key={t} value={t}>{NOMBRE_TIPO[t]}</option>)}
-              </select>
-              <select value={f.nivel} onChange={(e) => poner("nivel", e.target.value)} aria-label="Nivel de riesgo">
-                <option value="">Todos los niveles</option>
-                {[...NIVELES].reverse().map((n) => <option key={n} value={n}>{NOMBRE_NIVEL[n]}</option>)}
-              </select>
-              <select value={f.especial} onChange={(e) => poner("especial", e.target.value)} aria-label="Otros filtros">
-                <option value="">Sin filtro adicional</option>
-                <option value="vulnerables">Con menores de 5, mayores o discapacidad</option>
-                <option value="nuevas">Construcciones nuevas (2026)</option>
-                <option value="sin_visita">Nunca visitados</option>
-                <option value="faltantes">Con datos vacíos</option>
-              </select>
+              <Desplegable value={f.localidad} onChange={(v) => poner("localidad", v)} ariaLabel="Localidad"
+                options={[{ value: "", label: "Todas las localidades" }, ...localidades.map((x) => ({ value: x, label: x }))]} />
+              <Desplegable value={f.barrio} onChange={(v) => poner("barrio", v)} ariaLabel="Barrio"
+                options={[{ value: "", label: "Todos los barrios" }, ...barrios.map((x) => ({ value: x, label: x }))]} />
+              <Desplegable value={f.zona} onChange={(v) => poner("zona", v)} ariaLabel="Zona"
+                options={[{ value: "", label: "Todas las zonas" }, ...zonas.map((x) => ({ value: x, label: x }))]} />
+              <Desplegable value={f.tipo} onChange={(v) => poner("tipo", v)} ariaLabel="Tipo de amenaza"
+                options={[{ value: "", label: "Todas las amenazas" }, ...TIPOS.map((t) => ({ value: t, label: NOMBRE_TIPO[t] }))]} />
+              <Desplegable value={f.nivel} onChange={(v) => poner("nivel", v)} ariaLabel="Nivel de riesgo"
+                options={[{ value: "", label: "Todos los niveles" },
+                  ...[...NIVELES].reverse().map((n) => ({ value: n, label: NOMBRE_NIVEL[n] }))]} />
+              <Desplegable value={f.especial} onChange={(v) => poner("especial", v)} ariaLabel="Otros filtros"
+                options={[{ value: "", label: "Sin filtro adicional" },
+                  { value: "vulnerables", label: "Población vulnerable", sub: "Menores de 5, mayores o discapacidad" },
+                  { value: "nuevas", label: "Construcciones nuevas", sub: "Registradas en 2026" },
+                  { value: "sin_visita", label: "Nunca visitados" },
+                  { value: "faltantes", label: "Con datos vacíos" }]} />
               {hayFiltro && <button className="btn-mini" onClick={() => setF(VACIOS)}>Quitar filtros</button>}
             </div>
             )}
@@ -136,8 +134,8 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
                   <button onClick={() => onSel(p.id)}>
                     <span className="pos">{p.pos}</span>
                     <span className="lp-cuerpo">
-                      <b>{p.id}</b>
-                      <span className="lp-detalle">{p.b} · {NOMBRE_TIPO[p.t as TipoAmenaza]} · {p.per} pers.</span>
+                      <b>{p.d.replace("nomenclatura", "nomen­clatura")}</b>
+                      <span className="lp-detalle">{p.b} · {p.id} · {NOMBRE_TIPO[p.t as TipoAmenaza]} · {p.per} pers.</span>
                     </span>
                     <Chip nivel={p.n as Nivel} puntaje={p.p} />
                   </button>
@@ -151,6 +149,7 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
             )}
           </>
         )}
+        </div>
       </aside>
       <div className="zona-mapa">
         <div className="controles">
@@ -158,11 +157,14 @@ export default function Priorizacion({ puntos, amenazas, sel, onSel, onCambio }:
             <button className={vista === "hoy" ? "activo" : ""} onClick={() => setVista("hoy")}>Riesgo hoy</button>
             <button className={vista === "plan" ? "activo" : ""} onClick={() => setVista("plan")}>Con el plan</button>
           </div>
+          <button className={`pildora-mapa${verReportes ? " activo" : ""}`} aria-pressed={verReportes}
+            onClick={() => onVerReportes(!verReportes)}>
+            Reportes{reportes.length > 0 && ` (${reportes.length})`}
+          </button>
         </div>
         <Mapa amenazas={amenazas} puntos={visibles} vista={vista} zonaSel={f.zona || null} inmuebleSel={sel}
-          onInmueble={(id) => onSel(id)}>
-          {sel && <CapaAyuda puntos={ayuda.puntos} ruta={ayuda.ruta} />}
-        </Mapa>
+          onInmueble={(id) => onSel(id)} reportes={verReportes ? reportes : undefined} onReporte={onReporte}
+          capas={sel ? <CapaAyuda puntos={ayuda.puntos} ruta={ayuda.ruta} /> : null} />
         <LeyendaMapa>
           <strong>{vista === "hoy" ? "Riesgo hoy" : "Riesgo con el plan"}</strong>
           <Leyenda />

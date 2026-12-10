@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del motor de riesgo · Territorio Previene</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f1f1c;--mu:#6b6a63;--bd:#d9d7cf;--ac:#534ab7;--acbg:#eeedfe;--ok:#0f6e56;--okbg:#e1f5ee;--wa:#854f0b;--wabg:#faeeda;--rd:#a32d2d;--rdbg:#fcebeb;--bl:#185fa5;--blbg:#e6f1fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+nav{position:sticky;top:0;z-index:5;background:rgba(247,246,242,.95);border-bottom:1px solid var(--bd);padding:8px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px}
+nav a{color:var(--mu);text-decoration:none;padding:2px 0}nav a:hover{color:var(--ac)}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:28px;font-weight:500;margin:8px 0 6px}
+h2{font-size:21px;font-weight:500;margin:48px 0 6px;padding-top:6px}
+h2 .k{display:inline-flex;width:30px;height:30px;border-radius:15px;background:var(--acbg);color:var(--ac);align-items:center;justify-content:center;font-size:14px;margin-right:10px;vertical-align:2px}
+h3{font-size:16px;font-weight:500;margin:22px 0 6px}
+p{margin:0 0 12px}.lead{font-size:17px;color:#3d3c37}.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 20px;margin:0 0 14px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:10px;margin-right:4px}
+.ok{background:var(--okbg);color:var(--ok)}.wa{background:var(--wabg);color:var(--wa)}.rd{background:var(--rdbg);color:var(--rd)}.bl{background:var(--blbg);color:var(--bl)}.ac{background:var(--acbg);color:var(--ac)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0 4px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-weight:500;color:var(--mu);font-size:12px;letter-spacing:.04em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#efede6;padding:1px 6px;border-radius:5px}
+.eq{background:var(--acbg);color:#26215c;border-radius:12px;padding:14px 20px;font-size:17px;text-align:center;margin:0 0 14px}
+.bar{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:13.5px}
+.bar span.l{width:150px;flex:none}.bar span.b{height:12px;border-radius:6px;background:var(--ac);display:inline-block}.bar span.v{color:var(--mu);width:44px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:10px 0}
+.flow>div{flex:1 1 130px;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:10px 12px;font-size:13px}
+.flow b{display:block;font-weight:500;font-size:14px}.flow .ar{flex:0 0 auto;border:none;background:none;padding:0;align-self:center;color:var(--mu);font-size:18px;min-width:0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;margin:0 0 12px}
+.step .n{width:34px;height:34px;border-radius:17px;background:var(--acbg);color:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:500}
+.calc label{display:block;font-size:13px;margin:8px 0 0}.calc input[type=range]{width:100%}
+.out{font-size:34px;font-weight:500;margin:6px 0}
+.lvl{display:inline-block;padding:2px 14px;border-radius:12px;font-weight:500;font-size:14px}
+details{border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:8px 16px;margin:0 0 8px}summary{cursor:pointer;font-weight:500}
+@media print{nav{display:none}body{background:#fff}.card,details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav>
+<a href="#que">Qué es</a><a href="#datos">1 Datos</a><a href="#limpieza">2 Limpieza</a><a href="#capas">3 Capas externas</a><a href="#calculo">4 Cálculo</a><a href="#ejemplo">5 Ejemplo</a><a href="#multi">6 Multiamenaza</a><a href="#plan">7 Plan</a><a href="#alerta">8 Alerta</a><a href="#confianza">9 Confianza</a><a href="#salidas">10 Salidas</a><a href="#limites">11 Límites</a><a href="#glosario">Glosario</a>
+</nav>
+<main>
+
+<h1>Cómo funciona el motor de riesgo</h1>
+<p class="lead">Guía para entender qué datos entran, qué función cumple cada uno, cómo se convierten en un puntaje de riesgo por vivienda y cómo ese puntaje se vuelve un plan de prevención. Proyecto Territorio Previene (Hackathon Territorios Inteligentes, reto Prevención del Riesgo).</p>
+
+<h2 id="que"><span class="k">?</span>Qué problema resuelve</h2>
+<div class="card">
+<p>Hay 910 inmuebles en 14 zonas expuestas a inundación, deslizamiento o incendio forestal, y recursos limitados. El motor responde tres preguntas:</p>
+<p><b>1. ¿Qué viviendas están en mayor riesgo?</b> Un puntaje de 0 a 100 y un nivel (bajo, medio, alto, crítico).<br>
+<b>2. ¿Por qué?</b> Los tres factores que más pesan en cada vivienda.<br>
+<b>3. ¿Qué hacer y por dónde empezar?</b> Una medida por vivienda (reubicar, mitigar, vigilar, comunicar), el orden de las zonas y el costo.</p>
+<p class="mu">La base conceptual es la Ley 1523 de 2012: <b>riesgo = amenaza × vulnerabilidad × exposición</b>. No se mide el daño esperado en pesos; se ordena y se explica.</p>
+</div>
+<div class="eq">Puntaje = 100 · <b>A</b> · ( 0,45·<b>VF</b> + 0,55·<b>VS</b> ) · <b>E</b> / REF &nbsp;&nbsp;(limitado a 0–100)</div>
+<div class="grid g3">
+<div class="card"><b>A · Amenaza</b><br><span class="mu">Qué tan probable y fuerte es que el fenómeno ocurra donde está la vivienda.</span></div>
+<div class="card"><b>V · Vulnerabilidad</b><br><span class="mu">Qué tan frágil es la vivienda (VF) y qué tan difícil es para sus habitantes resistir y recuperarse (VS).</span></div>
+<div class="card"><b>E · Exposición</b><br><span class="mu">Cuántas personas hay en juego. Más personas, más riesgo, con rendimientos decrecientes.</span></div>
+</div>
+
+<h2 id="datos"><span class="k">1</span>Los datos de entrada</h2>
+<p>Hay fuentes propias del proyecto y una de datos abiertos. Cada una responde a una pieza de la fórmula o de la alerta.</p>
+<table>
+<tr><th>Fuente</th><th>Filas</th><th>Qué contiene</th><th>Para qué sirve en el modelo</th></tr>
+<tr><td><b>Inmuebles</b><br><code>inmuebles_limpio.csv</code></td><td>910</td><td>Ubicación y zona; tipo y nivel de amenaza; distancia al cauce, a la vegetación y pendiente; material, estado estructural, ocupación formal o informal, año y pisos; alcantarillado y muro de contención; eventos previos; personas, menores de 5, adultos mayores y personas con discapacidad</td><td>Es la tabla central. Aporta la <b>amenaza</b> (nivel, variable física, eventos), la <b>vulnerabilidad física</b> y la <b>exposición</b> (personas)</td></tr>
+<tr><td><b>Hogares</b><br><code>hogares_restringido.csv</code></td><td>1.220</td><td>Personas por hogar, grupo SISBÉN, tenencia (propia, arriendo, posesión sin título), sexo y rango de edad del jefe, contacto y si acepta notificaciones</td><td>Aporta la <b>vulnerabilidad social</b> (SISBÉN y tenencia) y permite saber a quién avisar. Es dato personal: acceso restringido</td></tr>
+<tr><td><b>Eventos históricos</b><br><code>eventos_limpio.csv</code></td><td>140</td><td>Fecha, tipo de evento, zona, lluvia en 24 h, viviendas y personas afectadas, quién atendió</td><td>Dice qué amenaza <b>realmente</b> ha golpeado cada zona y con cuánta lluvia. Alimenta el historial de zona (con más peso a los eventos recientes), el peso de las amenazas secundarias y la referencia de lluvia acumulada de la alerta</td></tr>
+<tr><td><b>Capas externas</b><br><code>capas_externas_inmuebles.csv</code></td><td>910</td><td>Elevación, pendiente, altura sobre el drenaje (HAND), distancia al drenaje, cobertura del suelo, distancia y fracción de arbolado</td><td>Estima las <b>amenazas secundarias</b> de cada vivienda desde el terreno real, no desde el sample</td></tr>
+<tr><td><b>Zonas de amenaza</b><br><code>zonas_amenaza.geojson</code></td><td>35 elementos</td><td>Polígonos de amenaza alta y media por zona, cauces y el <b>umbral de lluvia</b> de cada zona (mm/h; sin umbral en incendio)</td><td>Da el nivel de amenaza, la sensibilidad a la lluvia (5 % de A) y el nivel que activa la alerta</td></tr>
+<tr><td><b>Lluvia</b><br><code>estaciones_lluvia.csv</code>, <code>lluvia_horaria_sep2026.csv</code></td><td>4 y 2.880</td><td>Cuatro estaciones y la lluvia hora a hora de septiembre de 2026; cada estación cubre unas zonas</td><td>Alimenta únicamente la <b>capa de alerta</b> (sección 8); no entra en el puntaje</td></tr>
+</table>
+<div class="card" style="margin-top:12px"><b>Distinción clave.</b> Cada zona tiene una amenaza principal registrada en los datos (inundación, deslizamiento o incendio). Pero una vivienda puede estar expuesta también a las otras dos. Para eso existen las capas externas (sección 3), y por eso el modelo no asume que todas las zonas sufren las tres amenazas por igual.</div>
+
+<h2 id="limpieza"><span class="k">2</span>Limpieza: qué se corrigió y por qué</h2>
+<p>Los datos de origen traían errores típicos de levantamiento. Cada decisión (D1 a D14) queda registrada en <code>log_limpieza.csv</code>. Estas son las que cambian el resultado:</p>
+<table>
+<tr><th>Decisión</th><th>Qué se encontró</th><th>Qué se hizo y por qué importa</th></tr>
+<tr><td>D1</td><td>915 filas, 5 duplicadas</td><td>Se eliminaron: contar dos veces una vivienda inflaría el riesgo de su zona</td></tr>
+<tr><td>D2</td><td>3 inmuebles con latitud y longitud intercambiadas</td><td>Se corrigieron; si no, aparecerían fuera del área y sin sus capas externas</td></tr>
+<tr><td>D3</td><td>26 nombres de barrio, solo 21 reales</td><td>Se unificaron, para que las cifras por barrio (capa pública) sumen bien</td></tr>
+<tr><td>D4</td><td>37 inmuebles con "Sin dato" físico</td><td>Se conservan como categoría con valor intermedio, y se marcan como candidatos a visita técnica</td></tr>
+<tr><td>D6</td><td>23 inmuebles sin hogares</td><td>Exposición mínima y vulnerabilidad social igual a la mediana: no se inventan datos del hogar</td></tr>
+<tr><td>D7</td><td>41 construcciones nuevas (2026), 30 sin visita, todas informales</td><td>Se marcan: probablemente se asentaron después del último levantamiento; el plan las vigila</td></tr>
+<tr><td>D8</td><td>Evento con fecha futura (EVT-0133)</td><td>Se excluye del historial</td></tr>
+<tr><td>D10</td><td>7 inmuebles con nivel de amenaza distinto al del polígono; 2 ajustes</td><td>Solo se ajustaron dos casos en que el polígono y la variable física contradicen el dato; el resto se marca sin modificar</td></tr>
+<tr><td>D11</td><td>144 hogares con jefe de 60 o más y cero adultos mayores contados</td><td>Se corrigieron (adultos mayores de 431 a 575). Es una población vulnerable que estaba subcontada. Cuatro casos dudosos no se tocaron</td></tr>
+<tr><td>D14</td><td>Las direcciones no corresponden a las coordenadas: solo 4 de 910 caen a 300 m o menos de su calle y su carrera, y las que se pueden ubicar quedan a 5,6 km de mediana (ver <code>mapa_direcciones.html</code>)</td><td>La coordenada manda (cae en el polígono de su zona). La dirección original se guarda en <code>direccion_original</code> y <code>direccion_aprox</code> pasa a ser el cruce de calle y carrera numeradas de OpenStreetMap más cercano a la coordenada: 545 a 100 m o menos, 90 a 300 m o menos y 275 sin nomenclatura cercana. 40 inmuebles de Las Garzas y Puerto Nuevo en ZF-02 se marcan con <code>barrio_disperso</code>. No cambia el puntaje</td></tr>
+<tr><td>D13</td><td>El Excel alteró 500 códigos prediales (pérdida de dígitos)</td><td>Se restituyeron desde el CSV original</td></tr>
+</table>
+<p class="mu">Nota: la limpieza corre como primer paso del pipeline (<code>limpieza.py</code>); el notebook queda como registro de las decisiones.</p>
+
+<h2 id="capas"><span class="k">3</span>Capas externas: por qué existen</h2>
+<div class="card">
+<p>El sample trae la amenaza principal de cada zona, pero sus coordenadas no coinciden con el terreno real (la correlación con el relieve es casi nula). Para no depender de eso, el motor calcula desde las coordenadas, con datos abiertos globales:</p>
+<table>
+<tr><th>Capa</th><th>Qué se calcula</th><th>Amenaza que alimenta</th></tr>
+<tr><td>Copernicus DEM, 30 m</td><td>Pendiente; red de drenaje derivada del propio modelo de elevación; altura sobre el drenaje (HAND) y distancia a él</td><td>Deslizamiento (pendiente) e inundación (HAND, distancia)</td></tr>
+<tr><td>OpenStreetMap (vías y salud)</td><td>Distancia a la vía de salida más cercana (troncal a terciaria) y al centro de salud más cercano</td><td>Vulnerabilidad social: capacidad de respuesta (10 % de VS)</td></tr>
+<tr><td>ESA WorldCover 2021</td><td>Distancia al arbolado o arbusto más cercano y fracción de arbolado en 250 m</td><td>Incendio forestal. Se exige arbolado denso y continuo, no pasto ni cultivo</td></tr>
+</table>
+<p class="mu">Se intentó usar OpenStreetMap para el drenaje; el servicio bloqueó la conexión y se derivó del DEM. Estas amenazas llevan etiqueta de <span class="tag wa">confianza baja</span>: son capas globales sin validación en campo.</p>
+</div>
+
+<h2 id="calculo"><span class="k">4</span>El cálculo, paso a paso</h2>
+<div class="flow">
+<div><b>A</b>amenaza</div><div class="ar">×</div><div><b>V</b>vulnerabilidad</div><div class="ar">×</div><div><b>E</b>exposición</div><div class="ar">÷</div><div><b>REF</b>escala</div><div class="ar">→</div><div><b>0–100</b>puntaje y nivel</div>
+</div>
+
+<h3>Amenaza A (valor de 0 a 1)</h3>
+<div class="card">
+<div class="bar"><span class="l">Nivel de amenaza</span><span class="b" style="width:270px"></span><span class="v">45 %</span></div>
+<div class="bar"><span class="l">Variable física</span><span class="b" style="width:189px"></span><span class="v">31,5 %</span></div>
+<div class="bar"><span class="l">Eventos del inmueble</span><span class="b" style="width:81px"></span><span class="v">13,5 %</span></div>
+<div class="bar"><span class="l">Historial de la zona</span><span class="b" style="width:60px"></span><span class="v">10 %</span></div>
+<div class="bar"><span class="l">Sensibilidad a la lluvia</span><span class="b" style="width:30px"></span><span class="v">5 %</span></div>
+<p class="mu" style="font-size:13px;margin:6px 0 0">Los pesos de los cuatro primeros suman 100 %. Donde la zona tiene umbral de lluvia, <b>A = 0,95·A_base + 0,05·f</b>; en incendio (sin umbral) A = A_base. Por eso el último aparece aparte.</p>
+<table style="margin-top:10px">
+<tr><th>Componente</th><th>Cómo se mide</th><th>Por qué</th></tr>
+<tr><td>Nivel</td><td>Alta = 1, media = 0,6, baja = 0,2 (según el polígono oficial)</td><td>Es la clasificación técnica de la amenaza en ese punto</td></tr>
+<tr><td>Variable física</td><td>Según el tipo: cercanía al cauce (inundación), pendiente (deslizamiento) o cercanía a la vegetación (incendio)</td><td>Mide qué tan expuesta está esa vivienda dentro de su polígono</td></tr>
+<tr><td>Eventos previos</td><td>Eventos que ya afectaron ese inmueble, sobre un máximo de 6</td><td>Lo que ya ocurrió ahí es evidencia directa</td></tr>
+<tr><td>Historial de zona</td><td>Eventos de la zona por cada 100 inmuebles, ajustado hacia el promedio de su tipo para no sobrerreaccionar con zonas chicas. Cada evento pierde la mitad de su peso cada 5 años</td><td>Usa el pasado de la zona, con peso pequeño porque en el sample no predice eventos posteriores. La severidad de los eventos no se usa: mide daño, que ya está en la vulnerabilidad y la exposición</td></tr>
+<tr><td>Sensibilidad a la lluvia</td><td>Según el umbral de lluvia de la zona: 1 con 20 mm/h o menos (se activa con poca lluvia) y 0 con 40 mm/h o más</td><td>Los umbrales bajos coinciden con zonas cuyos eventos ocurrieron con menos lluvia (correlación 0,82). No duplica el historial (0,14)</td></tr>
+</table></div>
+
+<h3>Vulnerabilidad V = 0,45·VF + 0,55·VS</h3>
+<div class="grid g2">
+<div class="card"><b>Vulnerabilidad física (VF)</b> <span class="mu">¿Qué tan frágil es la vivienda?</span>
+<div class="bar"><span class="l">Estado estructural</span><span class="b" style="width:210px"></span><span class="v">35 %</span></div>
+<div class="bar"><span class="l">Material</span><span class="b" style="width:180px"></span><span class="v">30 %</span></div>
+<div class="bar"><span class="l">Específica del tipo</span><span class="b" style="width:150px"></span><span class="v">25 %</span></div>
+<div class="bar"><span class="l">Ocupación informal</span><span class="b" style="width:60px"></span><span class="v">10 %</span></div>
+<table>
+<tr><th>Material</th><th>Valor</th><th>Estado</th><th>Valor</th></tr>
+<tr><td>Bloque/concreto</td><td>0,2</td><td>Bueno</td><td>0</td></tr>
+<tr><td>Mixto</td><td>0,5</td><td>Regular</td><td>0,5</td></tr>
+<tr><td>Bahareque</td><td>0,7</td><td>Malo</td><td>1</td></tr>
+<tr><td>Madera</td><td>0,8</td><td>Sin dato</td><td>0,7</td></tr>
+<tr><td>Recuperados</td><td>1,0</td><td></td><td></td></tr>
+<tr><td>Sin dato</td><td>0,65</td><td></td><td></td></tr>
+</table>
+<p class="mu" style="font-size:13px">"Específica" = sin alcantarillado en inundación, sin muro de contención en deslizamiento (no aplica en incendio; los pesos de los demás se reparten).</p></div>
+<div class="card"><b>Vulnerabilidad social (VS)</b> <span class="mu">¿Qué tan difícil es resistir y recuperarse?</span>
+<div class="bar"><span class="l">Composición del hogar</span><span class="b" style="width:194px"></span><span class="v">48,6 %</span></div>
+<div class="bar"><span class="l">SISBÉN</span><span class="b" style="width:81px"></span><span class="v">20,25 %</span></div>
+<div class="bar"><span class="l">Tenencia</span><span class="b" style="width:49px"></span><span class="v">12,15 %</span></div>
+<div class="bar"><span class="l">Hacinamiento</span><span class="b" style="width:36px"></span><span class="v">9 %</span></div>
+<div class="bar"><span class="l">Acceso a salud</span><span class="b" style="width:20px"></span><span class="v">5 %</span></div>
+<div class="bar"><span class="l">Acceso a vía de salida</span><span class="b" style="width:20px"></span><span class="v">5 %</span></div>
+<table>
+<tr><th>SISBÉN</th><th>Valor</th><th>Tenencia</th><th>Valor</th></tr>
+<tr><td>A</td><td>1</td><td>Posesión sin título</td><td>1</td></tr>
+<tr><td>B</td><td>0,75</td><td>Familiar/cedida</td><td>0,6</td></tr>
+<tr><td>C</td><td>0,4</td><td>Arriendo</td><td>0,5</td></tr>
+<tr><td>D</td><td>0,1</td><td>Propia</td><td>0,1</td></tr>
+<tr><td>Sin encuesta</td><td>0,6</td><td></td><td></td></tr>
+</table>
+<p class="mu" style="font-size:13px">Composición = proporción de menores de 5, mayores de 60 y personas con discapacidad (llega al máximo con 60 % o más). SISBÉN y tenencia se promedian por personas del hogar. Hacinamiento = metros cuadrados construidos por persona: 0 con 12 m² o más, 1 con 6 m² o menos. Es el único factor social que sale de las características de la vivienda y no del hogar. Los otros tres conservan su proporción 60/25/15 dentro del 81 % restante.</p>
+<p class="mu" style="font-size:13px"><b>Acceso</b> (capacidad de respuesta) viene de OpenStreetMap: distancia en línea recta al centro de salud más cercano (0 con 500 m o menos, 1 con 2.500 m o más) y a la vía de salida más cercana, de troncal a terciaria (0 con 100 m o menos, 1 con 700 m o más). Confianza baja: las coordenadas del sample son sintéticas, así que no representan el terreno real.</p></div>
+</div>
+<div class="card"><b>Por qué estos pesos.</b> Son criterio experto: no hay datos de daños reales para calibrarlos. Se ajustaron con dos reglas verificables: (1) que VF y VS influyan lo mismo en el resultado (de ahí 45/55) y (2) no contar tres veces lo mismo (la informalidad se solapa con el material y con la tenencia, por eso solo pesa 10 %).</div>
+
+<h3>Exposición E</h3>
+<div class="card"><p><code>E = log(1 + personas) / log(15)</code>, con tope en 1 (a partir de 14 personas, el percentil 99 del sample) y mínimo 0,10. El logaritmo hace que pasar de 1 a 5 personas importe más que pasar de 15 a 19. Una vivienda sin hogares conserva el mínimo, porque el bien sigue expuesto aunque no haya personas.</p></div>
+
+<h3>Del número al puntaje y al nivel</h3>
+<div class="card"><p>El producto A·V·E se divide por <b>REF</b> (el percentil 99 de todos los productos, hoy 45,5) y se limita a 100. Así, la vivienda en el 1 % superior queda cerca de 100.</p>
+<p><b>Ranking.</b> Las viviendas se ordenan por el puntaje <b>antes del tope de 100</b> (columna <code>puntaje_sin_tope</code>), para que las que superan el tope no queden empatadas. Si aún hay empate, gana la que tiene más personas vulnerables y luego más personas. Hoy 10 inmuebles llegan a 100; el más alto alcanza 125,4 sin tope.</p>
+<p><span class="tag ok">bajo &lt; 25</span><span class="tag bl">medio 25–50</span><span class="tag wa">alto 50–75</span><span class="tag rd">crítico ≥ 75</span></p>
+<p class="mu">Resultado actual: 72 críticos, 181 altos, 388 medios, 269 bajos.</p></div>
+
+<h3>Pruébalo tú</h3>
+<div class="card calc">
+<p class="mu">Mueve los valores y mira cómo cambia el puntaje. Usa la fórmula real del motor.</p>
+<div class="grid g2"><div>
+<label>Amenaza A: <b id="va">0.70</b><input id="a" type="range" min="0" max="1" step="0.01" value="0.70"></label>
+<label>Vulnerabilidad física VF: <b id="vvf">0.60</b><input id="vf" type="range" min="0" max="1" step="0.01" value="0.60"></label>
+<label>Vulnerabilidad social VS: <b id="vvs">0.60</b><input id="vs" type="range" min="0" max="1" step="0.01" value="0.60"></label>
+<label>Personas en el inmueble: <b id="vp">5</b><input id="p" type="range" min="0" max="19" step="1" value="5"></label>
+</div><div><div class="mu">Puntaje</div><div class="out" id="pt">–</div><span class="lvl" id="lv">–</span>
+<p class="mu" style="font-size:13px;margin-top:10px" id="dt"></p></div></div></div>
+
+<h2 id="ejemplo"><span class="k">5</span>Un caso real, de principio a fin</h2>
+<div class="card">
+<p><b>INM-00483</b> · barrio Alto Bonito · zona ZD-01 (deslizamiento). Es la vivienda número 5 del ranking (110,5 antes del tope; la número 1 llega a 125,4).</p>
+<table>
+<tr><th>Dato de entrada</th><th>Valor</th><th>Qué aporta</th></tr>
+<tr><td>Nivel de amenaza</td><td>Alta</td><td>A = 0,701 (con su pendiente de 36,6 %, 1 evento previo, el historial de la zona y el umbral de lluvia de 35 mm/h)</td></tr>
+<tr><td>Material y estado</td><td>Madera, estado Malo</td><td>Pesan fuerte en VF</td></tr>
+<tr><td>Muro de contención</td><td>No tiene</td><td>Suma a VF</td></tr>
+<tr><td>Ocupación</td><td>Formal</td><td>No suma por informalidad</td></tr>
+<tr><td>Personas</td><td>11 (4 menores de 5, 2 mayores, 1 con discapacidad)</td><td>VF = 0,84 · VS = 0,732 · E = 0,918 (hacinamiento 0,78: 7,3 m² por persona; sin penalización de acceso: salud a 263 m y vía a 48 m)</td></tr>
+</table>
+<p>Cuenta: V = 0,45·0,84 + 0,55·0,732 = 0,781. Producto = 100 · 0,701 · 0,781 · 0,918 = 50,3. Dividido por REF (45,5) da 111, que se limita a <b>100: nivel crítico</b>.</p>
+<p><b>Explicación que entrega el motor:</b> "amenaza: nivel (+43,4); vulnerabilidad social: composición (+27,4); amenaza: física (+24,1)". Cada cifra es cuánto bajaría el puntaje si ese factor se neutralizara.</p>
+<p><b>Medida:</b> REUBICAR, porque está en posición física extrema y una obra no elimina la amenaza. Tras la reubicación el puntaje baja a 12,0 (nivel bajo). Costo de vivienda: $135,35 millones. Requiere visita técnica.</p>
+</div>
+
+<h2 id="multi"><span class="k">6</span>Multiamenaza: no todas las zonas sufren las tres por igual</h2>
+<div class="card">
+<p>Para cada inmueble se calcula un riesgo por cada una de las tres amenazas:</p>
+<ul>
+<li><b>Amenaza propia</b> (la de su zona): con las variables del sample, como en la sección 4.</li>
+<li><b>Amenazas secundarias</b>: con las capas externas (pendiente, HAND, arbolado), multiplicadas por un <b>peso por zona</b> entre 0,18 y 0,45, que sale del historial: si en una zona nunca han ocurrido eventos de otro tipo, ese riesgo secundario pesa poco.</li>
+</ul>
+<p>El <b>puntaje final es el máximo</b> de las tres. Si la dominante es una secundaria, el inmueble se marca (<code>es_secundaria_dominante</code>) y el plan no propone obra ni reubicación, solo visita técnica, porque esa estimación tiene confianza baja. Hoy es el caso de 8 inmuebles y 22 quedan con exposición múltiple.</p>
+</div>
+
+<h2 id="plan"><span class="k">7</span>De puntaje a plan de prevención</h2>
+<table>
+<tr><th>Medida</th><th>Inmuebles</th><th>Cuándo aplica</th><th>Qué incluye</th></tr>
+<tr><td><span class="tag rd">REUBICAR</span></td><td>40</td><td>Crítico y en posición física extrema: a 30 m o menos del cauce, pendiente de 35 % o más, o a 10 m o menos de vegetación</td><td>Reubicación a vivienda VIP/VIS y visita técnica</td></tr>
+<tr><td><span class="tag wa">MITIGAR</span></td><td>213</td><td>Crítico o alto sin posición extrema</td><td>Obra para reducir la amenaza física y mejoramiento de vivienda si el estado es Malo</td></tr>
+<tr><td><span class="tag bl">VIGILAR</span></td><td>468</td><td>Riesgo medio, ocupación informal o construcción nueva</td><td>Control de ocupación y seguimiento</td></tr>
+<tr><td><span class="tag ok">COMUNICAR</span></td><td>189</td><td>Riesgo bajo y ocupación formal</td><td>Informar a las familias</td></tr>
+</table>
+<div class="card" style="margin-top:12px">
+<p><b>Efecto esperado:</b> 65 de los 72 críticos bajan de nivel tras aplicar el plan (512 personas, 187 vulnerables). Inversión estimada: $10,19 mil millones COP, con 127 visitas técnicas.</p>
+<p><b>Orden de intervención de las zonas:</b> ZI-01, ZI-05, ZI-04, ZI-07, ZD-04, ZD-01, ZD-03, ZI-06, ZF-01, ZI-03, ZI-02, ZD-02, ZD-05, ZF-02 (ZI = inundación, ZD = deslizamiento, ZF = incendio forestal).</p>
+</div>
+
+<h2 id="alerta"><span class="k">8</span>Alerta por lluvia: la capa que cambia día a día</h2>
+<div class="card">
+<p>El puntaje de riesgo es <b>estructural</b>: dice qué viviendas son más riesgosas y no cambia con el clima. La alerta es otra capa, <b>situacional</b>: avisa cuándo la lluvia observada supera lo que activa una zona. No modifica el puntaje (una prueba automática lo verifica), para que el ranking de inversión no cambie con cada aguacero.</p>
+<table>
+<tr><th>Estado</th><th>Regla</th><th>Para qué sirve</th></tr>
+<tr><td><span class="tag rd">ALERTA</span></td><td>La lluvia de la hora es igual o mayor que el umbral de la zona (mm/h)</td><td>Mensaje general de la zona, y aviso a los hogares prioritarios que aceptaron notificaciones</td></tr>
+<tr><td><span class="tag wa">PREALERTA</span></td><td>La lluvia de la hora llega al 70 % del umbral, o la lluvia de las últimas 24 h alcanza el percentil 10 de la lluvia de los eventos históricos de la zona</td><td>Vigilancia interna del equipo; no se avisa a las familias</td></tr>
+<tr><td><span class="tag ok">NORMAL</span></td><td>Ninguna de las anteriores</td><td>Sin acción</td></tr>
+</table>
+<p style="margin-top:10px"><b>Por qué el acumulado solo da pre-alerta.</b> Con el percentil 10 como alerta cada zona estaría en alerta entre 7 y 9 días de septiembre, cuando el historial tiene menos de 1 evento al mes en las 14 zonas. Alertar tanto cansa y hace que la gente deje de atender los avisos.</p>
+<p><b>Resultado de septiembre de 2026:</b> 24 horas-zona en ALERTA y 646 en PREALERTA, en 12 zonas. Hubo horas de alerta el 9, 12, 13, 16, 19, 20, 22, 29 y 30 de septiembre; el máximo fue de 47 mm/h en la estación Norte. ZI-06 acumuló 5 horas de alerta; ZD-02 y ZD-05 no tuvieron ninguna. Las zonas de incendio forestal no aplican porque no tienen umbral de lluvia.</p>
+<p><b>A quién avisar:</b> por zona, el resumen da los inmuebles críticos y altos, sus personas y los hogares con <code>acepta_notificaciones = True</code>. El mensaje de zona no lleva datos personales; los mensajes a un hogar específico solo van a quienes aceptaron (Ley 1581).</p>
+<p><b>Estado de las vías.</b> Si el equipo local reporta una vía de salida restringida o cerrada (archivo <code>entradas_operativas/estado_vias.csv</code>), la alerta de esa zona lo advierte en el mensaje y se marca <code>via_agrava_alerta</code>. Es un dato que cambia con la lluvia, por eso no entra al puntaje estructural. Sin reporte, la zona figura como <code>sin_reporte</code> (hoy ninguna zona tiene reporte).</p>
+<p class="mu">Límites: solo usa lluvia ya observada (no hay pronóstico, así que no anticipa); cada zona toma la estación que la cubre, sin interpolar; el 70 % y el percentil 10 son criterio, no calibración; y los datos de lluvia cubren solo un mes del sample.</p>
+</div>
+
+<h2 id="confianza"><span class="k">9</span>Qué tan firme es el resultado</h2>
+<div class="card">
+<p>Como los pesos son criterio experto, el motor los varía a la vez en 2.000 simulaciones y mira cuánto se mueve el resultado:</p>
+<ul>
+<li>El orden de las viviendas se mantiene muy parecido (correlación de rangos 0,975; 42 de los 50 primeros se repiten).</li>
+<li>El número de críticos oscila entre 52 y 83 según los pesos.</li>
+<li>El nivel asignado es el más probable en el 94,8 % de los inmuebles. 41 de los 72 críticos lo siguen siendo en al menos el 80 % de las simulaciones; 11 lo serían en menos de la mitad.</li>
+<li>El parámetro que más mueve el resultado es el reparto entre VF y VS.</li>
+</ul>
+<p class="mu">Cada inmueble trae su confianza (alta, media o baja) y su rango de puntaje p5–p95 en <code>sensibilidad_inmuebles.csv</code>.</p>
+</div>
+
+<h2 id="salidas"><span class="k">10</span>Qué entrega el motor y para quién</h2>
+<table>
+<tr><th>Archivo</th><th>Contenido</th><th>Acceso</th></tr>
+<tr><td><code>resultados_riesgo.csv</code></td><td>Puntaje, nivel, posición, componentes y explicación de cada inmueble</td><td>Interno</td></tr>
+<tr><td><code>plan_inmuebles.csv</code></td><td>Medida, acciones, puntaje después, costo y si requiere visita</td><td>Interno</td></tr>
+<tr><td><code>plan_zonas.csv</code>, <code>plan_indicadores.csv</code></td><td>Orden de zonas, personas, costos y efecto esperado</td><td>Interno</td></tr>
+<tr><td><code>sensibilidad_*.csv</code></td><td>Confianza por inmueble y estabilidad del orden de zonas</td><td>Interno</td></tr>
+<tr><td><code>riesgo_barrio_publico.csv</code>, GeoJSON</td><td>Cifras agregadas por barrio (mínimo 5 inmuebles) y capas para mapa</td><td>Público</td></tr>
+<tr><td><code>alerta_lluvia_horas.csv</code></td><td>Horas en pre-alerta o alerta por zona, con lluvia, umbral y motivo</td><td>Público agregado</td></tr>
+<tr><td><code>alerta_lluvia_zonas.csv</code></td><td>Resumen de alertas por zona y a cuántos hogares avisar (conteos, sin datos personales)</td><td>Interno</td></tr>
+<tr><td><code>hogares_restringido.csv</code></td><td>Datos de hogares y contacto</td><td>Restringido (Ley 1581)</td></tr>
+<tr><td><code>mapa_zonas.html</code>, <code>MANIFIESTO.json</code></td><td>Mapa de revisión y registro de parámetros y huellas de cada archivo</td><td>Interno</td></tr>
+</table>
+<p class="mu">Cada salida cumple un contrato versionado (v1.4.0) con 149 columnas documentadas en <code>contrato_datos/DICCIONARIO.csv</code>, y 52 pruebas automáticas verifican que todo sea coherente cada vez que se ejecuta <code>pipeline.py</code>.</p>
+
+<h2 id="limites"><span class="k">11</span>Qué es dato, qué es supuesto y qué no se puede afirmar</h2>
+<div class="grid g2">
+<div class="card"><span class="tag ok">Con respaldo en datos</span><p style="margin-top:8px">Variables físicas de la amenaza, eventos previos, historial por zona, umbral de lluvia de la zona, composición del hogar, SISBÉN, tenencia, hacinamiento, estado estructural y material.</p></div>
+<div class="card"><span class="tag wa">Criterio experto</span><p style="margin-top:8px">Todos los pesos internos, el reparto 45/55 y el 5 % de la sensibilidad a la lluvia. La vida media de 5 años de los eventos. Los cortes de nivel (25, 50, 75) y los de la alerta (70 %, percentil 10). El tope de 14 personas de la exposición. El 9 % del hacinamiento y sus topes (6 y 12 m² por persona), el 10 % del acceso a salud y vías y sus distancias (500–2.500 m y 100–700 m). Los valores de las tablas de material, estado, SISBÉN y tenencia.</p></div>
+<div class="card"><span class="tag rd">Baja confianza</span><p style="margin-top:8px">Las amenazas secundarias: vienen de capas globales (30 m y 10 m) sin validación en campo.</p></div>
+<div class="card"><span class="tag bl">Del sample sintético</span><p style="margin-top:8px">REF (percentil 99) depende de este conjunto; si cambian los datos, se recalcula. Las coordenadas del sample no coinciden con el relieve real.</p></div>
+</div>
+<div class="card"><b>Lo que el puntaje no es.</b> No es una probabilidad de daño ni una pérdida esperada en dinero; es un <b>orden de prioridad</b> con explicación. El historial no predijo eventos posteriores en el sample (prueba temporal negativa), por eso pesa solo 10 %. La recencia y el umbral de lluvia son criterios conceptuales, no calibraciones: el sample no los valida. Con datos reales de daños y de más años de eventos, los pesos podrían calibrarse con evidencia en lugar de criterio.</div>
+
+<h2 id="glosario"><span class="k">Aa</span>Glosario</h2>
+<table>
+<tr><td><b>Amenaza</b></td><td>Fenómeno que puede causar daño (inundación, deslizamiento, incendio forestal) y su intensidad en un lugar.</td></tr>
+<tr><td><b>Vulnerabilidad</b></td><td>Susceptibilidad a sufrir daño. Física: la vivienda. Social: las personas y su capacidad de recuperarse.</td></tr>
+<tr><td><b>Exposición</b></td><td>Personas y bienes presentes en la zona de amenaza.</td></tr>
+<tr><td><b>Hacinamiento</b></td><td>Pocos metros cuadrados por persona. Aquí pesa 9 % de la vulnerabilidad social.</td></tr>
+<tr><td><b>Capacidad de respuesta</b></td><td>Qué tan fácil es salir del peligro y llegar a atención: distancia a una vía de salida y a un centro de salud. Aquí pesa 10 % de la vulnerabilidad social.</td></tr>
+<tr><td><b>Estado de las vías</b></td><td>Dato operativo que el equipo local reporta por zona (abierta, restringida o cerrada). No cambia el puntaje: agrava el mensaje de alerta.</td></tr>
+<tr><td><b>SISBÉN</b></td><td>Clasificación socioeconómica oficial de los hogares. A es la más pobre.</td></tr>
+<tr><td><b>HAND</b></td><td>Altura de un punto sobre el cauce más cercano: cuanto menor, más fácil que lo alcance una inundación.</td></tr>
+<tr><td><b>DEM</b></td><td>Modelo digital de elevación: la altura del terreno en una malla de 30 m.</td></tr>
+<tr><td><b>Percentil 99 (REF)</b></td><td>Valor que solo el 1 % de las viviendas supera; sirve de escala para el 100.</td></tr>
+<tr><td><b>Encogimiento</b></td><td>Acercar la tasa de una zona pequeña al promedio general para que unos pocos eventos no la distorsionen.</td></tr>
+<tr><td><b>Influencia efectiva</b></td><td>Peso multiplicado por cuánto varía el factor entre viviendas: lo que realmente mueve el resultado.</td></tr>
+<tr><td><b>Monte Carlo</b></td><td>Repetir el cálculo miles de veces variando los pesos para ver qué tan estable es la respuesta.</td></tr>
+<tr><td><b>Umbral de lluvia</b></td><td>Lluvia por hora (mm/h) a partir de la cual una zona se activa. Cuanto más bajo, más sensible es la zona.</td></tr>
+<tr><td><b>Pre-alerta y alerta</b></td><td>Estados de la capa de lluvia: la pre-alerta es vigilancia interna; la alerta avisa a la zona.</td></tr>
+<tr><td><b>Nowcasting</b></td><td>Avisar con lo que ya está ocurriendo (lluvia observada), sin pronosticar lo que viene.</td></tr>
+<tr><td><b>Vida media de un evento</b></td><td>Años en los que un evento pierde la mitad de su peso en el historial (aquí, 5).</td></tr>
+<tr><td><b>Contrato de datos</b></td><td>Descripción exacta de cada archivo de salida (columnas, tipos, rangos) que el pipeline valida.</td></tr>
+</table>
+
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function upd(){
+ var a=+$('a').value,vf=+$('vf').value,vs=+$('vs').value,p=+$('p').value;
+ var e=Math.max(0.10,Math.log(1+p)/Math.log(20));
+ var v=0.45*vf+0.55*vs, prod=100*a*v*e, pt=Math.max(0,Math.min(100,prod/45.5*100));
+ $('va').textContent=a.toFixed(2);$('vvf').textContent=vf.toFixed(2);$('vvs').textContent=vs.toFixed(2);$('vp').textContent=p;
+ $('pt').textContent=pt.toFixed(1);
+ var n,c,b;
+ if(pt<25){n='bajo';c='#0f6e56';b='#e1f5ee'}else if(pt<50){n='medio';c='#185fa5';b='#e6f1fb'}else if(pt<75){n='alto';c='#854f0b';b='#faeeda'}else{n='crítico';c='#a32d2d';b='#fcebeb'}
+ var l=$('lv');l.textContent=n;l.style.color=c;l.style.background=b;
+ $('dt').textContent='V = '+v.toFixed(3)+' · E = '+e.toFixed(3)+' · A·V·E·100 = '+prod.toFixed(1);
+}
+['a','vf','vs','p'].forEach(function(i){$(i).addEventListener('input',upd)});upd();
+})();
+</script>
+</body>
+</html>

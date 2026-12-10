@@ -1,6 +1,12 @@
-"""Carga y limpieza de los datos del reto (formato oficial de los organizadores).
+"""Carga de los datos del reto.
 
-Archivos: inmuebles.csv, hogares.csv, zonas_amenaza.geojson, eventos_historicos.csv, estaciones_lluvia.csv,
+Fuente por defecto: la entrega del equipo de datos (data/entrega, contrato de datos v1.4.0). Trae las entradas ya
+limpias (01_entradas_limpias: inmuebles, hogares, eventos, capas externas y accesos) y el registro de cada decisión
+de limpieza (D1-D14). Lluvia horaria, estaciones y costos se leen del sample oficial (data/reto), que no requiere
+limpieza. Ver _cargar_entrega().
+
+Si se apunta PREVIENE_DATOS a una carpeta con el formato crudo de los organizadores, se usa la limpieza propia de
+abajo (cargar_crudos). Archivos: inmuebles.csv, hogares.csv, zonas_amenaza.geojson, eventos_historicos.csv, estaciones_lluvia.csv,
 lluvia_horaria_sep2026.csv y costos_referencia.csv. Los datos de muestra son 100 % sintéticos.
 
 La limpieza no inventa datos. Cada corrección queda en el reporte de limpieza con los ids afectados:
@@ -27,7 +33,10 @@ from pathlib import Path
 
 from .geo import Caja, caja, contiene, en_caja
 
-DIR_DATOS_DEFECTO = Path(__file__).resolve().parent.parent / "data" / "reto"
+DIR_DATA = Path(__file__).resolve().parent.parent / "data"
+DIR_ENTREGA = DIR_DATA / "entrega"      # entrega del equipo de datos (entradas limpias + resultados de referencia)
+DIR_CRUDOS = DIR_DATA / "reto"          # sample oficial sin limpiar (lluvia, estaciones y costos salen de aquí)
+DIR_DATOS_DEFECTO = DIR_ENTREGA
 
 TIPOS = ("inundacion", "deslizamiento", "incendio_forestal")
 NOMBRE_TIPO = {
@@ -98,6 +107,29 @@ class Inmueble:
     fecha_ultima_visita: date | None
     hogares: list[Hogar] = field(default_factory=list)
     marcas: list[str] = field(default_factory=list)  # correcciones y alertas de calidad de este inmueble
+    # Accesos (capa OSM de la entrega): distancia al centro de salud y a la vía de salida más cercanos.
+    dist_salud_m: float | None = None
+    dist_via_salida_m: float | None = None
+    # Capas externas (DEM y cobertura) para las amenazas que no son la de la zona: pend_dem_pct, dist_drenaje_dem_m,
+    # hand_m, dist_arbolado_m, frac_arbolado_250m.
+    capas: dict[str, float] = field(default_factory=dict)
+    confianza_nivel: str | None = None     # estabilidad del nivel ante cambios de pesos (análisis de sensibilidad)
+    # Dirección escrita en el sample crudo del reto (direccion_original en la entrega). Solo de referencia: la que se
+    # muestra y se ubica en el mapa es direccion_aprox de inmuebles_limpio.csv.
+    direccion_original: str | None = None
+    # Posición de la dirección en el mapa (scripts/geocodificar_direcciones.py). El mapa dibuja el inmueble aquí; el
+    # análisis (amenaza, zona, distancias) sigue usando lat/lon, la coordenada con que se midió la amenaza.
+    lat_direccion: float | None = None
+    lon_direccion: float | None = None
+    ubicacion_direccion: str | None = None   # cruce | cruce_aproximado | calles_sin_cruce | coordenada_del_texto
+
+    @property
+    def lat_mapa(self) -> float:
+        return self.lat if self.lat_direccion is None else self.lat_direccion
+
+    @property
+    def lon_mapa(self) -> float:
+        return self.lon if self.lon_direccion is None else self.lon_direccion
 
     @property
     def vulnerables(self) -> int:
@@ -307,8 +339,40 @@ def _clave_costo(nombre: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", n).strip("_")
 
 
+def _cargar_operativos(d: Path) -> tuple[list[Estacion], dict[str, list[tuple[datetime, float]]], dict[str, Costo]]:
+    """Estaciones, lluvia horaria y costos de referencia (formato del sample oficial; no requieren limpieza)."""
+    estaciones = [Estacion(e["id_estacion"], e["nombre"], _decimal(e["latitud"]) or 0.0,
+                           _decimal(e["longitud"]) or 0.0, [z.strip() for z in e["zonas_cubiertas"].split(",") if z.strip()])
+                  for e in _leer_csv(d / "estaciones_lluvia.csv")]
+    lluvia: dict[str, list[tuple[datetime, float]]] = defaultdict(list)
+    for r in _leer_csv(d / "lluvia_horaria_sep2026.csv"):
+        mm = _decimal(r["lluvia_mm"])
+        try:
+            t = datetime.fromisoformat(r["fecha_hora"])
+        except ValueError:
+            continue
+        if mm is not None:
+            lluvia[r["id_estacion"]].append((t, mm))
+    for serie in lluvia.values():
+        serie.sort()
+    costos = {}
+    for c in _leer_csv(d / "costos_referencia.csv"):
+        clave = _clave_costo(c["intervencion"])
+        costos[clave] = Costo(clave, c["intervencion"], c["unidad"], _decimal(c["costo_referencia_cop"]) or 0.0)
+    return estaciones, dict(lluvia), costos
+
+
 def cargar(directorio: Path | None = None) -> Datos:
+    """Carga la entrega del equipo de datos o, si la carpeta tiene el formato crudo, limpia los datos aquí."""
     d = Path(directorio or DIR_DATOS_DEFECTO)
+    if (d / "01_entradas_limpias" / "inmuebles_limpio.csv").exists():
+        return _cargar_entrega(d)
+    return cargar_crudos(d)
+
+
+def cargar_crudos(directorio: Path | None = None) -> Datos:
+    """Formato crudo de los organizadores: se limpia al cargar (ver el docstring del módulo)."""
+    d = Path(directorio or DIR_CRUDOS)
     correcciones: list[Correccion] = []
     filas = _leer_csv(d / "inmuebles.csv")
     faltan = [c for c in COLUMNAS_INMUEBLES if filas and c not in filas[0]]
@@ -412,7 +476,7 @@ def cargar(directorio: Path | None = None) -> Datos:
                           ("estado_faltante", "Estado estructural vacío")):
         ids = [i.id for i in inmuebles if clave in i.marcas]
         correcciones.append(Correccion(
-            clave, titulo, "No se rellena: el modelo usa un valor intermedio (0,5) y el inmueble entra a la lista de "
+            clave, titulo, "No se rellena: el modelo usa el valor declarado para «Sin dato» y el inmueble entra a la lista de "
                            "visitas técnicas para tomar el dato.", len(ids), ids))
     nuevas = [i for i in inmuebles if i.construccion_nueva]
     correcciones.append(Correccion(
@@ -497,24 +561,7 @@ def cargar(directorio: Path | None = None) -> Datos:
         f"Se conservan pero no cuentan en el historial de la zona (fecha de corte {FECHA_CORTE.isoformat()}).",
         len(futuros), futuros))
     eventos = [e for e in eventos if e.fecha <= FECHA_CORTE]
-    estaciones = [Estacion(e["id_estacion"], e["nombre"], _decimal(e["latitud"]) or 0.0,
-                           _decimal(e["longitud"]) or 0.0, [z.strip() for z in e["zonas_cubiertas"].split(",") if z.strip()])
-                  for e in _leer_csv(d / "estaciones_lluvia.csv")]
-    lluvia: dict[str, list[tuple[datetime, float]]] = defaultdict(list)
-    for r in _leer_csv(d / "lluvia_horaria_sep2026.csv"):
-        mm = _decimal(r["lluvia_mm"])
-        try:
-            t = datetime.fromisoformat(r["fecha_hora"])
-        except ValueError:
-            continue
-        if mm is not None:
-            lluvia[r["id_estacion"]].append((t, mm))
-    for serie in lluvia.values():
-        serie.sort()
-    costos = {}
-    for c in _leer_csv(d / "costos_referencia.csv"):
-        clave = _clave_costo(c["intervencion"])
-        costos[clave] = Costo(clave, c["intervencion"], c["unidad"], _decimal(c["costo_referencia_cop"]) or 0.0)
+    estaciones, lluvia, costos = _cargar_operativos(d)
 
     resumen = {
         "filas_leidas": leidas,
@@ -532,4 +579,213 @@ def cargar(directorio: Path | None = None) -> Datos:
         "sintetico": True,
         "fecha_corte": FECHA_CORTE.isoformat(),
     }
-    return Datos(str(d), inmuebles, zonas, eventos, estaciones, dict(lluvia), costos, correcciones, resumen, metadatos)
+    return Datos(str(d), inmuebles, zonas, eventos, estaciones, lluvia, costos, correcciones, resumen, metadatos)
+
+
+# --- Entrega del equipo de datos (entradas ya limpias) --------------------------------------------------------
+
+def _bool_entrega(v: str) -> bool | None:
+    """La entrega escribe los booleanos como True/False o como 0.0/1.0 (muro de contención)."""
+    if v == "":
+        return None
+    n = _decimal(v) if re.fullmatch(r"-?\d+(\.\d+)?", v) else None
+    return bool(n) if n is not None else _booleano(v)
+
+
+def _sin_dato(v: str) -> str | None:
+    return None if v in ("", "Sin dato") else v
+
+
+_RE_INM = re.compile(r"INM-\d{5}")
+_RE_EVT = re.compile(r"EVT-\d{4}")
+
+
+def _cargar_entrega(d: Path) -> Datos:
+    """Entradas limpias de la entrega (contrato de datos v1.4.0). La limpieza ya está hecha y documentada en
+    log_limpieza.csv; aquí solo se leen los datos y se convierten las banderas en marcas por inmueble."""
+    limpios = d / "01_entradas_limpias"
+    filas = _leer_csv(limpios / "inmuebles_limpio.csv")
+    capas = {r["id_inmueble"]: {k: v for k, v in ((k, _decimal(x)) for k, x in r.items() if k != "id_inmueble")
+                                if v is not None}
+             for r in _leer_csv(limpios / "capas_externas_inmuebles.csv")}
+    ruta_geo = d / "direcciones_geocodificadas.csv"
+    geo = {r["id_inmueble"]: r for r in _leer_csv(ruta_geo) if r["latitud_direccion"]} if ruta_geo.exists() else {}
+    ruta_sens = d / "02_resultados_internos" / "sensibilidad_inmuebles.csv"
+    confianza = ({r["id_inmueble"]: r["confianza_nivel"] for r in _leer_csv(ruta_sens)} if ruta_sens.exists() else {})
+
+    def si(f: dict, c: str) -> bool:
+        return _bool_entrega(f.get(c, "")) is True
+
+    inmuebles: list[Inmueble] = []
+    for f in filas:
+        material, estado = _sin_dato(f["material_predominante"]), _sin_dato(f["estado_estructural"])
+        marcas: list[str] = []
+        if si(f, "coord_corregida"):
+            marcas.append("coordenadas_invertidas")
+        if material is None:
+            marcas.append("material_faltante")
+        if estado is None:
+            marcas.append("estado_faltante")
+        if si(f, "discrepancia_nivel"):
+            marcas.append("nivel_distinto_al_mapa")
+        if si(f, "nivel_ajustado"):
+            marcas.append("nivel_ajustado")
+        if si(f, "fuera_de_su_zona"):
+            marcas.append("fuera_de_su_zona")
+        if si(f, "inmueble_con_adulto_mayor_corregido"):
+            marcas.append("adulto_mayor_corregido")
+        if si(f, "sin_hogares"):
+            marcas.append("sin_hogares")
+        if si(f, "visita_desactualizada"):
+            marcas.append("visita_desactualizada")
+        if (_decimal(f.get("m2_por_persona", "")) or 99) < 6:
+            marcas.append("hacinamiento")
+        i = Inmueble(
+            id=f["id_inmueble"], codigo_predial=f["codigo_predial"], direccion_aprox=f["direccion_aprox"],
+            barrio=f["barrio"], localidad=f["localidad"], lat=float(f["latitud"]), lon=float(f["longitud"]),
+            id_zona=f["id_zona"], tipo_amenaza=f["tipo_amenaza"], fuente_amenaza=f["fuente_amenaza"],
+            nivel_amenaza=f["nivel_amenaza"], distancia_cauce_m=_decimal(f["distancia_cauce_m"]),
+            distancia_vegetacion_m=_decimal(f["distancia_vegetacion_m"]),
+            pendiente_pct=_decimal(f["pendiente_terreno_pct"]), uso=f["uso"], estrato=_entero(f["estrato"]),
+            tipo_ocupacion=f["tipo_ocupacion"] or None, material=material, num_pisos=_entero(f["num_pisos"]),
+            anio_construccion=_entero(f["anio_construccion_aprox"]), estado_estructural=estado,
+            area_m2=_decimal(f["area_construida_m2"]), alcantarillado=_bool_entrega(f["tiene_alcantarillado"]),
+            muro_contencion=_bool_entrega(f["tiene_muro_contencion"]),
+            eventos_previos=_entero(f["eventos_previos"]) or 0, fecha_ultimo_evento=_fecha(f["fecha_ultimo_evento"]),
+            num_hogares=_entero(f["num_hogares"]) or 0, num_personas=_entero(f["num_personas"]) or 0,
+            menores_5=_entero(f["menores_5"]) or 0, adultos_mayores=_entero(f["adultos_mayores"]) or 0,
+            personas_discapacidad=_entero(f["personas_discapacidad"]) or 0,
+            avaluo_cop=_decimal(f["avaluo_catastral_cop"]), fecha_ultima_visita=_fecha(f["fecha_ultima_visita"]),
+            marcas=marcas, dist_salud_m=_decimal(f["dist_salud_m"]), dist_via_salida_m=_decimal(f["dist_via_salida_m"]),
+            capas=capas.get(f["id_inmueble"], {}), confianza_nivel=confianza.get(f["id_inmueble"]) or None,
+            direccion_original=f.get("direccion_original") or None)
+        g = geo.get(i.id)
+        if g:
+            i.lat_direccion, i.lon_direccion = float(g["latitud_direccion"]), float(g["longitud_direccion"])
+            i.ubicacion_direccion = g["metodo"]
+        if i.construccion_nueva:
+            i.marcas.append("construccion_nueva")
+        if i.fecha_ultima_visita is None:
+            i.marcas.append("sin_visita")
+        inmuebles.append(i)
+
+    idx = {i.id: i for i in inmuebles}
+    corregidos_am = 0
+    enmascarados: list[str] = []
+    for h in _leer_csv(limpios / "hogares_restringido.csv"):
+        i = idx.get(h["id_inmueble"])
+        if i is None:
+            continue
+        corregidos_am += _bool_entrega(h.get("adulto_mayor_corregido", "")) is True
+        tel = h["telefono_enmascarado"]
+        if tel and not _RE_TEL_ENMASCARADO.match(tel):
+            tel = enmascarar(tel)
+            enmascarados.append(h["id_hogar"])
+        i.hogares.append(Hogar(
+            id=h["id_hogar"], id_inmueble=i.id, num_personas=_entero(h["num_personas"]) or 0,
+            menores_5=_entero(h["menores_5"]) or 0, adultos_mayores=_entero(h["adultos_mayores"]) or 0,
+            personas_discapacidad=_entero(h["personas_discapacidad"]) or 0, grupo_sisben=h["grupo_sisben"] or None,
+            tenencia=h["tenencia"] or None, canal_contacto=h["canal_contacto_preferido"] or None,
+            telefono_enmascarado=tel or None, acepta_notificaciones=bool(_bool_entrega(h["acepta_notificaciones"]))))
+
+    zonas = _cargar_zonas(limpios / "zonas_amenaza.geojson")
+    eventos, futuros = [], []
+    for e in _leer_csv(limpios / "eventos_limpio.csv"):
+        fecha = _fecha(e["fecha"])
+        if fecha is None:
+            continue
+        if _bool_entrega(e.get("fecha_futura", "")) or fecha > FECHA_CORTE:
+            futuros.append(e["id_evento"])
+            continue
+        eventos.append(Evento(
+            id=e["id_evento"], fecha=fecha, tipo_evento=e["tipo_evento"], id_zona=e["id_zona"], barrio=e["barrio"],
+            lat=_decimal(e["latitud"]) or 0.0, lon=_decimal(e["longitud"]) or 0.0,
+            lluvia_mm_24h=_decimal(e["lluvia_mm_24h"]), viviendas_afectadas=_entero(e["viviendas_afectadas"]) or 0,
+            viviendas_destruidas=_entero(e["viviendas_destruidas"]) or 0,
+            personas_afectadas=_entero(e["personas_afectadas"]) or 0,
+            personas_heridas=_entero(e["personas_heridas"]) or 0, atendido_por=e["atendido_por"]))
+    operativos = next((c for c in (limpios, DIR_CRUDOS) if (c / "estaciones_lluvia.csv").exists()), DIR_CRUDOS)
+    estaciones, lluvia, costos = _cargar_operativos(operativos)
+
+    # Registro de limpieza: decisiones D1-D14 de la entrega, con los ids que se pueden reconstruir.
+    log: dict[str, list[str]] = defaultdict(list)
+    for r in _leer_csv(limpios / "log_limpieza.csv"):
+        log[r["decision"]].append(r["detalle"])
+
+    def ids_con(marca: str) -> list[str]:
+        return [i.id for i in inmuebles if marca in i.marcas]
+
+    def corr(clave: str, titulo: str, accion: str, ids: list[str], cantidad: int | None = None,
+             detalle: list[str] | None = None) -> Correccion:
+        return Correccion(clave, titulo, accion, len(ids) if cantidad is None else cantidad, ids, detalle or [])
+
+    duplicados = sorted(set(_RE_INM.findall(" ".join(log["D1"]))))
+    m_d1 = re.search(r"(\d+)->(\d+)", " ".join(log["D1"]))
+    leidas = int(m_d1.group(1)) if m_d1 else len(inmuebles) + len(duplicados)
+    m_d3 = re.search(r"\{(.*)\}", " ".join(log["D3"]))
+    detalle_d3 = [x.strip() for x in m_d3.group(1).split(",")] if m_d3 else []
+    n_d3 = sum(int(x.rsplit(":", 1)[1]) for x in detalle_d3 if ":" in x)
+    con_am = ids_con("adulto_mayor_corregido")
+    dir_incoherente = [f["id_inmueble"] for f in filas
+                       if _bool_entrega(f.get("direccion_original_coherente", "")) is False]
+    n_dir_incoherente = len(dir_incoherente)
+    correcciones = [
+        corr("duplicados", "Filas duplicadas", "Se eliminó la copia y se conservó una fila (D1).", duplicados),
+        corr("coordenadas_invertidas", "Latitud y longitud invertidas",
+             "Se intercambiaron: así el punto cae en Barranquilla (D2).", ids_con("coordenadas_invertidas")),
+        corr("texto", "Barrios escritos distinto (mayúsculas)", "Se unificaron con la escritura correcta (D3).", [],
+             n_d3, [x.replace("'", "") for x in detalle_d3]),
+        corr("material_faltante", "Material predominante vacío",
+             "Queda «Sin dato»: el modelo usa un valor declarado (0,65) y el inmueble entra a visitas técnicas (D4).",
+             ids_con("material_faltante")),
+        corr("estado_faltante", "Estado estructural vacío",
+             "Queda «Sin dato»: el modelo usa un valor declarado (0,7) y el inmueble entra a visitas técnicas (D4).",
+             ids_con("estado_faltante")),
+        corr("sin_hogares", "Inmuebles sin hogares registrados",
+             "Se marcan: exposición mínima y vulnerabilidad social de referencia (mediana) (D6).", ids_con("sin_hogares")),
+        corr("construccion_nueva", f"Construcciones de {ANIO_CONSTRUCCION_NUEVA} (ocupación nueva)",
+             "Se marcan para vigilancia y control de la ocupación (D7).",
+             [i.id for i in inmuebles if i.construccion_nueva],
+             detalle=[f"{sum(1 for i in inmuebles if i.construccion_nueva and i.fecha_ultima_visita is None)} sin "
+                      "ninguna visita técnica"]),
+        corr("evento_fecha_futura", "Eventos históricos con fecha posterior a la fecha de corte",
+             "No cuentan en el historial de la zona (D8).", futuros),
+        corr("nivel_vs_mapa", "Nivel de amenaza distinto al del polígono donde cae el punto",
+             "Se marcan para verificar en campo (D10).", ids_con("nivel_distinto_al_mapa")),
+        corr("nivel_ajustado", "Nivel de amenaza corregido",
+             "El polígono y la variable física contradicen el dato: se ajustó el nivel (D10).",
+             ids_con("nivel_ajustado"),
+             detalle=[_RE_INM.sub("un inmueble", x) for x in log["D10"] if _RE_INM.match(x)]),
+        corr("adulto_mayor_corregido", "Hogares con jefe de 60+ años sin adultos mayores",
+             "Se corrigió a 1 adulto mayor en el hogar (D11).", con_am, corregidos_am or len(con_am)),
+        corr("visita_desactualizada", "Visita técnica de hace más de 3 años", "Se marca para nueva visita (D12).",
+             ids_con("visita_desactualizada")),
+        corr("hacinamiento", "Menos de 6 m² por persona", "Se marca; suma en la vulnerabilidad social (D12).",
+             ids_con("hacinamiento")),
+        corr("direccion_lejos_del_punto", "Dirección que no coincide con la coordenada",
+             "Se usa direccion_aprox de la entrega, derivada de la coordenada; la dirección original queda como "
+             "referencia en la ficha (D14).", dir_incoherente,
+             detalle=[f"Solo {len(inmuebles) - n_dir_incoherente} de {len(inmuebles)} direcciones quedan a 300 m o "
+                      "menos de su calle y carrera"]),
+        corr("telefono_sin_enmascarar", "Teléfonos sin enmascarar",
+             "Se enmascararon al cargar (solo quedan 3 primeros y 4 últimos dígitos).", enmascarados),
+    ]
+
+    resumen = {
+        "filas_leidas": leidas,
+        "inmuebles_validos": len(inmuebles),
+        "hogares": sum(len(i.hogares) for i in inmuebles),
+        "personas": sum(i.num_personas for i in inmuebles),
+        "correcciones": sum(c.cantidad for c in correcciones if c.clave in (
+            "duplicados", "coordenadas_invertidas", "texto", "nivel_ajustado", "adulto_mayor_corregido")),
+        "excluidos": 0,
+        "vacios_marcados": sum(c.cantidad for c in correcciones if c.clave.endswith("_faltante")),
+    }
+    metadatos = {
+        "titulo": "Datos del reto limpiados por el equipo de datos",
+        "nota": "Datos 100 % sintéticos entregados por los organizadores: no corresponden a personas ni predios reales.",
+        "fuente": "Entrega del equipo de datos (contrato de datos v1.4.0)",
+        "sintetico": True,
+        "fecha_corte": FECHA_CORTE.isoformat(),
+    }
+    return Datos(str(d), inmuebles, zonas, eventos, estaciones, lluvia, costos, correcciones, resumen, metadatos)

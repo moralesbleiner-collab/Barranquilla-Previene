@@ -6,9 +6,9 @@ Responde las dos preguntas del reto con los datos oficiales de muestra:
 1. **¿Qué inmuebles y zonas atiendo primero, con qué medida y por qué?**
 2. **¿Cuántos inmuebles críticos, y cuántas personas, bajarían de nivel si se ejecuta el plan?**
 
-Con los datos de muestra, el plan saca de riesgo crítico a los 60 inmuebles críticos. En ellos viven 475 personas: 92 menores de 5 años, 63 adultos mayores y 13 personas con discapacidad. El plan que crea QVAC cuesta unos 11.904 millones de pesos de inversión, más unos 955 millones al año de mantenimiento de cauces (unos 21.450 millones en 10 años). Sin QVAC, el plan de la regla cuesta 10.217 millones más 1.685 millones al año (unos 27.070 millones en 10 años); los dos sacan de riesgo crítico a las mismas personas. Cifras simuladas con los costos de referencia del reto.
+Con los datos limpios del equipo de datos, el plan de la regla saca de riesgo crítico a los 72 inmuebles críticos. En ellos viven 595 personas: 124 menores de 5 años, 84 adultos mayores y 12 personas con discapacidad. Cuesta unos 9.796 millones de pesos, más unos 1.685 millones al año de mantenimiento de cauces.
 
-> **Datos sintéticos.** Los archivos de `backend/data/reto/` son los datos de muestra del reto: 100 % inventados, no corresponden a personas ni predios reales. Las notificaciones son **simuladas**: no se envía ningún mensaje.
+> **Datos sintéticos.** Los datos de muestra del reto (`backend/data/reto/`) y su versión limpia (`backend/data/entrega/`) son 100 % inventados: no corresponden a personas ni predios reales. Las notificaciones son **simuladas**: no se envía ningún mensaje.
 
 ## Vistas
 
@@ -72,9 +72,9 @@ Lo que se envía a campo es una copia: si QVAC vuelve a crear el plan de la zona
 
 | Exigencia | Dónde está |
 |---|---|
-| Cargar y limpiar la muestra: duplicados, coordenadas invertidas, vacíos, barrios en MAYÚSCULAS | `backend/app/carga.py`. Encuentra y corrige los 5 duplicados, las 3 coordenadas invertidas y los 6 barrios en mayúsculas. Marca, sin rellenar, los 15 materiales y 22 estados vacíos. Marca las 41 construcciones de 2026, 7 inmuebles cuyo nivel no coincide con el polígono y 1 evento con fecha futura. Reporte: `entregables/reporte_limpieza.md` |
+| Cargar y limpiar la muestra: duplicados, coordenadas invertidas, vacíos, barrios en MAYÚSCULAS | Limpieza del equipo de datos en `backend/data/entrega/` (contrato v1.4.0, decisiones D1–D14 en `01_entradas_limpias/log_limpieza.csv`): 5 duplicados, 3 coordenadas invertidas y 6 barrios en mayúsculas corregidos; 15 materiales y 22 estados vacíos marcados como «Sin dato»; 41 construcciones de 2026, 7 niveles distintos al polígono (2 corregidos), 144 hogares con adulto mayor corregido y 1 evento con fecha futura. `backend/app/carga.py` la carga y conserva su propia limpieza para datos crudos nuevos. Reporte: `entregables/reporte_limpieza.md` |
 | Mapa interactivo con zonas de amenaza (polígonos y cauces) e inmuebles por nivel | Panel, pestaña «Mapa y priorización» |
-| Puntaje explicable 0–100 y nivel por inmueble (amenaza, vulnerabilidad física y social) | `backend/app/modelo.py`: `Riesgo = 100 × A × E × (0,5·Vf + 0,5·Vs)`. Los aportes suman exactamente el puntaje |
+| Puntaje explicable 0–100 y nivel por inmueble (amenaza, vulnerabilidad física y social) | `backend/app/modelo.py`, el motor del equipo de datos: `Riesgo = A × (0,45·VF + 0,55·VS) × E`, escalado a 0–100 con el percentil 99, y multiamenaza con capas externas. Reproduce exactamente `data/entrega/02_resultados_internos/resultados_riesgo.csv` (`tests/test_entrega.py`). Los aportes suman exactamente el puntaje |
 | Lista priorizada con filtros por localidad, barrio, zona y tipo | Panel y `GET /api/funcionario/priorizacion.csv` |
 | Plan por zona: medida (mitigar, reubicar, vigilar y controlar la ocupación, comunicar), inmuebles y personas cubiertos, orden; la medida la elige QVAC entre opciones simuladas y verificadas | `backend/app/plan.py` · `backend/app/planificador.py` · `entregables/plan_por_zona.csv` |
 | Indicadores: inmuebles y personas por nivel; menores de 5, adultos mayores y personas con discapacidad en crítico; meta de reducción | Pestaña «Plan por zona» · `entregables/indicadores.json` |
@@ -139,7 +139,7 @@ Otros comandos, desde `backend/`:
 
 | Variable | Para qué | Valor por defecto |
 |---|---|---|
-| `PREVIENE_DATOS` | Carpeta con los archivos del reto | `backend/data/reto` |
+| `PREVIENE_DATOS` | Carpeta de datos: la entrega del equipo de datos (con `01_entradas_limpias/`) o una carpeta con el formato crudo del reto, que se limpia al cargar | `backend/data/entrega` |
 | `PREVIENE_CLAVE_FUNCIONARIO` | Clave de la alcaldía (rol funcionario) | `previene-demo-2026` (solo demo) |
 | `PREVIENE_CLAVE_CAMPO` | Clave del equipo de campo | `campo-demo-2026` (solo demo, y solo si tampoco hay clave de alcaldía) |
 | `PREVIENE_OPERACION` | SQLite de visitas, bitácora, notificaciones simuladas y seguimiento en campo (planes enviados, acciones, historial y fotos de evidencia) | `backend/reportes/operacion.sqlite` |
@@ -152,8 +152,11 @@ Otros comandos, desde `backend/`:
 | `PREVIENE_VOZ_MUESTRAS` | Solo desarrollo: `1` guarda cada dictado (WAV y texto) en `backend/reportes/muestras_voz/`, fuera del repositorio, para comparar modelos con `scripts/comparar_voz.py`. También se puede usar `PARAKEET_TDT_0_6B_V3_Q4_0` en `PREVIENE_QVAC_VOZ` | apagado |
 | `PREVIENE_PUSH` | Carpeta de `push.sqlite` (suscripciones) y `vapid_privada.pem` (se crea sola) | `backend/reportes` |
 | `PREVIENE_VAPID_CONTACTO` | Contacto del operador que exige Web Push (`mailto:` o `https://`) | `mailto:demo@previene.invalid` |
+| `MAPBOX_TOKEN` | Token **público** de Mapbox (`pk.…`) para el mapa vectorial 3D | sin token: Leaflet + OpenStreetMap |
 
 Web Push necesita HTTPS en producción (en `localhost` funciona sin él). En iPhone, la app debe estar agregada a la pantalla de inicio.
+
+**Mapa vectorial (opcional):** copia `backend/.env.example` como `backend/.env` y pon tu token público de Mapbox (`.env` no se sube a git). El servidor lo entrega al navegador en `/api/config` y nunca entrega un token secreto (`sk.…`). Sin token, o si Mapbox no carga (token inválido, sin WebGL, sin red), el mapa vuelve solo a Leaflet + OpenStreetMap. En la vista ciudadana el mapa vectorial no carga datos de inmuebles.
 
 ## Privacidad (Ley 1581 de 2012)
 
@@ -197,7 +200,7 @@ Para cada zona, QVAC hace tres pasos y el programa verifica cada uno:
 
 Si solo una opción cumple las reglas, QVAC no elige, pero sí diseña y redacta. La creación corre en segundo plano al arrancar (unos 4 s por zona); mientras tanto se sirve el plan de la regla. Diseños, decisiones y planes se guardan con llaves que dependen del texto exacto que vio el modelo: una visita de campo que cambie los datos de una zona hace que QVAC la vuelva a crear.
 
-Con los datos de muestra, QVAC diseña 41 opciones, de las cuales 26 cumplen las reglas de seguridad. Elige en 9 de las 14 zonas; en las otras 5 solo hay una opción segura. En 12 zonas la opción elegida es una que diseñó QVAC. Redacta los 14 planes de acción; el verificador quitó 8 frases en total y en 3 planes se completó algún punto con la plantilla. El plan saca de riesgo crítico a las mismas 475 personas que el de la regla; la comparación está en «Opciones evaluadas». Todas las cifras son simuladas.
+Las decisiones de QVAC se guardan en `backend/reportes/plan_qvac.json` con una llave que depende de los datos: con los datos limpios del equipo de datos, QVAC vuelve a diseñar, elegir y redactar cada zona la primera vez que arranca el servidor. Las cifras de este README y de `entregables/` son las del plan de la regla; lo que eligió QVAC en cada zona se ve en «Plan por zona → Opciones evaluadas».
 
 ### QVAC también redacta
 
@@ -217,8 +220,8 @@ Cada texto pasa por un validador: se rechaza si trae números que no están en l
 
 ```
 backend/
-  app/carga.py        carga y limpieza del formato oficial, con reporte de correcciones
-  app/modelo.py       puntaje explicable: A × E × (Vf, Vs); priorización
+  app/carga.py        carga la entrega del equipo de datos (o limpia el formato crudo), con reporte de correcciones
+  app/modelo.py       motor de riesgo del equipo de datos: A × (VF, VS) × E, multiamenaza; priorización
   app/plan.py         plan por zona: opciones simuladas, reglas de seguridad, costos, alternativas, meta
   app/planificador.py QVAC diseña las opciones, elige y redacta el plan de acción; verificación y caché
   app/conocimiento.py guía de planes: lo que recibe QVAC y lo que agrega el programa (responsables, pendientes)
@@ -233,7 +236,8 @@ backend/
   app/fotos.py        fotos de reportes: validación de JPEG y limpieza de metadatos (GPS, celular)
   app/narrador.py     QVAC local con validador y respaldo determinista; voz con Whisper
   app/main.py         API (FastAPI); sirve también el frontend compilado
-  data/reto/          datos de muestra del reto (sin modificar)
+  data/entrega/       entrega del equipo de datos: entradas limpias, resultados de referencia, contrato y documentos
+  data/reto/          datos de muestra del reto (sin modificar; de aquí salen lluvia, estaciones y costos)
   data/arroyos/       arroyos de OpenStreetMap
   data/conocimiento/  guía FirstSignal para crear planes de prevención (Markdown)
   scripts/            generar_entregables.py, importar_arroyos_osm.py, comparar_voz.py (modelos de voz sobre las mismas grabaciones)
@@ -245,7 +249,8 @@ docs/                modelo, integración, pitch, vista ciudadana
 
 ## Fuentes y licencias
 
-- **Datos del reto:** sintéticos, entregados por los organizadores (`backend/data/reto/README.md`).
+- **Datos del reto:** sintéticos, entregados por los organizadores (`backend/data/reto/README.md`). Limpieza, capas externas y motor de riesgo: equipo de datos del proyecto (`backend/data/entrega/LEEME_ENTREGA.md`).
+- **Calles y carreras para ubicar las direcciones** (`backend/data/osm/calles_carreras.json`): © colaboradores de OpenStreetMap, licencia ODbL 1.0 (extraídas de la capa de vías de la entrega del equipo de datos).
 - **Arroyos:** © colaboradores de OpenStreetMap, licencia ODbL 1.0. La canalización se marca «sin verificar».
 - **Pronóstico de lluvia:** Open-Meteo, licencia CC BY 4.0.
 - **Mapa base:** teselas de OpenStreetMap.
@@ -265,4 +270,4 @@ docs/                modelo, integración, pitch, vista ciudadana
 - **Claves**: van en `backend/.env` (ignorado por git), que `backend/app/__init__.py` lee al arrancar. Ejemplo: `PREVIENE_EARTHDATA_TOKEN=...` y, opcional, `PREVIENE_FIRMS_KEY=...`. Nunca se escriben en el código ni en los registros.
 - **Puntos de ayuda y ruta a pie** (`ayuda.py`, `rutas_ayuda.py`, datos en `backend/data/ayuda/` de OpenStreetMap, ODbL): hay 560 puntos (colegios, hospitales, policía, bomberos, centros comunitarios). La ruta a pie no cruza arroyos salvo por puentes. Los colegios y centros comunitarios figuran como «posible albergue, confirmar con la alcaldía». Para actualizar los datos: `python scripts/importar_ayuda_osm.py`.
 - **Asistente de campo dentro del aplicativo** (`asistente_campo.py`, `frontend/src/campo/Asistente.tsx`): es un botón flotante en `/campo`. Entiende mensajes como «¿qué me falta?» o «la 3 terminamos: se limpió el canal». Primero usa reglas y solo recurre a QVAC si no entiende, siempre con validación. Ningún cambio se aplica sin que la persona lo confirme. Los datos personales se retiran de las notas.
-- **Pruebas**: 246 pasan (`pytest -q`).
+- **Pruebas**: 256 pasan (`pytest -q`).

@@ -115,3 +115,24 @@ button:not(:disabled):active { transform: translateY(1px); }
     backdrop-filter: none !important;
   }
 }
+
+
+/* --- Barras de desplazamiento: indicador fino estilo macOS/iOS en toda la app ------------------------------------
+   Sin flechas, pista transparente y margen en los extremos para no tocar las esquinas redondeadas.
+   Chrome/Edge/Safari usan ::-webkit-scrollbar; las propiedades estándar se aplican solo donde no existe (Firefox),
+   porque en Chrome 121+ scrollbar-color anula los pseudo-elementos y vuelve la barra nativa. */
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+*::-webkit-scrollbar-track { background: transparent; margin: 10px 0; }
+*::-webkit-scrollbar-track:horizontal { margin: 0 10px; }
+*::-webkit-scrollbar-thumb { background: rgba(209, 234, 255, .22); border-radius: 999px; border: 1px solid transparent;
+  background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(209, 234, 255, .42); background-clip: padding-box; }
+*::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  :root, * { scrollbar-width: thin; scrollbar-color: rgba(209, 234, 255, .25) transparent; }
+}
+
+/* Hojas y modales con esquinas grandes: la pista empieza y termina después de la curva. */
+.modal::-webkit-scrollbar-track, .modal-panel::-webkit-scrollbar-track { margin: 22px 0; }
+.ciu .hoja-modal::-webkit-scrollbar-track, .ciu .hoja-reporte::-webkit-scrollbar-track { margin: 28px 0 14px; }

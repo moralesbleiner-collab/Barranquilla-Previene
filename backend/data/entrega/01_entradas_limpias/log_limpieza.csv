@@ -1,0 +1,17 @@
+﻿decision,detalle
+D13,fuente: CSV (codigo_predial íntegro como texto; el xlsx lo altera por precisión float)
+D1,"915->910 filas; duplicados eliminados: ['INM-00033', 'INM-00122', 'INM-00210', 'INM-00307', 'INM-00739']"
+D2,"lat/lon intercambiadas en ['INM-00067', 'INM-00142', 'INM-00259']"
+D3,"barrios 26->21; corregidos: {'LA ESPERANZA': 2, 'VILLA DEL SOL': 1, 'VILLA PARAÍSO': 1, 'ALTO BONITO': 1, 'LOMA VERDE': 1}"
+D4,37 inmuebles con 'Sin dato' (candidatos a visita técnica)
+D5,predial como texto; nulos conservados en 380 informales: True (coinciden con Informal)
+D6,23 inmuebles sin hogares marcados (exposición mínima en el modelo)
+D7,41 construcciones 2026; sin visita: 30 (73%); en informal: 100%
+D8,eventos con fecha futura: ['EVT-0133']
+D10,"7 inmuebles con nivel_amenaza distinto al del polígono; 2 fuera de su zona (excluyendo 'baja'). Solo marcados, no modificados"
+D10,INM-00844: nivel media->alta (polígono y variable física contradicen el dato)
+D10,INM-00860: nivel media->baja (polígono y variable física contradicen el dato)
+D11,"144 hogares corregidos (adultos_mayores 0->1); 4 hogares con conflicto (jefe 60+ pero todas las personas son menores de 5) NO corregidos: ['HOG-00322', 'HOG-00409', 'HOG-00594', 'HOG-00877']; total adultos mayores 431->575"
+D12,"visita_desactualizada=97, m2_por_persona<6=113, evento_previo_a_construccion=85"
+D14,"direccion_aprox derivada de la coordenada (original en direccion_original): {'cercana': 545, 'sin_nomenclatura': 275, 'aproximada': 90}; direccion original coherente con la coordenada (a <=300 m de su calle y carrera): 4/910; barrio_disperso: 40"
+D9,"capa pública: (910, 47); capa restringida hogares: (1220, 19); hogares notificables: 992/1220"

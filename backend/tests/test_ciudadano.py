@@ -91,6 +91,30 @@ def test_reportes_en_memoria():
     with pytest.raises(ValueError):
         r.cambiar_estado(a["codigo"], "borrado")
     assert r.cambiar_estado("R-NOEXIS", "atendido") is None
+    assert a["zona_vinculada"] is None
+    assert r.vincular_zona(a["codigo"], "ZI-01")["zona_vinculada"] == "ZI-01"
+    assert r.vincular_zona(a["codigo"], None)["zona_vinculada"] is None
+    assert r.vincular_zona("R-NOEXIS", "ZI-01") is None
+
+
+def test_reportes_migra_archivo_antiguo(tmp_path):
+    import sqlite3
+    ruta = tmp_path / "viejo.sqlite"
+    con = sqlite3.connect(ruta)
+    con.execute("CREATE TABLE reportes (codigo TEXT PRIMARY KEY, creado_en TEXT NOT NULL, actualizado_en TEXT NOT NULL,"
+                " lat REAL NOT NULL, lon REAL NOT NULL, tipo TEXT NOT NULL, tipo_elegido_por TEXT NOT NULL,"
+                " urgente INTEGER NOT NULL, descripcion TEXT NOT NULL, datos_retirados INTEGER NOT NULL,"
+                " sector TEXT, amenazas TEXT NOT NULL, estado TEXT NOT NULL)")
+    con.execute("INSERT INTO reportes VALUES ('R-VIEJO1','t','t',10.95,-74.8,'canal','persona',0,'caño',0,NULL,'',"
+                "'recibido')")
+    con.commit()
+    con.close()
+    r = C.Reportes(ruta)
+    assert r.obtener("R-VIEJO1")["zona_vinculada"] is None
+    nuevo = r.crear(lat=10.95, lon=-74.8, tipo="humo", tipo_elegido_por="persona", urgente=False,
+                    descripcion="quema en lote", datos_retirados=0, sector=None, amenazas=[])
+    assert r.vincular_zona(nuevo["codigo"], "ZI-02")["zona_vinculada"] == "ZI-02"
+    r.cerrar()
 
 
 # --- API (sin cargar QVAC) -----------------------------------------------------------------------------------
@@ -197,6 +221,11 @@ def test_flujo_de_reporte(cliente):
     url = f"/api/funcionario/reportes/{nuevo['codigo']}"
     assert c.patch(url, json={"estado": "en_revision"}, headers=H).json()["estado"] == "en_revision"
     assert c.patch(url, json={"estado": "x"}, headers=H).status_code == 422
+    assert "barrio" in guardado and {z["id"] for z in bandeja["zonas"]} == set(M.estado().datos.zonas)
+    assert c.patch(f"{url}/zona", json={"zona": i.id_zona}).status_code == 401
+    assert c.patch(f"{url}/zona", json={"zona": i.id_zona}, headers=H).json()["zona_vinculada"] == i.id_zona
+    assert c.patch(f"{url}/zona", json={"zona": "ZZ-99"}, headers=H).status_code == 422
+    assert c.patch("/api/funcionario/reportes/R-NOEXIS/zona", json={"zona": None}, headers=H).status_code == 404
     assert c.get("/api/reportes/R-NOEXIS").status_code == 404
 
 

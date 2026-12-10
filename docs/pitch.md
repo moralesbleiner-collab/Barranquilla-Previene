@@ -23,14 +23,13 @@ Todas las cifras salen de los datos de muestra del reto, que son sintéticos. Di
   > «Riesgo 74 de 100, crítico: amenaza alta a 61 metros del cauce, 8 personas, hogares en SISBÉN A y B, 3 menores de 5 años y materiales recuperados. Cada factor dice cuántos puntos suma, y la suma da exactamente el puntaje.»
 - Descargar el CSV: «Es el archivo de resultados que pide el reto: inmueble, puntaje, nivel y posición.»
 
-**1:35 – 2:40 · El plan, creado por la IA con reglas duras** (pestaña «Plan por zona»)
-- Señalar las cifras de arriba:
-  > «Hoy hay 60 inmuebles críticos con 475 personas: 92 niños menores de 5, 63 adultos mayores y 13 personas con discapacidad. Con el plan, los 60 salen de crítico, y 252 inmuebles, con 1.485 personas, bajan al menos un nivel. Cuesta 11.904 millones, más 955 al año de limpieza de cauces.»
-- «El orden pone primero a quien más le cuesta evacuar: la ladera ZD-01, con 33 personas vulnerables en 11 inmuebles críticos.»
-- Abrir ZI-01 y mostrar las opciones:
-  > «Aquí la IA, QVAC, que corre en el servidor de la alcaldía, diseñó opciones. El programa simuló y costeó cada una, y cinco reglas duras descartaron las que dejan gente en riesgo o trasladan familias sin necesidad. Entre las que quedaron, QVAC eligió limpiar el cauce y mejorar viviendas: 3.992 millones en 10 años, contra 23.383 de canalizar. Las dos sacan de crítico a las mismas 85 personas.»
-- Mostrar el plan de acción por plazos: «QVAC lo redactó; cada acción trae responsable y evidencia, y cada frase se verificó.»
-- Tocar **«Enviar a campo»**.
+**1:50 – 2:50 · Plan y meta** (pestaña «Plan por zona»)
+- «Hoy hay 72 inmuebles críticos con 595 personas: 124 menores de 5 años, 84 adultos mayores y 12 personas con discapacidad. Con el plan, los 72 salen de crítico. Además, 299 inmuebles, con 1.926 personas, bajan al menos un nivel.»
+- «El orden no es por puntaje promedio: primero va la zona con más niños, adultos mayores y personas con discapacidad en riesgo crítico. Por eso la primera es ZI-01, San Isidro – La Esperanza, con 43 personas vulnerables en 12 inmuebles críticos.»
+- Abrir ZI-01 y mostrar las alternativas:
+  > «Canalizar el tramo crítico del cauce cuesta 27.668 millones; reubicar a los 12 críticos, 3.240 millones; nuestra propuesta, 849 millones. Las tres sacan de crítico a las mismas 114 personas. Primero mitigamos y solo reubicamos lo que no baja: aquí, con limpieza del cauce y mejoramiento de 30 viviendas, no hace falta trasladar a nadie.»
+- «Todo el plan cuesta unos 9.800 millones, más 1.700 millones al año de mantenimiento de cauces. La alternativa de solo obras grandes pasaría de 119.000 millones.»
+- Abrir «Opciones evaluadas»: QVAC diseña opciones con las piezas del menú, las reglas duras descartan las inseguras, y QVAC elige y redacta el plan de acción. Si la IA falla, queda el plan de la regla.
 
 **2:40 – 3:15 · Vista de campo** (pestaña 2)
 - «El equipo de campo entra con su nombre y su clave y ve el plan que acaba de llegar.» Abrir ZI-01.
@@ -70,23 +69,20 @@ Los dos sacan de crítico a los 60 inmuebles y a las 475 personas. El de QVAC cu
 Porque solo una opción cumplió las cinco reglas: no había nada que elegir. La opción la diseñó QVAC.
 
 **¿Por qué esos pesos?**
-Son criterio técnico declarado, no estadística: con 140 eventos sintéticos no se puede ajustar un modelo sin sobreajustarlo.
-- La casa y la familia pesan igual (0,5 y 0,5).
-- En la amenaza manda el nivel oficial del mapa (0,55).
-- Lo que pesa en la vulnerabilidad física cambia según la amenaza: pisos ante inundación, muro en ladera, material ante fuego.
+Son criterio técnico declarado por el equipo de datos, no estadística: con 140 eventos sintéticos no se puede ajustar un modelo sin sobreajustarlo.
+- La casa y la familia tienen la misma influencia efectiva (0,45 y 0,55).
+- En la amenaza manda el nivel oficial del mapa (0,45), seguido de la variable física (cauce, pendiente o vegetación).
+- La vulnerabilidad física incluye lo específico de cada amenaza: alcantarillado ante inundación, muro en ladera.
+- Un análisis de sensibilidad dice en qué inmuebles el nivel depende de los pesos: la ficha muestra la confianza del nivel.
 
-Todo está en `modelo.py` y en `GET /api/modelo`; cambiar un peso recalcula todo.
+Todo está en `modelo.py` y en `GET /api/modelo`; cambiar un peso recalcula todo. El backend reproduce exactamente los resultados del equipo de datos (hay una prueba que lo verifica).
 
-**¿Por qué crítico desde 50 y no desde 75?**
-Porque el puntaje multiplica amenaza, exposición y vulnerabilidad, y llegar a 100 exige todo al máximo. Cada umbral es una combinación que se describe en palabras:
-- **crítico (≥ 50):** amenaza alta (0,9), unas 6 personas (0,9) y vulnerabilidad combinada de 0,62;
-- **alto (≥ 35)** y **medio (≥ 20):** se anclan igual.
-
-No son cuartiles de los datos.
+**¿Por qué crítico desde 75?**
+El puntaje se escala con el percentil 99 de la ciudad: 100 es el 1 % más alto. Los niveles son cuartos de esa escala: crítico es estar a tres cuartas partes o más de los inmuebles más expuestos. Los que superan el tope no empatan: se ordenan por su puntaje sin tope.
 
 **¿Qué pasa con los datos faltantes?**
 No se inventan:
-1. el factor vale 0,5;
+1. el factor toma el valor declarado para «Sin dato» (0,65 en material, 0,7 en estado);
 2. la explicación lo dice;
 3. el inmueble va a visita técnica.
 

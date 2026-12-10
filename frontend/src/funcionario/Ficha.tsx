@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { api, fechaHora, num } from "../api";
 import { Narracion } from "../componentes/Narrador";
 import type { Consulta, DetalleInmueble, Factor, UmbralFicha } from "../tipos";
-import { NOMBRE_NIVEL } from "../tipos";
+import { NOMBRE_NIVEL, NOMBRE_TIPO, TIPOS } from "../tipos";
 import { SENALES } from "../componentes/FormVisita";
 import { Chip, ChipMedida, siNo } from "./comunes";
 
@@ -19,7 +19,7 @@ function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
     <div className="aportes">
       {[...factores].sort((a, b) => b.aporte - a.aporte).map((f) => (
         <div key={f.clave} className="aporte-fila" title={`Valor ${f2(f.puntaje)} × peso ${f2(f.peso)}`}>
-          <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && " · sin dato (0,5)"}</small></span>
+          <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && ` · se usa ${f2(f.puntaje)}`}</small></span>
           <span className="aporte-pista">
             <span className={`aporte-barra${f.faltante ? " faltante" : ""}`} style={{ width: `${(f.aporte / max) * 100}%` }} />
           </span>
@@ -73,6 +73,29 @@ function Acordeon({ titulo, resumen, children }: { titulo: string; resumen?: Rea
       </summary>
       <div className="ac-cuerpo">{children}</div>
     </details>
+  );
+}
+
+/** Contacto del hogar: canal y teléfono (ya viene enmascarado en los datos: 314***6696 → 314 ••• 6696). */
+function Contacto({ h }: { h: DetalleInmueble["hogares"][number] }) {
+  if (!h.acepta_notificaciones) {
+    return (
+      <span className="hogar-contacto sin" title="El hogar no acepta mensajes" aria-label="No acepta mensajes">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+          strokeLinejoin="round" aria-hidden><path d="M18 8a6 6 0 0 0-9.3-5M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18" /></svg>
+        No acepta
+      </span>
+    );
+  }
+  if (!h.telefono && !h.canal) return <span className="hogar-contacto sin">Sin contacto</span>;
+  const tel = h.telefono?.replace(/\*+/g, " ••• ").replace(/\s+/g, " ").trim();
+  return (
+    <span className="hogar-contacto" title={h.canal ? `Canal preferido: ${h.canal}` : undefined}
+      aria-label={`${h.canal ? `${h.canal}: ` : ""}${tel ?? ""}`}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+        strokeLinejoin="round" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+      {tel ?? h.canal}
+    </span>
   );
 }
 
@@ -177,8 +200,8 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
     <div className="ficha">
       <div className="ficha-cab">
         <div>
-          <h2>{d.id}</h2>
-          <p>{d.direccion_aprox} · {d.barrio} · {d.id_zona}</p>
+          <h2>{d.direccion_aprox}</h2>
+          <p>{d.barrio} · {d.localidad} · {d.id} · {d.id_zona}</p>
         </div>
         <button className="cerrar" onClick={onCerrar} aria-label="Cerrar ficha">×</button>
       </div>
@@ -191,11 +214,16 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
         <div>
           <Chip nivel={a.nivel} />
           <p className="posicion">Puesto <b>{a.posicion}</b> de {num(d.total)}</p>
+          {a.confianza && (
+            <p className="posicion" title="Qué tan estable es el nivel si cambian los pesos del modelo (análisis de sensibilidad del equipo de datos)">
+              Confianza del nivel: <b>{a.confianza}</b>
+            </p>
+          )}
         </div>
       </div>
       <div className="multiplicadores">
         <div>
-          <h4>Amenaza</h4>
+          <h4>Amenaza{a.secundaria_dominante && ` · domina ${NOMBRE_TIPO[a.amenaza_dominante].toLowerCase()}`}</h4>
           {a.amenaza.map((f) => <p key={f.clave}><span>{f.nombre}</span><b>{f.valor}</b></p>)}
         </div>
         <div>
@@ -234,6 +262,16 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
         </Acordeon>
         <Acordeon titulo="Datos del inmueble" resumen={`${d.uso}${d.estrato ? ` · estrato ${d.estrato}` : ""}`}>
           <dl className="datos">
+            <dt>Dirección</dt><dd>{d.direccion_aprox}</dd>
+            <dt>Punto en el mapa</dt>
+            <dd>{d.ubicacion_direccion === "cruce" || d.ubicacion_direccion === "cruce_aproximado"
+              ? "Por la dirección (cruce de la calle y la carrera)"
+              : d.ubicacion_direccion === "calles_sin_cruce"
+                ? "Por la dirección, aproximado: la calle y la carrera no se cruzan en el mapa"
+                : "Por la coordenada (no hay calle y carrera numeradas cerca)"}</dd>
+            {d.direccion_original && d.direccion_original !== d.direccion_aprox && (
+              <><dt>Dirección del registro original</dt><dd>{d.direccion_original}</dd></>
+            )}
             <dt>Uso · estrato</dt><dd>{d.uso} · {d.estrato ?? "sin dato"}</dd>
             <dt>Ocupación</dt><dd>{d.tipo_ocupacion ?? "sin dato"}</dd>
             <dt>Material</dt><dd>{d.material ?? <em>sin dato</em>}</dd>
@@ -251,20 +289,28 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
         <Acordeon titulo="Hogares registrados" resumen={`${d.hogares.length} ${d.hogares.length === 1 ? "hogar" : "hogares"}`}>
           <p className="nota">Datos minimizados.</p>
           {d.hogares.length === 0 ? <p className="nota">Sin hogares (uso sin residentes).</p> : (
-            <table className="tabla">
-              <thead><tr><th>Personas</th><th>Vulnerables</th><th>SISBÉN</th><th>Tenencia</th><th>Contacto</th></tr></thead>
-              <tbody>
-                {d.hogares.map((h) => (
-                  <tr key={h.id}>
-                    <td>{h.num_personas}</td>
-                    <td>{h.menores_5 + h.adultos_mayores + h.personas_discapacidad}</td>
-                    <td>{h.grupo_sisben ?? "—"}</td>
-                    <td>{h.tenencia ?? "—"}</td>
-                    <td>{h.acepta_notificaciones ? `${h.canal ?? ""}${h.telefono ? ` · ${h.telefono}` : ""}` : <em>no acepta mensajes</em>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="hogares">
+              {d.hogares.map((h, i) => {
+                const vulnerables = h.menores_5 + h.adultos_mayores + h.personas_discapacidad;
+                const sisben = !h.grupo_sisben ? "Sin SISBÉN" : /^[A-D]$/.test(h.grupo_sisben) ? `SISBÉN ${h.grupo_sisben}` : h.grupo_sisben;
+                const detalleVul = [h.menores_5 && `${h.menores_5} menores de 5`, h.adultos_mayores && `${h.adultos_mayores} mayores`,
+                  h.personas_discapacidad && `${h.personas_discapacidad} con discapacidad`].filter(Boolean).join(", ");
+                return (
+                  <li key={h.id} className="hogar">
+                    <div className="hogar-l1">
+                      <b>Hogar {i + 1} · {h.num_personas} {h.num_personas === 1 ? "persona" : "personas"}</b>
+                      {h.tenencia && <span className="hogar-tenencia">{h.tenencia}</span>}
+                    </div>
+                    <div className="hogar-l2">
+                      <span title={detalleVul || undefined}>
+                        {sisben} · {vulnerables > 0 ? `${vulnerables} ${vulnerables === 1 ? "vulnerable" : "vulnerables"}` : "sin vulnerables"}
+                      </span>
+                      <Contacto h={h} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </Acordeon>
         {d.visitas.length > 0 && (
@@ -280,10 +326,16 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
         )}
         <Acordeon titulo="Cálculo del puntaje" resumen={`${num(a.puntaje)}/100`}>
           <p className="explicacion">{a.explicacion}</p>
-          <p className="formula-inm">100 × A {f2(a.a)} × E {f2(a.e)} × (0,5·Vf {f2(a.vf)} + 0,5·Vs {f2(a.vs)})</p>
+          <p className="formula-inm">100 × A {f2(a.a)} × (0,45·VF {f2(a.vf)} + 0,55·VS {f2(a.vs)}) × E {f2(a.e)} ÷ 45,5 × 100
+            {a.sin_tope > 100 && ` = ${num(a.sin_tope, 1)} → tope 100`}</p>
           <ul className="lista-calculo">
             {a.amenaza.map((f) => <li key={f.clave}>{f.nombre}: {f2(f.puntaje)} × peso {f2(f.peso)}</li>)}
             <li>Exposición: {a.exposicion.valor} personas → E {f2(a.e)}</li>
+            {Object.keys(a.riesgos).length > 1 && (
+              <li>Riesgo por amenaza: {TIPOS.filter((t) => a.riesgos[t] !== undefined)
+                .map((t) => `${NOMBRE_TIPO[t].toLowerCase()} ${num(a.riesgos[t] ?? 0, 1)}${t === d.tipo ? " (la de su zona)" : ""}`)
+                .join(" · ")}. Manda la mayor.</li>
+            )}
             <li>{d.menores_5} menores de 5 · {d.adultos_mayores} adultos mayores · {d.personas_discapacidad} con discapacidad</li>
           </ul>
           <p className="nota">Código predial: {d.codigo_predial}</p>

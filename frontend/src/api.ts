@@ -130,6 +130,8 @@ export const api = {
     imagenProtegida(`/api/funcionario/reportes/${encodeURIComponent(codigo)}/fotos/${n}`),
   cambiarEstado: (codigo: string, estado: EstadoReporte) =>
     enviar<Reporte>(`/api/funcionario/reportes/${encodeURIComponent(codigo)}`, "PATCH", { estado }),
+  vincularZona: (codigo: string, zona: string | null) =>
+    enviar<Reporte>(`/api/funcionario/reportes/${encodeURIComponent(codigo)}/zona`, "PATCH", { zona }),
 
   // Campo
   planesCampo: () => pedir<ResumenCampo[]>("/api/campo/planes"),

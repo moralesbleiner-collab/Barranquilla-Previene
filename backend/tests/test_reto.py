@@ -70,11 +70,11 @@ def test_aportes_suman_el_puntaje(evaluado):
         assert e.nivel == MO.nivel(e.puntaje)
 
 
-def test_faltante_usa_valor_intermedio_y_se_marca(datos, evaluado):
+def test_faltante_usa_el_valor_declarado_y_se_marca(datos, evaluado):
     _, antes, _, _ = evaluado
     i = next(i for i in datos.inmuebles if i.estado_estructural is None)
     f = next(f for f in antes[i.id].factores if f.clave == "estado")
-    assert f.faltante and f.puntaje == MO.VALOR_FALTANTE and "Estado estructural" in antes[i.id].faltantes
+    assert f.faltante and f.puntaje == MO.SIN_DATO["estado"] and "Estado estructural" in antes[i.id].faltantes
 
 
 def test_medidas_simuladas_bajan_lo_que_deben(datos, evaluado):

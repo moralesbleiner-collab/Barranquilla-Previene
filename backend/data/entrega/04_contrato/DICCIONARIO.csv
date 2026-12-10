@@ -1,0 +1,150 @@
+﻿archivo,columna,tipo,admite_nulo,restriccion,descripcion,acceso
+resultados_riesgo.csv,id_inmueble,str,False,,Identificador del inmueble (INM-#####). Llave para unir con catastro y con los demas archivos,interno
+resultados_riesgo.csv,puntaje,float,False,"rango [0, 100]",Puntaje de riesgo 0-100 de la amenaza dominante del inmueble,interno
+resultados_riesgo.csv,puntaje_sin_tope,float,False,"rango [0, ∞]",Puntaje antes del tope de 100 (>= puntaje). Ordena el ranking entre los inmuebles que llegan a 100,interno
+resultados_riesgo.csv,nivel,str,False,"valores: bajo, medio, alto, crítico","Nivel de riesgo: bajo <25, medio 25-50, alto 50-75, critico >=75",interno
+resultados_riesgo.csv,posicion,int,False,"rango [1, 910]","Posicion en la priorizacion (1 = mas riesgo); se ordena por puntaje_sin_tope; desempate: vulnerables, luego personas",interno
+resultados_riesgo.csv,id_zona,str,False,,"Zona de amenaza del inmueble (ZI inundacion, ZD deslizamiento, ZF incendio forestal)",interno
+resultados_riesgo.csv,tipo_amenaza,str,False,"valores: inundacion, deslizamiento, incendio_forestal",Amenaza propia de la zona del inmueble,interno
+resultados_riesgo.csv,amenaza,float,False,"rango [0, 1]","Componente de amenaza propia (0-1): nivel, variable fisica, eventos previos e historial de la zona",interno
+resultados_riesgo.csv,vuln_fisica,float,False,"rango [0, 1]","Vulnerabilidad fisica (0-1): material, estado, informalidad y variable especifica",interno
+resultados_riesgo.csv,vuln_social,float,False,"rango [0, 1]","Vulnerabilidad social (0-1): composicion del hogar, SISBEN, tenencia, hacinamiento (m2 por persona) y acceso a salud y via de salida",interno
+resultados_riesgo.csv,exposicion,float,False,"rango [0, 1]","Exposicion (0-1): log(1+personas) normalizado con tope fijo de 14 personas, minimo 0,10",interno
+resultados_riesgo.csv,explicacion_top3,str,False,,Las 3 variables que mas puntos bajarian el puntaje si tomaran su mejor valor; indica si domina una amenaza secundaria,interno
+resultados_riesgo.csv,efecto_exposicion_pts,float,False,"rango [0, ∞]",Puntos que bajaria el riesgo si se reubicara (exposicion al minimo),interno
+plan_inmuebles.csv,id_inmueble,str,False,,Identificador del inmueble,interno
+plan_inmuebles.csv,id_zona,str,False,,Zona de amenaza,interno
+plan_inmuebles.csv,orden_zona,int,False,"rango [1, 14]",Orden de intervencion de la zona (1 = primero),interno
+plan_inmuebles.csv,tipo_amenaza,str,False,"valores: inundacion, deslizamiento, incendio_forestal",Amenaza propia de la zona,interno
+plan_inmuebles.csv,puntaje_riesgo,float,False,"rango [0, 100]",Puntaje de riesgo antes del plan (amenaza dominante),interno
+plan_inmuebles.csv,nivel_riesgo,str,False,"valores: bajo, medio, alto, crítico",Nivel antes del plan,interno
+plan_inmuebles.csv,posicion_priorizacion,int,False,"rango [1, 910]",Posicion en la priorizacion general,interno
+plan_inmuebles.csv,medida,str,False,"valores: REUBICAR, MITIGAR, VIGILAR, COMUNICAR",Medida principal recomendada,interno
+plan_inmuebles.csv,acciones,str,False,,"Acciones concretas (obra, mejoramiento, visita tecnica, comunicacion)",interno
+plan_inmuebles.csv,regla,str,False,,Regla que justifica la medida (trazabilidad),interno
+plan_inmuebles.csv,puntaje_despues,float,False,"rango [0, 100]",Puntaje estimado si se ejecuta el plan,interno
+plan_inmuebles.csv,nivel_despues,str,False,"valores: bajo, medio, alto, crítico",Nivel estimado si se ejecuta el plan,interno
+plan_inmuebles.csv,baja_de_nivel,bool,False,,True si el nivel baja al ejecutar el plan,interno
+plan_inmuebles.csv,costo_vivienda_cop,float,False,"rango [0, ∞]","Costo estimado de las medidas del inmueble, COP (costos_referencia.csv)",interno
+plan_inmuebles.csv,num_personas,int,False,"rango [0, ∞]",Personas en el inmueble,interno
+plan_inmuebles.csv,vulnerables,int,False,"rango [0, ∞]","Menores de 5, adultos mayores y personas con discapacidad (suma)",interno
+plan_inmuebles.csv,requiere_visita,bool,False,,Requiere visita tecnica de evaluacion o verificacion,interno
+plan_inmuebles.csv,construccion_nueva,bool,False,,"Construccion posterior al ultimo evento/visita: solo marcada, no excluida",interno
+plan_inmuebles.csv,bien_expuesto_sin_personas,bool,False,,Comercio sin personas registradas con amenaza alta o 3+ eventos: verificar ocupacion y valor expuesto,interno
+plan_inmuebles.csv,amenaza_dominante,str,False,"valores: inundacion, deslizamiento, incendio_forestal","Amenaza que determina el puntaje (la propia, salvo que una secundaria la supere)",interno
+plan_inmuebles.csv,es_secundaria_dominante,bool,False,,"True si domina una amenaza secundaria (capa externa, confianza baja): sin obra ni reubicacion automatica",interno
+plan_zonas.csv,orden_intervencion,int,False,"rango [1, 14]",Orden de atencion (1 = primero); prioridad = suma de puntaje x (1 + vulnerables/personas) en critico y alto,publico_agregado
+plan_zonas.csv,id_zona,str,False,,Zona de amenaza,publico_agregado
+plan_zonas.csv,tipo_amenaza,str,False,"valores: inundacion, deslizamiento, incendio_forestal",Amenaza de la zona,publico_agregado
+plan_zonas.csv,inmuebles,int,False,"rango [0, ∞]",Inmuebles de la zona,publico_agregado
+plan_zonas.csv,personas,int,False,"rango [0, ∞]",Personas en la zona,publico_agregado
+plan_zonas.csv,criticos,int,False,"rango [0, ∞]",Inmuebles en nivel critico,publico_agregado
+plan_zonas.csv,altos,int,False,"rango [0, ∞]",Inmuebles en nivel alto,publico_agregado
+plan_zonas.csv,vulnerables_en_critico_alto,int,False,"rango [0, ∞]",Personas vulnerables en inmuebles critico o alto,publico_agregado
+plan_zonas.csv,prioridad,float,False,"rango [0, ∞]",Indice de prioridad usado para ordenar zonas,publico_agregado
+plan_zonas.csv,n_reubicar,int,False,"rango [0, ∞]",Inmuebles con medida REUBICAR,publico_agregado
+plan_zonas.csv,n_mitigar,int,False,"rango [0, ∞]",Inmuebles con medida MITIGAR,publico_agregado
+plan_zonas.csv,n_vigilar,int,False,"rango [0, ∞]",Inmuebles con medida VIGILAR,publico_agregado
+plan_zonas.csv,n_comunicar,int,False,"rango [0, ∞]",Inmuebles con medida COMUNICAR,publico_agregado
+plan_zonas.csv,medida_principal,str,False,"valores: REUBICAR, MITIGAR, VIGILAR, COMUNICAR",Medida que cubre mas personas en critico/alto,publico_agregado
+plan_zonas.csv,personas_reubicar,int,False,"rango [0, ∞]",Personas a reubicar,publico_agregado
+plan_zonas.csv,personas_mitigar,int,False,"rango [0, ∞]",Personas protegidas con mitigacion,publico_agregado
+plan_zonas.csv,criticos_despues,int,False,"rango [0, ∞]",Criticos tras ejecutar el plan,publico_agregado
+plan_zonas.csv,altos_despues,int,False,"rango [0, ∞]",Altos tras ejecutar el plan,publico_agregado
+plan_zonas.csv,criticos_que_bajan,int,False,"rango [0, ∞]",Criticos que bajan de nivel con el plan,publico_agregado
+plan_zonas.csv,personas_criticas_que_bajan,int,False,"rango [0, ∞]",Personas en criticos que bajan de nivel,publico_agregado
+plan_zonas.csv,vulnerables_criticos_que_bajan,int,False,"rango [0, ∞]",Vulnerables en criticos que bajan de nivel,publico_agregado
+plan_zonas.csv,puntos_riesgo_antes,float,False,"rango [0, ∞]",Suma de puntajes de critico y alto antes del plan,publico_agregado
+plan_zonas.csv,puntos_riesgo_despues,float,False,"rango [0, ∞]",Suma de puntajes de critico y alto despues del plan,publico_agregado
+plan_zonas.csv,costo_viviendas_cop,float,False,"rango [0, ∞]","Costo de medidas por vivienda, COP",publico_agregado
+plan_zonas.csv,costo_obra_zona_cop,float,False,"rango [0, ∞]","Costo de obras de zona (p. ej. cortafuego), COP",publico_agregado
+plan_zonas.csv,obra_zona,str,True,,Descripcion de la obra de zona (nulo si no hay),publico_agregado
+plan_zonas.csv,costo_total_cop,float,False,"rango [0, ∞]","Inversion total de la zona, COP",publico_agregado
+plan_zonas.csv,costo_anual_mantenimiento_cop,float,False,"rango [0, ∞]","Costo recurrente anual de mantenimiento de cauce, COP",publico_agregado
+plan_zonas.csv,costo_comparativo_canalizacion_cop,float,False,"rango [0, ∞]","Comparativo: canalizacion completa del cauce (no incluida en el plan), COP",publico_agregado
+plan_zonas.csv,costo_reubicar_mismos_mitigar_cop,float,False,"rango [0, ∞]","Comparativo: costo de reubicar a quienes se mitigan, COP",publico_agregado
+plan_zonas.csv,plan,str,False,,Resumen textual del plan de la zona,publico_agregado
+plan_indicadores.csv,indicador,str,False,,"Nombre del indicador (inmuebles, criticos_antes, criticos_que_bajan_de_nivel, costo_total_cop, ...)",publico_agregado
+plan_indicadores.csv,valor,float,False,,"Valor del indicador (conteos, puntos o COP segun el nombre)",publico_agregado
+indicadores_nivel.csv,nivel,str,False,"valores: bajo, medio, alto, crítico",Nivel de riesgo,publico_agregado
+indicadores_nivel.csv,inmuebles,int,False,"rango [0, ∞]",Inmuebles en ese nivel,publico_agregado
+indicadores_nivel.csv,personas,int,False,"rango [0, ∞]",Personas en esos inmuebles,publico_agregado
+indicadores_nivel.csv,menores_5,int,False,"rango [0, ∞]",Menores de 5 anos,publico_agregado
+indicadores_nivel.csv,adultos_mayores,int,False,"rango [0, ∞]",Adultos mayores,publico_agregado
+indicadores_nivel.csv,personas_discapacidad,int,False,"rango [0, ∞]",Personas con discapacidad,publico_agregado
+indicadores_nivel.csv,pct_inmuebles,float,False,"rango [0, 100]",% de los inmuebles,publico_agregado
+indicadores_nivel.csv,pct_personas,float,False,"rango [0, 100]",% de las personas,publico_agregado
+perfil_zonas_amenaza.csv,id_zona,str,False,,Zona,publico_agregado
+perfil_zonas_amenaza.csv,tipo_principal,str,False,"valores: inundacion, deslizamiento, incendio_forestal",Amenaza propia de la zona,publico_agregado
+perfil_zonas_amenaza.csv,inmuebles,int,False,"rango [0, ∞]",Inmuebles de la zona,publico_agregado
+perfil_zonas_amenaza.csv,riesgo_medio_inundacion,float,False,"rango [0, 100]","Riesgo medio por inundacion (secundarias: capa externa, confianza baja)",publico_agregado
+perfil_zonas_amenaza.csv,riesgo_medio_deslizamiento,float,False,"rango [0, 100]","Riesgo medio por deslizamiento (secundarias: capa externa, confianza baja)",publico_agregado
+perfil_zonas_amenaza.csv,riesgo_medio_incendio_forestal,float,False,"rango [0, 100]","Riesgo medio por incendio_forestal (secundarias: capa externa, confianza baja)",publico_agregado
+perfil_zonas_amenaza.csv,expuestos_multiple,int,False,"rango [0, ∞]",Inmuebles con una amenaza secundaria de riesgo medio o mayor,publico_agregado
+perfil_zonas_amenaza.csv,participacion_inundacion_pct,float,False,"rango [0, 100]","Participacion de inundacion en el riesgo total de la zona, %",publico_agregado
+perfil_zonas_amenaza.csv,participacion_deslizamiento_pct,float,False,"rango [0, 100]","Participacion de deslizamiento en el riesgo total de la zona, %",publico_agregado
+perfil_zonas_amenaza.csv,participacion_incendio_forestal_pct,float,False,"rango [0, 100]","Participacion de incendio_forestal en el riesgo total de la zona, %",publico_agregado
+perfil_zonas_amenaza.csv,eventos_inundacion,int,False,"rango [0, ∞]","Eventos historicos de inundacion en la zona (2015-2026, sin fecha futura)",publico_agregado
+perfil_zonas_amenaza.csv,eventos_deslizamiento,int,False,"rango [0, ∞]","Eventos historicos de deslizamiento en la zona (2015-2026, sin fecha futura)",publico_agregado
+perfil_zonas_amenaza.csv,eventos_incendio_forestal,int,False,"rango [0, ∞]","Eventos historicos de incendio_forestal en la zona (2015-2026, sin fecha futura)",publico_agregado
+perfil_zonas_amenaza.csv,peso_historial_inundacion,float,False,"rango [0, 1]",Peso de inundacion en la zona segun el historial (1 = amenaza propia),publico_agregado
+perfil_zonas_amenaza.csv,peso_historial_deslizamiento,float,False,"rango [0, 1]",Peso de deslizamiento en la zona segun el historial (1 = amenaza propia),publico_agregado
+perfil_zonas_amenaza.csv,peso_historial_incendio_forestal,float,False,"rango [0, 1]",Peso de incendio_forestal en la zona segun el historial (1 = amenaza propia),publico_agregado
+sensibilidad_inmuebles.csv,id_inmueble,str,False,,Identificador del inmueble,interno
+sensibilidad_inmuebles.csv,id_zona,str,False,,Zona,interno
+sensibilidad_inmuebles.csv,puntaje_base,float,False,"rango [0, 100]",Puntaje del modelo base,interno
+sensibilidad_inmuebles.csv,nivel_base,str,False,"valores: bajo, medio, alto, crítico",Nivel del modelo base,interno
+sensibilidad_inmuebles.csv,puntaje_p5,float,False,"rango [0, 100]",Percentil 5 del puntaje en las simulaciones,interno
+sensibilidad_inmuebles.csv,puntaje_p95,float,False,"rango [0, 100]",Percentil 95 del puntaje,interno
+sensibilidad_inmuebles.csv,rango_base,float,False,"rango [1, 910]",Posicion base,interno
+sensibilidad_inmuebles.csv,rango_p5,float,False,"rango [1, 910]",Mejor posicion (percentil 5),interno
+sensibilidad_inmuebles.csv,rango_p95,float,False,"rango [1, 910]",Peor posicion (percentil 95),interno
+sensibilidad_inmuebles.csv,prob_bajo,float,False,"rango [0, 1]",Probabilidad de nivel bajo,interno
+sensibilidad_inmuebles.csv,prob_medio,float,False,"rango [0, 1]",Probabilidad de nivel medio,interno
+sensibilidad_inmuebles.csv,prob_alto,float,False,"rango [0, 1]",Probabilidad de nivel alto,interno
+sensibilidad_inmuebles.csv,prob_critico,float,False,"rango [0, 1]",Probabilidad de nivel critico,interno
+sensibilidad_inmuebles.csv,nivel_modal,str,False,"valores: bajo, medio, alto, crítico",Nivel mas probable,interno
+sensibilidad_inmuebles.csv,estabilidad_nivel,float,False,"rango [0, 1]",Probabilidad del nivel mas probable,interno
+sensibilidad_inmuebles.csv,prob_top50,float,False,"rango [0, 1]",Probabilidad de estar en el top 50,interno
+sensibilidad_inmuebles.csv,confianza_nivel,str,False,"valores: alta, media, baja","alta >=0,9; media >=0,7; baja <0,7 (estabilidad del nivel)",interno
+sensibilidad_inmuebles.csv,nivel_base_es_modal,bool,False,,True si el nivel base es el mas probable,interno
+alerta_lluvia_horas.csv,id_zona,str,False,,Zona de amenaza,publico_agregado
+alerta_lluvia_horas.csv,estacion,str,False,,Estacion pluviometrica que cubre la zona,publico_agregado
+alerta_lluvia_horas.csv,fecha_hora,str,False,,Hora observada (YYYY-MM-DD HH:MM),publico_agregado
+alerta_lluvia_horas.csv,lluvia_mm_h,float,False,"rango [0, ∞]","Lluvia de la hora, mm",publico_agregado
+alerta_lluvia_horas.csv,acum24_mm,float,False,"rango [0, ∞]","Lluvia acumulada en las ultimas 24 h, mm",publico_agregado
+alerta_lluvia_horas.csv,umbral_mm_h,float,False,"rango [0, ∞]","Umbral de lluvia horario oficial de la zona (zonas_amenaza.geojson), mm/h",publico_agregado
+alerta_lluvia_horas.csv,acum24_ref_mm,float,False,"rango [0, ∞]","Referencia acumulada: percentil 10 de la lluvia 24 h de los eventos historicos de la zona, mm",publico_agregado
+alerta_lluvia_horas.csv,estado,str,False,"valores: PREALERTA, ALERTA",ALERTA: lluvia de la hora >= umbral. PREALERTA: >= 70 % del umbral o acumulado 24 h >= referencia,publico_agregado
+alerta_lluvia_horas.csv,motivo,str,False,,Que disparo el estado,publico_agregado
+alerta_lluvia_zonas.csv,id_zona,str,False,,Zona,interno
+alerta_lluvia_zonas.csv,tipo_amenaza,str,False,"valores: inundacion, deslizamiento, incendio_forestal",Amenaza propia de la zona,interno
+alerta_lluvia_zonas.csv,estacion,str,False,,Estacion que cubre la zona,interno
+alerta_lluvia_zonas.csv,aplica,bool,False,,False si la zona no tiene umbral de lluvia (incendio),interno
+alerta_lluvia_zonas.csv,umbral_mm_h,float,True,"rango [0, ∞]","Umbral horario de la zona, mm/h",interno
+alerta_lluvia_zonas.csv,acum24_ref_mm,float,True,"rango [0, ∞]","Referencia acumulada 24 h, mm",interno
+alerta_lluvia_zonas.csv,horas_alerta,int,False,"rango [0, ∞]",Horas en ALERTA,interno
+alerta_lluvia_zonas.csv,horas_prealerta,int,False,"rango [0, ∞]",Horas en PREALERTA,interno
+alerta_lluvia_zonas.csv,episodios,int,False,"rango [0, ∞]",Episodios (horas en alerta o pre-alerta separadas por mas de 3 h),interno
+alerta_lluvia_zonas.csv,primera_alerta,str,True,,Primera hora en ALERTA del periodo (vacio si no hubo),interno
+alerta_lluvia_zonas.csv,lluvia_max_mm_h,float,True,"rango [0, ∞]","Lluvia maxima horaria, mm/h",interno
+alerta_lluvia_zonas.csv,acum24_max_mm,float,True,"rango [0, ∞]","Lluvia acumulada 24 h maxima, mm",interno
+alerta_lluvia_zonas.csv,estado_ultima_hora,str,False,"valores: NORMAL, PREALERTA, ALERTA, NO_APLICA",Estado en la ultima hora observada,interno
+alerta_lluvia_zonas.csv,inmuebles_criticos_altos,int,False,"rango [0, ∞]",Inmuebles criticos o altos de la zona (a quienes avisar primero),interno
+alerta_lluvia_zonas.csv,personas_criticos_altos,int,False,"rango [0, ∞]",Personas en esos inmuebles,interno
+alerta_lluvia_zonas.csv,hogares_notificables_prioritarios,int,False,"rango [0, ∞]",Hogares de esos inmuebles con acepta_notificaciones = True (Ley 1581),interno
+alerta_lluvia_zonas.csv,hogares_notificables_zona,int,False,"rango [0, ∞]",Hogares de toda la zona con acepta_notificaciones = True,interno
+alerta_lluvia_zonas.csv,estado_via,str,False,"valores: abierta, restringida, cerrada, sin_reporte",Estado de la via de salida de la zona (entrada operativa; sin_reporte si nadie la actualizo),interno
+alerta_lluvia_zonas.csv,via_agrava_alerta,bool,False,,True si hubo ALERTA y la via esta restringida o cerrada,interno
+alerta_lluvia_zonas.csv,mensaje_zona,str,False,,Mensaje general de zona (sin datos personales; no requiere consentimiento),interno
+riesgo_barrio_publico.csv,localidad,str,False,,Localidad,publico_agregado
+riesgo_barrio_publico.csv,barrio,str,False,,Barrio,publico_agregado
+riesgo_barrio_publico.csv,inmuebles,int,False,"rango [5, ∞]",Inmuebles del barrio en zonas de amenaza,publico_agregado
+riesgo_barrio_publico.csv,personas,int,False,"rango [0, ∞]",Personas en el barrio,publico_agregado
+riesgo_barrio_publico.csv,criticos,int,False,"rango [0, ∞]",Inmuebles criticos,publico_agregado
+riesgo_barrio_publico.csv,altos,int,False,"rango [0, ∞]",Inmuebles altos,publico_agregado
+riesgo_barrio_publico.csv,medios,int,False,"rango [0, ∞]",Inmuebles medios,publico_agregado
+riesgo_barrio_publico.csv,bajos,int,False,"rango [0, ∞]",Inmuebles bajos,publico_agregado
+riesgo_barrio_publico.csv,puntaje_medio,float,False,"rango [0, 100]",Puntaje medio de riesgo,publico_agregado
+riesgo_barrio_publico.csv,pct_critico_alto,float,False,"rango [0, 100]",% de inmuebles en critico o alto,publico_agregado
+riesgo_barrio_publico.csv,amenaza_predominante,str,False,"valores: inundacion, deslizamiento, incendio_forestal",Amenaza mas frecuente en el barrio,publico_agregado

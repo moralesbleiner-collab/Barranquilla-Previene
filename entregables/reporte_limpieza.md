@@ -1,27 +1,28 @@
 # Reporte de limpieza de datos
 
-Fuente: `backend/data/reto` (datos sintéticos del reto). Fecha de corte del análisis: 2026-12-09.
+Fuente: `backend/data/entrega` (datos sintéticos del reto). Fecha de corte del análisis: 2026-12-09.
 
 - Filas leídas en inmuebles.csv: 915
 - Inmuebles válidos después de limpiar: 910
 - Hogares: 1220 · Personas: 4560
-- Correcciones aplicadas: 14 · Excluidos: 0 · Vacíos marcados: 37
+- Correcciones aplicadas: 160 · Excluidos: 0 · Vacíos marcados: 37
 
 | Revisión | Casos | Qué se hizo | Ids |
 |---|---:|---|---|
-| Filas duplicadas | 5 | Se eliminó la copia y se conservó una fila. | INM-00210, INM-00122, INM-00739, INM-00033, INM-00307 |
-| Mismo id con datos distintos | 0 | Se conservó la fila con la visita técnica más reciente. | — |
-| Nombres escritos distinto (mayúsculas, espacios) | 6 | Se unificó con la escritura más frecuente del mismo nombre. (barrio: «ALTO BONITO» → «Alto Bonito» (1); barrio: «LA ESPERANZA» → «La Esperanza» (2); barrio: «LOMA VERDE» → «Loma Verde» (1); barrio: «VILLA DEL SOL» → «Villa del Sol» (1); barrio: «VILLA PARAÍSO» → «Villa Paraíso» (1)) | INM-00020, INM-00045, INM-00083, INM-00296, INM-00483, INM-00590 |
-| Latitud y longitud invertidas | 3 | Se intercambiaron: así el punto cae en Barranquilla. | INM-00067, INM-00142, INM-00259 |
-| Coordenadas vacías o fuera del área | 0 | Se excluyeron del análisis. | — |
-| Material predominante vacío | 15 | No se rellena: el modelo usa un valor intermedio (0,5) y el inmueble entra a la lista de visitas técnicas para tomar el dato. | INM-00028, INM-00043, INM-00088, INM-00117, INM-00130, INM-00145, INM-00260, INM-00414, INM-00419, INM-00478, INM-00479, INM-00501 y 3 más |
-| Estado estructural vacío | 22 | No se rellena: el modelo usa un valor intermedio (0,5) y el inmueble entra a la lista de visitas técnicas para tomar el dato. | INM-00020, INM-00150, INM-00185, INM-00249, INM-00318, INM-00339, INM-00353, INM-00378, INM-00380, INM-00407, INM-00417, INM-00528 y 10 más |
-| Construcciones de 2026 (ocupación nueva) | 41 | Se marcan para vigilancia y control de la ocupación. (30 sin ninguna visita técnica; 21 en amenaza alta) | INM-00016, INM-00020, INM-00063, INM-00100, INM-00120, INM-00170, INM-00181, INM-00236, INM-00290, INM-00329, INM-00344, INM-00349 y 29 más |
-| Hogares cuyo inmueble no existe o se excluyó | 0 | No entran al análisis. | — |
+| Filas duplicadas | 5 | Se eliminó la copia y se conservó una fila (D1). | INM-00033, INM-00122, INM-00210, INM-00307, INM-00739 |
+| Latitud y longitud invertidas | 3 | Se intercambiaron: así el punto cae en Barranquilla (D2). | INM-00067, INM-00259, INM-00142 |
+| Barrios escritos distinto (mayúsculas) | 6 | Se unificaron con la escritura correcta (D3). (LA ESPERANZA: 2; VILLA DEL SOL: 1; VILLA PARAÍSO: 1; ALTO BONITO: 1; LOMA VERDE: 1) | — |
+| Material predominante vacío | 15 | Queda «Sin dato»: el modelo usa un valor declarado (0,65) y el inmueble entra a visitas técnicas (D4). | INM-00414, INM-00772, INM-00478, INM-00130, INM-00260, INM-00117, INM-00088, INM-00145, INM-00516, INM-00479, INM-00545, INM-00028 y 3 más |
+| Estado estructural vacío | 22 | Queda «Sin dato»: el modelo usa un valor declarado (0,7) y el inmueble entra a visitas técnicas (D4). | INM-00020, INM-00318, INM-00380, INM-00249, INM-00528, INM-00339, INM-00378, INM-00353, INM-00830, INM-00769, INM-00150, INM-00840 y 10 más |
+| Inmuebles sin hogares registrados | 23 | Se marcan: exposición mínima y vulnerabilidad social de referencia (mediana) (D6). | INM-00614, INM-00016, INM-00175, INM-00246, INM-00485, INM-00865, INM-00319, INM-00799, INM-00704, INM-00060, INM-00176, INM-00496 y 11 más |
+| Construcciones de 2026 (ocupación nueva) | 41 | Se marcan para vigilancia y control de la ocupación (D7). (30 sin ninguna visita técnica) | INM-00443, INM-00410, INM-00020, INM-00329, INM-00440, INM-00621, INM-00758, INM-00290, INM-00777, INM-00414, INM-00831, INM-00745 y 29 más |
+| Eventos históricos con fecha posterior a la fecha de corte | 1 | No cuentan en el historial de la zona (D8). | EVT-0133 |
+| Nivel de amenaza distinto al del polígono donde cae el punto | 7 | Se marcan para verificar en campo (D10). | INM-00056, INM-00844, INM-00065, INM-00481, INM-00422, INM-00860, INM-00704 |
+| Nivel de amenaza corregido | 2 | El polígono y la variable física contradicen el dato: se ajustó el nivel (D10). (un inmueble: nivel media->alta (polígono y variable física contradicen el dato); un inmueble: nivel media->baja (polígono y variable física contradicen el dato)) | INM-00844, INM-00860 |
+| Hogares con jefe de 60+ años sin adultos mayores | 144 | Se corrigió a 1 adulto mayor en el hogar (D11). | INM-00786, INM-00352, INM-00430, INM-00550, INM-00410, INM-00548, INM-00197, INM-00498, INM-00405, INM-00245, INM-00081, INM-00414 y 129 más |
+| Visita técnica de hace más de 3 años | 97 | Se marca para nueva visita (D12). | INM-00430, INM-00315, INM-00154, INM-00084, INM-00674, INM-00475, INM-00414, INM-00731, INM-00741, INM-00010, INM-00229, INM-00380 y 85 más |
+| Menos de 6 m² por persona | 113 | Se marca; suma en la vulnerabilidad social (D12). | INM-00473, INM-00352, INM-00291, INM-00443, INM-00430, INM-00550, INM-00410, INM-00329, INM-00087, INM-00144, INM-00493, INM-00098 y 101 más |
+| Dirección que no coincide con la coordenada | 906 | Se usa direccion_aprox de la entrega, derivada de la coordenada; la dirección original queda como referencia en la ficha (D14). (Solo 4 de 910 direcciones quedan a 300 m o menos de su calle y carrera) | INM-00473, INM-00786, INM-00352, INM-00291, INM-00483, INM-00066, INM-00443, INM-00430, INM-00062, INM-00539, INM-00773, INM-00550 y 894 más |
 | Teléfonos sin enmascarar | 0 | Se enmascararon al cargar (solo quedan 3 primeros y 4 últimos dígitos). | — |
-| Personas u hogares que no cuadran entre inmuebles y hogares | 0 | Se reporta; el modelo usa los conteos del inmueble. | — |
-| Inmuebles con una zona que no está en el mapa | 0 | Se reporta; el inmueble se evalúa con su nivel de amenaza declarado. | — |
-| Nivel de amenaza distinto al del polígono donde cae el punto | 7 | Se conserva el nivel declarado y se marca para verificar en campo (puede ser un punto en el borde). | INM-00056, INM-00065, INM-00422, INM-00481, INM-00704, INM-00844, INM-00860 |
-| Eventos históricos con fecha posterior a la fecha de corte | 1 | Se conservan pero no cuentan en el historial de la zona (fecha de corte 2026-12-09). | EVT-0133 |
 
 La limpieza no inventa datos: los vacíos se dejan vacíos, se marcan y el inmueble entra a la lista de visitas técnicas. El código está en `backend/app/carga.py`.

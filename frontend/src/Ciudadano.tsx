@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import "./ciudadano/clima.css";
 import { api, fechaHora } from "./api";
 import { EstadoQVAC } from "./componentes/Narrador";
-import { HojaReportar, MiRiesgo, Preguntas, type Punto } from "./ciudadano/Comunidad";
+import { HojaReportar, MiRiesgo, Preguntas, useGotasPropias, type Punto } from "./ciudadano/Comunidad";
 import { Bienvenida, Heroe, horaMin, Icono, QueHacer, SelectorLugares, TarjetaLluvia, Widgets } from "./ciudadano/Inicio";
 import { MAX_LUGARES, notificacionesPosibles, notificar, pushPosible, registrarServiceWorker, useAvisos, useLugares, usePush } from "./ciudadano/lugares";
 import MapaLugares from "./ciudadano/MapaLugares";
+import Desplegable from "./componentes/Desplegable";
 import type {
   Consulta, EscenarioInfo, EstadoDatos, GeoJSONAmenazas, GeoJSONArroyos, PreguntaFrecuente, Sector,
 } from "./tipos";
@@ -50,6 +51,7 @@ function AgregarLugar({ punto, sectores, onGuardar, onElegirEnMapa, onCerrar }: 
   const [origen, setOrigen] = useState(punto ? "Punto elegido en el mapa" : "");
   const [error, setError] = useState<string | null>(null);
   const [buscando, setBuscando] = useState(false);
+  const [zonaElegida, setZonaElegida] = useState("");
   return (
     <Hoja titulo="Agregar un lugar" onCerrar={onCerrar}>
       <label className="campo">Nombre
@@ -69,16 +71,16 @@ function AgregarLugar({ punto, sectores, onGuardar, onElegirEnMapa, onCerrar }: 
             }).catch((e) => setError(e.message)).finally(() => setBuscando(false));
           }}>{buscando ? "Buscando…" : "Usar mi ubicación"}</button>
           <button className="btn-secundario" onClick={onElegirEnMapa}>Elegir en el mapa</button>
-          <select defaultValue="" onChange={(e) => {
-            const s = sectores.find((x) => x.id === e.target.value);
-            if (s) {
-              setP({ lat: s.lat, lon: s.lon });
-              setOrigen(`Centro de la zona ${s.nombre}`);
-            }
-          }} aria-label="Elegir zona">
-            <option value="" disabled>…o elige una zona de riesgo</option>
-            {sectores.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-          </select>
+          <Desplegable value={zonaElegida} placeholder="…o elige una zona de riesgo" ariaLabel="Elegir zona"
+            onChange={(v) => {
+              const s = sectores.find((x) => x.id === v);
+              if (s) {
+                setZonaElegida(v);
+                setP({ lat: s.lat, lon: s.lon });
+                setOrigen(`Centro de la zona ${s.nombre}`);
+              }
+            }}
+            options={sectores.map((s) => ({ value: s.id, label: s.nombre }))} />
         </div>
       </div>
       {origen && <p className="nota">Ubicación: {origen}.</p>}
@@ -193,6 +195,7 @@ export default function Ciudadano() {
   const [preguntas, setPreguntas] = useState<PreguntaFrecuente[]>([]);
 
   const [pestana, setPestana] = useState<Pestana>("inicio");
+  const gotasPropias = useGotasPropias();
   const [sel, setSel] = useState<string | null>(null);
   const [agregando, setAgregando] = useState<{ punto: Punto | null } | null>(null);
   const [modoMapa, setModoMapa] = useState<ModoMapa>("ver");
@@ -360,7 +363,8 @@ export default function Ciudadano() {
               onLugar={(id) => {
                 setSel(id);
                 setPestana("inicio");
-              }} />
+              }}
+              reportes={gotasPropias} onReporte={() => setPestana("reportar")} />
             {pestana === "mapa" && (
               <>
                 <div className="mapa-indicacion">

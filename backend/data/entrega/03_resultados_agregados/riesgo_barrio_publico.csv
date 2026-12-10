@@ -1,0 +1,22 @@
+﻿localidad,barrio,inmuebles,personas,criticos,altos,medios,bajos,puntaje_medio,pct_critico_alto,amenaza_predominante
+Localidad Centro,El Carmen,22,110,4,2,13,3,43.7,27.3,inundacion
+Localidad Centro,El Centro,33,144,1,4,18,10,33.6,15.2,inundacion
+Localidad Centro,San Rafael,24,113,3,3,8,10,36.4,25.0,inundacion
+Localidad Centro,Santa Inés,26,152,1,7,10,8,39.8,30.8,inundacion
+Localidad Norte,Las Garzas,82,398,5,21,34,22,39.9,31.7,inundacion
+Localidad Norte,Puerto Nuevo,63,328,5,14,27,17,40.5,30.2,inundacion
+Localidad Occidente,Alto Bonito,70,360,11,7,28,24,40.0,25.7,deslizamiento
+Localidad Suroccidente,Brisas del Sur,44,243,3,8,20,13,40.9,25.0,inundacion
+Localidad Suroccidente,El Mirador,45,256,3,9,23,10,40.5,26.7,deslizamiento
+Localidad Suroccidente,El Porvenir,42,230,2,13,15,12,39.5,35.7,inundacion
+Localidad Suroccidente,La Colina,44,197,1,9,21,13,35.3,22.7,deslizamiento
+Localidad Suroccidente,Las Palmas,45,191,2,5,22,16,34.5,15.6,deslizamiento
+Localidad Suroccidente,Loma Verde,75,342,4,6,36,29,32.1,13.3,deslizamiento
+Localidad Suroccidente,Los Almendros,46,219,4,10,20,12,40.1,30.4,inundacion
+Localidad Suroccidente,Los Pinos,36,172,2,6,12,16,34.6,22.2,deslizamiento
+Localidad Suroccidente,Nueva Vida,25,114,0,9,10,6,42.0,36.0,deslizamiento
+Localidad Suroccidente,Villa Linda,50,231,4,10,23,13,37.4,28.0,incendio_forestal
+Localidad Suroccidente,Villa Paraíso,43,263,5,16,10,12,45.0,48.8,inundacion
+Localidad Suroriente,La Esperanza,42,224,4,10,23,5,45.7,33.3,inundacion
+Localidad Suroriente,San Isidro,27,134,4,6,9,8,42.2,37.0,inundacion
+Localidad Suroriente,Villa del Sol,26,139,4,6,6,10,40.8,38.5,inundacion

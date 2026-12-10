@@ -615,6 +615,7 @@ export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPl
 
       <div className="maestro-detalle" ref={detalleRef}>
         <nav className="lista-zonas" aria-label="Zonas en orden de intervención">
+          <div className="lista-zonas-desliza">
           <h3>Zonas · orden de intervención</h3>
           {plan.zonas.some((z) => z.campo) && (
             <p className="nota">En campo: {plan.zonas.filter((z) => z.campo).length} de {plan.zonas.length} zonas
@@ -637,6 +638,7 @@ export default function PlanZonas({ plan, onPlan, amenazas }: { plan: Plan; onPl
               </span>
             </button>
           ))}
+          </div>
         </nav>
         {zona ? <DetalleZona z={zona} total={plan.zonas.length} onPlan={onPlan} />
           : <p className="nota">Elige una zona para ver su detalle.</p>}

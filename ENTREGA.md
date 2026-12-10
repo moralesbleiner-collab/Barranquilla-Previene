@@ -73,4 +73,4 @@ Los comandos se escriben desde `backend/`:
 - **Claves**: van en `backend/.env` (ignorado por git), que `backend/app/__init__.py` lee al arrancar. Ejemplo: `PREVIENE_EARTHDATA_TOKEN=...` y, opcional, `PREVIENE_FIRMS_KEY=...`. Nunca se escriben en el código ni en los registros.
 - **Puntos de ayuda y ruta a pie** (`ayuda.py`, `rutas_ayuda.py`, datos en `backend/data/ayuda/` de OpenStreetMap, ODbL): hay 560 puntos (colegios, hospitales, policía, bomberos, centros comunitarios). La ruta a pie no cruza arroyos salvo por puentes. Los colegios y centros comunitarios figuran como «posible albergue, confirmar con la alcaldía». Para actualizar los datos: `python scripts/importar_ayuda_osm.py`.
 - **Asistente de campo dentro del aplicativo** (`asistente_campo.py`, `frontend/src/campo/Asistente.tsx`): es un botón flotante en `/campo`. Entiende mensajes como «¿qué me falta?» o «la 3 terminamos: se limpió el canal». Primero usa reglas y solo recurre a QVAC si no entiende, siempre con validación. Ningún cambio se aplica sin que la persona lo confirme. Los datos personales se retiran de las notas.
-- **Pruebas**: 246 pasan (`pytest -q`).
+- **Pruebas**: 256 pasan (`pytest -q`).

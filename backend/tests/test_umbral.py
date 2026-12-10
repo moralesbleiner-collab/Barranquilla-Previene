@@ -5,6 +5,8 @@ from datetime import datetime
 
 import pytest
 
+import app.modelo as M
+
 from app import carga as K
 from app import umbral as U
 from app.modelo import Modelo
@@ -57,10 +59,14 @@ def test_sin_lluvia_el_riesgo_en_vivo_es_el_de_siempre(base):
 
 def test_la_lluvia_sube_el_riesgo_y_la_vivienda_pesa(base):
     d, evs, us = base
-    i = d.por_id["INM-00291"]
+    # Un inmueble de la propia amenaza que hoy no está en el tope de 100.
+    i = next(x for x in d.inmuebles if x.id in evs and not evs[x.id].secundaria_dominante
+             and 20 < evs[x.id].puntaje < 60 and evs[x.id].e > 0)
     v = U.en_vivo(evs[i.id], us[i.id], U.Senales(mm_h=2 * us[i.id].umbral_mm_h))
     assert v.puntaje_en_vivo > v.puntaje and v.estado == "alerta"
-    assert v.puntaje_en_vivo == pytest.approx(100 * evs[i.id].e * (0.5 * evs[i.id].vf + 0.5 * evs[i.id].vs), abs=0.1)
+    # Con la lluvia sobre el umbral, A llega a 1: mismo motor (escala de la entrega, tope 100).
+    esperado = min(100.0, M.ESCALA * evs[i.id].e * (M.PESO_VF * evs[i.id].vf + M.PESO_VS * evs[i.id].vs))
+    assert v.puntaje_en_vivo == pytest.approx(esperado, abs=0.1)
 
 
 def test_ladera_usa_lluvia_acumulada_y_alerta_oficial(base):

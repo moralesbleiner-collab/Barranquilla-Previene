@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Documento de integración · Motor de riesgo Territorio Previene</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--fg:#1c2733;--mut:#5d6b7a;--bd:#d9e0e6;--ac:#0b5c8a;--bg2:#f4f7f9}
+*{box-sizing:border-box}
+body{font:13.5px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--fg);max-width:860px;margin:0 auto;padding:28px 22px 50px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 6px;color:var(--ac);border-bottom:1px solid var(--bd);padding-bottom:3px}
+.sub{color:var(--mut);margin:0 0 14px}p{margin:6px 0}.mu{color:var(--mut);font-size:12.5px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}th,td{border:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}th{background:var(--bg2)}
+code{background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:12px}
+.flow{display:flex;gap:6px;align-items:stretch;margin:10px 0;font-size:12.5px}.flow div{flex:1;border:1px solid var(--bd);border-radius:6px;padding:7px 8px;background:var(--bg2)}
+.flow .ar{flex:0 0 18px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:#fff3cd;border:1px solid #f0d98a}
+@media print{body{font-size:11.5px;padding:0;max-width:none}h2{break-after:avoid}table,.flow{break-inside:avoid}@page{size:A4;margin:16mm}}
+</style></head><body>
+<h1>Documento de integración</h1>
+<p class="sub">Motor de riesgo · Territorio Previene · contrato de datos v1.4.0</p>
+
+<h2>1. Qué se integra</h2>
+<p>El motor es un proceso por lotes (<code>pipeline.py</code>) que lee los datos del territorio, calcula el riesgo de cada inmueble y publica archivos con un <b>contrato de datos versionado y validado</b>. Cualquier interfaz o sistema institucional se conecta a esos archivos; no depende del código del motor.</p>
+<div class="flow">
+<div><b>Entradas</b><br>Inmuebles, hogares, eventos, zonas de amenaza, lluvia, costos, estado de vías</div><div class="ar">→</div>
+<div><b>Motor</b><br>Limpieza, modelo explicable, plan, alerta, sensibilidad, pruebas</div><div class="ar">→</div>
+<div><b>Contrato</b><br>CSV y GeoJSON con esquema, tipos, rangos y acceso por rol</div><div class="ar">→</div>
+<div><b>Consumidores</b><br>Mapa, catastro, SISBÉN, POT, emergencias</div></div>
+<p class="mu">Estado: el motor y el contrato están implementados. La API REST de la sección 3 es una propuesta de diseño, no está construida.</p>
+
+<h2>2. Conexión con los sistemas institucionales</h2>
+<table>
+<tr><th>Sistema</th><th>Qué entrega al motor</th><th>Qué recibe del motor</th><th>Llave de unión</th></tr>
+<tr><td><b>Catastro</b></td><td>Predios: <code>codigo_predial</code> (17 dígitos), avalúo, uso, área, año de construcción</td><td>Puntaje, nivel, posición y medida por predio (<code>inmuebles_riesgo.geojson</code>, <code>resultados_riesgo.csv</code>)</td><td><code>codigo_predial</code> (nulo en informales) o <code>id_inmueble</code></td></tr>
+<tr><td><b>SISBÉN</b></td><td>Grupo (A–D) por hogar; el motor no recibe nombres ni documentos</td><td>Vulnerabilidad social agregada; el hogar solo se consulta por funcionarios autorizados</td><td><code>id_hogar</code>, <code>id_inmueble</code></td></tr>
+<tr><td><b>POT</b></td><td>Polígonos de amenaza alta y media, cauces y clasificación del suelo (<code>zonas_amenaza.geojson</code>)</td><td>Plan y orden de intervención por zona (<code>zonas_riesgo.geojson</code>, <code>plan_zonas.csv</code>)</td><td><code>id_zona</code></td></tr>
+<tr><td><b>Emergencias</b></td><td>Lluvia horaria por estación, eventos ocurridos, estado de las vías de salida</td><td>Alertas y pre-alertas por zona, mensaje de zona y a cuántos hogares avisar (<code>alerta_lluvia_zonas.csv</code>)</td><td><code>id_zona</code>, estación</td></tr>
+</table>
+
+<h2>3. Formatos, estándares e interfaz propuesta</h2>
+<table>
+<tr><th>Elemento</th><th>Estándar usado</th></tr>
+<tr><td>Tablas</td><td>CSV UTF-8 con BOM, un esquema por archivo (<code>contrato_datos/esquemas.json</code>) y diccionario de 149 columnas (<code>DICCIONARIO.csv</code>)</td></tr>
+<tr><td>Geografía</td><td>GeoJSON (RFC 7946), WGS84, orden longitud–latitud. Se puede publicar como WMS/WFS con un servidor de mapas estándar</td></tr>
+<tr><td>Versionado</td><td>Versión semántica del contrato (hoy 1.4.0); si una salida no cumple, el flujo se detiene. Cada ejecución deja <code>MANIFIESTO.json</code> con huellas SHA-256</td></tr>
+<tr><td>Trazabilidad</td><td>Cada decisión de limpieza (D1–D14) y cada medida del plan llevan su regla escrita</td></tr>
+</table>
+<p><b>API REST propuesta</b> <span class="tag">no implementada</span>, una ruta por archivo del contrato:</p>
+<table>
+<tr><th>Ruta</th><th>Respuesta</th><th>Rol</th></tr>
+<tr><td><code>GET /zonas</code> y <code>/zonas/{id}/plan</code></td><td>Plan, orden y metas por zona (GeoJSON o JSON)</td><td>público</td></tr>
+<tr><td><code>GET /indicadores</code></td><td>Inmuebles y personas por nivel; metas de reducción</td><td>público</td></tr>
+<tr><td><code>GET /barrios/riesgo</code></td><td>Riesgo agregado por barrio (k ≥ 5)</td><td>público</td></tr>
+<tr><td><code>GET /inmuebles/{id}</code></td><td>Puntaje, nivel, explicación, medida y confianza</td><td>funcionario</td></tr>
+<tr><td><code>GET /alertas/zonas</code></td><td>Estado de alerta y audiencia por zona</td><td>funcionario</td></tr>
+<tr><td><code>GET /hogares?inmueble={id}</code></td><td>Hogares notificables</td><td>restringido</td></tr>
+</table>
+
+<h2>4. Seguridad y protección de datos (Ley 1581 de 2012)</h2>
+<p><b>Tres niveles de acceso:</b> público agregado (zonas, barrios con k ≥ 5, indicadores), interno para funcionarios (inmuebles, planes, alertas) y restringido (hogares). La capa pública no incluye predial, dirección ni avalúo. Los mensajes a un hogar específico solo van a quienes aceptaron notificaciones; los mensajes de zona no llevan datos personales. En cada integración se aplicaría el principio de minimización: pedir a SISBÉN y a catastro solo los campos de la sección 2, y conservar los registros de acceso a la capa restringida.</p>
+
+<h2>4b. Actualización de los datos y canales de notificación</h2>
+<ul>
+<li><b>Actualización:</b> el flujo se vuelve a ejecutar cuando cambia una fuente: nueva visita técnica o ficha (inmuebles), cambio de grupo SISBÉN (hogares), evento ocurrido (eventos), actualización del POT (zonas). El puntaje y el plan se recalculan completos en segundos y cada corrida deja un manifiesto con huellas. La lluvia horaria se evalúa con una periodicidad corta (por ejemplo cada hora) y solo recalcula la capa de alerta, sin tocar el puntaje estructural.</li>
+<li><b>Canales de notificación:</b> el motor no envía mensajes: entrega a quién avisar y con qué texto (<code>alerta_lluvia_zonas.csv</code>: estado, mensaje de zona, número de hogares). Un servicio de mensajería (SMS, WhatsApp, correo o llamada automática) lee esa salida y consulta <code>hogares_restringido.csv</code> solo para mensajes dirigidos a un hogar, filtrando <code>acepta_notificaciones = True</code> y usando el canal de contacto registrado. Las alertas generales por zona no usan datos de hogares. En pruebas se usan números de prueba o envío simulado.</li>
+</ul>
+
+<h2>5. Escalar a todo el territorio y a otras amenazas</h2>
+<ul>
+<li><b>Otro territorio:</b> reemplazar los CSV de entrada manteniendo el esquema; los parámetros están en <code>modelo_config.py</code>. Hay que recalibrar <code>REF</code> (el pipeline se detiene y lo exige) y descargar las capas externas de la nueva zona (DEM, WorldCover y OpenStreetMap, ya automatizadas por caja geográfica).</li>
+<li><b>Otras amenazas:</b> cada amenaza se define por su variable física, su vulnerabilidad específica y, si aplica, su umbral de lluvia. Las amenazas secundarias ya se calculan con capas globales.</li>
+<li><b>Volumen:</b> el cálculo es vectorizado y corre en segundos con 910 inmuebles. Con decenas de miles, los pasos más lentos serían las capas externas y la sensibilidad (2.000 simulaciones), que se pueden correr aparte.</li>
+</ul>
+
+<h2>6. Supuestos y límites de la integración</h2>
+<ul>
+<li>Los datos del sample son sintéticos: con datos reales hay que validar que la dirección y la coordenada coincidan (hoy no coinciden; la coordenada es la referencia).</li>
+<li>Los pesos del modelo son criterio experto; con datos de daños reales podrían calibrarse.</li>
+<li>La alerta usa lluvia ya observada, sin pronóstico, y el estado de las vías es un dato que debe reportar el equipo local (<code>entradas_operativas/estado_vias.csv</code>).</li>
+<li>Los convenios de intercambio con catastro y SISBÉN (periodicidad, canal y responsable) están por definir con cada entidad.</li>
+</ul>
+</body></html>

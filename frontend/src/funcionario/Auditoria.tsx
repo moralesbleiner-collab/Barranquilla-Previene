@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, fechaHora, num } from "../api";
 import type {
-  ConstruccionNueva, EntradaBitacora, Limpieza, Modelo, Nivel, RegistroNotificacion, TipoAmenaza, Visita,
+  ConstruccionNueva, EntradaBitacora, Limpieza, Modelo, Nivel, RegistroNotificacion, Visita,
 } from "../tipos";
 import { NOMBRE_TIPO } from "../tipos";
 import { Chip, Cifra } from "./comunes";
@@ -57,26 +57,23 @@ function Pesos({ titulo, pesos }: { titulo: string; pesos: Record<string, number
 }
 
 function Supuestos({ m }: { m: Modelo }) {
+  const a = m.amenaza as Modelo["amenaza"] & { eventos_previos?: string; historial_zona?: string };
+  const faltante = Object.entries(m.valor_faltante).map(([k, v]) => `${k} ${num(v, 2)}`).join(", ");
   return (
     <details className="tarjeta-panel">
       <summary><b>Supuestos del modelo ({m.version})</b></summary>
       <p className="formula">{m.formula}</p>
       <p className="nota">A = amenaza, E = exposición (personas), Vf = vulnerabilidad física, Vs = vulnerabilidad social.
-        Cada factor va de 0 a 1; un dato vacío vale {num(m.valor_faltante, 1)} y queda marcado en la ficha. Niveles:
-        {" "}{Object.entries(m.umbrales).map(([k, v]) => `${k} desde ${v}`).join(", ")}.</p>
+        Cada factor va de 0 a 1; un dato vacío toma un valor de referencia ({faltante}) y queda marcado en la ficha.
+        Niveles: {Object.entries(m.umbrales).map(([k, v]) => `${k} desde ${v}`).join(", ")}.</p>
       <div className="rejilla-pesos">
         <Pesos titulo="Amenaza (A)" pesos={m.amenaza.pesos} />
-        {(Object.keys(m.vulnerabilidad_fisica.pesos) as TipoAmenaza[]).map((t) => (
-          <Pesos key={t} titulo={`Vulnerabilidad física · ${NOMBRE_TIPO[t]}`} pesos={m.vulnerabilidad_fisica.pesos[t]} />
-        ))}
+        <Pesos titulo="Vulnerabilidad física (Vf)" pesos={m.vulnerabilidad_fisica.pesos} />
         <Pesos titulo="Vulnerabilidad social (Vs)" pesos={m.vulnerabilidad_social.pesos} />
       </div>
       <ul className="lista-supuestos">
-        {Object.entries(m.amenaza.cercania).map(([t, c]) => (
-          <li key={t}><b>{NOMBRE_TIPO[t as TipoAmenaza] ?? t}:</b> {c.nombre} ({c.variable}: 0 en {num(c.valor_0_en)}, 1 en
-            {" "}{num(c.valor_1_en)}).</li>
-        ))}
-        <li><b>Historial:</b> {m.amenaza.historial}.</li>
+        {a.eventos_previos && <li><b>Eventos previos:</b> {a.eventos_previos}.</li>}
+        {a.historial_zona && <li><b>Historial de la zona:</b> {a.historial_zona}.</li>}
         <li><b>Exposición:</b> {m.exposicion.formula}; una vivienda reubicada queda en 0.</li>
       </ul>
     </details>

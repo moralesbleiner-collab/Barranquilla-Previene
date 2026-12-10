@@ -1,32 +1,32 @@
 {
   "antes": {
     "bajo": {
-      "inmuebles": 258,
-      "personas": 952,
-      "menores_5": 158,
-      "adultos_mayores": 79,
-      "personas_discapacidad": 11
+      "inmuebles": 269,
+      "personas": 908,
+      "menores_5": 139,
+      "adultos_mayores": 101,
+      "personas_discapacidad": 14
     },
     "medio": {
-      "inmuebles": 386,
-      "personas": 1897,
-      "menores_5": 353,
-      "adultos_mayores": 180,
-      "personas_discapacidad": 35
+      "inmuebles": 388,
+      "personas": 1856,
+      "menores_5": 333,
+      "adultos_mayores": 234,
+      "personas_discapacidad": 39
     },
     "alto": {
-      "inmuebles": 206,
-      "personas": 1236,
-      "menores_5": 262,
-      "adultos_mayores": 109,
-      "personas_discapacidad": 26
+      "inmuebles": 181,
+      "personas": 1201,
+      "menores_5": 269,
+      "adultos_mayores": 156,
+      "personas_discapacidad": 20
     },
     "critico": {
-      "inmuebles": 60,
-      "personas": 475,
-      "menores_5": 92,
-      "adultos_mayores": 63,
-      "personas_discapacidad": 13
+      "inmuebles": 72,
+      "personas": 595,
+      "menores_5": 124,
+      "adultos_mayores": 84,
+      "personas_discapacidad": 12
     },
     "reubicado": {
       "inmuebles": 0,
@@ -38,24 +38,24 @@
   },
   "despues": {
     "bajo": {
-      "inmuebles": 291,
-      "personas": 1072,
-      "menores_5": 187,
-      "adultos_mayores": 90,
-      "personas_discapacidad": 16
+      "inmuebles": 347,
+      "personas": 1256,
+      "menores_5": 193,
+      "adultos_mayores": 142,
+      "personas_discapacidad": 19
     },
     "medio": {
-      "inmuebles": 538,
-      "personas": 2835,
-      "menores_5": 541,
-      "adultos_mayores": 260,
-      "personas_discapacidad": 51
+      "inmuebles": 514,
+      "personas": 2848,
+      "menores_5": 570,
+      "adultos_mayores": 361,
+      "personas_discapacidad": 53
     },
     "alto": {
-      "inmuebles": 72,
-      "personas": 586,
-      "menores_5": 122,
-      "adultos_mayores": 77,
+      "inmuebles": 48,
+      "personas": 444,
+      "menores_5": 99,
+      "adultos_mayores": 69,
       "personas_discapacidad": 13
     },
     "critico": {
@@ -66,27 +66,27 @@
       "personas_discapacidad": 0
     },
     "reubicado": {
-      "inmuebles": 9,
-      "personas": 67,
-      "menores_5": 15,
-      "adultos_mayores": 4,
-      "personas_discapacidad": 5
+      "inmuebles": 1,
+      "personas": 12,
+      "menores_5": 3,
+      "adultos_mayores": 3,
+      "personas_discapacidad": 0
     }
   },
   "meta": {
-    "criticos_antes": 60,
-    "criticos_que_bajan": 60,
+    "criticos_antes": 72,
+    "criticos_que_bajan": 72,
     "criticos_despues": 0,
-    "personas_en_criticos_antes": 475,
-    "personas_que_salen_de_critico": 475,
-    "menores_5_que_salen_de_critico": 92,
-    "adultos_mayores_que_salen_de_critico": 63,
-    "discapacidad_que_salen_de_critico": 13,
-    "inmuebles_que_bajan_de_nivel": 252,
-    "personas_que_bajan_de_nivel": 1485,
-    "reubicados": 9,
-    "riesgo_medio_antes": 28.5,
-    "riesgo_medio_despues": 23.7
+    "personas_en_criticos_antes": 595,
+    "personas_que_salen_de_critico": 595,
+    "menores_5_que_salen_de_critico": 124,
+    "adultos_mayores_que_salen_de_critico": 84,
+    "discapacidad_que_salen_de_critico": 12,
+    "inmuebles_que_bajan_de_nivel": 299,
+    "personas_que_bajan_de_nivel": 1926,
+    "reubicados": 1,
+    "riesgo_medio_antes": 39.0,
+    "riesgo_medio_despues": 29.5
   },
   "por_tipo": {
     "Inundación": 480,
@@ -100,137 +100,136 @@
     "critico": "Crítico"
   },
   "modelo": {
-    "version": "2.0",
-    "formula": "Riesgo = 100 × A × E × (0,5 × Vf + 0,5 × Vs)",
-    "peso_vf": 0.5,
-    "peso_vs": 0.5,
+    "version": "3.0 (motor del equipo de datos, contrato v1.4.0)",
+    "fuente": "Motor de riesgo del equipo de datos (data/entrega, contrato de datos v1.4.0)",
+    "formula": "Riesgo = A × (0,45 × VF + 0,55 × VS) × E; puntaje = mín(100, 100 × Riesgo ÷ 45,5 × 100)",
+    "ref": 45.5,
+    "peso_vf": 0.45,
+    "peso_vs": 0.55,
     "amenaza": {
       "pesos": {
-        "nivel": 0.55,
-        "cercania": 0.25,
-        "historial": 0.2
+        "nivel": 0.45,
+        "fisica": 0.315,
+        "eventos": 0.135,
+        "zona": 0.1
       },
       "valor_nivel": {
-        "baja": 0.3,
+        "alta": 1.0,
         "media": 0.6,
-        "alta": 1.0
+        "baja": 0.2
       },
-      "cercania": {
+      "fisica": {
         "inundacion": {
           "variable": "distancia_cauce_m",
           "valor_0_en": 300.0,
           "valor_1_en": 0.0,
           "nombre": "Cercanía al cauce"
         },
-        "deslizamiento": {
-          "variable": "pendiente_pct",
-          "valor_0_en": 5.0,
-          "valor_1_en": 45.0,
-          "nombre": "Pendiente del terreno"
-        },
         "incendio_forestal": {
           "variable": "distancia_vegetacion_m",
-          "valor_0_en": 200.0,
+          "valor_0_en": 250.0,
           "valor_1_en": 0.0,
           "nombre": "Cercanía a la vegetación"
+        },
+        "deslizamiento": {
+          "variable": "pendiente_pct",
+          "valor_0_en": 0.0,
+          "valor_1_en": 50.0,
+          "nombre": "Pendiente del terreno"
         }
       },
-      "historial": "eventos de la zona ÷ eventos de la zona con más eventos"
+      "eventos_previos": "eventos ÷ 6 (máximo 1)",
+      "historial_zona": "tasa de eventos por 100 inmuebles (vida media 5 años, encogimiento K = 20), escalada 0-1 entre zonas",
+      "sensibilidad_lluvia": {
+        "peso": 0.05,
+        "umbral_mm_h_valor_1": 20.0,
+        "umbral_mm_h_valor_0": 40.0
+      }
     },
     "vulnerabilidad_fisica": {
       "pesos": {
-        "inundacion": {
-          "material": 0.2,
-          "estado": 0.2,
-          "ocupacion": 0.1,
-          "alcantarillado": 0.15,
-          "pisos": 0.15,
-          "eventos": 0.2
-        },
-        "deslizamiento": {
-          "material": 0.2,
-          "estado": 0.2,
-          "ocupacion": 0.15,
-          "muro": 0.2,
-          "alcantarillado": 0.05,
-          "eventos": 0.2
-        },
-        "incendio_forestal": {
-          "material": 0.4,
-          "estado": 0.15,
-          "ocupacion": 0.2,
-          "eventos": 0.25
-        }
+        "material": 0.3,
+        "estado": 0.35,
+        "informal": 0.1,
+        "especifica": 0.25
       },
       "material": {
-        "Materiales recuperados": 1.0,
-        "Madera": 0.85,
+        "Bloque/concreto": 0.2,
+        "Mixto": 0.5,
         "Bahareque": 0.7,
-        "Mixto": 0.5,
-        "Bloque/concreto": 0.15
-      },
-      "material_incendio": {
-        "Materiales recuperados": 1.0,
-        "Madera": 1.0,
-        "Bahareque": 0.6,
-        "Mixto": 0.5,
-        "Bloque/concreto": 0.1
+        "Madera": 0.8,
+        "Materiales recuperados": 1.0
       },
       "estado": {
-        "Malo": 1.0,
-        "Regular": 0.55,
-        "Bueno": 0.1
+        "Bueno": 0.0,
+        "Regular": 0.5,
+        "Malo": 1.0
       },
-      "ocupacion": {
-        "Informal": 1.0,
-        "Formal": 0.2
+      "sin_dato": {
+        "material": 0.65,
+        "estado": 0.7
       },
-      "alcantarillado": {
-        "no": 1.0,
-        "sí": 0.2
-      },
-      "muro": {
-        "no": 1.0,
-        "sí": 0.25
-      },
-      "pisos": {
-        "1": 1.0,
-        "2": 0.5,
-        "3 o más": 0.2
-      },
-      "eventos_previos": "eventos ÷ 4 (máximo 1)"
+      "especifica": {
+        "inundacion": "sin alcantarillado",
+        "deslizamiento": "sin muro",
+        "incendio_forestal": "no aplica (se reparten los pesos)"
+      }
     },
     "vulnerabilidad_social": {
       "pesos": {
-        "dependientes": 0.25,
-        "discapacidad": 0.2,
-        "sisben": 0.35,
-        "tenencia": 0.2
+        "composicion": 0.486,
+        "sisben": 0.2025,
+        "tenencia": 0.1215,
+        "hacinamiento": 0.09,
+        "acceso_salud": 0.05,
+        "acceso_via": 0.05
       },
       "sisben": {
         "A": 1.0,
         "B": 0.75,
-        "C": 0.45,
-        "D": 0.1
+        "C": 0.4,
+        "D": 0.1,
+        "Sin encuesta": 0.6
       },
       "tenencia": {
         "Posesión sin título": 1.0,
-        "Arriendo": 0.7,
         "Familiar/cedida": 0.6,
-        "Propia": 0.2
+        "Arriendo": 0.5,
+        "Propia": 0.1
       },
-      "dependientes": "2 × (menores de 5 + adultos mayores) ÷ personas (máximo 1)",
-      "discapacidad": "1 si hay al menos una persona con discapacidad"
+      "composicion": "(menores de 5 + mayores + discapacidad) ÷ personas ÷ 0.6",
+      "hacinamiento_m2_por_persona": [
+        6.0,
+        12.0
+      ],
+      "acceso_salud_m": [
+        500.0,
+        2500.0
+      ],
+      "acceso_via_m": [
+        100.0,
+        700.0
+      ],
+      "sin_hogares": "mediana de VS"
     },
     "exposicion": {
-      "formula": "E = 0.5 + 0.5 × mín(1, personas ÷ 8)",
+      "formula": "E = máx(0.1, mín(1, log(1 + personas) ÷ log(1 + 14)))",
       "reubicado": 0
     },
-    "valor_faltante": 0.5,
+    "multiamenaza": {
+      "k_hist": 10,
+      "hand_ref_m": 6.0,
+      "frac_arbolado_min": 0.4,
+      "regla": "puntaje de la amenaza dominante; el orden usa el puntaje sin tope"
+    },
+    "valor_faltante": {
+      "material": 0.65,
+      "estado": 0.7
+    },
     "umbrales": {
-      "medio": 20.0,
-      "alto": 35.0,
-      "critico": 50.0
+      "medio": 25.0,
+      "alto": 50.0,
+      "critico": 75.0
     },
     "niveles": [
       "bajo",
@@ -239,14 +238,14 @@
       "critico"
     ]
   },
-  "costo_plan_cop": 11904400000,
-  "costo_anual_cop": 954519204,
+  "costo_plan_cop": 9796054475,
+  "costo_anual_cop": 1684941617,
   "plan_creado_por": {
-    "qvac": 9,
-    "regla": 5,
-    "modelo_qvac": "QWEN3_1_7B_INST_Q4",
-    "opciones_disenadas_por_qvac": 41,
-    "planes_de_accion_por_qvac": 14
+    "qvac": 0,
+    "regla": 14,
+    "modelo_qvac": null,
+    "opciones_disenadas_por_qvac": 0,
+    "planes_de_accion_por_qvac": 0
   },
   "validacion_lluvia": {
     "periodo": {

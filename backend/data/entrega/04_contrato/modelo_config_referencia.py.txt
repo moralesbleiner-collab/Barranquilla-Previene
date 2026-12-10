@@ -1,0 +1,64 @@
+"""Parametros del modelo de riesgo (fuente unica). Cambiar aqui y re-ejecutar el flujo:
+actualizar_modelo.py -> explicacion_riesgo.py -> plan_prevencion.py -> build_mapa.py
+"""
+import os
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+LIMPIOS = RAIZ / "datos_limpios"
+# Carpeta con los datos de entrada del territorio (CSV y GeoJSON del reto). Se cambia con la variable de entorno MOTOR_ENTRADA
+# o con `python pipeline.py --entrada <carpeta>`. Por defecto: el sample del reto.
+ENTRADA = Path(os.environ.get("MOTOR_ENTRADA") or RAIZ / "sample_datos_reto_prevencion")
+
+# Amenaza A (M2, M5, E1): nivel + variable fisica + eventos previos del inmueble + tasa historica de la zona
+W_A = dict(nivel=.45, fisica=.315, eventos=.135, zona=.10)
+K_ENCOGIMIENTO = 20        # E1: pseudo-inmuebles con el promedio del tipo de zona (encogimiento de la tasa)
+VIDA_MEDIA_EVENTOS = 5     # A1: anios en que un evento pierde la mitad de su peso en el historial de zona (criterio, el sample no lo valida)
+ANIO_REF = 2026            # A1: anio de referencia para la antiguedad de los eventos
+W_UMBRAL = 0.05            # A2: peso de la sensibilidad a la lluvia (umbral de lluvia de la zona) dentro de A; incendio no tiene umbral (sin cambio)
+UMBRAL_LLUVIA_MM_H = (20, 40)   # A2: factor = 1 con <= 20 mm/h (se activa con poca lluvia) y 0 con >= 40 mm/h (rango observado en las zonas)
+
+
+# Capa de alerta por lluvia (A3): no cambia el puntaje estructural
+VENTANA_ACUM_H = 24        # A3: ventana de lluvia acumulada (horas)
+PERCENTIL_REF_ACUM = 0.10  # A3: referencia acumulada de la zona = percentil 10 de la lluvia 24 h de sus eventos historicos
+FRAC_PREALERTA = 0.7       # A3: pre-alerta desde el 70 % del umbral horario (criterio); el acumulado 24 h >= percentil 10 tambien da pre-alerta
+GAP_EPISODIO_H = 3         # A3: horas sin alerta que separan dos episodios
+
+
+def mezclar_umbral(A_base, f):
+    """A = (1-w)*A_base + w*f donde la zona tiene umbral de lluvia (f no nulo); sin umbral, A = A_base. Acepta Series o arreglos."""
+    import numpy as np
+    import pandas as pd
+    a, f_ = np.asarray(A_base, float), np.asarray(f, float)
+    res = np.where(np.isnan(f_), a, (1 - W_UMBRAL) * a + W_UMBRAL * f_)
+    return pd.Series(res, index=A_base.index) if hasattr(A_base, "index") else res
+
+
+REF = 45.5               # M4b: p99 de 100*A*V*E (lo recalcula actualizar_modelo.py y detiene el flujo si difiere)
+PESO_VF = 0.45             # V1: peso de la vulnerabilidad fisica en V = PESO_VF*VF + (1-PESO_VF)*VS (igualar influencia efectiva)
+# Vulnerabilidad fisica (M6): tablas compartidas
+MAT = {"Bloque/concreto": .2, "Mixto": .5, "Bahareque": .7, "Madera": .8, "Materiales recuperados": 1.0, "Sin dato": .65}
+EST = {"Bueno": 0.0, "Regular": .5, "Malo": 1.0, "Sin dato": .7}
+W_F = dict(material=.30, estado=.35, informal=.10, especifica=.25)   # V2: informal solapa con material y tenencia; mas peso a estado
+# Vulnerabilidad social (M7): pesos y tablas
+W_S = dict(composicion=.486, sisben=.2025, tenencia=.1215, hacinamiento=.09, acceso_salud=.05, acceso_via=.05)   # V4/V5: hacinamiento 9 %, acceso 10 % (5 + 5); composicion/SISBEN/tenencia conservan 60/25/15 en el 81 % restante
+DIST_SALUD_M = (500, 2500)   # V5: distancia al centro de salud mas cercano; <=500 m -> 0, >=2500 m -> 1
+DIST_VIA_M = (100, 700)      # V5: distancia a la via de salida (troncal a terciaria); <=100 m -> 0, >=700 m -> 1
+HACINAMIENTO_M2 = (6, 12)   # V4: m2 por persona; <=6 -> 1 (hacinamiento critico), >=12 -> 0
+SISBEN = {"A": 1.0, "B": .75, "C": .4, "D": .1, "Sin encuesta": .6}
+TENENCIA = {"Posesión sin título": 1.0, "Familiar/cedida": .6, "Arriendo": .5, "Propia": .1}
+NIVEL_AMENAZA ={"alta": 1.0, "media": .6, "baja": .2}
+
+# R1/R2 multi-amenaza: amenazas secundarias (las 2 que no son la de la zona del inmueble) desde capas externas
+AMENAZAS = ["inundacion", "deslizamiento", "incendio_forestal"]
+FUENTE_FISICA = {"inundacion": "sample", "deslizamiento": "sample", "incendio_forestal": "sample"}  # adaptador por amenaza: 'sample' | 'externa'
+CONF_SECUNDARIAS = 0.5     # (reemplazado en R5 por el peso por zona desde el historial; queda como referencia)
+K_HIST = 10                # R5: pseudo-eventos repartidos por igual entre las 3 amenazas (encogimiento del peso historico por zona)
+HAND_REF_M = 6.0           # altura sobre drenaje a partir de la cual la susceptibilidad a inundacion es 0
+FRAC_ARBOLADO_MIN = 0.4    # incendio externo: fraccion de arbolado/arbusto en 250 m a partir de la cual la continuidad es plena (R3)
+PERSONAS_TOPE_EXPOSICION = 14   # E4: tope fijo de personas (p99 del sample) para normalizar; no depende del maximo observado
+PISO_EXPOSICION = 0.10      # M8: exposicion minima (inmuebles sin personas no quedan en cero)
+UMBRAL_EXPOSICION_MULTIPLE = 25   # riesgo secundario >= 25 (nivel medio) marca exposicion multiple
+NIVELES = [0, 25, 50, 75, 100.01]
+ETIQ = ["bajo", "medio", "alto", "crítico"]

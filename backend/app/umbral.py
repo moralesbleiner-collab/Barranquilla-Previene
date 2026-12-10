@@ -28,7 +28,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 from .carga import Datos, Inmueble
-from .modelo import PESO_VF, PESO_VS, Evaluacion, nivel
+from .modelo import ESCALA, PESO_VF, PESO_VS, Evaluacion, nivel
 
 REDUCCION_MAX = 0.5        # el umbral de un inmueble puede bajar hasta la mitad del de la zona
 PESOS_SUSCEPTIBILIDAD = {"cercania": 0.50, "vivienda": 0.35, "eventos": 0.15}
@@ -179,7 +179,8 @@ def estado(r: float) -> str:
 def en_vivo(ev: Evaluacion, u: UmbralInmueble, s: Senales) -> EnVivo:
     r, motivo = intensidad(u, s)
     a = ev.a + (1 - ev.a) * min(1.0, r)
-    p = round(100 * a * ev.e * (PESO_VF * ev.vf + PESO_VS * ev.vs), 1)
+    # Misma fórmula del motor (escala de la entrega, tope 100) con la amenaza dominante; la lluvia solo puede subirlo.
+    p = max(ev.puntaje, round(min(100.0, ESCALA * a * ev.e * (PESO_VF * ev.vf + PESO_VS * ev.vs)), 1))
     return EnVivo(ev.id, r, estado(r), ev.puntaje, ev.nivel, p, nivel(p), motivo)
 
 

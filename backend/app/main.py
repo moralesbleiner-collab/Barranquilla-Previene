@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from . import avisos as AV
 from . import carga as K
+from . import config_mapa as CM
 from . import ciudadano as C
 from . import consultas as Q
 from . import entregables as ENT
@@ -47,6 +48,8 @@ from .lluvia import Lluvia, expuestos, simular_notificaciones
 from .modelo import NIVELES, Evaluacion, Factor, Modelo, explicar, parametros, priorizar
 from .plan import ALERTAS, MEDIDAS, NOMBRE_PIEZA, Plan, PlanZona, conteo, meta, planificar
 
+# backend/.env o .env en la raíz del repositorio; antes de crear nada que lea variables de entorno (QVAC incluido).
+CM.cargar_env(Path(__file__).resolve().parents[1] / ".env", Path(__file__).resolve().parents[2] / ".env")
 MOTOR = N.MotorQVAC()
 SESIONES = O.Sesiones()
 # Señales en vivo por zona (lluvia, deslizamientos, fuego, alertas oficiales). Ver senales.py.
@@ -230,6 +233,8 @@ def _ev(e: Evaluacion, i: K.Inmueble) -> dict:
         "explicacion": explicar(e, i),
         "amenaza": [_factor(f) for f in e.amenaza], "exposicion": _factor(e.exposicion),
         "factores": [_factor(f) for f in e.factores], "faltantes": e.faltantes,
+        "sin_tope": round(e.sin_tope, 1), "amenaza_dominante": e.amenaza_dominante,
+        "secundaria_dominante": e.secundaria_dominante, "riesgos": e.riesgos, "confianza": e.confianza,
     }
 
 
@@ -347,6 +352,12 @@ def _plan_dict(funcionario: bool) -> dict:
 
 
 # --- Público ------------------------------------------------------------------------------------------------
+
+@app.get("/api/config")
+def api_config() -> dict:
+    """Configuración pública para el navegador: motor del mapa y token público de Mapbox (si hay)."""
+    return {"mapa": CM.config_mapa()}
+
 
 @app.get("/api/estado")
 def api_estado() -> dict:
@@ -508,7 +519,7 @@ def api_inmuebles(rol: str = Depends(solo_funcionario)) -> list[dict]:
     for e in s.orden:
         i = s.por_id[e.id]
         dsp = s.plan.despues[e.id]
-        out.append({"id": i.id, "lat": i.lat, "lon": i.lon, "b": i.barrio, "l": i.localidad, "z": i.id_zona,
+        out.append({"id": i.id, "lat": i.lat_mapa, "lon": i.lon_mapa, "d": i.direccion_aprox, "b": i.barrio, "l": i.localidad, "z": i.id_zona,
                     "t": i.tipo_amenaza, "na": i.nivel_amenaza, "p": e.puntaje, "n": e.nivel, "pos": e.posicion,
                     "per": i.num_personas, "vul": i.vulnerables, "pd": dsp.puntaje, "nd": dsp.nivel,
                     "r": dsp.reubicado, "nueva": i.construccion_nueva, "sv": i.fecha_ultima_visita is None,
@@ -538,6 +549,9 @@ def detalle_inmueble(inmueble_id: str) -> dict:
         "fecha_ultima_visita": i.fecha_ultima_visita.isoformat() if i.fecha_ultima_visita else None,
         "personas": i.num_personas, "menores_5": i.menores_5, "adultos_mayores": i.adultos_mayores,
         "personas_discapacidad": i.personas_discapacidad, "marcas": i.marcas,
+        "direccion_original": i.direccion_original, "lat_mapa": i.lat_mapa, "lon_mapa": i.lon_mapa,
+        "ubicacion_direccion": i.ubicacion_direccion, "dist_salud_m": i.dist_salud_m,
+        "dist_via_salida_m": i.dist_via_salida_m,
         "hogares": [{"id": h.id, "num_personas": h.num_personas, "menores_5": h.menores_5,
                      "adultos_mayores": h.adultos_mayores, "personas_discapacidad": h.personas_discapacidad,
                      "grupo_sisben": h.grupo_sisben, "tenencia": h.tenencia, "canal": h.canal_contacto,
@@ -629,7 +643,7 @@ def api_nuevas(rol: str = Depends(solo_funcionario)) -> list[dict]:
              "nivel_amenaza": i.nivel_amenaza, "tipo_ocupacion": i.tipo_ocupacion, "anio": i.anio_construccion,
              "puntaje": s.antes[i.id].puntaje, "nivel": s.antes[i.id].nivel, "personas": i.num_personas,
              "fecha_ultima_visita": i.fecha_ultima_visita.isoformat() if i.fecha_ultima_visita else None,
-             "lat": i.lat, "lon": i.lon} for i in nuevas]
+             "lat": i.lat_mapa, "lon": i.lon_mapa} for i in nuevas]
 
 
 class NuevaVisita(BaseModel):
@@ -1000,12 +1014,17 @@ def api_seguimiento(codigo: str) -> dict:
 @app.get("/api/funcionario/reportes")
 def api_bandeja(rol: str = Depends(solo_funcionario)) -> dict:
     lista = reportes().listar()
+    for r in lista:  # barrio aproximado del punto (agregado público, en caché por coordenada)
+        b = _consulta(round(r["lat"], 5), round(r["lon"], 5))["barrio"] if C.en_area(r["lat"], r["lon"]) else None
+        r["barrio"] = b["barrio"] if b else None
     return {
         "reportes": lista,
         "por_sector": dict(Counter(r["sector"] or "Fuera de las zonas del plan" for r in lista)),
         "por_estado": {e: sum(r["estado"] == e for r in lista) for e in C.ESTADOS_REPORTE},
         "tipos": C.TIPOS_REPORTE,
         "estados": C.NOMBRE_ESTADO,
+        "zonas": [{"id": z.id, "nombre": z.nombre, "tipo": z.tipo} for z in sorted(estado().datos.zonas.values(),
+                                                                                key=lambda z: z.id)],
     }
 
 
@@ -1068,6 +1087,19 @@ async def api_transcribir(a: Audio) -> dict:
     # Datos personales fuera, redacción mejorada sin agregar nada y categoría SOLO de la lista (o «otro»).
     r = await VZ.procesar(MOTOR, texto)
     return {**r, "modelo": MOTOR.modelo_voz, "latencia_s": latencia}
+class VinculoZona(BaseModel):
+    zona: str | None = None
+
+
+@app.patch("/api/funcionario/reportes/{codigo}/zona")
+def api_vincular_zona(codigo: str, v: VinculoZona, rol: str = Depends(solo_funcionario)) -> dict:
+    if v.zona is not None and v.zona not in estado().datos.zonas:
+        raise HTTPException(422, "Zona no válida")
+    r = reportes().vincular_zona(codigo, v.zona)
+    if r is None:
+        raise HTTPException(404, "No hay un reporte con ese código")
+    operacion().registrar(rol, "vincular_reporte", f"{codigo} → {v.zona or 'sin zona'}")
+    return r
 
 
 # --- Avisos preventivos por arroyos -------------------------------------------------------------------------

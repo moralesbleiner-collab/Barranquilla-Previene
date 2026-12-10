@@ -413,3 +413,6 @@
 .ciu .agregar-foto.ocupado { opacity: .6; cursor: progress; }
 .ciu .agregar-foto:focus-within { outline: 2px solid var(--tp-ice); outline-offset: 2px; }
 .ciu .input-foto { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+.ciu .mapa-completo .mapboxgl-ctrl-top-right { top: calc(6px + env(safe-area-inset-top)); }
+.ciu .mapa-completo .mapboxgl-ctrl-bottom-right, .ciu .mapa-completo .mapboxgl-ctrl-bottom-left { bottom: calc(84px + var(--seguro-abajo)); }
