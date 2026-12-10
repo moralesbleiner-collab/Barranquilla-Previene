@@ -29,6 +29,7 @@ from . import alertas_notificaciones as AL
 from . import avisos as AV
 from . import carga as K
 from . import config_mapa as CM
+from . import db as DB
 from . import ciudadano as C
 from . import consultas as Q
 from . import entregables as ENT
@@ -98,14 +99,19 @@ _RAIZ = Path(__file__).resolve().parents[1]
 CREADOR = PL.CreadorPlan(MOTOR, PL.ruta_defecto(_RAIZ))
 
 
+# Con DATABASE_URL (PostgreSQL) bitácora, visitas, campo, alertas, reportes y suscripciones van a la base; si no, a
+# los SQLite de backend/reportes (o a las rutas PREVIENE_*). La clave VAPID del push sigue siendo un archivo.
 @lru_cache(maxsize=1)
 def operacion() -> O.Operacion:
+    if DB.activo():
+        return O.Operacion(DB.conexion())
     return O.Operacion(os.environ.get("PREVIENE_OPERACION") or _RAIZ / "reportes" / "operacion.sqlite")
 
 
 @lru_cache(maxsize=1)
 def servicio_push() -> PU.ServicioPush:
-    return PU.ServicioPush.en(Path(os.environ.get("PREVIENE_PUSH") or _RAIZ / "reportes"))
+    return PU.ServicioPush.en(Path(os.environ.get("PREVIENE_PUSH") or _RAIZ / "reportes"),
+                              DB.conexion() if DB.activo() else None)
 
 
 @dataclass
@@ -130,7 +136,8 @@ def estado() -> Estado:
         with _LOCK:
             s = _ESTADO.get("s")
             if s is None:
-                d = K.cargar(Path(os.environ.get("PREVIENE_DATOS") or K.DIR_DATOS_DEFECTO))
+                # PREVIENE_DATOS manda; si no, PostgreSQL (si está activo) o la entrega del equipo de datos.
+                d = K.cargar(Path(os.environ["PREVIENE_DATOS"]) if os.environ.get("PREVIENE_DATOS") else None)
                 O.aplicar_visitas(d.inmuebles, operacion().visitas())
                 m = Modelo(d)
                 antes = {i.id: m.evaluar(i) for i in d.inmuebles}
@@ -138,7 +145,20 @@ def estado() -> Estado:
                 plan = planificar(d, m, antes)
                 CREADOR.aplicar_cache(plan)  # decisiones de QVAC ya tomadas con estos mismos datos
                 s = _ESTADO["s"] = Estado(d, m, antes, orden, plan, Lluvia(d), d.por_id, U.umbrales(d, antes))
+                _guardar_riesgo(antes)
     return s
+
+
+def _guardar_riesgo(evaluaciones: dict[str, Evaluacion]) -> None:
+    """Deja en la base el puntaje, el nivel y la posición vigentes (los lee la vista pública por zona)."""
+    if not DB.activo() or os.environ.get("PREVIENE_DATOS"):
+        return
+    try:
+        from .db.repositorio import guardar_riesgo
+        guardar_riesgo(DB.motor(), evaluaciones)
+    except Exception as e:  # la app sigue sirviendo aunque no pueda escribir el riesgo
+        import logging
+        logging.getLogger(__name__).warning("no se pudo guardar el riesgo en PostgreSQL: %s", type(e).__name__)
 
 
 def recalcular() -> None:
@@ -480,6 +500,30 @@ def _barrio_publico(lat: float, lon: float, radio_m: float = 300) -> dict | None
     (barrio, localidad), _ = cerca.most_common(1)[0]
     ids = [i.id for i in s.datos.inmuebles if i.barrio == barrio and i.localidad == localidad]
     return {"barrio": barrio, "localidad": localidad, **_resumen_publico(ids, s)}
+
+
+@app.get("/api/publico/resumen-zonas")
+def api_resumen_zonas_publico() -> list[dict]:
+    """Indicadores agregados por zona y nivel de riesgo (vw_resumen_publico_zonas). Con PostgreSQL se leen con el
+    rol previene_publico, que solo puede ver esa vista; sin base se calculan igual desde los datos en memoria.
+    Conteos de 1 a 4 ocultos (None)."""
+    s = estado()
+    if DB.activo() and not os.environ.get("PREVIENE_DATOS"):
+        from .db.repositorio import resumen_publico
+        return resumen_publico(DB.motor())
+    grupos: dict[tuple[str, str], list[K.Inmueble]] = {}
+    for i in s.datos.inmuebles:
+        grupos.setdefault((i.id_zona, s.antes[i.id].nivel), []).append(i)
+    out = []
+    for (zid, nivel), lista in sorted(grupos.items()):
+        z = s.datos.zonas[zid]
+        out.append({"id_zona": zid, "nombre_zona": z.nombre, "tipo_amenaza": z.tipo, "localidad": z.localidad,
+                    "umbral_mm_h": z.umbral_lluvia_mm_h, "nivel_riesgo": nivel,
+                    **{k: suprimir(sum(f(i) for i in lista)) for k, f in (
+                        ("inmuebles", lambda i: 1), ("personas", lambda i: i.num_personas),
+                        ("menores_5", lambda i: i.menores_5), ("adultos_mayores", lambda i: i.adultos_mayores),
+                        ("personas_discapacidad", lambda i: i.personas_discapacidad))}})
+    return out
 
 
 @app.get("/api/publico/limpieza")
@@ -1058,6 +1102,8 @@ async def narrar_mensajes(zona: str, rol: str = Depends(solo_funcionario)) -> di
 
 @lru_cache(maxsize=1)
 def reportes() -> C.Reportes:
+    if DB.activo():
+        return C.Reportes(DB.conexion())
     return C.Reportes(os.environ.get("PREVIENE_REPORTES") or _RAIZ / "reportes" / "reportes.sqlite")
 
 
@@ -1301,7 +1347,8 @@ ESCENARIO: dict[str, str | None] = {"clave": None}
 
 @lru_cache(maxsize=1)
 def arroyos() -> AV.Arroyos:
-    return AV.Arroyos.cargar(Path(os.environ.get("PREVIENE_ARROYOS") or AV.DIR_ARROYOS))
+    ruta = os.environ.get("PREVIENE_ARROYOS")
+    return AV.Arroyos.cargar(Path(ruta) if ruta else None)  # sin ruta: PostgreSQL si está activo
 
 
 def _zona_en(lat: float, lon: float) -> dict | None:

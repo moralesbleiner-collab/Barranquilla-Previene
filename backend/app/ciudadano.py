@@ -19,6 +19,8 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+
+from sqlalchemy.exc import IntegrityError
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -428,12 +430,16 @@ def ahora() -> str:
 class Reportes:
     """Almacén SQLite. Un solo archivo; seguro entre hilos con un candado."""
 
-    def __init__(self, ruta: Path | str):
-        self.ruta = str(ruta)
-        if self.ruta != ":memory:":
-            Path(self.ruta).parent.mkdir(parents=True, exist_ok=True)
-        self._con = sqlite3.connect(self.ruta, check_same_thread=False)
-        self._con.row_factory = sqlite3.Row
+    def __init__(self, ruta):
+        """ruta: archivo SQLite (o ":memory:") o una app.db.compat.ConexionSQL (PostgreSQL)."""
+        if getattr(ruta, "es_postgres", False):
+            self.ruta, self._con = "postgresql", ruta
+        else:
+            self.ruta = str(ruta)
+            if self.ruta != ":memory:":
+                Path(self.ruta).parent.mkdir(parents=True, exist_ok=True)
+            self._con = sqlite3.connect(self.ruta, check_same_thread=False)
+            self._con.row_factory = sqlite3.Row
         self._candado = threading.Lock()
         with self._candado:
             self._con.execute(
@@ -474,7 +480,7 @@ class Reportes:
                         [(codigo, k, sqlite3.Binary(j), w, h) for k, (j, w, h) in enumerate(fotos, 1)])
                     self._con.commit()
                     break
-                except sqlite3.IntegrityError:
+                except (sqlite3.IntegrityError, IntegrityError):  # código repetido: se intenta otro
                     continue
             else:
                 raise RuntimeError("no se pudo generar un código único")

@@ -68,16 +68,20 @@ def _celdas_json(celdas: list[tuple[float, float]]) -> str:
 class Suscripciones:
     ruta: Path
     _lock: threading.Lock = field(default_factory=threading.Lock)
+    conexion: object | None = None  # app.db.compat.ConexionSQL: guarda en PostgreSQL en vez del archivo
 
     def __post_init__(self) -> None:
         self.ruta = Path(self.ruta)
-        self.ruta.parent.mkdir(parents=True, exist_ok=True)
+        if self.conexion is None:
+            self.ruta.parent.mkdir(parents=True, exist_ok=True)
         with self._con() as c:
             c.execute("""CREATE TABLE IF NOT EXISTS suscripciones (
                 endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, celdas TEXT NOT NULL,
                 creada_en TEXT NOT NULL, ultimo_envio TEXT, ultimo_episodio TEXT, envios INTEGER NOT NULL DEFAULT 0)""")
 
     def _con(self) -> sqlite3.Connection:
+        if self.conexion is not None:
+            return self.conexion  # type: ignore[return-value]
         c = sqlite3.connect(self.ruta)
         c.row_factory = sqlite3.Row
         return c
@@ -144,8 +148,11 @@ class ServicioPush:
     _despertar: asyncio.Event | None = None
 
     @classmethod
-    def en(cls, carpeta: Path) -> "ServicioPush":
-        return cls(Suscripciones(carpeta / "push.sqlite"), Claves.cargar_o_crear(carpeta / "vapid_privada.pem"))
+    def en(cls, carpeta: Path, conexion=None) -> "ServicioPush":
+        """La clave VAPID es un secreto y queda como archivo en la carpeta; las suscripciones, en SQLite o en
+        PostgreSQL si se pasa la conexión."""
+        return cls(Suscripciones(carpeta / "push.sqlite", conexion=conexion),
+                   Claves.cargar_o_crear(carpeta / "vapid_privada.pem"))
 
     def info(self) -> dict:
         return {"clave_publica": self.claves.publica, "suscripciones": self.suscripciones.cuantas(),

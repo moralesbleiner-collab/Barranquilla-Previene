@@ -81,13 +81,19 @@ _LOCK = threading.Lock()
 
 def red() -> RedPeatonal:
     """Red de la carpeta de ayuda vigente (PREVIENE_AYUDA), cargada una vez por carpeta."""
+    from . import db
+    en_base = not os.environ.get("PREVIENE_AYUDA") and db.activo()
     ruta = Path(os.environ.get("PREVIENE_AYUDA") or A.DIR_DEFECTO) / "calles.json"
-    clave = str(ruta)
+    clave = "postgresql" if en_base else str(ruta)
     r = _RED.get(clave)
     if r is None:
         with _LOCK:
             r = _RED.get(clave)
             if r is None:
-                calles = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None
+                if en_base:  # red de calles desde capas_referencia
+                    from .db.repositorio import capa
+                    calles = capa(db.motor(), "calles_ayuda")
+                else:
+                    calles = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None
                 r = _RED[clave] = RedPeatonal(calles)
     return r

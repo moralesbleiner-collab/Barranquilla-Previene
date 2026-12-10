@@ -371,9 +371,18 @@ def ayuda() -> Ayuda:
         with _LOCK:
             a = _CACHE.get("ayuda")
             if a is None:
-                directorio = Path(os.environ.get("PREVIENE_AYUDA") or DIR_DEFECTO)
-                arroyos = Path(os.environ.get("PREVIENE_ARROYOS") or DIR_ARROYOS) / "arroyos.geojson"
-                a = _CACHE["ayuda"] = Ayuda.cargar(directorio, arroyos)
+                from . import db
+                if not os.environ.get("PREVIENE_AYUDA") and not os.environ.get("PREVIENE_ARROYOS") and db.activo():
+                    from .db import repositorio as R  # puntos, calles y arroyos desde PostgreSQL
+                    m = db.motor()
+                    arroyos = [f["geometry"]["coordinates"] for f in R.geojson_arroyos(m)["features"]
+                               if f.get("geometry", {}).get("type") == "LineString"]
+                    a = _CACHE["ayuda"] = Ayuda.desde(R.geojson_puntos_ayuda(m), R.capa(m, "calles_ayuda"), arroyos,
+                                                      R.capa(m, "metadatos_ayuda"))
+                else:
+                    directorio = Path(os.environ.get("PREVIENE_AYUDA") or DIR_DEFECTO)
+                    arroyos = Path(os.environ.get("PREVIENE_ARROYOS") or DIR_ARROYOS) / "arroyos.geojson"
+                    a = _CACHE["ayuda"] = Ayuda.cargar(directorio, arroyos)
     return a  # type: ignore[return-value]
 
 
@@ -386,9 +395,13 @@ def reiniciar() -> None:
 def _amenazas_defecto() -> list[K.Poligono]:
     p = _CACHE.get("poligonos")
     if p is None:
-        d = Path(os.environ.get("PREVIENE_DATOS") or K.DIR_DATOS_DEFECTO)
-        p = _CACHE["poligonos"] = [q for z in K._cargar_zonas(d / "zonas_amenaza.geojson").values()
-                                   for q in z.poligonos]
+        from . import db
+        if not os.environ.get("PREVIENE_DATOS") and db.activo():
+            p = _CACHE["poligonos"] = K.cargar().poligonos  # zonas de amenaza desde PostgreSQL
+        else:
+            d = Path(os.environ.get("PREVIENE_DATOS") or K.DIR_DATOS_DEFECTO)
+            p = _CACHE["poligonos"] = [q for z in K._cargar_zonas(d / "zonas_amenaza.geojson").values()
+                                       for q in z.poligonos]
     return p  # type: ignore[return-value]
 
 

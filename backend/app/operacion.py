@@ -109,12 +109,16 @@ class Sesiones:
 class Operacion:
     """SQLite con la bitácora de accesos, las visitas de campo y las notificaciones simuladas."""
 
-    def __init__(self, ruta: str | Path):
-        self.ruta = str(ruta)
-        if self.ruta != ":memory:":
-            Path(self.ruta).parent.mkdir(parents=True, exist_ok=True)
-        self._con = sqlite3.connect(self.ruta, check_same_thread=False)
-        self._con.row_factory = sqlite3.Row
+    def __init__(self, ruta):
+        """ruta: archivo SQLite (o ":memory:") o una app.db.compat.ConexionSQL (PostgreSQL)."""
+        if getattr(ruta, "es_postgres", False):
+            self.ruta, self._con = "postgresql", ruta
+        else:
+            self.ruta = str(ruta)
+            if self.ruta != ":memory:":
+                Path(self.ruta).parent.mkdir(parents=True, exist_ok=True)
+            self._con = sqlite3.connect(self.ruta, check_same_thread=False)
+            self._con.row_factory = sqlite3.Row
         self._lock = threading.Lock()
         with self._lock, self._con:
             self._con.executescript("""

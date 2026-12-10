@@ -1,0 +1,28 @@
+# Base de datos de Barranquilla Previene: PostgreSQL 16 con PostGIS, solo para este equipo.
+# Uso, desde la carpeta del proyecto:  docker compose up -d   (y para detenerla: docker compose stop)
+# Credenciales: POSTGRES_USER, POSTGRES_PASSWORD y POSTGRES_DB en backend/.env.db (no se sube a git).
+name: barranquilla-previene
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: barranquilla_previene_db
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.db
+    ports:
+      # Solo localhost: la base no queda expuesta en la red. Se usa 5433 en el equipo porque el 5432 lo
+      # ocupa un PostgreSQL instalado en Windows; dentro del contenedor sigue siendo 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata_barranquilla:/var/lib/postgresql/data
+    healthcheck:
+      # $$ hace que las variables se lean dentro del contenedor (vienen de env_file), no al leer este archivo.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  pgdata_barranquilla:

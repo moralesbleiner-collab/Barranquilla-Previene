@@ -113,7 +113,11 @@ def test_suscripcion_guarda_solo_celdas(cliente):
     p = _punto(c)
     r = c.post("/api/push/suscripcion", json={"suscripcion": _sub(1), "lugares": [{"nombre": "Casa de mi mamá", **p}]})
     assert r.status_code == 201 and r.json()["celdas"] >= 1
-    crudo = Path(M.servicio_push().suscripciones.ruta).read_bytes()
+    sus = M.servicio_push().suscripciones
+    if sus.conexion is not None:  # PostgreSQL: todo lo guardado en la tabla, como texto
+        crudo = repr([tuple(f) for f in sus.conexion.execute("SELECT * FROM suscripciones").fetchall()]).encode()
+    else:
+        crudo = Path(sus.ruta).read_bytes()
     assert b"Casa" not in crudo and str(p["lat"]).encode() not in crudo
     guardada = M.servicio_push().suscripciones.obtener(_sub(1)["endpoint"])
     assert AV.celda(p["lat"], p["lon"]) in guardada["celdas"]

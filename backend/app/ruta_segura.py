@@ -87,24 +87,33 @@ _LOCK = threading.Lock()
 
 
 def arroyos() -> tuple[list, list]:
-    """(a cielo abierto, canalizados o subterráneos) de OpenStreetMap. «Sin dato de canal» cuenta como abierto."""
+    """(a cielo abierto, canalizados o subterráneos) de OpenStreetMap. «Sin dato de canal» cuenta como abierto.
+    Con PostgreSQL activo (y sin PREVIENE_ARROYOS) salen de la tabla cauces."""
+    from . import db
+    en_base = not os.environ.get("PREVIENE_ARROYOS") and db.activo()
     ruta = Path(os.environ.get("PREVIENE_ARROYOS") or A.DIR_ARROYOS) / "arroyos.geojson"
-    a = _ARROYOS.get(str(ruta))
+    clave = "postgresql" if en_base else str(ruta)
+    a = _ARROYOS.get(clave)
     if a is None:
         with _LOCK:
-            a = _ARROYOS.get(str(ruta))
+            a = _ARROYOS.get(clave)
             if a is None:
                 abiertos: list = []
                 canalizados: list = []
-                if ruta.exists():
-                    for f in json.loads(ruta.read_text(encoding="utf-8")).get("features", []):
+                if en_base:
+                    from .db.repositorio import geojson_arroyos
+                    geo = geojson_arroyos(db.motor())
+                else:
+                    geo = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+                if geo:
+                    for f in geo.get("features", []):
                         g, p = f.get("geometry") or {}, f.get("properties") or {}
                         lista = canalizados if p.get("canalizacion_osm") == "subterraneo" else abiertos
                         if g.get("type") == "LineString":
                             lista.append(g["coordinates"])
                         elif g.get("type") == "MultiLineString":
                             lista.extend(g["coordinates"])
-                a = _ARROYOS[str(ruta)] = (abiertos, canalizados)
+                a = _ARROYOS[clave] = (abiertos, canalizados)
     return a
 
 

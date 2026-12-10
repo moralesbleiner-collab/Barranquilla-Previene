@@ -8,3 +8,11 @@ frontend/dist/
 backend/reportes/*
 !backend/reportes/plan_qvac.json
 *.tsbuildinfo
+# Respaldos y datos locales de la base (PostgreSQL en Docker)
+*.sql
+*.dump
+*.backup
+pgdata*/
+respaldos/
+.env.*
+!*.example

@@ -740,6 +740,9 @@ class CreadorPlan:
     def __init__(self, motor: N.MotorQVAC, ruta: Path | str | None = None):
         self.motor = motor
         self.ruta = Path(ruta) if ruta else None
+        self.en_base = ruta == EN_BASE  # ver ruta_defecto
+        if self.en_base:
+            self.ruta = None
         self.estado = "esperando_qvac"
         self.zona_actual: str | None = None
         self.terminado: str | None = None
@@ -750,8 +753,16 @@ class CreadorPlan:
         self._evento: asyncio.Event | None = None
         self._forzar = False
 
-    # --- caché en disco ---
+    # --- caché: archivo JSON o tabla plan_qvac_cache (PostgreSQL) ---
     def _leer(self) -> dict[str, dict]:
+        if self.en_base:
+            from . import db
+            from .db.repositorio import leer_cache_qvac
+            try:
+                return leer_cache_qvac(db.motor())
+            except Exception:
+                log.warning("no se pudo leer la caché de QVAC en PostgreSQL; se empieza de cero")
+                return {}
         if self.ruta and self.ruta.exists():
             try:
                 return json.loads(self.ruta.read_text(encoding="utf-8"))
@@ -760,6 +771,14 @@ class CreadorPlan:
         return {}
 
     def _guardar(self) -> None:
+        if self.en_base:
+            from . import db
+            from .db.repositorio import guardar_cache_qvac
+            try:
+                guardar_cache_qvac(db.motor(), self._cache)
+            except Exception:
+                log.warning("no se pudo guardar la caché de QVAC en PostgreSQL")
+            return
         if not self.ruta:
             return
         self.ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -939,5 +958,12 @@ class CreadorPlan:
         return d
 
 
-def ruta_defecto(raiz: Path) -> Path:
-    return Path(os.environ.get("PREVIENE_PLAN_QVAC") or raiz / "reportes" / "plan_qvac.json")
+EN_BASE = "postgresql"  # la caché de QVAC va a la tabla plan_qvac_cache
+
+
+def ruta_defecto(raiz: Path) -> Path | str:
+    """PREVIENE_PLAN_QVAC manda; si no, PostgreSQL si está activo; si no, backend/reportes/plan_qvac.json."""
+    from . import db
+    if os.environ.get("PREVIENE_PLAN_QVAC"):
+        return Path(os.environ["PREVIENE_PLAN_QVAC"])
+    return EN_BASE if db.activo() else raiz / "reportes" / "plan_qvac.json"

@@ -363,7 +363,14 @@ def _cargar_operativos(d: Path) -> tuple[list[Estacion], dict[str, list[tuple[da
 
 
 def cargar(directorio: Path | None = None) -> Datos:
-    """Carga la entrega del equipo de datos o, si la carpeta tiene el formato crudo, limpia los datos aquí."""
+    """Sin carpeta y con PostgreSQL activo (DATABASE_URL), los datos salen de la base (cargados con
+    `python -m app.db.seed`). Con una carpeta, o sin base: la entrega del equipo de datos o, si la carpeta tiene el
+    formato crudo, la limpieza propia de este módulo."""
+    if directorio is None:
+        from . import db
+        if db.activo():
+            from .db.repositorio import cargar_datos
+            return cargar_datos(db.motor())
     d = Path(directorio or DIR_DATOS_DEFECTO)
     if (d / "01_entradas_limpias" / "inmuebles_limpio.csv").exists():
         return _cargar_entrega(d)

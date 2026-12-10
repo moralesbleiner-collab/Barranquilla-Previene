@@ -158,18 +158,30 @@ _FIJAS = {"el", "la", "los", "las", "de", "del", "san", "santa", "y"}
 def nombres_de_lugares() -> tuple[str, ...]:
     """Barrios de los datos del reto y arroyos de OpenStreetMap, de dos palabras o más."""
     nombres: dict[str, str] = {}
+    from . import db
+    en_base = db.activo()
     try:
-        with open(_DATOS / "reto" / "inmuebles.csv", encoding="utf-8") as f:
-            for fila in csv.DictReader(f):
-                b = " ".join(fila["barrio"].split())
-                if b and not b.isupper():
-                    nombres.setdefault(C.normalizar(b), b)
-                elif b:
-                    nombres.setdefault(C.normalizar(b), b.title().replace(" Del ", " del "))
-    except OSError:
+        if en_base:  # barrios ya limpios (sin mayúsculas sostenidas) desde PostgreSQL
+            from sqlalchemy import text
+            with db.motor().connect() as c:
+                barrios = [r[0] for r in c.execute(text("SELECT DISTINCT barrio FROM inmuebles ORDER BY barrio"))]
+        else:
+            with open(_DATOS / "reto" / "inmuebles.csv", encoding="utf-8") as f:
+                barrios = [fila["barrio"] for fila in csv.DictReader(f)]
+        for fila_barrio in barrios:
+            b = " ".join((fila_barrio or "").split())
+            if b and not b.isupper():
+                nombres.setdefault(C.normalizar(b), b)
+            elif b:
+                nombres.setdefault(C.normalizar(b), b.title().replace(" Del ", " del "))
+    except Exception:  # sin vocabulario de barrios la voz sigue funcionando
         pass
     try:
-        arroyos = json.loads((_DATOS / "arroyos" / "arroyos.geojson").read_text(encoding="utf-8"))
+        if en_base:
+            from .db.repositorio import geojson_arroyos
+            arroyos = geojson_arroyos(db.motor())
+        else:
+            arroyos = json.loads((_DATOS / "arroyos" / "arroyos.geojson").read_text(encoding="utf-8"))
         for ft in arroyos.get("features", []):
             n = " ".join(str(ft.get("properties", {}).get("nombre") or "").split())
             if n.lower().startswith("arroyo ") and not any(ch.isdigit() for ch in n) and " - " not in n:

@@ -2,6 +2,8 @@ fastapi==0.165.2
 uvicorn[standard]==0.55.0
 httpx==0.29.0
 pywebpush==2.5.0
+SQLAlchemy==2.0.59
+psycopg[binary]==3.3.10
 pydantic==2.14.4
 tzdata
 pytest==9.2.0

@@ -137,13 +137,19 @@ class Arroyos:
     tramos: list[Tramo]
 
     @classmethod
-    def cargar(cls, directorio: Path = DIR_ARROYOS) -> "Arroyos":
-        ruta = directorio / "arroyos.geojson"
-        if not ruta.exists():
-            return cls({"type": "FeatureCollection", "features": []}, {"tramos": 0}, [])
-        geo = json.loads(ruta.read_text(encoding="utf-8"))
-        meta_ruta = directorio / "metadatos.json"
-        meta = json.loads(meta_ruta.read_text(encoding="utf-8")) if meta_ruta.exists() else {}
+    def cargar(cls, directorio: Path | None = None) -> "Arroyos":
+        """Sin carpeta y con PostgreSQL activo, de la tabla cauces; si no, de la carpeta (por defecto DIR_ARROYOS)."""
+        from . import db
+        if directorio is None and db.activo():
+            from .db import repositorio as R
+            geo, meta = R.geojson_arroyos(db.motor()), R.capa(db.motor(), "metadatos_arroyos") or {}
+        else:
+            ruta = Path(directorio or DIR_ARROYOS) / "arroyos.geojson"
+            if not ruta.exists():
+                return cls({"type": "FeatureCollection", "features": []}, {"tramos": 0}, [])
+            geo = json.loads(ruta.read_text(encoding="utf-8"))
+            meta_ruta = Path(directorio or DIR_ARROYOS) / "metadatos.json"
+            meta = json.loads(meta_ruta.read_text(encoding="utf-8")) if meta_ruta.exists() else {}
         tramos = [Tramo(p["id"], p["nombre"], f["geometry"]["coordinates"], p["canalizacion_osm"],
                         p.get("canalizacion_verificada", "desconocido"), bool(p.get("es_cabecera")))
                   for f in geo["features"] for p in [f["properties"]]]
