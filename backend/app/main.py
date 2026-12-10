@@ -9,6 +9,7 @@ Dos roles (Ley 1581 de 2012):
 from __future__ import annotations
 
 import asyncio
+import copy
 import os
 import threading
 from collections import Counter
@@ -31,6 +32,7 @@ from . import ciudadano as C
 from . import consultas as Q
 from . import entregables as ENT
 from . import fotos as FT
+from . import integridad as IG
 from . import narrador as N
 from . import operacion as O
 from . import planificador as PL
@@ -291,7 +293,10 @@ def _zona_dict(z: PlanZona, s: Estado, funcionario: bool) -> dict:
                 **{k: v for k, v in o.metricas.items() if k != "criticos_alta_quedan"},
             } for o in z.opciones],
             "plan_detallado": PL.con_guia(z.plan_detallado or PL.plan_plantilla(z), z),
+            "comunicacion": _comunicacion(inms),
         })
+        # Cifras del texto redactado que contradicen los datos: se señalan sin cambiar el texto (copia: no toca el plan).
+        d["plan_detallado"] = IG.anotar_plan(copy.deepcopy(d["plan_detallado"]), IG.hechos_zona(d))
     else:
         d.update({
             "decidido_por": z.decision.por,
@@ -303,6 +308,14 @@ def _zona_dict(z: PlanZona, s: Estado, funcionario: bool) -> dict:
                              for a in z.alternativas],
         })
     return d
+
+
+def _comunicacion(inms: list[K.Inmueble]) -> dict:
+    """Cuántos hogares de la zona autorizaron mensajes directos (acepta_notificaciones) y por qué canal. Solo conteos."""
+    hogares = [h for i in inms for h in i.hogares]
+    autorizan = [h for h in hogares if h.acepta_notificaciones]
+    return {"hogares": len(hogares), "autorizan": len(autorizan),
+            "por_canal": dict(Counter(h.canal_contacto or "Sin canal" for h in autorizan).most_common())}
 
 
 def _decision_dict(z: PlanZona) -> dict:
@@ -325,8 +338,11 @@ def _plan_dict(funcionario: bool) -> dict:
     zonas = [_zona_dict(z, s, funcionario) for z in p.zonas]
     if funcionario:  # cómo va cada zona en campo (None si la alcaldía aún no envió su plan)
         en_campo = {x["zona"]: x for x in operacion().seguimiento.planes()}
-        for d in zonas:
+        vigentes = operacion().seguimiento.acciones_vigentes()
+        for z, d in zip(p.zonas, zonas):
             d["campo"] = en_campo.get(d["id"])
+            if d["campo"] is not None:  # ¿lo que tiene campo es lo que se enviaría hoy? (si no, hay propuesta nueva)
+                d["campo"]["al_dia"] = SG.acciones_de(_plan_para_campo(z)) == vigentes.get(d["id"], [])
     curva, costo, crit, per = [], 0.0, 0, 0
     for z in p.zonas:
         m = meta(z.antes, z.despues, por_id)
@@ -718,6 +734,15 @@ def api_campo_zona_funcionario(zona_id: str, rol: str = Depends(solo_funcionario
     p = operacion().seguimiento.plan(zona_id)
     if p is None:
         raise HTTPException(404, "Este plan no se ha enviado a campo")
+    # La versión enviada se conserva tal cual; solo se señalan las cifras de sus textos que contradicen los datos.
+    s = estado()
+    z = next((z for z in s.plan.zonas if z.zona.id == zona_id), None)
+    if z is not None:
+        hechos = IG.hechos_zona(_zona_dict(z, s, True))
+        for t in p.get("tareas", []):
+            if r := IG.revisar(t.get("texto", ""), hechos):
+                t["revisar"] = r
+        IG.anotar_plan(p.get("plan"), hechos)
     return p
 
 

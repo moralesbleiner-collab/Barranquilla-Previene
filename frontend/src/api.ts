@@ -114,8 +114,8 @@ export const api = {
   enviarCampo: (zona: string) =>
     pedir<PlanCampo>(`/api/funcionario/plan/zonas/${encodeURIComponent(zona)}/enviar-campo`, { method: "POST" }),
   campoZona: (zona: string) => pedir<PlanCampo>(`/api/funcionario/campo/${encodeURIComponent(zona)}`),
-  notificar: (zona: string, mm?: number | null) =>
-    enviar<Notificacion>("/api/funcionario/notificaciones", "POST", { zona, mm: mm ?? null }),
+  notificar: (zona: string, mm?: number | null, motivo?: string) =>
+    enviar<Notificacion>("/api/funcionario/notificaciones", "POST", { zona, mm: mm ?? null, ...(motivo ? { motivo } : {}) }),
   notificaciones: () => pedir<RegistroNotificacion[]>("/api/funcionario/notificaciones"),
   bitacora: () => pedir<EntradaBitacora[]>("/api/funcionario/bitacora"),
   descargarPriorizacion: (f: FiltrosPriorizacion) =>

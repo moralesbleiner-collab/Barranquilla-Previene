@@ -29,9 +29,9 @@ En todas las opciones se suman, cuando aplican, la vigilancia (visita técnica a
 sin visita vigente o con datos vacíos) y la comunicación a las familias (mensaje directo solo a quien aceptó
 notificaciones; a los demás, alerta general de zona y visita).
 
-Orden de intervención: primero la zona con más personas vulnerables (menores de 5, adultos mayores y personas con
-discapacidad) en inmuebles críticos; a igualdad, más inmuebles críticos, más personas en críticos y mayor riesgo
-medio. Los costos salen de costos_referencia.csv; las cantidades (metros, hectáreas) son supuestos declarados.
+Orden de intervención: primero la zona con más condiciones de vulnerabilidad (menores de 5, adultos mayores y
+personas con discapacidad; una persona puede sumar más de una) en inmuebles críticos; a igualdad, más inmuebles
+críticos, más personas en críticos, más inmuebles en riesgo alto y mayor riesgo medio. Los costos salen de costos_referencia.csv; las cantidades (metros, hectáreas) son supuestos declarados.
 """
 from __future__ import annotations
 
@@ -644,9 +644,11 @@ def planificar(d: Datos, modelo: Modelo, antes: dict[str, Evaluacion]) -> Plan:
         medio = sum(e.puntaje for e in z.antes.values()) / max(1, len(z.antes))
         z.llave_orden = (vul, len(crit), per, altos, medio)
         if crit:
-            z.por_que_orden = (f"{plural(vul, 'persona vulnerable', 'personas vulnerables')} (menores de 5, adultos "
-                               f"mayores o con discapacidad) en {plural(len(crit), 'inmueble crítico', 'inmuebles críticos')}"
-                               f", donde viven {plural(per, 'persona', 'personas')}.")
+            # `vul` suma condiciones (menor de 5, adulto mayor, discapacidad): una persona puede contar dos veces.
+            z.por_que_orden = (f"{plural(vul, 'condición de vulnerabilidad', 'condiciones de vulnerabilidad')} (menores de 5, "
+                               f"adultos mayores o con discapacidad; una persona puede sumar más de una) en "
+                               f"{plural(len(crit), 'inmueble crítico', 'inmuebles críticos')}, donde viven "
+                               f"{plural(per, 'persona', 'personas')}.")
         else:
             z.por_que_orden = f"No tiene inmuebles críticos; tiene {plural(altos, 'inmueble', 'inmuebles')} en riesgo alto."
     zonas.sort(key=lambda z: z.llave_orden, reverse=True)

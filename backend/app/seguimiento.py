@@ -24,6 +24,11 @@ SECCIONES_CAMPO = ("PRIMEROS 3 MESES", "DE 3 A 12 MESES", "DE 1 A 3 AÑOS", "CON
 MAX_FOTOS_TAREA = 6
 
 
+def acciones_de(plan: dict) -> list[tuple[str, str]]:
+    """(sección, texto) de las acciones que se mandarían a campo con este plan, en orden."""
+    return [(s["titulo"], x["texto"]) for s in plan["secciones"] if s["titulo"] in SECCIONES_CAMPO for x in s["puntos"]]
+
+
 class CambioNoValido(ValueError):
     """Un cambio de estado que no cumple las reglas (mensaje para la persona)."""
 
@@ -64,6 +69,7 @@ class Seguimiento:
     def enviar(self, zona: str, plan: dict, por: str, ahora: str) -> dict:
         """Copia el plan de acción a campo. `plan` trae el plan de la zona (secciones con puntos y lo de la guía)."""
         nuevas = [(s["titulo"], x) for s in plan["secciones"] if s["titulo"] in SECCIONES_CAMPO for x in s["puntos"]]
+        # (mismo filtro que acciones_de: así «al día» compara exactamente lo que se enviaría)
         if not nuevas:
             raise CambioNoValido("El plan de esta zona no tiene acciones para ejecutar en campo.")
         with self._lock, self._con:
@@ -107,6 +113,7 @@ class Seguimiento:
         e = estado_plan(estados)
         return {"zona": fila["zona"], "nombre": plan.get("nombre_zona"), "tipo": plan.get("tipo"),
                 "version": fila["version"], "enviado_en": fila["enviado_en"], "enviado_por": fila["enviado_por"],
+                "opcion": plan.get("opcion"), "nombre_opcion": plan.get("nombre_opcion"),
                 "estado": e, "estado_nombre": ESTADOS_PLAN[e], "total": len(estados),
                 "conteo": {k: estados.count(k) for k in ESTADOS},
                 "ultimo_cambio": max((t["actualizado_en"] for t in tareas), default=fila["enviado_en"])}
@@ -118,6 +125,13 @@ class Seguimiento:
         for t in self._tareas():
             por_zona.setdefault(t["zona"], []).append(t)
         return [self._resumen(f, por_zona.get(f["zona"], [])) for f in filas]
+
+    def acciones_vigentes(self) -> dict[str, list[tuple[str, str]]]:
+        """(sección, texto) de las acciones que hoy tiene campo, por zona y en orden."""
+        out: dict[str, list[tuple[str, str]]] = {}
+        for t in self._tareas():
+            out.setdefault(t["zona"], []).append((t["seccion"], t["texto"]))
+        return out
 
     def plan(self, zona: str) -> dict | None:
         with self._lock:
