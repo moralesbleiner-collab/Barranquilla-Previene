@@ -1,0 +1,240 @@
+/* Plan por zona (PlanZonas.tsx): resumen visual, siguiente paso, opciones con barras y plan por etapas.
+   Todo va con prefijo pl- o acotado a .plan-zonas / .pl-modal / .preguntar-plan para no tocar otras vistas. */
+
+/* --- Base: textos de al menos 12 px, números tabulares, objetivos de 40 px ------------------------------------- */
+.plan-zonas { font-variant-numeric: tabular-nums; }
+.plan-zonas h4:not([class]) { font-size: 12.5px; }
+.plan-zonas .dz-porque summary .chip-qvac { font-size: 12px; }
+.plan-zonas .chip-medida, .plan-zonas .chip-qvac, .plan-zonas .chip-base,
+.plan-zonas .badge-baja, .plan-zonas .badge-optima, .plan-zonas .badge-origen,
+.pl-modal .chip-qvac, .pl-modal .chip-base { font-size: 12px; }
+.plan-zonas .tabla-niveles thead th { font-size: 12px; }
+.plan-zonas .celda-plan small { font-size: 12.5px; }
+.plan-zonas .alt-datos small { font-size: 12.5px; line-height: 1.35; }
+.plan-zonas .alt-piezas li { font-size: 12.5px; }
+.plan-zonas .az-costo small { font-size: 12px; }
+.plan-zonas .pa-marca { font-size: 12px; }
+.plan-zonas .pa-rol { font-size: 12.5px; line-height: 1.45; }
+.plan-zonas .sello-sim { font-size: 12px; }
+.plan-zonas .lista-mensajes { font-size: 13px; }
+.plan-zonas .nota { font-size: 13px; line-height: 1.5; }
+.plan-zonas .eje { font-size: 14px; }
+.plan-zonas .globo-titulo { font-size: 15px; }
+.plan-zonas .globo-texto { font-size: 13.5px; }
+.preguntar-plan .pp-rotulo { font-size: 12.5px; }
+.preguntar-plan .tabla { font-size: 13.5px; }
+.preguntar-plan .tabla th { font-size: 12px; }
+.preguntar-plan .pp-entendido { font-size: 13px; }
+
+.pl-icono { flex: none; display: inline-block; vertical-align: -3px; }
+.plan-zonas .pl-boton, .pl-modal .pl-boton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; }
+.plan-zonas .acciones-cab { gap: 8px; }
+.plan-zonas .pl-segmentos { display: flex; flex-wrap: wrap; max-width: 100%; }
+.plan-zonas .pl-segmentos button { min-height: 40px; font-size: 13.5px; white-space: normal; }
+.pl-modal .pl-cerrar { width: 40px; height: 40px; display: inline-grid; place-items: center; color: var(--tp-ink); }
+.plan-zonas :where(button, summary, [tabindex]):focus-visible, .pl-modal :where(button, input, summary):focus-visible {
+  outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+.pl-vacio { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px dashed var(--tp-line); }
+.plan-zonas .error-suave, .pl-modal .error-suave { padding: 8px 12px; border-radius: 12px; background: rgba(255, 137, 132, .12);
+  border: 1px solid rgba(255, 137, 132, .4); font-size: 14px; }
+
+/* El «?» se abre debajo de su línea, del ancho del bloque: no se corta en las tarjetas angostas ni en la lista. */
+.pl-rotulo, .pl-decision-titulo, .pl-origen, .pl-campo-cab, .plan-zonas .tc-cab h3, .preguntar-plan .pp-rotulo, .pl-cab-datos,
+.pl-paso-texto h3, .pl-conteo-opciones, .pl-lista-titulo, .plan-zonas .pagina-cab h2 { position: relative; }
+:is(.pl-rotulo, .pl-decision-titulo, .pl-origen, .pl-campo-cab, .tc-cab h3, .pp-rotulo, .pl-cab-datos, .pl-paso-texto h3,
+  .pl-conteo-opciones, .pl-lista-titulo, .pagina-cab h2) > .info { position: static; }
+:is(.pl-rotulo, .pl-decision-titulo, .pl-origen, .pl-campo-cab, .tc-cab h3, .pp-rotulo, .pl-cab-datos, .pl-paso-texto h3,
+  .pl-conteo-opciones, .pl-lista-titulo, .pagina-cab h2) > .info .info-pop {
+  left: 0; transform: none; max-width: min(340px, 100%); min-width: min(220px, 100%); }
+.plan-zonas .pagina-cab h2 .info-pop { font-family: var(--tp-font-text); letter-spacing: 0; }
+.pl-cab-accion { position: relative; display: inline-flex; align-items: center; }
+.pl-cab-accion .info { position: static; }
+.pl-cab-accion .info-pop { left: auto; right: 0; transform: none; max-width: min(300px, 80vw); }
+
+/* --- Rótulos, cifras grandes y antes → después ------------------------------------------------------------------ */
+.plan-zonas .pl-antetitulo { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .3px; color: var(--tp-meta); }
+.plan-zonas .pl-rotulo { display: flex; align-items: center; gap: 0; margin: 0 0 8px; font-size: 13px; font-weight: 600; text-transform: none;
+  letter-spacing: 0; color: var(--tp-sub); }
+.pl-grande { margin: 0; font-family: var(--tp-font-display); font-size: 30px; font-weight: 400; line-height: 1.1; letter-spacing: -.6px;
+  overflow-wrap: anywhere; }
+.pl-grande small { margin-left: 6px; font-family: var(--tp-font-text); font-size: 13px; letter-spacing: 0; color: var(--tp-sub); }
+.pl-pie-dato { margin: 6px 0 0; font-size: 13.5px; color: var(--tp-sub); }
+.pl-pie-dato b { color: var(--tp-ink); }
+.pl-antes-despues { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 10px; }
+.pl-antes-despues > span { display: flex; flex-direction: column; }
+.pl-antes-despues small { font-size: 12px; color: var(--tp-sub); }
+.pl-antes-despues b { font-family: var(--tp-font-display); font-size: 28px; font-weight: 400; line-height: 1.1; letter-spacing: -.5px; }
+.pl-antes-despues > .pl-icono { margin-bottom: 7px; color: var(--tp-sub); }
+.pl-despues b { color: #a6eadd; }
+.pl-grupos { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-grupos li { padding: 3px 10px; border-radius: var(--tp-pill-radius); background: rgba(255, 255, 255, .07); font-size: 13px;
+  color: var(--tp-sub); }
+.pl-grupos b { color: var(--tp-ink); font-weight: 650; }
+
+.pl-medidor { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.pl-barra { position: relative; display: block; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.pl-barra i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: #7ddac9; min-width: 2px; }
+.pl-medidor-texto { font-size: 13.5px; color: var(--tp-sub); }
+.pl-medidor-texto b { font-family: var(--tp-font-display); font-size: 26px; font-weight: 400; color: #a6eadd; letter-spacing: -.4px; }
+
+/* --- Resumen del plan ------------------------------------------------------------------------------------------- */
+.pl-resumen { margin: .4rem 0 12px; padding: 18px 20px; border-radius: 22px; background: var(--tp-content); border: 1px solid var(--tp-edge);
+  border-top: .5px solid var(--tp-edge-top); box-shadow: var(--tp-card-shadow); }
+.pl-resumen > h3 { margin: 0 0 14px; font-size: clamp(20px, 2vw, 26px); font-weight: 520; letter-spacing: -.4px; line-height: 1.25; }
+.pl-resumen > h3 b { font-family: var(--tp-font-display); font-weight: 500; color: #a6eadd; }
+.pl-logros { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.pl-logro { min-width: 0; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, .06); }
+.pl-logro-costo { background: rgba(140, 200, 240, .1); }
+.pl-quien-total { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding: 10px 14px;
+  border-radius: 14px; background: rgba(255, 255, 255, .04); }
+.pl-quien-total .pl-rotulo { margin: 0; }
+.pl-reparto { flex: 1 1 160px; display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(255, 255, 255, .1); gap: 2px; }
+.pl-reparto i { flex-basis: 0; min-width: 0; }
+.pl-reparto i.qvac { background: #83e2c6; }
+.pl-reparto i.regla { background: repeating-linear-gradient(135deg, #a9bccb 0 4px, #7f93a3 4px 8px); }
+.pl-reparto-texto { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+/* Chip «Eligió QVAC / la regla»: ícono + texto. */
+.pl-quien { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 9px; margin: 0;
+  border-radius: var(--tp-pill-radius); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.pl-quien.qvac { background: rgba(131, 226, 198, .16); color: var(--tp-mint); }
+.pl-quien.regla { background: rgba(201, 229, 253, .12); color: #d8e8f5; }
+
+/* --- Siguiente paso (página y zona) ----------------------------------------------------------------------------- */
+.pl-paso { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; margin: 0 0 18px;
+  padding: 14px 16px; border-radius: 18px; background: rgba(140, 200, 240, .1); border: 1px solid rgba(140, 200, 240, .38); }
+.pl-paso.e-ok { background: rgba(125, 218, 201, .1); border-color: rgba(125, 218, 201, .4); }
+.pl-paso.e-alerta { background: rgba(255, 137, 132, .13); border-color: rgba(255, 137, 132, .55); }
+.pl-paso-icono { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #0b1f30; background: #8cc8f0; }
+.pl-paso.e-ok .pl-paso-icono { background: #7ddac9; }
+.pl-paso.e-alerta .pl-paso-icono { background: #ff8984; }
+.pl-paso-texto { min-width: 0; display: grid; gap: 6px; }
+.pl-paso-texto h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 17px; font-weight: 620; line-height: 1.3; }
+.pl-paso.e-alerta .pl-barra i { background: #ff8984; }
+.plan-zonas .pl-ir { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; white-space: normal; text-align: left; }
+.pl-paso-botones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.pl-paso-zona { margin: 12px 0 14px; }
+.plan-zonas .pl-principal { min-height: 42px; padding: 0 20px; font-size: 14.5px; font-weight: 650; }
+@media (max-width: 760px) {
+  .pl-paso { grid-template-columns: auto minmax(0, 1fr); }
+  .pl-paso > .pl-ir, .pl-paso-botones { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* --- Gráfica y tabla -------------------------------------------------------------------------------------------- */
+.plan-zonas .tc-cab h3 { display: flex; align-items: center; flex-wrap: wrap; font-size: 15.5px; }
+.pl-leyenda-tabla { margin: 0 0 6px; font-size: 13px; color: var(--tp-sub); }
+.pl-leyenda-tabla b { color: var(--tp-ink); }
+.pl-tabla-desliza { overflow-x: auto; }
+.plan-zonas .tarjeta-central { overflow-x: visible; }
+
+/* --- Lista de zonas --------------------------------------------------------------------------------------------- */
+.lista-zonas .pl-lista-titulo { display: flex; align-items: center; margin: 4px 6px 6px; font-size: 13px; font-weight: 650; color: var(--tp-ink);
+  text-transform: none; letter-spacing: 0; }
+.pl-fila { gap: 8px; padding: 12px; min-height: 44px; width: 100%; font: inherit; cursor: pointer; }
+.pl-fila-cab { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.pl-orden { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 700;
+  background: rgba(255, 255, 255, .12); color: var(--tp-ink); }
+.fila-zona.activa .pl-orden { background: #edf7ff; color: #12324b; }
+.pl-fila-nombre { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.pl-fila-nombre b { font-size: 14.5px; font-weight: 620; overflow-wrap: anywhere; }
+.pl-fila-nombre small { font-size: 12.5px; color: var(--tp-sub); }
+.pl-fila-medida { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pl-fila-costo { margin-left: auto; font-size: 14px; font-weight: 600; }
+.pl-fila-impacto { font-size: 13px; color: var(--tp-sub); }
+.pl-fila-impacto b { color: var(--tp-ink); }
+.pl-fila-impacto .pl-mejor { color: #a6eadd; }
+.pl-fila-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--tp-sub); }
+.pl-sin-enviar { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #c8d6e2; }
+.pl-sin-enviar::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px dashed currentColor; }
+
+/* --- Detalle de zona -------------------------------------------------------------------------------------------- */
+.pl-detalle .dz-cab h2 { overflow-wrap: anywhere; }
+.pl-codigo { margin-left: 4px; padding: 1px 8px; border-radius: 8px; font-size: 13px; font-weight: 600; vertical-align: 3px;
+  background: rgba(255, 255, 255, .1); color: var(--tp-sub); letter-spacing: 0; }
+.pl-cab-datos { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.pl-zona-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+.pl-bloque { min-width: 0; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, .06); }
+.plan-zonas .pl-baja { display: inline-flex; align-items: center; gap: 4px; margin: 8px 0 0; }
+.pl-elegida { margin: 0 0 8px; font-size: 16px; font-weight: 620; line-height: 1.35; overflow-wrap: anywhere; }
+.plan-zonas .pl-enlace { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 6px; font-size: 13.5px; }
+.pl-pie { align-items: center; }
+.pl-pie-rotulo { font-size: 12.5px; font-weight: 600; color: var(--tp-meta); margin-right: 4px; }
+
+/* Plan de acción: etapas plegadas, con su conteo; el texto completo al abrir. */
+.plan-accion .pl-origen { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13.5px; }
+.pl-etapas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pl-etapa { border-radius: 14px; background: rgba(255, 255, 255, .05); }
+.pl-etapa summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; cursor: pointer; list-style: none;
+  border-radius: 14px; }
+.pl-etapa summary::-webkit-details-marker { display: none; }
+.pl-etapa summary:hover { background: rgba(255, 255, 255, .05); }
+.pl-etapa-num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12.5px; font-weight: 700;
+  background: rgba(131, 226, 198, .2); color: #c9f5e6; }
+.pl-etapa-nombre { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; }
+.pl-etapa-cuenta { font-size: 12.5px; color: var(--tp-sub); white-space: nowrap; }
+.pl-flecha { flex: none; color: var(--tp-sub); transition: transform .2s ease; }
+.pl-etapa[open] .pl-flecha { transform: rotate(180deg); }
+.pl-etapa ul { margin: 0; padding: 2px 16px 12px 52px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
+.pl-etapa li.plantilla { color: var(--tp-sub); }
+.plan-zonas .pl-etapa-titulo { margin: .7rem 0 .35rem; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--tp-sub); }
+
+.pl-details { border-radius: 12px; }
+.pl-details > summary { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; font-size: 13.5px;
+  font-weight: 600; color: var(--tp-sub); }
+.pl-guia ul { margin: 4px 0 0; padding-left: 1.2em; font-size: 14px; line-height: 1.5; display: grid; gap: 4px; }
+
+/* Opciones: decisión, conteo, barras comparables y ficha de la opción tocada. */
+.pl-decision { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.pl-decision-icono { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(201, 229, 253, .14); }
+.pl-decision.qvac .pl-decision-icono { background: rgba(131, 226, 198, .2); color: var(--tp-mint); }
+.pl-decision-titulo { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 4px; font-size: 15px; font-weight: 620; }
+.pl-razon { margin: 0; font-size: 14px; line-height: 1.5; }
+.pl-conteo-opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 2px 0; font-size: 13.5px; font-weight: 600; }
+.pl-conteo-opciones .pl-icono + .pl-icono, .pl-conteo-opciones > .pl-icono:not(:first-child) { margin-left: 8px; }
+.pl-conteo-opciones .nota { font-weight: 400; margin-left: 6px; }
+
+.pl-barras { display: grid; gap: 6px; }
+.pl-barras-cab, .pl-op { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; align-items: center; }
+.pl-barras-cab { padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--tp-meta); }
+.pl-op { width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .04); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pl-op:hover { background: var(--tp-hover); }
+.pl-op.activa { background: var(--tp-selected); border-color: rgba(170, 219, 240, .7); box-shadow: inset 3px 0 0 #aadbf0; }
+.pl-op.elegida { border-color: rgba(131, 226, 198, .5); }
+.pl-op-nombre { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; font-size: 13.5px; line-height: 1.3; }
+.pl-op-letra { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; font-size: 13px; font-weight: 700;
+  background: rgba(255, 255, 255, .12); }
+.pl-op.elegida .pl-op-letra { background: #83e2c6; color: #0b1f30; }
+.pl-op-texto { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.pl-op-elegida { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; color: var(--tp-mint); }
+.pl-op-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-width: 0; }
+.pl-op-barra > span { position: relative; display: block; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.pl-op-barra i { position: absolute; inset: 0 auto 0 0; min-width: 2px; border-radius: 5px; }
+.pl-op-barra.costo i { background: #8cc8f0; }
+.pl-op-barra.personas i { background: #7ddac9; }
+.pl-op-barra b { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pl-alt-barra { margin: 0 0 10px; }
+@media (max-width: 700px) {
+  .pl-barras-cab { display: none; }
+  .pl-op { grid-template-columns: 1fr 1fr; }
+  .pl-op-nombre { grid-column: 1 / -1; }
+  .pl-op-barra.costo b::before { content: "Inversión "; font-weight: 400; color: var(--tp-sub); }
+  .pl-op-barra.personas b::before { content: "Personas "; font-weight: 400; color: var(--tp-sub); }
+}
+
+.pl-badge { display: inline-flex; align-items: center; gap: 4px; }
+.pl-datos { font-size: 14.5px; }
+.pl-descartada { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 179, 104, .1); color: #ffd9b0; font-size: 13.5px; line-height: 1.45; }
+.pl-descartada .pl-icono { margin-top: 2px; }
+.opciones-zona .pl-opcion.descartada { opacity: 1; }
+.pl-campo-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
+@media (max-width: 700px) {
+  .plan-zonas .acciones-cab { width: 100%; }
+  .plan-zonas .acciones-cab .pl-boton { flex: 1 1 auto; white-space: normal; }
+  .pl-grande, .pl-antes-despues b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-flecha, .pl-op, .plan-zonas .ac-flecha { transition: none; }
+}

@@ -2,6 +2,7 @@
  * y estado de las fuentes en vivo. */
 import { CircleMarker, Tooltip } from "react-leaflet";
 import { num } from "../api";
+import Info from "../componentes/Info";
 import { NOMBRE_NIVEL, type EstadoVivo, type FuenteEnVivo, type RespuestaEnVivo } from "../tipos";
 
 export const COLOR_VIVO: Record<EstadoVivo, string> = { alerta: "#ff8984", preaviso: "#ffb368", normal: "#7ddac9" };
@@ -33,9 +34,9 @@ export function CasasVivo({ r, zona, max = 8, onInmueble }: {
   if (!casas.length) return <p className="nota">Ninguna casa{zona ? ` de ${zona}` : ""} llega a su umbral propio en este momento.</p>;
   return (
     <div className="vivo-casas">
-      <h3>Casas que alertan primero{zona ? ` · ${zona}` : ""}</h3>
-      <p className="nota">Cada casa tiene su propio umbral según la cercanía al arroyo o la pendiente, el estado de la
-        vivienda y sus eventos previos. Con la lluvia, su riesgo sube con la misma fórmula del modelo.</p>
+      <h3>Casas que alertan primero{zona ? ` · ${zona}` : ""}<Info etiqueta="¿Por qué alertan primero?">Cada casa tiene su
+        propio umbral (cercanía al arroyo o ladera, estado de la vivienda, eventos previos). Con la lluvia, su riesgo sube
+        con la misma fórmula del modelo.</Info></h3>
       <ul>
         {casas.map((c) => (
           <li key={c.id}>

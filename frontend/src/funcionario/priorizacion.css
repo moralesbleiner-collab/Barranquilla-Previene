@@ -1,0 +1,186 @@
+/* Mapa y priorización: lista de inmuebles y ficha del inmueble. Prefijo pz-. Reutiliza clases de panel.css. */
+
+/* --- Piezas comunes ------------------------------------------------------------------------------------------- */
+.pz-oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0; }
+.pz-rotulo { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--texto-2); }
+.pz-fila-info { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; }
+.pz-texto { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+.pz-texto b { color: var(--tp-ink); }
+.pz-gris { color: var(--texto-2); }
+.pz-subtitulo { display: flex; align-items: center; margin: 1.1rem 0 .4rem; font-size: 15px; font-weight: 650; }
+
+/* Nivel: color de fondo + forma + nombre; texto oscuro sobre colores claros (contraste > 7:1). */
+.pz-insignia { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 9px; border-radius: var(--tp-pill-radius);
+  background: var(--c, #a9bccb); color: #0b1f30; font-size: 12.5px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.pz-insignia svg { flex: none; }
+.pz-reubicado { --c: #c9d6e2; }
+
+/* Estado de alerta por lluvia: icono redondo + texto. */
+.pz-estado { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--tp-ink); }
+.pz-estado-icono { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #0b1f30;
+  background: #7ddac9; }
+.pz-estado.e-preaviso .pz-estado-icono { background: #ffb368; }
+.pz-estado.e-alerta .pz-estado-icono { background: #ff8984; }
+.pz-estado > span:last-child { padding-top: 2px; }
+
+/* Barras y medidores: siempre con el valor escrito al lado. */
+.pz-barra { position: relative; display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); }
+.pz-barra i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; min-width: 2px; background: #7ddac9; }
+.pz-barra i.e-preaviso { background: #ffb368; }
+.pz-barra i.e-alerta { background: #ff8984; }
+.pz-marca { position: absolute; left: 75%; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: rgba(255, 255, 255, .55); }
+
+.pz-btn-icono { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Foco visible en todo lo que se toca de esta vista. */
+.pz-vista button:focus-visible, .pz-ficha button:focus-visible, .pz-ficha summary:focus-visible,
+.zona-mapa .segmentado button:focus-visible, .zona-mapa .pildora-mapa:focus-visible {
+  outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+.pz-lista button:focus-visible { outline-offset: -2px; }
+
+/* --- Lista: título y resumen ---------------------------------------------------------------------------------- */
+.pz-titulo { display: flex; align-items: center; }
+.pz-resumen { margin: .2rem 0 .8rem; padding: 12px 14px; border-radius: 18px; background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--tp-edge); }
+.pz-cifras { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.pz-cifra { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 10px; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); }
+.pz-cifra b { font-size: 24px; font-weight: 650; line-height: 1.15; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+.pz-cifra > span:last-child { font-size: 12.5px; color: var(--texto-2); }
+.pz-cifra-critico { position: relative; padding-left: 40px; background: color-mix(in srgb, var(--c) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+.pz-cifra-icono { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #0b1f30; }
+
+.pz-reparto { display: flex; gap: 2px; height: 12px; margin: 6px 0 8px; border-radius: 6px; overflow: hidden;
+  background: rgba(255, 255, 255, .08); }
+.pz-reparto i { display: block; min-width: 3px; transition: opacity .15s ease; }
+.pz-reparto i.pz-apagado { opacity: .25; }
+.pz-niveles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pz-nivel-btn { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px;
+  min-width: 0; padding: 6px 8px 6px 32px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .04); color: var(--tp-ink); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease; }
+.pz-nivel-icono { position: absolute; left: 7px; top: 9px; display: grid; place-items: center; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--c); color: #0b1f30; }
+.pz-nivel-icono svg { width: 12px; height: 12px; }
+.pz-nivel-btn b { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pz-nivel-btn:hover { background: var(--tp-hover); }
+.pz-nivel-btn.activo { background: color-mix(in srgb, var(--c) 18%, transparent); border-color: var(--c); }
+
+/* --- Búsqueda, filtros aplicados y descarga ------------------------------------------------------------------- */
+.pz-btn-filtros { min-height: 40px; }
+.pz-activos { list-style: none; margin: -.2rem 0 .7rem; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pz-activos li { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 28px; padding: 0 4px 0 10px;
+  border-radius: var(--tp-pill-radius); background: rgba(170, 219, 240, .14); border: 1px solid rgba(170, 219, 240, .35);
+  font-size: 13px; }
+.pz-activo-texto { min-width: 0; overflow-wrap: anywhere; }
+.pz-activo-texto small { font-size: 12px; color: var(--texto-2); }
+.pz-quitar { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%;
+  background: rgba(255, 255, 255, .1); color: var(--tp-ink); cursor: pointer; }
+.pz-quitar:hover { background: rgba(255, 255, 255, .2); }
+
+.pz-barra-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 2px 8px; border-bottom: 1px solid var(--tp-line); }
+.pz-mostrando { font-size: 13px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.pz-mostrando b { color: var(--tp-ink); font-weight: 600; }
+.pz-btn-descarga { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: none;
+  border-radius: var(--tp-pill-radius); background: rgba(255, 255, 255, .1); color: var(--tp-ink); font: inherit; font-size: 13px;
+  font-weight: 600; cursor: pointer; }
+.pz-btn-descarga:hover { background: rgba(255, 255, 255, .18); }
+
+.pz-vacio { margin: 1rem 0; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, .04); text-align: center;
+  font-size: 14px; color: var(--texto-2); }
+.pz-vacio p { margin: 0 0 10px; color: var(--tp-ink); font-weight: 600; }
+
+/* --- Filas de la lista --------------------------------------------------------------------------------------- */
+.pz-lista { gap: 4px; }
+.pz-lista button { min-height: 48px; align-items: center; cursor: pointer; }
+.pz-lista .pos { width: auto; min-width: 1.8rem; font-size: 13px; }
+.pz-lista .lp-cuerpo b { line-height: 1.3; }
+.pz-detalle { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--texto-2); overflow-wrap: anywhere; }
+.pz-vul { color: #ffc994; }
+.pz-codigo { display: block; font-size: 12px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.pz-fila-nivel { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.pz-puntos { font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pz-puntos b { font-size: 18px; font-weight: 650; }
+.pz-puntos small { font-size: 12px; color: var(--texto-2); }
+
+/* --- Leyenda del mapa ---------------------------------------------------------------------------------------- */
+.leyenda-mapa .pz-ley-nota { font-size: 12px; line-height: 1.4; margin: 2px 0; }
+
+/* --- Ficha del inmueble -------------------------------------------------------------------------------------- */
+.pz-ficha .ficha-cab .pz-rotulo { margin-bottom: 2px; }
+.pz-ficha .ficha-cab .pz-codigos { margin-top: 2px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pz-ficha .error-suave { font-size: 14px; }
+
+.pz-ahora { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; margin: 1rem 0 .4rem;
+  padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--c) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.pz-ahora .gran-puntaje { width: 96px; height: 96px; font-size: 34px; }
+.pz-ahora .gran-puntaje small { font-size: 12px; }
+.pz-ahora-texto { min-width: 0; }
+.pz-ahora-texto h3 { margin: 4px 0 6px; font-size: 16px; }
+.pz-ahora-texto h3 .pz-insignia { font-size: 14px; min-height: 28px; padding: 0 11px; }
+.pz-ahora-texto p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.pz-ahora-texto p b { color: var(--tp-ink); }
+.pz-ahora-texto .pz-rotulo { display: flex; align-items: center; margin: 0; font-size: 12px; }
+.pz-ahora-ancho { grid-column: 1 / -1; margin: 0; }
+
+/* Hoy → con el plan */
+.pz-ad { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.pz-ad-caja { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 8px 10px;
+  border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.pz-ad-rotulo { font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.pz-ad-num { font-size: 24px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pz-ad-flecha { color: var(--texto-2); }
+.pz-ad-baja { box-shadow: inset 0 0 0 1px rgba(125, 218, 201, .6); }
+.pz-ad-baja .pz-ad-num { color: #a6eadd; }
+
+/* Bloques «Amenaza» y «Personas»: rótulos legibles y sin recortes. */
+.pz-ficha .multiplicadores { margin-top: .3rem; }
+.pz-ficha .multiplicadores h4 { font-size: 12px; opacity: 1; color: var(--texto-2); text-transform: uppercase; letter-spacing: .4px; }
+.pz-ficha .multiplicadores p span { font-size: 12.5px; white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* Umbral de lluvia */
+.pz-umbral h3 { display: flex; align-items: center; font-size: 13px; }
+.pz-medidor { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; margin-top: 8px; }
+.pz-medidor-rotulo { font-size: 13px; color: var(--texto-2); }
+.pz-medidor-texto { grid-column: 1 / -1; font-size: 13px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.pz-medidor-texto b { color: var(--tp-ink); }
+.pz-umbral .up-componentes small { font-size: 12px; }
+.pz-umbral .up-detalle summary { font-size: 13px; }
+
+/* Plan */
+.pz-ficha .tp-zona { font-size: 13px; }
+.pz-ficha .fila-botones.pz-fila-info { flex-wrap: nowrap; gap: 6px; }
+.pz-ficha .fila-botones .btn-principal { flex: 1; min-height: 44px; }
+
+/* Acordeones: el «?» necesita salir de la caja; los resúmenes pasan de línea en vez de recortarse. */
+.pz-ficha .acordeones { overflow: visible; }
+.pz-ficha .acordeon:first-child summary { border-radius: 18px 18px 0 0; }
+.pz-ficha .acordeon:last-child:not([open]) summary { border-radius: 0 0 18px 18px; }
+.pz-ficha .ac-resumen { white-space: normal; text-align: right; max-width: 50%; font-size: 13px; }
+.pz-ficha .ac-cuerpo { font-size: 14px; line-height: 1.5; }
+.pz-ficha .aporte-fila .aporte-nombre small { font-size: 12px; }
+.pz-ficha .marca-dato { font-size: 12px; }
+.pz-ficha .formula-inm { gap: 4px; }
+.pz-leyenda-barras { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 0; font-size: 12px; color: var(--texto-2); }
+.pz-leyenda-barras span { display: inline-flex; align-items: center; gap: 6px; }
+.pz-leyenda-barras i { display: inline-block; width: 16px; height: 6px; border-radius: 3px; }
+.pz-ley-llena { background: #97cbe3; }
+.pz-ley-rayada { background: repeating-linear-gradient(45deg, #5e7f96 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px #5e7f96; }
+
+@media (max-width: 700px) {
+  .pz-niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-cifra b { font-size: 21px; }
+  .pz-lista .pos { min-width: 1.4rem; }
+  .pz-ahora .gran-puntaje { width: 84px; height: 84px; font-size: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-reparto i, .pz-nivel-btn { transition: none; }
+  .pz-ficha .ac-flecha, .pz-ficha .up-detalle summary svg { transition: none; }
+  .pz-ficha .ac-cuerpo { animation: none; }
+}

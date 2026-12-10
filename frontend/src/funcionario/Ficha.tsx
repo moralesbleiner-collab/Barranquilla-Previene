@@ -1,19 +1,50 @@
 /** Ficha de un inmueble para el funcionario: por qué tiene ese puntaje, qué propone el plan, hogares (minimizados),
  * visitas de campo (las registra el equipo de campo, en /campo) y la ficha imprimible para la familia. */
 import { BotonCerrar, useEscape } from "../componentes/cierre";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import PuntosAyuda from "../componentes/PuntosAyuda";
 import type { PuntoAyuda, RutaAyuda } from "../api_ayuda";
 import { createPortal } from "react-dom";
 import { api, fechaHora, num } from "../api";
 import { Narracion } from "../componentes/Narrador";
-import type { Consulta, DetalleInmueble, Factor, UmbralFicha } from "../tipos";
+import Info from "../componentes/Info";
+import { COLOR_NIVEL } from "../componentes/Mapa";
+import type { Consulta, DetalleInmueble, EstadoVivo, Factor, Nivel, UmbralFicha } from "../tipos";
 import { NOMBRE_NIVEL, NOMBRE_TIPO, TIPOS } from "../tipos";
 import { SENALES } from "../componentes/FormVisita";
-import { Chip, ChipMedida, siNo } from "./comunes";
+import { ChipMedida, siNo } from "./comunes";
 
 const f2 = (x: number) => num(x, 2);
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const plural = (n: number, uno: string, varios: string) => `${num(n)} ${n === 1 ? uno : varios}`;
+
+/** Forma además del color: triángulo = crítico, círculo con «!» = alto, círculo a medias = medio, visto = bajo. */
+export function IconoNivel({ nivel }: { nivel: Nivel }) {
+  const p = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4,
+    strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (nivel === "critico") return <svg {...p}><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17.2h.01" /></svg>;
+  if (nivel === "alto") return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>;
+  if (nivel === "medio") return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" /></svg>;
+  return <svg {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+}
+
+/** Nivel de riesgo con color, forma y texto (nunca solo color). */
+export function InsigniaNivel({ nivel, prefijo = "" }: { nivel: Nivel; prefijo?: string }) {
+  return (
+    <span className="pz-insignia" style={{ "--c": COLOR_NIVEL[nivel] } as CSSProperties}>
+      <IconoNivel nivel={nivel} />{prefijo}{prefijo ? NOMBRE_NIVEL[nivel].toLowerCase() : NOMBRE_NIVEL[nivel]}
+    </span>
+  );
+}
+
+/** Estado de la lluvia frente al umbral de la casa: forma además del color. */
+function IconoEstado({ estado }: { estado: EstadoVivo }) {
+  const p = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4,
+    strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (estado === "alerta") return <svg {...p}><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17.2h.01" /></svg>;
+  if (estado === "preaviso") return <svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" /></svg>;
+  return <svg {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+}
 
 /** Acciones del plan en una línea: etiqueta corta y qué incluye (el texto completo queda en el título). */
 const ACCION_CORTA: Record<string, [string, string]> = {
@@ -33,60 +64,88 @@ function Aportes({ factores, max }: { factores: Factor[]; max: number }) {
     <div className="aportes">
       {[...factores].sort((a, b) => b.aporte - a.aporte).map((f) => (
         <div key={f.clave} className="aporte-fila" title={`Valor ${f2(f.puntaje)} × peso ${f2(f.peso)}`}>
-          <span className="aporte-nombre">{f.nombre}<small>{f.valor}{f.faltante && ` · se usa ${f2(f.puntaje)}`}</small></span>
-          <span className="aporte-pista">
+          <span className="aporte-nombre">{f.nombre}
+            <small>{f.valor}{f.faltante && ` · dato vacío: se usa ${f2(f.puntaje)}`}</small></span>
+          <span className="aporte-pista" aria-hidden>
             <span className={`aporte-barra${f.faltante ? " faltante" : ""}`} style={{ width: `${(f.aporte / max) * 100}%` }} />
           </span>
-          <span className="aporte-valor">+{num(f.aporte, 1)}</span>
+          <span className="aporte-valor" aria-label={`suma ${num(f.aporte, 1)} puntos`}>+{num(f.aporte, 1)}</span>
         </div>
       ))}
+      <p className="pz-leyenda-barras">
+        <span><i className="pz-ley-llena" aria-hidden />Puntos que suma</span>
+        {factores.some((f) => f.faltante) && <span><i className="pz-ley-rayada" aria-hidden />Dato vacío (valor supuesto)</span>}
+      </p>
     </div>
   );
 }
 
-/** Tarjeta desplegable estilo iOS: título, resumen corto y flecha; cerrada por defecto. */
-/** Umbral de lluvia propio de la casa: la cifra y el estado de ahora a la vista; el cálculo, plegado. */
+/** Umbral de lluvia propio de la casa: la cifra, la lluvia de ahora frente a ella y el estado; el cálculo, plegado. */
 function UmbralPropio({ u }: { u: UmbralFicha }) {
   const vivo = u.en_vivo;
   const activo = vivo && vivo.estado !== "normal";
-  const lluvia = u.lluvia_mm_h == null ? "sin dato" : `${num(u.lluvia_mm_h, 1)} mm/h`;
+  const estado: EstadoVivo = activo ? vivo.estado : "normal";
   const estadoTexto = activo
     ? `${vivo.estado === "alerta" ? "Alerta" : "Preaviso"}: ${vivo.motivo}`
-    : u.umbral_mm_h !== null ? "Sin alerta por precipitación" : "Sin señales de fuego cerca";
+    : u.umbral_mm_h !== null ? "Sin alerta por lluvia" : "Sin señales de fuego cerca";
+  const mm = u.lluvia_mm_h ?? null;
+  const pct = u.umbral_mm_h && mm !== null ? (mm / u.umbral_mm_h) * 100 : null;
+  const tono: EstadoVivo = pct === null ? "normal" : pct >= 100 ? "alerta" : pct >= 75 ? "preaviso" : "normal";
   return (
-    <section className="umbral-propio">
-      <h3>Umbral de lluvia propio</h3>
+    <section className="umbral-propio pz-umbral">
+      <h3>Umbral de lluvia
+        {u.umbral_mm_h !== null && (
+          <Info etiqueta="¿Qué es el umbral de lluvia?">Lluvia en una hora que pone la casa en alerta. Desde el 75 %: preaviso.</Info>
+        )}
+      </h3>
       {u.umbral_mm_h !== null ? (
-        <div className="up-cifra">
-          <b>{num(u.umbral_mm_h, 1)} <small>mm/h</small></b>
-          {u.umbral_zona_mm_h !== null && <span className="up-insignia">Umbral zona: {num(u.umbral_zona_mm_h, 0)} mm/h</span>}
-        </div>
+        <>
+          <div className="up-cifra">
+            <b>{num(u.umbral_mm_h, 1)} <small>mm/h</small></b>
+            {u.umbral_zona_mm_h !== null && <span className="up-insignia">Zona: {num(u.umbral_zona_mm_h, 0)} mm/h</span>}
+          </div>
+          {pct !== null && mm !== null ? (
+            <div className="pz-medidor" role="img"
+              aria-label={`Lluvia actual ${num(mm, 1)} de ${num(u.umbral_mm_h, 1)} milímetros por hora, ${num(pct)} % del umbral`}>
+              <span className="pz-medidor-rotulo">Lluvia ahora</span>
+              <span className="pz-barra"><i className={`e-${tono}`} style={{ width: `${Math.min(100, pct)}%` }} />
+                <b className="pz-marca" title="75 %: preaviso" /></span>
+              <span className="pz-medidor-texto"><b>{num(mm, 1)}</b> de {num(u.umbral_mm_h, 1)} mm/h · {num(pct)} %</span>
+            </div>
+          ) : <p className="pz-texto">Lluvia ahora: <b>sin dato</b></p>}
+        </>
       ) : <p className="up-sin">No aplica en zona de incendio forestal.</p>}
-      <p className={`up-estado${activo ? ` e-${vivo.estado}` : ""}`}>
-        {u.umbral_mm_h !== null && <>Lluvia actual: <b>{lluvia}</b> · </>}{estadoTexto}
-        {activo && vivo.nivel_en_vivo !== vivo.nivel && <> · sube a <b>{NOMBRE_NIVEL[vivo.nivel_en_vivo]}</b></>}
+      <p className={`pz-estado e-${estado}`}>
+        <span className="pz-estado-icono"><IconoEstado estado={estado} /></span>
+        <span>{estadoTexto}
+          {activo && vivo.nivel_en_vivo !== vivo.nivel && <> · sube a <b>{NOMBRE_NIVEL[vivo.nivel_en_vivo].toLowerCase()}</b></>}
+        </span>
       </p>
       {u.umbral_mm_h !== null && (
         <details className="up-detalle">
-          <summary>Cómo se calcula este umbral
+          <summary>Cálculo del umbral
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
           </summary>
+          <p className="pz-texto pz-fila-info">Parte del umbral de la zona
+            <Info etiqueta="¿Cómo se ajusta?">Baja si la casa está más cerca del arroyo, en más pendiente, es más frágil o
+              ya tuvo eventos. Sube si es más firme.</Info>
+          </p>
+          {u.umbral_acumulado_mm !== null && (
+            <p className="pz-texto">Ladera, lluvia de {u.horas_acumulado} h: <b>{num(u.umbral_acumulado_mm, 0)} mm</b></p>
+          )}
           <ul className="up-componentes">
             {u.componentes.map((c) => {
-              const mm = c.mm_h ?? 0;
+              const v = c.mm_h ?? 0;
               return (
                 <li key={c.clave}>
                   <span>{c.nombre}<small>{c.dato || "No registrado"}</small></span>
-                  <b className={mm > 0 ? "baja" : mm < 0 ? "sube" : ""}>
-                    {mm > 0 ? `−${num(mm, 1)}` : mm < 0 ? `+${num(-mm, 1)}` : "0"} mm/h</b>
+                  <b className={v > 0 ? "baja" : v < 0 ? "sube" : ""}>
+                    {v > 0 ? `baja ${num(v, 1)}` : v < 0 ? `sube ${num(-v, 1)}` : "no cambia"}{v !== 0 && " mm/h"}</b>
                 </li>
               );
             })}
           </ul>
-          <p className="nota">Parte del umbral de la zona (el de la casa típica) y lo baja si la casa está más cerca del
-            arroyo o en más pendiente, es más frágil o ya tuvo eventos; lo sube si es más firme.
-            {u.umbral_acumulado_mm !== null && ` En ladera también cuenta la lluvia de ${u.horas_acumulado} h: su umbral es ${num(u.umbral_acumulado_mm, 0)} mm.`}</p>
         </details>
       )}
     </section>
@@ -111,10 +170,10 @@ function Acordeon({ titulo, resumen, children }: { titulo: string; resumen?: Rea
 function Contacto({ h }: { h: DetalleInmueble["hogares"][number] }) {
   if (!h.acepta_notificaciones) {
     return (
-      <span className="hogar-contacto sin" title="El hogar no acepta mensajes" aria-label="No acepta mensajes">
+      <span className="hogar-contacto sin" title="El hogar no acepta mensajes">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
           strokeLinejoin="round" aria-hidden><path d="M18 8a6 6 0 0 0-9.3-5M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18" /></svg>
-        No acepta
+        No acepta mensajes
       </span>
     );
   }
@@ -197,6 +256,36 @@ function FichaFamilia({ d, consejos, onCerrar }: { d: DetalleInmueble; consejos:
   );
 }
 
+/** Hoy → con el plan: dos puntajes con su nivel y una flecha; el número que baja se resalta. */
+function AntesDespues({ antes, despues }: { antes: DetalleInmueble["antes"]; despues: DetalleInmueble["despues"] }) {
+  const baja = !despues.reubicado && despues.puntaje < antes.puntaje;
+  return (
+    <div className="pz-ad" role="group"
+      aria-label={despues.reubicado ? `Hoy ${num(antes.puntaje)} de 100; con el plan, reubicado`
+        : `Hoy ${num(antes.puntaje)} de 100; con el plan, ${num(despues.puntaje)} de 100`}>
+      <div className="pz-ad-caja">
+        <span className="pz-ad-rotulo">Hoy</span>
+        <b className="pz-ad-num">{num(antes.puntaje)}</b>
+        <InsigniaNivel nivel={antes.nivel} />
+      </div>
+      <svg className="pz-ad-flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+      <div className={`pz-ad-caja${baja ? " pz-ad-baja" : ""}`}>
+        <span className="pz-ad-rotulo">Con el plan</span>
+        {despues.reubicado ? <span className="pz-insignia pz-reubicado">Reubicado</span> : (
+          <><b className="pz-ad-num">{num(despues.puntaje)}</b><InsigniaNivel nivel={despues.nivel} /></>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const CONFIANZA: Record<string, string> = {
+  alta: "El nivel se mantiene aunque se ajusten los pesos del cálculo.",
+  media: "El nivel podría cambiar si se ajustan los pesos del cálculo.",
+  baja: "El nivel cambia con facilidad si se ajustan los pesos del cálculo.",
+};
+
 export default function Ficha({ id, onCerrar, onAyuda }: {
   id: string; onCerrar: () => void; onCambio?: () => void;
   /** Para dibujar en el mapa los puntos de ayuda y la ruta a pie. */
@@ -217,8 +306,16 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
     };
   }, [id]);
 
-  if (error) return <div className="ficha"><p className="error-suave">{error}</p></div>;
-  if (!d) return <div className="ficha"><p className="cargando">Cargando ficha…</p></div>;
+  if (error) {
+    return (
+      <div className="ficha pz-ficha">
+        <div className="ficha-cab"><h2>Ficha del inmueble</h2><BotonCerrar onClick={onCerrar} etiqueta="Cerrar ficha y volver a la lista" /></div>
+        <p className="error-suave" role="alert">No se pudo cargar la ficha del inmueble {id}. {error}</p>
+        <button className="btn-secundario" onClick={onCerrar}>Volver a la lista</button>
+      </div>
+    );
+  }
+  if (!d) return <div className="ficha pz-ficha"><p className="cargando" role="status">Cargando la ficha del inmueble…</p></div>;
   const a = d.antes;
   const fisica = a.factores.filter((f) => f.grupo === "fisica");
   const social = a.factores.filter((f) => f.grupo === "social");
@@ -227,48 +324,77 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
   const nivelAmenaza = a.amenaza.find((f) => f.clave === "nivel");
   const cercania = a.amenaza.find((f) => f.clave === "fisica" || f.clave === "cercania");
   const otrasAmenaza = a.amenaza.filter((f) => f !== nivelAmenaza && f !== cercania);
+  const vulnerables = d.menores_5 + d.adultos_mayores + d.personas_discapacidad;
+  const vivo = d.umbral?.en_vivo;
+  const enVivo = vivo && vivo.estado !== "normal" ? vivo : null;
   const abrirImpresion = () => {
     api.consulta(d.lat, d.lon).then(setConsejos).catch(() => setConsejos(null)).finally(() => setImprimir(true));
   };
-
   return (
-    <div className="ficha">
+    <div className="ficha pz-ficha">
       <div className="ficha-cab">
         <div>
+          <p className="pz-rotulo">Ficha del inmueble</p>
           <h2>{d.direccion_aprox}</h2>
-          <p>{d.barrio} · {d.localidad} · {d.id} · {d.id_zona}</p>
+          <p>{d.barrio} · {d.localidad}</p>
+          <p className="pz-codigos">Código {d.id} · Zona {d.id_zona}{d.nombre_zona && d.nombre_zona !== d.id_zona ? ` (${d.nombre_zona})` : ""}</p>
         </div>
-        <BotonCerrar onClick={onCerrar} etiqueta="Cerrar ficha" />
+        <BotonCerrar onClick={onCerrar} etiqueta="Cerrar ficha y volver a la lista" />
       </div>
 
-      <div className="ficha-puntaje">
-        <div className={`gran-puntaje n-${a.nivel}`} style={{ "--p": Math.min(100, Math.max(0, a.puntaje)) } as React.CSSProperties}
-          role="img" aria-label={`Puntaje ${num(a.puntaje)} de 100`}>
-          <span>{num(a.puntaje)}<small>/100</small></span>
+      {/* Lo primero que se lee: qué tan grave es, en qué puesto está y qué cambia con el plan. */}
+      <section className="pz-ahora" style={{ "--c": COLOR_NIVEL[a.nivel] } as CSSProperties} aria-label="Resumen del riesgo">
+        <div className={`gran-puntaje n-${a.nivel}`} style={{ "--p": Math.min(100, Math.max(0, a.puntaje)) } as CSSProperties}
+          role="img" aria-label={`Puntaje de riesgo ${num(a.puntaje)} de 100`}>
+          <span>{num(a.puntaje)}<small>de 100</small></span>
         </div>
-        <div>
-          <Chip nivel={a.nivel} />
-          <p className="posicion">Puesto <b>{a.posicion}</b> de {num(d.total)}</p>
+        <div className="pz-ahora-texto">
+          <p className="pz-rotulo">Riesgo hoy
+            <Info etiqueta="¿Qué es el puntaje?">De 0 a 100. Suma amenaza, construcción, hogares y personas. Estima, no dictamina.</Info>
+          </p>
+          <h3><InsigniaNivel nivel={a.nivel} prefijo="Riesgo " /></h3>
+          {a.posicion !== null && (
+            <p className="pz-fila-info">Puesto <b>{num(a.posicion)}</b> de {num(d.total)}
+              <Info etiqueta="¿Qué es el puesto?">Lugar en la lista de prioridad. 1 = el más urgente.</Info>
+            </p>
+          )}
           {a.confianza && (
-            <p className="posicion" title="Qué tan estable es el nivel si cambian los pesos del modelo (análisis de sensibilidad del equipo de datos)">
-              Confianza del nivel: <b>{a.confianza}</b>
+            <p className="pz-fila-info">Confianza: <b>{a.confianza}</b>
+              <Info etiqueta="¿Qué es la confianza?">{CONFIANZA[a.confianza] ?? "Qué tan estable es el nivel si se ajustan los pesos."}</Info>
             </p>
           )}
         </div>
-      </div>
+        {enVivo && (
+          <p className={`pz-estado pz-ahora-ancho e-${enVivo.estado}`} role="status">
+            <span className="pz-estado-icono"><IconoEstado estado={enVivo.estado} /></span>
+            <span><b>{enVivo.estado === "alerta" ? "Alerta ahora" : "Preaviso ahora"}:</b> {enVivo.motivo}
+              {enVivo.nivel_en_vivo !== enVivo.nivel && <> · sube a <b>{NOMBRE_NIVEL[enVivo.nivel_en_vivo].toLowerCase()}</b></>}</span>
+          </p>
+        )}
+        <div className="pz-ahora-ancho">
+          <AntesDespues antes={a} despues={d.despues} />
+        </div>
+      </section>
+
+      <h3 className="pz-subtitulo">Por qué este puntaje
+        <Info etiqueta="¿Qué más suma?">También suman la construcción y los hogares. Ver «Detalle», abajo.</Info>
+      </h3>
       <div className="multiplicadores">
         <div>
           <h4>Amenaza</h4>
-          <p><span>Nivel</span><b>{mayuscula(nivelAmenaza?.valor ?? "sin dato")}</b></p>
+          <p><span>{NOMBRE_TIPO[d.tipo]}</span><b>{mayuscula(nivelAmenaza?.valor ?? "sin dato")}</b></p>
           <p><span>{cercania?.nombre ?? "Cercanía"}</span>
             <b>{!cercania || cercania.faltante ? "No registrado" : cercania.valor}</b></p>
         </div>
         <div>
-          <h4>Exposición</h4>
-          <p><span>Personas</span><b>{a.exposicion.valor}</b></p>
-          <p><span>Vulnerables</span><b>{d.menores_5 + d.adultos_mayores + d.personas_discapacidad}</b></p>
+          <h4>Personas</h4>
+          <p><span>Viven aquí</span><b>{a.exposicion.valor}</b></p>
+          <p><span className="pz-fila-info">Vulnerables
+            <Info etiqueta="¿Quién cuenta como vulnerable?">Menores de 5 años, adultos mayores o personas con discapacidad.</Info>
+          </span><b>{vulnerables}</b></p>
         </div>
       </div>
+
       {d.umbral && <UmbralPropio u={d.umbral} />}
       <PuntosAyuda origen={{ inmuebleId: d.id }} onCambio={onAyuda} titulo="A dónde evacuar a pie" />
       <section className="tarjeta-plan">
@@ -276,32 +402,41 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
           <h3>Qué propone el plan</h3>
           <ChipMedida medida={d.zona.medida} />
         </div>
-        <p className="tp-zona">Zona {d.zona.id} · prioridad {d.zona.orden}</p>
+        <p className="tp-zona pz-fila-info">Zona {d.zona.id} · prioridad {num(d.zona.orden)}
+          <Info etiqueta="¿Qué es la prioridad de la zona?">Orden en que el plan atiende las zonas. 1 = primera.</Info>
+        </p>
         <ul className="plan-filas">
           {d.acciones_plan.map((x) => {
             const [etiqueta, texto] = ACCION_CORTA[x.accion] ?? [x.medida_nombre, x.accion];
             return <li key={x.accion} title={x.accion}><b>{etiqueta}:</b> <span>{texto}</span></li>;
           })}
         </ul>
-        <p className="tp-despues">Con el plan: {d.despues.reubicado ? <Chip nivel="reubicado" /> : <Chip nivel={d.despues.nivel} puntaje={d.despues.puntaje} />}</p>
-        <div className="fila-botones">
-          <button className="btn-principal" onClick={abrirImpresion}>Imprimir ficha para la familia</button>
+        {d.despues.reubicado && <p className="pz-texto">Con el plan: hogares acompañados a reasentarse.</p>}
+        <div className="fila-botones pz-fila-info">
+          <button className="btn-principal pz-btn-icono" onClick={abrirImpresion}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+              strokeLinejoin="round" aria-hidden><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" /><path d="M6 14h12v7H6z" /></svg>
+            Imprimir ficha para la familia
+          </button>
+          <Info etiqueta="¿Qué trae la ficha impresa?" lado="arriba">Riesgo de la vivienda, lo que propone el plan y qué hacer.
+            Sin datos personales.</Info>
         </div>
         <Narracion clave={`inm:${d.id}:${a.puntaje}`} pedir={() => api.narrarInmueble(d.id)}
           etiqueta="Explicar para la familia (QVAC)" titulo="Explicación para la familia" />
       </section>
 
+      <h3 className="pz-subtitulo">Detalle</h3>
       <div className="acordeones">
-        <Acordeon titulo="Amenaza en detalle"
+        <Acordeon titulo="Amenaza del lugar"
           resumen={a.secundaria_dominante ? `domina ${NOMBRE_TIPO[a.amenaza_dominante].toLowerCase()}` : NOMBRE_TIPO[d.tipo]}>
           <dl className="datos">
             {otrasAmenaza.flatMap((f) => [<dt key={`t-${f.clave}`}>{f.nombre}</dt>, <dd key={`d-${f.clave}`}>{f.valor}</dd>])}
           </dl>
         </Acordeon>
-        <Acordeon titulo="Vulnerabilidad física" resumen={`+${num(suma(fisica), 1)} pts`}>
+        <Acordeon titulo="Construcción (vulnerabilidad física)" resumen={`+${num(suma(fisica), 1)} puntos`}>
           <Aportes factores={fisica} max={maxAporte} />
         </Acordeon>
-        <Acordeon titulo="Vulnerabilidad social" resumen={`+${num(suma(social), 1)} pts`}>
+        <Acordeon titulo="Hogares (vulnerabilidad social)" resumen={`+${num(suma(social), 1)} puntos`}>
           <Aportes factores={social} max={maxAporte} />
         </Acordeon>
         <Acordeon titulo="Datos del inmueble" resumen={`${d.uso}${d.estrato ? ` · estrato ${d.estrato}` : ""}`}>
@@ -320,7 +455,7 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
             <dt>Ocupación</dt><dd>{d.tipo_ocupacion ?? "sin dato"}</dd>
             <dt>Material</dt><dd>{d.material ?? <em>sin dato</em>}</dd>
             <dt>Estado estructural</dt><dd>{d.estado_estructural ?? <em>sin dato</em>}</dd>
-            <dt>Pisos · año</dt><dd>{d.num_pisos ?? "?"} · {d.anio_construccion ?? "?"}</dd>
+            <dt>Pisos · año de construcción</dt><dd>{d.num_pisos ?? "sin dato"} · {d.anio_construccion ?? "sin dato"}</dd>
             <dt>Alcantarillado</dt><dd>{siNo(d.alcantarillado)}</dd>
             {d.tipo === "deslizamiento" && <><dt>Muro de contención</dt><dd>{siNo(d.muro_contencion)}</dd></>}
             <dt>Eventos previos</dt><dd>{d.eventos_previos}{d.fecha_ultimo_evento && ` (último ${d.fecha_ultimo_evento})`}</dd>
@@ -330,24 +465,26 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
             <p className="marcas">{d.marcas.map((m) => <span key={m} className="marca-dato">{m.replace(/_/g, " ")}</span>)}</p>
           )}
         </Acordeon>
-        <Acordeon titulo="Hogares registrados" resumen={`${d.hogares.length} ${d.hogares.length === 1 ? "hogar" : "hogares"}`}>
-          <p className="nota">Datos minimizados.</p>
+        <Acordeon titulo="Hogares registrados" resumen={plural(d.hogares.length, "hogar", "hogares")}>
+          <p className="nota pz-fila-info">Datos minimizados
+            <Info etiqueta="¿Qué son datos minimizados?">Solo lo necesario. El teléfono se ve en parte.</Info>
+          </p>
           {d.hogares.length === 0 ? <p className="nota">Sin hogares (uso sin residentes).</p> : (
             <ul className="hogares">
               {d.hogares.map((h, i) => {
-                const vulnerables = h.menores_5 + h.adultos_mayores + h.personas_discapacidad;
+                const vul = h.menores_5 + h.adultos_mayores + h.personas_discapacidad;
                 const sisben = !h.grupo_sisben ? "Sin SISBÉN" : /^[A-D]$/.test(h.grupo_sisben) ? `SISBÉN ${h.grupo_sisben}` : h.grupo_sisben;
                 const detalleVul = [h.menores_5 && `${h.menores_5} menores de 5`, h.adultos_mayores && `${h.adultos_mayores} mayores`,
                   h.personas_discapacidad && `${h.personas_discapacidad} con discapacidad`].filter(Boolean).join(", ");
                 return (
                   <li key={h.id} className="hogar">
                     <div className="hogar-l1">
-                      <b>Hogar {i + 1} · {h.num_personas} {h.num_personas === 1 ? "persona" : "personas"}</b>
+                      <b>Hogar {i + 1} · {plural(h.num_personas, "persona", "personas")}</b>
                       {h.tenencia && <span className="hogar-tenencia">{h.tenencia}</span>}
                     </div>
                     <div className="hogar-l2">
-                      <span title={detalleVul || undefined}>
-                        {sisben} · {vulnerables > 0 ? `${vulnerables} ${vulnerables === 1 ? "vulnerable" : "vulnerables"}` : "sin vulnerables"}
+                      <span>
+                        {sisben} · {vul > 0 ? `${plural(vul, "vulnerable", "vulnerables")} (${detalleVul})` : "sin personas vulnerables"}
                       </span>
                       <Contacto h={h} />
                     </div>
@@ -358,27 +495,32 @@ export default function Ficha({ id, onCerrar, onAyuda }: {
           )}
         </Acordeon>
         {d.visitas.length > 0 && (
-          <Acordeon titulo="Visitas registradas" resumen={`${d.visitas.length}`}>
+          <Acordeon titulo="Visitas registradas" resumen={plural(d.visitas.length, "visita", "visitas")}>
             <ul className="lista-visitas">
               {d.visitas.map((v) => (
-                <li key={v.id}>{v.fecha}{v.por ? ` (${v.por})` : ""}: {v.estado_estructural ?? "—"} · {v.material ?? "—"}
-                  {v.senales.length > 0 && ` · ${v.senales.map((s) => SENALES[s] ?? s).join(", ")}`}
-                  {v.notas && <em> «{v.notas}»</em>} <small>(antes {num(v.puntaje_antes, 1)})</small></li>
+                <li key={v.id}><b>{v.fecha}</b>{v.por ? ` (${v.por})` : ""}: estado {v.estado_estructural ?? "sin dato"} · material{" "}
+                  {v.material ?? "sin dato"}
+                  {v.senales.length > 0 && ` · señales: ${v.senales.map((s) => SENALES[s] ?? s).join(", ")}`}
+                  {v.notas && <em> «{v.notas}»</em>}{" "}
+                  <span className="pz-gris">(puntaje antes de la visita: {num(v.puntaje_antes, 1)})</span></li>
               ))}
             </ul>
           </Acordeon>
         )}
-        <Acordeon titulo="Cálculo del puntaje" resumen={`${num(a.puntaje)}/100`}>
+        <Acordeon titulo="Cálculo del puntaje" resumen={`${num(a.puntaje)} de 100`}>
           <p className="explicacion">{a.explicacion}</p>
-          <p className="formula-inm">100 × A {f2(a.a)} × (0,45·VF {f2(a.vf)} + 0,55·VS {f2(a.vs)}) × E {f2(a.e)} ÷ 45,5 × 100
-            {a.sin_tope > 100 && ` = ${num(a.sin_tope, 1)} → tope 100`}</p>
+          <p className="formula-inm pz-fila-info">100 × A {f2(a.a)} × (0,45·VF {f2(a.vf)} + 0,55·VS {f2(a.vs)}) × E {f2(a.e)} ÷ 45,5 × 100
+            {a.sin_tope > 100 && ` = ${num(a.sin_tope, 1)} → tope 100`}
+            <Info etiqueta="¿Qué significan las letras?">A = amenaza · VF = vulnerabilidad física (construcción) ·
+              VS = vulnerabilidad social (hogares) · E = exposición (personas).</Info>
+          </p>
           <ul className="lista-calculo">
             {a.amenaza.map((f) => <li key={f.clave}>{f.nombre}: {f2(f.puntaje)} × peso {f2(f.peso)}</li>)}
             <li>Exposición: {a.exposicion.valor} personas → E {f2(a.e)}</li>
             {Object.keys(a.riesgos).length > 1 && (
               <li>Riesgo por amenaza: {TIPOS.filter((t) => a.riesgos[t] !== undefined)
                 .map((t) => `${NOMBRE_TIPO[t].toLowerCase()} ${num(a.riesgos[t] ?? 0, 1)}${t === d.tipo ? " (la de su zona)" : ""}`)
-                .join(" · ")}. Manda la mayor.</li>
+                .join(" · ")}. Cuenta la mayor.</li>
             )}
             <li>{d.menores_5} menores de 5 · {d.adultos_mayores} adultos mayores · {d.personas_discapacidad} con discapacidad</li>
           </ul>
